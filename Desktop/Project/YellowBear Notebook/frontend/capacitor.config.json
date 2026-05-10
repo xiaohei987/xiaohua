@@ -1,9 +1,0 @@
-{
-  "appId": "app.yellowbear.notebook",
-  "appName": "小黄熊问题本",
-  "webDir": "dist",
-  "server": {
-    "androidScheme": "https",
-    "url": "https://www.xiaohuabuxiban.cloud"
-  }
-}
