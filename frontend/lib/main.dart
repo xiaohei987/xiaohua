@@ -87,12 +87,15 @@ class _XiaohuaAppState extends State<XiaohuaApp> {
   }
 
   Future<void> _checkUpdate() async {
+    if (AppUpdateService.I.dialogShowing) return;
     final updateInfo = await AppUpdateService.I.checkUpdate();
     if (updateInfo == null || !mounted) return;
+    if (AppUpdateService.I.dialogShowing) return;
 
     final navContext = _navigatorKey.currentContext;
     if (navContext == null) return;
 
+    AppUpdateService.I.dialogShowing = true;
     await showAppUpdateDialog(
       navContext,
       versionName: updateInfo.versionName,
@@ -104,6 +107,7 @@ class _XiaohuaAppState extends State<XiaohuaApp> {
       ),
       onInstall: (filePath) => AppUpdateService.I.installApk(filePath),
     );
+    AppUpdateService.I.dialogShowing = false;
   }
 
   @override

@@ -34,6 +34,11 @@ class AppUpdateService {
   final Dio _dio = Dio();
   static const _channel = MethodChannel('com.example.frontend/update');
 
+  /// 是否已有更新弹窗正在显示
+  bool _dialogShowing = false;
+  bool get dialogShowing => _dialogShowing;
+  set dialogShowing(bool v) => _dialogShowing = v;
+
   /// 获取当前 APP 版本号
   Future<int> getCurrentVersionCode() async {
     final info = await PackageInfo.fromPlatform();

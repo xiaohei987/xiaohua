@@ -557,12 +557,15 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   Future<void> _checkForUpdate() async {
+    if (AppUpdateService.I.dialogShowing) return;
     setState(() => _checkingUpdate = true);
     try {
       final updateInfo = await AppUpdateService.I.checkUpdate();
       if (!mounted) return;
+      if (AppUpdateService.I.dialogShowing) return;
 
       if (updateInfo != null) {
+        AppUpdateService.I.dialogShowing = true;
         await showAppUpdateDialog(
           context,
           versionName: updateInfo.versionName,
@@ -574,6 +577,7 @@ class _SettingsPageState extends State<SettingsPage>
           ),
           onInstall: (filePath) => AppUpdateService.I.installApk(filePath),
         );
+        AppUpdateService.I.dialogShowing = false;
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
