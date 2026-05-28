@@ -112,7 +112,14 @@ class ExamQuestion {
       questionOrder: json['questionOrder'] as int? ?? 1,
       content: json['content'] as String,
       options: opts,
-      correctAnswer: json['correctAnswer'] as String,
+      correctAnswer: () {
+        String answer = json['correctAnswer'] as String;
+        if (type == ExamQuestionType.trueFalse) {
+          final match = RegExp(r'^[A-Za-z][.．]').firstMatch(answer);
+          if (match != null) answer = answer.substring(match.end);
+        }
+        return answer;
+      }(),
       explanation: json['explanation'] as String?,
       score: json['score'] as int? ?? 1,
       knowledgePoint: json['knowledgePoint'] as String?,
