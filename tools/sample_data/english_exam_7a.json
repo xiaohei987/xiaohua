@@ -1,0 +1,113 @@
+{
+  "paper": {
+    "paper_id": "exam-english-7a-mid-001",
+    "subject_id": "english",
+    "grade_id": "7",
+    "semester": "上册",
+    "paper_type": 1,
+    "title": "七年级英语上册期中测试卷",
+    "source_pdf": "人教版英语七年级上册.pdf",
+    "description": "七年级英语上册期中考试模拟试卷",
+    "total_questions": 8,
+    "total_score": 100,
+    "time_limit": 60,
+    "difficulty": 2,
+    "status": 1
+  },
+  "questions": [
+    {
+      "question_id": "exam-english-7a-mid-001-q01",
+      "paper_id": "exam-english-7a-mid-001",
+      "question_type": 1,
+      "question_order": 1,
+      "content": "—What's your name?\n—______.",
+      "options": [
+        "A. I'm fine",
+        "B. My name's Tom",
+        "C. I'm 12",
+        "D. I'm a student"
+      ],
+      "correct_answer": "B",
+      "explanation": "问句询问姓名，应回答自己的名字。",
+      "score": 2,
+      "knowledge_point": "日常交际用语",
+      "has_image": 0,
+      "image_urls": []
+    },
+    {
+      "question_id": "exam-english-7a-mid-001-q02",
+      "paper_id": "exam-english-7a-mid-001",
+      "question_type": 1,
+      "question_order": 2,
+      "content": "This is ______ book. ______ book is on the desk.",
+      "options": [
+        "A. a; The",
+        "B. an; The",
+        "C. the; A",
+        "D. a; A"
+      ],
+      "correct_answer": "A",
+      "explanation": "第一次提到用不定冠词a/an，第二次提到用定冠词the。",
+      "score": 2,
+      "knowledge_point": "冠词",
+      "has_image": 0,
+      "image_urls": []
+    },
+    {
+      "question_id": "exam-english-7a-mid-001-q03",
+      "paper_id": "exam-english-7a-mid-001",
+      "question_type": 2,
+      "question_order": 3,
+      "content": "用所给词的适当形式填空：There ______ (be) some milk in the glass.",
+      "options": null,
+      "correct_answer": "is",
+      "explanation": "milk是不可数名词，be动词用is。",
+      "score": 2,
+      "knowledge_point": "主谓一致",
+      "has_image": 0,
+      "image_urls": []
+    },
+    {
+      "question_id": "exam-english-7a-mid-001-q04",
+      "paper_id": "exam-english-7a-mid-001",
+      "question_type": 2,
+      "question_order": 4,
+      "content": "翻译：我每天早上七点起床。\n______ at 7:00 every morning.",
+      "options": null,
+      "correct_answer": "I get up",
+      "explanation": "'起床'译为get up，主语是I，动词用原形。",
+      "score": 3,
+      "knowledge_point": "汉译英",
+      "has_image": 0,
+      "image_urls": []
+    },
+    {
+      "question_id": "exam-english-7a-mid-001-q05",
+      "paper_id": "exam-english-7a-mid-001",
+      "question_type": 3,
+      "question_order": 5,
+      "content": "阅读理解：\n\nMy name is Li Ming. I'm 13 years old. I'm a student in No.1 Middle School. I have a happy family. My father is a doctor and my mother is a teacher. I like playing basketball and reading books.\n\n问题：What does Li Ming's mother do?",
+      "options": null,
+      "correct_answer": "She is a teacher.",
+      "explanation": "文中提到'my mother is a teacher'。",
+      "score": 5,
+      "knowledge_point": "阅读理解",
+      "has_image": 0,
+      "image_urls": []
+    },
+    {
+      "question_id": "exam-english-7a-mid-001-q06",
+      "paper_id": "exam-english-7a-mid-001",
+      "question_type": 3,
+      "question_order": 6,
+      "content": "书面表达：\n假设你是李华，你的笔友Tom来信询问你的学校生活。请你给他回信，介绍你的学校、课程、老师和同学。\n要求：1. 词数60-80；2. 内容完整，语言流畅。",
+      "options": null,
+      "correct_answer": "（作文题，无标准答案）",
+      "explanation": "写作要点：1. 介绍学校基本情况；2. 介绍喜欢的课程；3. 介绍老师和同学；4. 表达感受。",
+      "score": 15,
+      "knowledge_point": "书面表达",
+      "has_image": 0,
+      "image_urls": []
+    }
+  ]
+}

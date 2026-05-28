@@ -1,0 +1,15 @@
+共查询到 726 道题目
+Traceback (most recent call last):
+  File "C:\Users\xiaohei\Desktop\xiaohua\backend\scripts\clean_answer_contamination.py", line 366, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\xiaohei\Desktop\xiaohua\backend\scripts\clean_answer_contamination.py", line 327, in main
+    new_content, modified, reasons = clean_single_question(qid, content)
+                                     ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\xiaohei\Desktop\xiaohua\backend\scripts\clean_answer_contamination.py", line 252, in clean_single_question
+    content, was_fill_truncated = truncate_fill_blank_tail(content)
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\xiaohei\Desktop\xiaohua\backend\scripts\clean_answer_contamination.py", line 138, in truncate_fill_blank_tail
+    print(f'DEBUG: last_line={repr(last_line)}, len={len(last_line)}')
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'gbk' codec can't encode character '\u2f00' in position 19: illegal multibyte sequence

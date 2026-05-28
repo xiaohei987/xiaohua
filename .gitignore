@@ -1,0 +1,53 @@
+# Runtime logs
+*.log
+
+# PID files
+.backend_pid
+
+# Playwright MCP artifacts
+.playwright-mcp/
+
+# Temporary files
+*.tmp
+*.bak
+*_backup.*
+verify_output.json
+check_p*.txt
+temp_page_*.txt
+pdf_analysis*.txt
+pdf_exam_analysis.txt
+pdf_history.txt
+login_page.yml
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Sisyphus
+.sisyphus/
+
+# Sensitive / secrets
+ai_teacher_config.json
+frontend/android/key.properties
+*.jks
+*.keystore
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Tools (large binaries)
+.tools/
+
+# Claude Code
+.claude/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Large reference files (PDFs, textbooks, exam papers)
+reference/
+sensevoice_model/
