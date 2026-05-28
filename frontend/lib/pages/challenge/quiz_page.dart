@@ -233,9 +233,19 @@ class _QuizPageState extends State<QuizPage> {
     }
   }
 
+  static String _stripOptionPrefix(String s) {
+    final match = RegExp(r'^[A-Za-z][.．]').firstMatch(s);
+    if (match != null) return s.substring(match.end);
+    return s;
+  }
+
   bool _checkAnswer(Question question, String answer) {
     final normalizedUser = _normalize(answer);
     final normalizedCorrect = _normalize(question.correctAnswer);
+
+    if (question.type == QuestionType.trueFalse) {
+      return _stripOptionPrefix(normalizedUser) == _stripOptionPrefix(normalizedCorrect);
+    }
 
     if (question.type == QuestionType.fillBlank || question.type == QuestionType.recitation) {
       // 去掉末尾标点后再比较，避免因漏打句号/逗号等被判错
