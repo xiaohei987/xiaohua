@@ -10,6 +10,7 @@ import '../../data/grade_7/textbook_7a.dart';
 import '../../data/grade_7/textbook_7b.dart';
 import '../../models/challenge/textbook.dart';
 import '../../models/challenge/unit.dart';
+import '../../widgets/gradient_background.dart';
 
 class LessonReadPage extends StatefulWidget {
   final String lessonId;
@@ -22,6 +23,7 @@ class LessonReadPage extends StatefulWidget {
 
 class _LessonReadPageState extends State<LessonReadPage> {
   bool _isLocked = false;
+  bool _isLoading = true;
   List<int> _pages = [];
   late PageController _pageController;
   int _currentPage = 0;
@@ -39,9 +41,7 @@ class _LessonReadPageState extends State<LessonReadPage> {
 
   void _onZoomChanged() {
     final zoomed = _zoomController.value.getMaxScaleOnAxis() > 1.01;
-    if (zoomed != _isZoomed) {
-      setState(() => _isZoomed = zoomed);
-    }
+    if (zoomed != _isZoomed) setState(() => _isZoomed = zoomed);
   }
 
   @override
@@ -68,7 +68,6 @@ class _LessonReadPageState extends State<LessonReadPage> {
     }
     if (await UnlockService.I.isAdmin()) locked = false;
 
-    // Get page mapping
     final pageMap = bookId == '7b' ? pageMap7B : pageMap7A;
     final pages = pageMap[lessonId] ?? <int>[];
 
@@ -77,6 +76,7 @@ class _LessonReadPageState extends State<LessonReadPage> {
         _isLocked = locked;
         _pages = pages;
         _title = _lessonTitle(lessonId);
+        _isLoading = false;
       });
     }
   }
@@ -123,253 +123,207 @@ class _LessonReadPageState extends State<LessonReadPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isLocked) {
-      return Scaffold(
-        backgroundColor: AppColors.readPageBg,
-        body: SafeArea(
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 96, height: 96,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade200,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(Icons.lock, size: 48, color: Colors.grey.shade500),
-                ),
-                const SizedBox(height: 24),
-                const Text('课文未解锁',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textDark)),
-                const SizedBox(height: 8),
-                Text('请按顺序完成前方课文',
-                  style: TextStyle(fontSize: 14, color: Colors.grey.shade500)),
-                const SizedBox(height: 32),
-                GestureDetector(
-                  onTap: () => context.pop(),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [AppColors.secondary, AppColors.secondaryLight]),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Text('返回课文列表',
-                      style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (_pages.isEmpty) {
+    if (_isLoading) {
       return Scaffold(
         backgroundColor: AppColors.readPageBg,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           foregroundColor: AppColors.secondary,
           elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: () => context.pop(),
-          ),
         ),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.image_not_supported, size: 64, color: Colors.grey.shade300),
-              const SizedBox(height: 16),
-              Text('暂无课本图片', style: TextStyle(fontSize: 16, color: Colors.grey.shade500)),
-              const SizedBox(height: 8),
-              Text('请等待数据更新', style: TextStyle(fontSize: 13, color: Colors.grey.shade400)),
-            ],
-          ),
+        body: const GradientBackground(
+          child: Center(child: CircularProgressIndicator(color: AppColors.secondary)),
         ),
       );
     }
 
+    if (_isLocked) return _buildLockedPage();
+    if (_pages.isEmpty) return _buildEmptyPage();
+
     return Scaffold(
       backgroundColor: AppColors.readPageBg,
-      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.white.withOpacity(0.85),
+        backgroundColor: Colors.white,
         foregroundColor: AppColors.secondary,
         elevation: 0.5,
         title: Text(
           _title,
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18, letterSpacing: 1.5),
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17, letterSpacing: 0.5),
         ),
         centerTitle: true,
-        actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: Text(
-                '${_currentPage + 1} / ${_pages.length}',
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textGrey),
-              ),
-            ),
-          ),
-        ],
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: Stack(
-              children: [
-                PageView.builder(
-                  controller: _pageController,
-                  itemCount: _pages.length,
-                  onPageChanged: (idx) {
-                    _zoomController.value = Matrix4.identity();
-                    setState(() => _currentPage = idx);
-                  },
-                  itemBuilder: (context, index) {
-                    final pageNum = _pages[index];
-                    final bookId = widget.lessonId.length >= 2 ? widget.lessonId.substring(0, 2) : '7a';
-                    final assetPath = 'assets/textbook_pages/$bookId/${widget.lessonId}_p${pageNum.toString().padLeft(3, '0')}.jpg';
-                    return InteractiveViewer(
-                      transformationController: _zoomController,
-                      minScale: 1.0,
-                      maxScale: 4.0,
-                      panEnabled: _isZoomed,
-                      child: Center(
-                        child: Image.asset(
-                          assetPath,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => _buildMissingPage(pageNum),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                // Left / right navigation arrows (hidden when zoomed)
-                if (_pages.length > 1 && !_isZoomed) ...[
-                  Positioned(
-                    left: 4,
-                    top: 0,
-                    bottom: 0,
-                    child: Center(
-                      child: GestureDetector(
-                        onTap: _currentPage > 0
-                            ? () => _pageController.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut)
-                            : null,
-                        child: Container(
-                          width: 36, height: 36,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(_currentPage > 0 ? 0.85 : 0.3),
-                            shape: BoxShape.circle,
-                            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 8, offset: const Offset(0, 2))],
-                          ),
-                          child: Icon(Icons.chevron_left, size: 22,
-                            color: _currentPage > 0 ? AppColors.secondary : Colors.grey.shade300),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: 4,
-                    top: 0,
-                    bottom: 0,
-                    child: Center(
-                      child: GestureDetector(
-                        onTap: _currentPage < _pages.length - 1
-                            ? () => _pageController.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut)
-                            : null,
-                        child: Container(
-                          width: 36, height: 36,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(_currentPage < _pages.length - 1 ? 0.85 : 0.3),
-                            shape: BoxShape.circle,
-                            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 8, offset: const Offset(0, 2))],
-                          ),
-                          child: Icon(Icons.chevron_right, size: 22,
-                            color: _currentPage < _pages.length - 1 ? AppColors.secondary : Colors.grey.shade300),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          // Page indicator dots
-          if (_pages.length > 1)
+      body: _buildImageBody(),
+      bottomNavigationBar: _buildBottomButton(),
+    );
+  }
+
+  Widget _buildLockedPage() {
+    return Scaffold(
+      backgroundColor: AppColors.readPageBg,
+      body: SafeArea(
+        child: Center(
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Container(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              color: Colors.white.withOpacity(0.85),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(_pages.length, (i) => Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: i == _currentPage ? 8 : 6,
-                  height: i == _currentPage ? 8 : 6,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: i == _currentPage
-                        ? AppColors.secondary
-                        : Colors.grey.shade300,
-                  ),
-                )),
+              width: 96, height: 96,
+              decoration: BoxDecoration(
+                color: AppColors.secondary.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(24),
               ),
+              alignment: Alignment.center,
+              child: Icon(Icons.lock, size: 48, color: AppColors.secondary.withOpacity(0.6)),
             ),
-          // Bottom button
-          Container(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.9),
-              border: Border(top: BorderSide(color: Colors.grey.shade200)),
-            ),
-            child: SafeArea(
-              child: SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: GestureDetector(
-                  onTap: () => context.push('/challenge/lesson/${widget.lessonId}/quiz'),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      gradient: const LinearGradient(colors: [AppColors.secondary, AppColors.secondaryLight]),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.edit_note_rounded, color: Colors.white, size: 22),
-                        SizedBox(width: 8),
-                        Text('开始答题',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 2)),
-                      ],
-                    ),
-                  ),
+            const SizedBox(height: 24),
+            const Text('课文未解锁', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF555555))),
+            const SizedBox(height: 8),
+            Text('请按顺序完成前方课文', style: TextStyle(fontSize: 14, color: Colors.grey.shade500)),
+            const SizedBox(height: 32),
+            GestureDetector(
+              onTap: () => context.pop(),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(colors: [AppColors.secondary, AppColors.secondaryLight]),
+                  borderRadius: BorderRadius.circular(12),
                 ),
+                child: const Text('返回课文列表', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
               ),
             ),
-          ),
-        ],
+          ]),
+        ),
       ),
     );
   }
 
-  Widget _buildMissingPage(int pageNum) {
+  Widget _buildEmptyPage() {
+    return Scaffold(
+      backgroundColor: AppColors.readPageBg,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        foregroundColor: AppColors.secondary,
+        elevation: 0,
+      ),
+      body: Center(
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(Icons.image_not_supported, size: 64, color: Colors.grey.shade300),
+          const SizedBox(height: 16),
+          const Text('暂无课本图片', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF4A4A4A))),
+          Text('图片正在准备中', style: TextStyle(fontSize: 13, color: Colors.grey.shade500)),
+        ]),
+      ),
+    );
+  }
+
+  Widget _buildImageBody() {
+    return Column(
+      children: [
+        Container(
+          color: AppColors.readPageBg,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Row(children: [
+            Container(width: 4, height: 16, decoration: BoxDecoration(color: AppColors.secondary, borderRadius: BorderRadius.circular(2))),
+            const SizedBox(width: 8),
+            const Text('课本原文', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+            const Spacer(),
+            if (_pages.length > 1)
+              Text('${_currentPage + 1} / ${_pages.length}', style: const TextStyle(fontSize: 12, color: Color(0xFF8B8B8B))),
+          ]),
+        ),
+        Expanded(
+          child: Stack(
+            children: [
+              PageView.builder(
+                controller: _pageController,
+                itemCount: _pages.length,
+                onPageChanged: (i) {
+                  _zoomController.value = Matrix4.identity();
+                  setState(() => _currentPage = i);
+                },
+                itemBuilder: (_, i) {
+                  final pageNum = _pages[i];
+                  final bookId = widget.lessonId.length >= 2 ? widget.lessonId.substring(0, 2) : '7a';
+                  final assetPath = 'assets/textbook_pages/$bookId/${widget.lessonId}_p${pageNum.toString().padLeft(3, '0')}.jpg';
+                  return InteractiveViewer(
+                    transformationController: _zoomController,
+                    minScale: 1.0, maxScale: 4.0, panEnabled: _isZoomed,
+                    child: Center(
+                      child: Image.asset(
+                        assetPath,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.broken_image, size: 48, color: Colors.grey),
+                              const SizedBox(height: 8),
+                              Text('第 $pageNum 页', style: TextStyle(fontSize: 14, color: Colors.grey.shade500)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              if (_pages.length > 1 && !_isZoomed)
+                Positioned(left: 0, top: 0, bottom: 0, child: Center(child: _arrow(Icons.chevron_left, _currentPage > 0, () => _pageController.previousPage(duration: const Duration(milliseconds: 250), curve: Curves.easeInOut)))),
+              if (_pages.length > 1 && !_isZoomed)
+                Positioned(right: 0, top: 0, bottom: 0, child: Center(child: _arrow(Icons.chevron_right, _currentPage < _pages.length - 1, () => _pageController.nextPage(duration: const Duration(milliseconds: 250), curve: Curves.easeInOut)))),
+            ],
+          ),
+        ),
+        if (_pages.length > 1)
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(_pages.length, (i) => AnimatedContainer(
+              duration: const Duration(milliseconds: 200), margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: i == _currentPage ? 16 : 6, height: 6,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), color: i == _currentPage ? AppColors.secondary : Colors.grey.shade300),
+            ))),
+          ),
+      ],
+    );
+  }
+
+  Widget _arrow(IconData icon, bool active, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: active ? onTap : null,
+      child: Container(
+        width: 32, height: 32,
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(active ? 0.9 : 0.3),
+          shape: BoxShape.circle,
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 4)],
+        ),
+        child: Icon(icon, size: 20, color: active ? AppColors.secondary : Colors.grey.shade300),
+      ),
+    );
+  }
+
+  Widget _buildBottomButton() {
     return Container(
-      color: AppColors.readPageBg,
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.image, size: 48, color: Colors.grey.shade300),
-            const SizedBox(height: 12),
-            Text('第 $pageNum 页',
-              style: TextStyle(fontSize: 15, color: Colors.grey.shade500)),
-            const SizedBox(height: 4),
-            Text('图片暂不可用',
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade400)),
-          ],
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Colors.grey.shade200)),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 6, offset: const Offset(0, -2))],
+      ),
+      child: SafeArea(
+        top: false,
+        child: GestureDetector(
+          onTap: () => context.push('/challenge/lesson/${widget.lessonId}/quiz'),
+          child: Container(
+            width: double.infinity, height: 54,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [AppColors.secondary, AppColors.secondaryLight]),
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: [BoxShadow(color: AppColors.secondary.withOpacity(0.4), blurRadius: 16, offset: const Offset(0, 6))],
+            ),
+            child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(Icons.edit_note_rounded, color: Colors.white, size: 24),
+              SizedBox(width: 10),
+              Text('开始答题', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 2)),
+            ]),
+          ),
         ),
       ),
     );
