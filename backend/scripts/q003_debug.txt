@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "<string>", line 8, in <module>
+    print('content:', repr(content))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'gbk' codec can't encode character '\u2f74' in position 7: illegal multibyte sequence
+content: 

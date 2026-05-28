@@ -1,0 +1,4807 @@
+{
+  "papers": [
+    {
+      "paper_id": "exam-chinese-7b-s001",
+      "title": "七年级语文下册·综合练习 1",
+      "grade_id": "7",
+      "semester": "下册",
+      "subject_id": "chinese",
+      "paper_type": 1,
+      "source_pdf": "七年级语文下册题目与答案.pdf",
+      "description": "第1部分 (p8-p14)",
+      "total_questions": 25,
+      "total_score": 75,
+      "time_limit": 45,
+      "difficulty": 2,
+      "status": 1,
+      "questions": [
+        {
+          "question_id": "exam-chinese-7b-s001-q002",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 1,
+          "question_type": 1,
+          "content": "圈出下列词语中的错别字,并改正\n选骋( ) 遥言( ) 昆伦( ) 傍徨( ) 锋芒必露( ) 鞠躬尽悴\n( )",
+          "options": [
+            "\"此情至真\"指情感非常真挚、纯粹。巴金坚持说真话、做真事,用作品和行动诠释真",
+            "表现了邓稼先不怕困难、不怕牺牲、甘为科学献身的精神和高度的责任感。",
+            "骋→聘 遥→谣 伦→仑 傍→彷 必→毕 悴→瘁",
+            "示例:只说不做和说一套做一套都应当杜绝。我们应该说到做到,言行一致,表里"
+          ],
+          "correct_answer": "骋→聘 遥→谣 伦→仑 傍→彷 必→毕 悴→瘁",
+          "explanation": "",
+          "score": 3,
+          "page": 8,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q005",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 3,
+          "question_type": 1,
+          "content": "下列句子表述有误的一项是( )",
+          "options": [
+            "第2句。成分残缺,\"又迅速又随便地讲着表示欢迎\"后面应加上\"的话语\"。",
+            "B 【解析】\"孕育出来\"是补充短语,不是偏正短语。",
+            "表现了戈壁滩自然环境的恶劣,说明邓稼先工作条件艰苦;把读者引入中国历史的",
+            "D 【解析】\"辜负胸中十万兵,百无聊赖以诗鸣\"不能体现邓稼先\"心系祖国、鞠躬尽"
+          ],
+          "correct_answer": "B 【解析】\"孕育出来\"是补充短语,不是偏正短语。",
+          "explanation": "",
+          "score": 3,
+          "page": 9,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q006",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 4,
+          "question_type": 1,
+          "content": "(跨学科综合)下列诗句不适合写入歌词的一项是( )",
+          "options": [
+            "被托尔斯泰墓地的简朴所震撼,感慨于托尔斯泰的伟大与平凡生活的对比,以及他",
+            "D 【解析】\"辜负胸中十万兵,百无聊赖以诗鸣\"不能体现邓稼先\"心系祖国、鞠躬尽",
+            "(1)向人家宣告自己要干什么或陈述自己干了什么 (2)吹嘘,自诩 (3)对于革",
+            "第2句。成分残缺,\"又迅速又随便地讲着表示欢迎\"后面应加上\"的话语\"。"
+          ],
+          "correct_answer": "D 【解析】\"辜负胸中十万兵,百无聊赖以诗鸣\"不能体现邓稼先\"心系祖国、鞠躬尽",
+          "explanation": "",
+          "score": 3,
+          "page": 9,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q007",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 5,
+          "question_type": 1,
+          "content": "下列说法有误的一项是( )",
+          "options": [
+            "C 【解析】文章不完全是按照邓稼先的生平顺序来行文的。",
+            "(1)向人家宣告自己要干什么或陈述自己干了什么 (2)吹嘘,自诩 (3)对于革",
+            "D 【解析】\"慷慨淋漓\"形容说话、写文章意气昂扬,用在此处不合语境。",
+            "第1段突出目光犀利,有穿透力;第2段侧重其丰富多样性;第3段彰显其天赋和"
+          ],
+          "correct_answer": "C 【解析】文章不完全是按照邓稼先的生平顺序来行文的。",
+          "explanation": "",
+          "score": 3,
+          "page": 9,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q008",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 6,
+          "question_type": 1,
+          "content": "赏析画横线句子的表达效果",
+          "options": [
+            "第2句。成分残缺,\"又迅速又随便地讲着表示欢迎\"后面应加上\"的话语\"。",
+            "(1)向人家宣告自己要干什么或陈述自己干了什么 (2)吹嘘,自诩 (3)对于革",
+            "运用排比的修辞手法,强调了核武器实验的要求之高、难度之大,表现了邓稼先卓",
+            "\"此情至真\"指情感非常真挚、纯粹。巴金坚持说真话、做真事,用作品和行动诠释真"
+          ],
+          "correct_answer": "运用排比的修辞手法,强调了核武器实验的要求之高、难度之大,表现了邓稼先卓",
+          "explanation": "",
+          "score": 3,
+          "page": 10,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q009",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 7,
+          "question_type": 1,
+          "content": "\"我不能走\"表现了邓稼先怎样的精神品质?",
+          "options": [
+            "(1)做了再说,做了也不一定说 (2)说了就做,言行一致",
+            "表现了邓稼先不怕困难、不怕牺牲、甘为科学献身的精神和高度的责任感。",
+            "运用排比的修辞手法,强调了核武器实验的要求之高、难度之大,表现了邓稼先卓",
+            "B 【解析】\"孕育出来\"是补充短语,不是偏正短语。"
+          ],
+          "correct_answer": "表现了邓稼先不怕困难、不怕牺牲、甘为科学献身的精神和高度的责任感。",
+          "explanation": "",
+          "score": 3,
+          "page": 10,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q010",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 8,
+          "question_type": 1,
+          "content": "引用《吊古战场文》的作用",
+          "options": [
+            "C 【解析】文章不完全是按照邓稼先的生平顺序来行文的。",
+            "这句话幽默地道出了托尔斯泰眼睛的与众不同,精美绝伦。",
+            "(1)向人家宣告自己要干什么或陈述自己干了什么 (2)吹嘘,自诩 (3)对于革",
+            "表现了戈壁滩自然环境的恶劣,说明邓稼先工作条件艰苦;把读者引入中国历史的"
+          ],
+          "correct_answer": "表现了戈壁滩自然环境的恶劣,说明邓稼先工作条件艰苦;把读者引入中国历史的",
+          "explanation": "",
+          "score": 3,
+          "page": 10,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q011",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 9,
+          "question_type": 1,
+          "content": "成语使用不正确的一项",
+          "options": [
+            "第2句。成分残缺,\"又迅速又随便地讲着表示欢迎\"后面应加上\"的话语\"。",
+            "这句话幽默地道出了托尔斯泰眼睛的与众不同,精美绝伦。",
+            "D 【解析】\"慷慨淋漓\"形容说话、写文章意气昂扬,用在此处不合语境。",
+            "运用排比的修辞手法,强调了核武器实验的要求之高、难度之大,表现了邓稼先卓"
+          ],
+          "correct_answer": "D 【解析】\"慷慨淋漓\"形容说话、写文章意气昂扬,用在此处不合语境。",
+          "explanation": "",
+          "score": 3,
+          "page": 11,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q013",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 11,
+          "question_type": 1,
+          "content": "最后一段应否删去?",
+          "options": [
+            "说真话:写作《随想录》时敢于说真话;为周小燕题词时率直说真话。做真事:为",
+            "第2句。成分残缺,\"又迅速又随便地讲着表示欢迎\"后面应加上\"的话语\"。",
+            "不赞同。该段总结升华主题,强调⻘春奋斗的重要性;呼吁⻘少年以奋斗书写人生",
+            "骋→聘 遥→谣 伦→仑 傍→彷 必→毕 悴→瘁"
+          ],
+          "correct_answer": "不赞同。该段总结升华主题,强调⻘春奋斗的重要性;呼吁⻘少年以奋斗书写人生",
+          "explanation": "",
+          "score": 3,
+          "page": 11,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q014",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 12,
+          "question_type": 1,
+          "content": "作为学者和革命家的闻一多如何对待\"说\"和\"做\"",
+          "options": [
+            "说真话:写作《随想录》时敢于说真话;为周小燕题词时率直说真话。做真事:为",
+            "这句话幽默地道出了托尔斯泰眼睛的与众不同,精美绝伦。",
+            "(1)做了再说,做了也不一定说 (2)说了就做,言行一致",
+            "D 【解析】\"慷慨淋漓\"形容说话、写文章意气昂扬,用在此处不合语境。"
+          ],
+          "correct_answer": "(1)做了再说,做了也不一定说 (2)说了就做,言行一致",
+          "explanation": "",
+          "score": 3,
+          "page": 12,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q015",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 13,
+          "question_type": 1,
+          "content": "解释\"说\"的不同含义",
+          "options": [
+            "示例:只说不做和说一套做一套都应当杜绝。我们应该说到做到,言行一致,表里",
+            "D 【解析】\"慷慨淋漓\"形容说话、写文章意气昂扬,用在此处不合语境。",
+            "骋→聘 遥→谣 伦→仑 傍→彷 必→毕 悴→瘁",
+            "(1)向人家宣告自己要干什么或陈述自己干了什么 (2)吹嘘,自诩 (3)对于革"
+          ],
+          "correct_answer": "(1)向人家宣告自己要干什么或陈述自己干了什么 (2)吹嘘,自诩 (3)对于革",
+          "explanation": "",
+          "score": 3,
+          "page": 12,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q016",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 14,
+          "question_type": 1,
+          "content": "如何看待只说不做的人",
+          "options": [
+            "B 【解析】\"孕育出来\"是补充短语,不是偏正短语。",
+            "示例:只说不做和说一套做一套都应当杜绝。我们应该说到做到,言行一致,表里",
+            "运用排比的修辞手法,强调了核武器实验的要求之高、难度之大,表现了邓稼先卓",
+            "被托尔斯泰墓地的简朴所震撼,感慨于托尔斯泰的伟大与平凡生活的对比,以及他"
+          ],
+          "correct_answer": "示例:只说不做和说一套做一套都应当杜绝。我们应该说到做到,言行一致,表里",
+          "explanation": "",
+          "score": 3,
+          "page": 12,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q017",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 15,
+          "question_type": 1,
+          "content": "围绕巴金的\"真\"写了哪几件事",
+          "options": [
+            "第2句。成分残缺,\"又迅速又随便地讲着表示欢迎\"后面应加上\"的话语\"。",
+            "第1段突出目光犀利,有穿透力;第2段侧重其丰富多样性;第3段彰显其天赋和",
+            "骋→聘 遥→谣 伦→仑 傍→彷 必→毕 悴→瘁",
+            "说真话:写作《随想录》时敢于说真话;为周小燕题词时率直说真话。做真事:为"
+          ],
+          "correct_answer": "说真话:写作《随想录》时敢于说真话;为周小燕题词时率直说真话。做真事:为",
+          "explanation": "",
+          "score": 3,
+          "page": 12,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q019",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 16,
+          "question_type": 1,
+          "content": "哪处为细节描写及好处",
+          "options": [
+            "运用排比的修辞手法,强调了核武器实验的要求之高、难度之大,表现了邓稼先卓",
+            "表现了戈壁滩自然环境的恶劣,说明邓稼先工作条件艰苦;把读者引入中国历史的",
+            "【丙】处。运用细节描写中的动作描写,生动细腻地写出了巴金患病后艰难写作的情",
+            "第1段突出目光犀利,有穿透力;第2段侧重其丰富多样性;第3段彰显其天赋和"
+          ],
+          "correct_answer": "【丙】处。运用细节描写中的动作描写,生动细腻地写出了巴金患病后艰难写作的情",
+          "explanation": "",
+          "score": 3,
+          "page": 13,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q020",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 17,
+          "question_type": 1,
+          "content": "对标题《巴金:此情至真》的理解",
+          "options": [
+            "(1)做了再说,做了也不一定说 (2)说了就做,言行一致",
+            "D 【解析】\"慷慨淋漓\"形容说话、写文章意气昂扬,用在此处不合语境。",
+            "C 【解析】文章不完全是按照邓稼先的生平顺序来行文的。",
+            "\"此情至真\"指情感非常真挚、纯粹。巴金坚持说真话、做真事,用作品和行动诠释真"
+          ],
+          "correct_answer": "\"此情至真\"指情感非常真挚、纯粹。巴金坚持说真话、做真事,用作品和行动诠释真",
+          "explanation": "",
+          "score": 3,
+          "page": 13,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q021",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 18,
+          "question_type": 1,
+          "content": "选择最恰当的成语",
+          "options": [
+            "第2句。成分残缺,\"又迅速又随便地讲着表示欢迎\"后面应加上\"的话语\"。",
+            "B(诚惶诚恐)",
+            "D 【解析】\"辜负胸中十万兵,百无聊赖以诗鸣\"不能体现邓稼先\"心系祖国、鞠躬尽",
+            "C 【解析】文章不完全是按照邓稼先的生平顺序来行文的。"
+          ],
+          "correct_answer": "B(诚惶诚恐)",
+          "explanation": "",
+          "score": 3,
+          "page": 14,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q022",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 19,
+          "question_type": 1,
+          "content": "指出病句并修改",
+          "options": [
+            "运用排比的修辞手法,强调了核武器实验的要求之高、难度之大,表现了邓稼先卓",
+            "第2句。成分残缺,\"又迅速又随便地讲着表示欢迎\"后面应加上\"的话语\"。",
+            "这句话幽默地道出了托尔斯泰眼睛的与众不同,精美绝伦。",
+            "D 【解析】\"慷慨淋漓\"形容说话、写文章意气昂扬,用在此处不合语境。"
+          ],
+          "correct_answer": "第2句。成分残缺,\"又迅速又随便地讲着表示欢迎\"后面应加上\"的话语\"。",
+          "explanation": "",
+          "score": 3,
+          "page": 14,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q023",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 20,
+          "question_type": 1,
+          "content": "刻画眼睛各有侧重",
+          "options": [
+            "\"此情至真\"指情感非常真挚、纯粹。巴金坚持说真话、做真事,用作品和行动诠释真",
+            "第1段突出目光犀利,有穿透力;第2段侧重其丰富多样性;第3段彰显其天赋和",
+            "D 【解析】\"慷慨淋漓\"形容说话、写文章意气昂扬,用在此处不合语境。",
+            "示例:只说不做和说一套做一套都应当杜绝。我们应该说到做到,言行一致,表里"
+          ],
+          "correct_answer": "第1段突出目光犀利,有穿透力;第2段侧重其丰富多样性;第3段彰显其天赋和",
+          "explanation": "",
+          "score": 3,
+          "page": 14,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q024",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 21,
+          "question_type": 1,
+          "content": "对画线句的理解",
+          "options": [
+            "D 【解析】\"辜负胸中十万兵,百无聊赖以诗鸣\"不能体现邓稼先\"心系祖国、鞠躬尽",
+            "示例:只说不做和说一套做一套都应当杜绝。我们应该说到做到,言行一致,表里",
+            "第1段突出目光犀利,有穿透力;第2段侧重其丰富多样性;第3段彰显其天赋和",
+            "这句话幽默地道出了托尔斯泰眼睛的与众不同,精美绝伦。"
+          ],
+          "correct_answer": "这句话幽默地道出了托尔斯泰眼睛的与众不同,精美绝伦。",
+          "explanation": "",
+          "score": 3,
+          "page": 14,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s001-q025",
+          "paper_id": "exam-chinese-7b-s001",
+          "question_order": 22,
+          "question_type": 1,
+          "content": "作者心里酸酸的原因",
+          "options": [
+            "B 【解析】\"孕育出来\"是补充短语,不是偏正短语。",
+            "被托尔斯泰墓地的简朴所震撼,感慨于托尔斯泰的伟大与平凡生活的对比,以及他",
+            "示例:只说不做和说一套做一套都应当杜绝。我们应该说到做到,言行一致,表里",
+            "说真话:写作《随想录》时敢于说真话;为周小燕题词时率直说真话。做真事:为"
+          ],
+          "correct_answer": "被托尔斯泰墓地的简朴所震撼,感慨于托尔斯泰的伟大与平凡生活的对比,以及他",
+          "explanation": "",
+          "score": 3,
+          "page": 14,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        }
+      ]
+    },
+    {
+      "paper_id": "exam-chinese-7b-s002",
+      "title": "七年级语文下册·综合练习 2",
+      "grade_id": "7",
+      "semester": "下册",
+      "subject_id": "chinese",
+      "paper_type": 1,
+      "source_pdf": "七年级语文下册题目与答案.pdf",
+      "description": "第2部分 (p14-p21)",
+      "total_questions": 25,
+      "total_score": 72,
+      "time_limit": 45,
+      "difficulty": 2,
+      "status": 1,
+      "questions": [
+        {
+          "question_id": "exam-chinese-7b-s002-q001",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 1,
+          "question_type": 1,
+          "content": "分析鉴赏最恰当的一项",
+          "options": [
+            "\"俏\"改为\"峭\" \"禄\"改为\"碌\" \"芭\"改为\"笆\" \"绢\"改为\"捐\" \"琢\"改为\"捉\"",
+            "C",
+            "D 【解析】孙权是三国时吴国的创建者。",
+            "邓稼先示例:他,坚忍不拔,只为中国核武器的研究和制造;他,鞠躬尽瘁,只为"
+          ],
+          "correct_answer": "C",
+          "explanation": "",
+          "score": 3,
+          "page": 14,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q002",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 2,
+          "question_type": 1,
+          "content": "朗读节奏划分有误的一项",
+          "options": [
+            "C 【解析】\"诘问的语气斥责\"有误。",
+            "(1)主动询问鲁肃的御敌之策 (2)建议鲁肃面对关羽应预先制定计策 (3)为鲁",
+            "\"俏\"改为\"峭\" \"禄\"改为\"碌\" \"芭\"改为\"笆\" \"绢\"改为\"捐\" \"琢\"改为\"捉\"",
+            "A(应为:卿/今/当涂掌事)"
+          ],
+          "correct_answer": "A(应为:卿/今/当涂掌事)",
+          "explanation": "",
+          "score": 3,
+          "page": 16,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q003",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 3,
+          "question_type": 1,
+          "content": "表述错误的一项",
+          "options": [
+            "\"俏\"改为\"峭\" \"禄\"改为\"碌\" \"芭\"改为\"笆\" \"绢\"改为\"捐\" \"琢\"改为\"捉\"",
+            "D 【解析】孙权是三国时吴国的创建者。",
+            "A(随意)",
+            "甲文出自《资治通鉴》,意在以\"劝学\"的故事凸显学习的重要性,启示统治者治国、"
+          ],
+          "correct_answer": "D 【解析】孙权是三国时吴国的创建者。",
+          "explanation": "",
+          "score": 3,
+          "page": 16,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q005",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 4,
+          "question_type": 1,
+          "content": "《资治通鉴》体例",
+          "options": [
+            "D 【解析】孙权是三国时吴国的创建者。",
+            "(1)主动询问鲁肃的御敌之策 (2)建议鲁肃面对关羽应预先制定计策 (3)为鲁",
+            "B 【解析】\"正面烘托\"说法有误,应为侧面烘托。",
+            "编年体"
+          ],
+          "correct_answer": "编年体",
+          "explanation": "",
+          "score": 3,
+          "page": 16,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q006",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 5,
+          "question_type": 1,
+          "content": "理解和分析错误的一项",
+          "options": [
+            "B 【解析】\"正面烘托\"说法有误,应为侧面烘托。",
+            "本诗主要采用直接抒情。诗人借歌颂⻩河歌颂我们的⺠族,激发广大中华儿女的⺠",
+            "A(应为:卿/今/当涂掌事)",
+            "C 【解析】\"诘问的语气斥责\"有误。"
+          ],
+          "correct_answer": "B 【解析】\"正面烘托\"说法有误,应为侧面烘托。",
+          "explanation": "",
+          "score": 3,
+          "page": 17,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q007",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 6,
+          "question_type": 1,
+          "content": "鲁肃为什么与吕蒙\"结友\"及作用",
+          "options": [
+            "甲文出自《资治通鉴》,意在以\"劝学\"的故事凸显学习的重要性,启示统治者治国、",
+            "C 【解析】\"诘问的语气斥责\"有误。",
+            "(1)主动询问鲁肃的御敌之策 (2)建议鲁肃面对关羽应预先制定计策 (3)为鲁",
+            "鲁肃为吕蒙的才略所折服,愿意与之结交,表明鲁肃的爱才、敬才。作用:与前文"
+          ],
+          "correct_answer": "鲁肃为吕蒙的才略所折服,愿意与之结交,表明鲁肃的爱才、敬才。作用:与前文",
+          "explanation": "",
+          "score": 3,
+          "page": 17,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q008",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 7,
+          "question_type": 1,
+          "content": "《资治通鉴》由谁主持编纂",
+          "options": [
+            "A(应为:卿/今/当涂掌事)",
+            "司⻢光",
+            "C 【解析】\"诘问的语气斥责\"有误。",
+            "邓稼先示例:他,坚忍不拔,只为中国核武器的研究和制造;他,鞠躬尽瘁,只为"
+          ],
+          "correct_answer": "司⻢光",
+          "explanation": "",
+          "score": 3,
+          "page": 17,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q009",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 8,
+          "question_type": 1,
+          "content": "\"造次\"的注释",
+          "options": [
+            "A(随意)",
+            "(1)主动询问鲁肃的御敌之策 (2)建议鲁肃面对关羽应预先制定计策 (3)为鲁",
+            "1闻一多是中国现代诗人、学者、⺠主战士。2闻一多才华横溢,著有《红烛》《死",
+            "本诗主要采用直接抒情。诗人借歌颂⻩河歌颂我们的⺠族,激发广大中华儿女的⺠"
+          ],
+          "correct_answer": "A(随意)",
+          "explanation": "",
+          "score": 3,
+          "page": 17,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q010",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 9,
+          "question_type": 1,
+          "content": "孙权劝勉艺术分析不恰当的一项",
+          "options": [
+            "C 【解析】\"诘问的语气斥责\"有误。",
+            "B 【解析】\"正面烘托\"说法有误,应为侧面烘托。",
+            "本诗主要采用直接抒情。诗人借歌颂⻩河歌颂我们的⺠族,激发广大中华儿女的⺠",
+            "甲文出自《资治通鉴》,意在以\"劝学\"的故事凸显学习的重要性,启示统治者治国、"
+          ],
+          "correct_answer": "C 【解析】\"诘问的语气斥责\"有误。",
+          "explanation": "",
+          "score": 3,
+          "page": 17,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q011",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 10,
+          "question_type": 1,
+          "content": "** 学校计划在教学楼设置一条杰出人物⻓廊,请你从邓稼先、闻一多中选择一位,结\n合其爱国事迹和突出成就,写一段精要的介绍文字。(80字以内)",
+          "options": [
+            "D 【解析】孙权是三国时吴国的创建者。",
+            "邓稼先示例:他,坚忍不拔,只为中国核武器的研究和制造;他,鞠躬尽瘁,只为",
+            "(1)主动询问鲁肃的御敌之策 (2)建议鲁肃面对关羽应预先制定计策 (3)为鲁",
+            "\"俏\"改为\"峭\" \"禄\"改为\"碌\" \"芭\"改为\"笆\" \"绢\"改为\"捐\" \"琢\"改为\"捉\""
+          ],
+          "correct_answer": "邓稼先示例:他,坚忍不拔,只为中国核武器的研究和制造;他,鞠躬尽瘁,只为",
+          "explanation": "",
+          "score": 3,
+          "page": 18,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q012",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 11,
+          "question_type": 1,
+          "content": "** 下列句子是关于邓稼先的描写,请你指出人物细节描写类型并分析其作用。\n他阻止了其他人,不顾危险,抢先捡起核弹碎片,仔细地检查。",
+          "options": [
+            "C 【解析】\"诘问的语气斥责\"有误。",
+            "甲文出自《资治通鉴》,意在以\"劝学\"的故事凸显学习的重要性,启示统治者治国、",
+            "邓稼先示例:他,坚忍不拔,只为中国核武器的研究和制造;他,鞠躬尽瘁,只为",
+            "运用动作描写,体现了邓稼先勇于担当、不畏艰险、高度负责的精神。"
+          ],
+          "correct_answer": "运用动作描写,体现了邓稼先勇于担当、不畏艰险、高度负责的精神。",
+          "explanation": "",
+          "score": 3,
+          "page": 18,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q013",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 12,
+          "question_type": 1,
+          "content": "** 请将下列介绍闻一多的⻓句改写成三个短句,每句都以\"闻一多\"开头。\n闻一多是中国现代诗人、学者、⺠主战士,他才华横溢,著有《红烛》《死水》等诗集,同\n时,他积极参与⺠主斗争,为国家和人⺠的利益英勇献身。",
+          "options": [
+            "1闻一多是中国现代诗人、学者、⺠主战士。2闻一多才华横溢,著有《红烛》《死",
+            "\"俏\"改为\"峭\" \"禄\"改为\"碌\" \"芭\"改为\"笆\" \"绢\"改为\"捐\" \"琢\"改为\"捉\"",
+            "C 【解析】\"诘问的语气斥责\"有误。",
+            "本诗主要采用直接抒情。诗人借歌颂⻩河歌颂我们的⺠族,激发广大中华儿女的⺠"
+          ],
+          "correct_answer": "1闻一多是中国现代诗人、学者、⺠主战士。2闻一多才华横溢,著有《红烛》《死",
+          "explanation": "",
+          "score": 3,
+          "page": 18,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q014",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 13,
+          "question_type": 1,
+          "content": "吕蒙令鲁肃\"刮目相待\"的具体表现",
+          "options": [
+            "甲文出自《资治通鉴》,意在以\"劝学\"的故事凸显学习的重要性,启示统治者治国、",
+            "B 【解析】\"正面烘托\"说法有误,应为侧面烘托。",
+            "(1)主动询问鲁肃的御敌之策 (2)建议鲁肃面对关羽应预先制定计策 (3)为鲁",
+            "邓稼先示例:他,坚忍不拔,只为中国核武器的研究和制造;他,鞠躬尽瘁,只为"
+          ],
+          "correct_answer": "(1)主动询问鲁肃的御敌之策 (2)建议鲁肃面对关羽应预先制定计策 (3)为鲁",
+          "explanation": "",
+          "score": 3,
+          "page": 18,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q015",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 14,
+          "question_type": 1,
+          "content": "两文叙事详略差异的原因",
+          "options": [
+            "1闻一多是中国现代诗人、学者、⺠主战士。2闻一多才华横溢,著有《红烛》《死",
+            "本诗主要采用直接抒情。诗人借歌颂⻩河歌颂我们的⺠族,激发广大中华儿女的⺠",
+            "C 【解析】\"诘问的语气斥责\"有误。",
+            "甲文出自《资治通鉴》,意在以\"劝学\"的故事凸显学习的重要性,启示统治者治国、"
+          ],
+          "correct_answer": "甲文出自《资治通鉴》,意在以\"劝学\"的故事凸显学习的重要性,启示统治者治国、",
+          "explanation": "",
+          "score": 3,
+          "page": 18,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q019",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 16,
+          "question_type": 1,
+          "content": "本文作者_________\n诗《⻩河大合唱》歌颂中华⺠族精神,经_________(人名)谱曲后⻛行全国。",
+          "options": [
+            "甲文出自《资治通鉴》,意在以\"劝学\"的故事凸显学习的重要性,启示统治者治国、",
+            "邓稼先示例:他,坚忍不拔,只为中国核武器的研究和制造;他,鞠躬尽瘁,只为",
+            "B 【解析】\"正面烘托\"说法有误,应为侧面烘托。",
+            "光未然;冼星海"
+          ],
+          "correct_answer": "光未然;冼星海",
+          "explanation": "",
+          "score": 2,
+          "page": 19,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q020",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 17,
+          "question_type": 1,
+          "content": "读了课文,在你看来,⻩河为我们中华⺠族作了哪些伟大的贡献?",
+          "options": [
+            "示例一:⻩河哺育了中华⺠族。诗人把⻩河比作\"中华⺠族的摇篮\",生动形象地表现",
+            "D 【解析】孙权是三国时吴国的创建者。",
+            "B 【解析】\"正面烘托\"说法有误,应为侧面烘托。",
+            "A(应为:卿/今/当涂掌事)"
+          ],
+          "correct_answer": "示例一:⻩河哺育了中华⺠族。诗人把⻩河比作\"中华⺠族的摇篮\",生动形象地表现",
+          "explanation": "",
+          "score": 3,
+          "page": 20,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q021",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 18,
+          "question_type": 1,
+          "content": "下列句子中加点词语结合语境解释不正确的一项是( )",
+          "options": [
+            "邓稼先示例:他,坚忍不拔,只为中国核武器的研究和制造;他,鞠躬尽瘁,只为",
+            "光未然;冼星海",
+            "1闻一多是中国现代诗人、学者、⺠主战士。2闻一多才华横溢,著有《红烛》《死",
+            "D"
+          ],
+          "correct_answer": "D",
+          "explanation": "",
+          "score": 3,
+          "page": 20,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q022",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 19,
+          "question_type": 1,
+          "content": "下列对诗歌内容和艺术手法的分析有误的一项是( )",
+          "options": [
+            "邓稼先示例:他,坚忍不拔,只为中国核武器的研究和制造;他,鞠躬尽瘁,只为",
+            "D",
+            "本诗主要采用直接抒情。诗人借歌颂⻩河歌颂我们的⺠族,激发广大中华儿女的⺠",
+            "(1)主动询问鲁肃的御敌之策 (2)建议鲁肃面对关羽应预先制定计策 (3)为鲁"
+          ],
+          "correct_answer": "D",
+          "explanation": "",
+          "score": 3,
+          "page": 20,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q023",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 20,
+          "question_type": 1,
+          "content": "诗歌可以直接抒情,也可以间接抒情。本诗主要采用的是哪种抒情方式?诗人借歌颂\n⻩河表达了什么感情?",
+          "options": [
+            "本诗主要采用直接抒情。诗人借歌颂⻩河歌颂我们的⺠族,激发广大中华儿女的⺠",
+            "甲文出自《资治通鉴》,意在以\"劝学\"的故事凸显学习的重要性,启示统治者治国、",
+            "光未然;冼星海",
+            "B 【解析】\"正面烘托\"说法有误,应为侧面烘托。"
+          ],
+          "correct_answer": "本诗主要采用直接抒情。诗人借歌颂⻩河歌颂我们的⺠族,激发广大中华儿女的⺠",
+          "explanation": "",
+          "score": 3,
+          "page": 20,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s002-q025",
+          "paper_id": "exam-chinese-7b-s002",
+          "question_order": 21,
+          "question_type": 1,
+          "content": "圈出下列词语中的错别字,并改正\n俏壁( ) ⻣禄( ) 篱芭( ) 苛绢杂税( ) 不可琢摸( )",
+          "options": [
+            "本诗主要采用直接抒情。诗人借歌颂⻩河歌颂我们的⺠族,激发广大中华儿女的⺠",
+            "C 【解析】\"诘问的语气斥责\"有误。",
+            "A(随意)",
+            "\"俏\"改为\"峭\" \"禄\"改为\"碌\" \"芭\"改为\"笆\" \"绢\"改为\"捐\" \"琢\"改为\"捉\""
+          ],
+          "correct_answer": "\"俏\"改为\"峭\" \"禄\"改为\"碌\" \"芭\"改为\"笆\" \"绢\"改为\"捐\" \"琢\"改为\"捉\"",
+          "explanation": "",
+          "score": 3,
+          "page": 21,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        }
+      ]
+    },
+    {
+      "paper_id": "exam-chinese-7b-s003",
+      "title": "七年级语文下册·综合练习 3",
+      "grade_id": "7",
+      "semester": "下册",
+      "subject_id": "chinese",
+      "paper_type": 1,
+      "source_pdf": "七年级语文下册题目与答案.pdf",
+      "description": "第3部分 (p21-p27)",
+      "total_questions": 25,
+      "total_score": 73,
+      "time_limit": 45,
+      "difficulty": 2,
+      "status": 1,
+      "questions": [
+        {
+          "question_id": "exam-chinese-7b-s003-q002",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 2,
+          "question_type": 1,
+          "content": "诗歌中的画线句\"向南北两岸/伸出千万条铁的臂膀\"应该怎样理解?",
+          "options": [
+            "人⺠解放军、武警、公安、医护人员、老师、环卫工人等。他们为祖国、为人⺠无",
+            "1暗示战斗胜利结果,与结尾呼应。2象征战士们勇往直前、英勇无畏的战斗精神",
+            "第三人称叙述视⻆,突破时间与空间限制,能随时关注战士们言行,灵活自由地反",
+            "画线句运用拟人的修辞手法,把⻩河比作一个巨人,⻩河主流是巨人的躯干,无数"
+          ],
+          "correct_answer": "画线句运用拟人的修辞手法,把⻩河比作一个巨人,⻩河主流是巨人的躯干,无数",
+          "explanation": "",
+          "score": 3,
+          "page": 21,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q003",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 3,
+          "question_type": 1,
+          "content": "下列语句有语病的一项是",
+          "options": [
+            "C(一面对两面)",
+            "乐府诗集 南北朝 孔雀东南⻜",
+            "\"新⻓征路\"指老山界的乡村振兴之路,老山界人取得新⻓征的胜利需要继承、发扬⻓",
+            "第三人称叙述视⻆,突破时间与空间限制,能随时关注战士们言行,灵活自由地反"
+          ],
+          "correct_answer": "C(一面对两面)",
+          "explanation": "",
+          "score": 3,
+          "page": 22,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q005",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 4,
+          "question_type": 1,
+          "content": "读后感提纲选择题(哪项不恰当)",
+          "options": [
+            "C(一面对两面)",
+            "\"奇观\"指眼前火光与星光相接的壮观、浪漫的景象;更指⻓征这一伟大业绩,以及具",
+            "(示例一)以动衬静。描写或远或近、或大或小的多种声音,衬托出深夜雷公岩的寂",
+            "C"
+          ],
+          "correct_answer": "C",
+          "explanation": "",
+          "score": 3,
+          "page": 22,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q006",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 5,
+          "question_type": 1,
+          "content": "\"奇观\"含义分析",
+          "options": [
+            "\"奇观\"指眼前火光与星光相接的壮观、浪漫的景象;更指⻓征这一伟大业绩,以及具",
+            "乐府诗集 南北朝 孔雀东南⻜",
+            "C(一面对两面)",
+            "第三人称叙述视⻆,突破时间与空间限制,能随时关注战士们言行,灵活自由地反"
+          ],
+          "correct_answer": "\"奇观\"指眼前火光与星光相接的壮观、浪漫的景象;更指⻓征这一伟大业绩,以及具",
+          "explanation": "",
+          "score": 3,
+          "page": 22,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q007",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 6,
+          "question_type": 1,
+          "content": "批注写作题(声响描写段落)",
+          "options": [
+            "1暗示战斗胜利结果,与结尾呼应。2象征战士们勇往直前、英勇无畏的战斗精神",
+            "(示例一)以动衬静。描写或远或近、或大或小的多种声音,衬托出深夜雷公岩的寂",
+            "乐府诗集 南北朝 孔雀东南⻜",
+            "C(一面对两面)"
+          ],
+          "correct_answer": "(示例一)以动衬静。描写或远或近、或大或小的多种声音,衬托出深夜雷公岩的寂",
+          "explanation": "",
+          "score": 3,
+          "page": 22,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q010",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 7,
+          "question_type": 1,
+          "content": "提及陆定一《老山界》的好处",
+          "options": [
+            "动作、语言等细节描写,突出郭祥面临抉择前的果断和坚决,体现他顾全大局的领",
+            "乐府诗集 南北朝 孔雀东南⻜",
+            "点明老山界是红军⻓征的途经地,为下文写老山界人的\"新⻓征\"之路做铺垫;丰富文",
+            "(示例一)人物描写,细致描写烈士牺牲时的姿态,体现战斗惨烈,抒发敬佩之情。"
+          ],
+          "correct_answer": "点明老山界是红军⻓征的途经地,为下文写老山界人的\"新⻓征\"之路做铺垫;丰富文",
+          "explanation": "",
+          "score": 3,
+          "page": 23,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q011",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 8,
+          "question_type": 1,
+          "content": "\"新⻓征路\"的含义与标题联系",
+          "options": [
+            "\"奇观\"指眼前火光与星光相接的壮观、浪漫的景象;更指⻓征这一伟大业绩,以及具",
+            "示例:剪纸展现花木兰身着骑装、骑在⻢上、手持武器、目光坚定的形象,旁边",
+            "\"新⻓征路\"指老山界的乡村振兴之路,老山界人取得新⻓征的胜利需要继承、发扬⻓",
+            "(示例一)以动衬静。描写或远或近、或大或小的多种声音,衬托出深夜雷公岩的寂"
+          ],
+          "correct_answer": "\"新⻓征路\"指老山界的乡村振兴之路,老山界人取得新⻓征的胜利需要继承、发扬⻓",
+          "explanation": "",
+          "score": 3,
+          "page": 23,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q012",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 9,
+          "question_type": 1,
+          "content": "朗读重音分析(不正确的一项)",
+          "options": [
+            "第三人称叙述视⻆,突破时间与空间限制,能随时关注战士们言行,灵活自由地反",
+            "C",
+            "1暗示战斗胜利结果,与结尾呼应。2象征战士们勇往直前、英勇无畏的战斗精神",
+            "(示例一)人物描写,细致描写烈士牺牲时的姿态,体现战斗惨烈,抒发敬佩之情。"
+          ],
+          "correct_answer": "C",
+          "explanation": "",
+          "score": 3,
+          "page": 24,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q014",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 10,
+          "question_type": 1,
+          "content": "批注写作(松⻣峰战斗描写)",
+          "options": [
+            "(示例一)人物描写,细致描写烈士牺牲时的姿态,体现战斗惨烈,抒发敬佩之情。",
+            "乐府诗集 南北朝 孔雀东南⻜",
+            "\"土地的誓言\"表面是土地发出的誓言,其实是作者面对土地发出的誓言。\"土地\"象征",
+            "C(一面对两面)"
+          ],
+          "correct_answer": "(示例一)人物描写,细致描写烈士牺牲时的姿态,体现战斗惨烈,抒发敬佩之情。",
+          "explanation": "",
+          "score": 3,
+          "page": 24,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q015",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 11,
+          "question_type": 1,
+          "content": "引用营⻓话的好处",
+          "options": [
+            "人⺠解放军、武警、公安、医护人员、老师、环卫工人等。他们为祖国、为人⺠无",
+            "1暗示战斗胜利结果,与结尾呼应。2象征战士们勇往直前、英勇无畏的战斗精神",
+            "乐府诗集 南北朝 孔雀东南⻜",
+            "增加叙述的真实性和可信度,让读者更深入地理解战争的残酷和志愿军战士的英勇"
+          ],
+          "correct_answer": "增加叙述的真实性和可信度,让读者更深入地理解战争的残酷和志愿军战士的英勇",
+          "explanation": "",
+          "score": 3,
+          "page": 24,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q017",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 12,
+          "question_type": 1,
+          "content": "新时代\"最可爱的人\"",
+          "options": [
+            "人⺠解放军、武警、公安、医护人员、老师、环卫工人等。他们为祖国、为人⺠无",
+            "开始使用第三人称因感情较平稳,后改第二人称\"你\"便于直接抒情,使情感更直接、",
+            "C(一面对两面)",
+            "第三人称叙述视⻆,突破时间与空间限制,能随时关注战士们言行,灵活自由地反"
+          ],
+          "correct_answer": "人⺠解放军、武警、公安、医护人员、老师、环卫工人等。他们为祖国、为人⺠无",
+          "explanation": "",
+          "score": 3,
+          "page": 25,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q018",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 13,
+          "question_type": 1,
+          "content": "画横线句子的作用",
+          "options": [
+            "点明老山界是红军⻓征的途经地,为下文写老山界人的\"新⻓征\"之路做铺垫;丰富文",
+            "示例:剪纸展现花木兰身着骑装、骑在⻢上、手持武器、目光坚定的形象,旁边",
+            "运用比喻,将炮弹比作\"闪电\"\"钢板\",写出炮火进攻的迅速和猛烈,渲染壮烈战斗场",
+            "\"新⻓征路\"指老山界的乡村振兴之路,老山界人取得新⻓征的胜利需要继承、发扬⻓"
+          ],
+          "correct_answer": "运用比喻,将炮弹比作\"闪电\"\"钢板\",写出炮火进攻的迅速和猛烈,渲染壮烈战斗场",
+          "explanation": "",
+          "score": 3,
+          "page": 25,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q019",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 14,
+          "question_type": 1,
+          "content": "细节描写妙处",
+          "options": [
+            "示例:剪纸展现花木兰身着骑装、骑在⻢上、手持武器、目光坚定的形象,旁边",
+            "动作、语言等细节描写,突出郭祥面临抉择前的果断和坚决,体现他顾全大局的领",
+            "运用比喻,将炮弹比作\"闪电\"\"钢板\",写出炮火进攻的迅速和猛烈,渲染壮烈战斗场",
+            "C(一面对两面)"
+          ],
+          "correct_answer": "动作、语言等细节描写,突出郭祥面临抉择前的果断和坚决,体现他顾全大局的领",
+          "explanation": "",
+          "score": 3,
+          "page": 25,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q020",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 15,
+          "question_type": 1,
+          "content": "叙述视⻆分析",
+          "options": [
+            "第三人称叙述视⻆,突破时间与空间限制,能随时关注战士们言行,灵活自由地反",
+            "\"奇观\"指眼前火光与星光相接的壮观、浪漫的景象;更指⻓征这一伟大业绩,以及具",
+            "(示例一)以动衬静。描写或远或近、或大或小的多种声音,衬托出深夜雷公岩的寂",
+            "(示例一)人物描写,细致描写烈士牺牲时的姿态,体现战斗惨烈,抒发敬佩之情。"
+          ],
+          "correct_answer": "第三人称叙述视⻆,突破时间与空间限制,能随时关注战士们言行,灵活自由地反",
+          "explanation": "",
+          "score": 3,
+          "page": 25,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q021",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 16,
+          "question_type": 1,
+          "content": "标题《红旗⻜舞》的深刻内涵",
+          "options": [
+            "(示例一)以动衬静。描写或远或近、或大或小的多种声音,衬托出深夜雷公岩的寂",
+            "C(一面对两面)",
+            "1暗示战斗胜利结果,与结尾呼应。2象征战士们勇往直前、英勇无畏的战斗精神",
+            "\"新⻓征路\"指老山界的乡村振兴之路,老山界人取得新⻓征的胜利需要继承、发扬⻓"
+          ],
+          "correct_answer": "1暗示战斗胜利结果,与结尾呼应。2象征战士们勇往直前、英勇无畏的战斗精神",
+          "explanation": "",
+          "score": 3,
+          "page": 25,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q022",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 17,
+          "question_type": 1,
+          "content": "标题《土地的誓言》好在哪里",
+          "options": [
+            "C(一面对两面)",
+            "\"土地的誓言\"表面是土地发出的誓言,其实是作者面对土地发出的誓言。\"土地\"象征",
+            "第三人称叙述视⻆,突破时间与空间限制,能随时关注战士们言行,灵活自由地反",
+            "1暗示战斗胜利结果,与结尾呼应。2象征战士们勇往直前、英勇无畏的战斗精神"
+          ],
+          "correct_answer": "\"土地的誓言\"表面是土地发出的誓言,其实是作者面对土地发出的誓言。\"土地\"象征",
+          "explanation": "",
+          "score": 3,
+          "page": 26,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q023",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 18,
+          "question_type": 1,
+          "content": "人称变化原因",
+          "options": [
+            "\"奇观\"指眼前火光与星光相接的壮观、浪漫的景象;更指⻓征这一伟大业绩,以及具",
+            "开始使用第三人称因感情较平稳,后改第二人称\"你\"便于直接抒情,使情感更直接、",
+            "1暗示战斗胜利结果,与结尾呼应。2象征战士们勇往直前、英勇无畏的战斗精神",
+            "\"土地的誓言\"表面是土地发出的誓言,其实是作者面对土地发出的誓言。\"土地\"象征"
+          ],
+          "correct_answer": "开始使用第三人称因感情较平稳,后改第二人称\"你\"便于直接抒情,使情感更直接、",
+          "explanation": "",
+          "score": 3,
+          "page": 26,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q024",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 19,
+          "question_type": 1,
+          "content": "文化文学常识",
+          "options": [
+            "画线句运用拟人的修辞手法,把⻩河比作一个巨人,⻩河主流是巨人的躯干,无数",
+            "乐府诗集 南北朝 孔雀东南⻜",
+            "示例:剪纸展现花木兰身着骑装、骑在⻢上、手持武器、目光坚定的形象,旁边",
+            "C(一面对两面)"
+          ],
+          "correct_answer": "乐府诗集 南北朝 孔雀东南⻜",
+          "explanation": "",
+          "score": 3,
+          "page": 27,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s003-q025",
+          "paper_id": "exam-chinese-7b-s003",
+          "question_order": 20,
+          "question_type": 1,
+          "content": "剪纸作品介绍",
+          "options": [
+            "增加叙述的真实性和可信度,让读者更深入地理解战争的残酷和志愿军战士的英勇",
+            "1暗示战斗胜利结果,与结尾呼应。2象征战士们勇往直前、英勇无畏的战斗精神",
+            "乐府诗集 南北朝 孔雀东南⻜",
+            "示例:剪纸展现花木兰身着骑装、骑在⻢上、手持武器、目光坚定的形象,旁边"
+          ],
+          "correct_answer": "示例:剪纸展现花木兰身着骑装、骑在⻢上、手持武器、目光坚定的形象,旁边",
+          "explanation": "",
+          "score": 3,
+          "page": 27,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        }
+      ]
+    },
+    {
+      "paper_id": "exam-chinese-7b-s004",
+      "title": "七年级语文下册·综合练习 4",
+      "grade_id": "7",
+      "semester": "下册",
+      "subject_id": "chinese",
+      "paper_type": 1,
+      "source_pdf": "七年级语文下册题目与答案.pdf",
+      "description": "第4部分 (p28-p34)",
+      "total_questions": 25,
+      "total_score": 72,
+      "time_limit": 45,
+      "difficulty": 2,
+      "status": 1,
+      "questions": [
+        {
+          "question_id": "exam-chinese-7b-s004-q001",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 1,
+          "question_type": 1,
+          "content": "\"赴\"和\"⻜\"的妙处",
+          "options": [
+            "两个动词气势非凡,运用夸张描写木兰身骑战⻢奔赴战场的情景,展现矫健身姿,",
+            "示例:文中胡老师其貌不扬,被同事瞧不起甚至取笑,但他毫不在意,病入膏肓仍",
+            "示例:1这是\"我\"儿时念念不忘、梦寐以求的书。2阿⻓将\"我\"无意说的话放在心",
+            "作者在叙述买《山海经》一事时,是从\"我\"对《山海经》的渴慕和阿⻓的关心这一⻆"
+          ],
+          "correct_answer": "两个动词气势非凡,运用夸张描写木兰身骑战⻢奔赴战场的情景,展现矫健身姿,",
+          "explanation": "",
+          "score": 3,
+          "page": 28,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q005",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 3,
+          "question_type": 1,
+          "content": "作家作品填空",
+          "options": [
+            "周树人;文学家;思想家;革命家;朝花夕拾",
+            "两个动词气势非凡,运用夸张描写木兰身骑战⻢奔赴战场的情景,展现矫健身姿,",
+            "C 【解析】\"全体\"在这里指\"全身\"。",
+            "C 【解析】\"字形瘦⻓,笔画飘逸\"是小篆的字体特点,而这幅书法作品并不是小篆。"
+          ],
+          "correct_answer": "周树人;文学家;思想家;革命家;朝花夕拾",
+          "explanation": "",
+          "score": 3,
+          "page": 29,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q006",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 4,
+          "question_type": 1,
+          "content": "下列加点的词语解释有误的一项是",
+          "options": [
+            "C 【解析】\"全体\"在这里指\"全身\"。",
+            "作者在叙述买《山海经》一事时,是从\"我\"对《山海经》的渴慕和阿⻓的关心这一⻆",
+            "1漠视(淡忘)→ 2胡老师坚持写作、投稿 → 3胡老师搬走木箱 → 愧疚",
+            "示例:文中胡老师其貌不扬,被同事瞧不起甚至取笑,但他毫不在意,病入膏肓仍"
+          ],
+          "correct_answer": "C 【解析】\"全体\"在这里指\"全身\"。",
+          "explanation": "",
+          "score": 3,
+          "page": 30,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q007",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 5,
+          "question_type": 1,
+          "content": "下列句子中标点符号使用正确的一项是",
+          "options": [
+            "示例:1这是\"我\"儿时念念不忘、梦寐以求的书。2阿⻓将\"我\"无意说的话放在心",
+            "A",
+            "C 【解析】\"全体\"在这里指\"全身\"。",
+            "1漠视(淡忘)→ 2胡老师坚持写作、投稿 → 3胡老师搬走木箱 → 愧疚"
+          ],
+          "correct_answer": "A",
+          "explanation": "",
+          "score": 3,
+          "page": 30,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q008",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 6,
+          "question_type": 1,
+          "content": "下列各句,没有语病的一项是",
+          "options": [
+            "作者在叙述胡老师的故事时,略写了胡老师的外貌、工作环境和同事的态度,详写",
+            "C 【解析】\"字形瘦⻓,笔画飘逸\"是小篆的字体特点,而这幅书法作品并不是小篆。",
+            "示例:1这是\"我\"儿时念念不忘、梦寐以求的书。2阿⻓将\"我\"无意说的话放在心",
+            "A"
+          ],
+          "correct_answer": "A",
+          "explanation": "",
+          "score": 3,
+          "page": 30,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q009",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 7,
+          "question_type": 1,
+          "content": "问题导思——在你眼中,阿⻓是一个怎样的人?",
+          "options": [
+            "周树人;文学家;思想家;革命家;朝花夕拾",
+            "C 【解析】\"全体\"在这里指\"全身\"。",
+            "C 【解析】\"字形瘦⻓,笔画飘逸\"是小篆的字体特点,而这幅书法作品并不是小篆。",
+            "示例一:阿⻓是一个粗俗却讲究规矩的人。她没有文化,难免粗俗,这从她的睡"
+          ],
+          "correct_answer": "示例一:阿⻓是一个粗俗却讲究规矩的人。她没有文化,难免粗俗,这从她的睡",
+          "explanation": "",
+          "score": 3,
+          "page": 30,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q010",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 8,
+          "question_type": 1,
+          "content": "书法作品赏析不正确的一项是",
+          "options": [
+            "C 【解析】\"字形瘦⻓,笔画飘逸\"是小篆的字体特点,而这幅书法作品并不是小篆。",
+            "示例:1这是\"我\"儿时念念不忘、梦寐以求的书。2阿⻓将\"我\"无意说的话放在心",
+            "作者运用比喻的修辞手法,将女孩子被⻛吹红的脸比作带霜的柿叶,将冻肿的手比",
+            "示例:文中胡老师其貌不扬,被同事瞧不起甚至取笑,但他毫不在意,病入膏肓仍"
+          ],
+          "correct_answer": "C 【解析】\"字形瘦⻓,笔画飘逸\"是小篆的字体特点,而这幅书法作品并不是小篆。",
+          "explanation": "",
+          "score": 3,
+          "page": 30,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q011",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 9,
+          "question_type": 1,
+          "content": "作者在叙述买《山海经》一事时,是从哪个⻆度入手的?这样写有什么好处?",
+          "options": [
+            "作者在叙述买《山海经》一事时,是从\"我\"对《山海经》的渴慕和阿⻓的关心这一⻆",
+            "C 【解析】\"全体\"在这里指\"全身\"。",
+            "C 【解析】\"字形瘦⻓,笔画飘逸\"是小篆的字体特点,而这幅书法作品并不是小篆。",
+            "示例:文中胡老师其貌不扬,被同事瞧不起甚至取笑,但他毫不在意,病入膏肓仍"
+          ],
+          "correct_answer": "作者在叙述买《山海经》一事时,是从\"我\"对《山海经》的渴慕和阿⻓的关心这一⻆",
+          "explanation": "",
+          "score": 3,
+          "page": 31,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q012",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 10,
+          "question_type": 1,
+          "content": "从人物描写的⻆度对第3、4段中画横线的句子进行赏析",
+          "options": [
+            "画线句运用语言描写和动作描写,具体细致地描写了阿⻓给\"我\"买回《山海经》递",
+            "作者在叙述胡老师的故事时,略写了胡老师的外貌、工作环境和同事的态度,详写",
+            "两个动词气势非凡,运用夸张描写木兰身骑战⻢奔赴战场的情景,展现矫健身姿,",
+            "周树人;文学家;思想家;革命家;朝花夕拾"
+          ],
+          "correct_answer": "画线句运用语言描写和动作描写,具体细致地描写了阿⻓给\"我\"买回《山海经》递",
+          "explanation": "",
+          "score": 3,
+          "page": 31,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q013",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 11,
+          "question_type": 1,
+          "content": "选文结尾处,作者为什么说\"这四本书,乃是我最初得到,最为心爱的宝书\"?",
+          "options": [
+            "作者运用比喻的修辞手法,将女孩子被⻛吹红的脸比作带霜的柿叶,将冻肿的手比",
+            "C 【解析】\"字形瘦⻓,笔画飘逸\"是小篆的字体特点,而这幅书法作品并不是小篆。",
+            "1漠视(淡忘)→ 2胡老师坚持写作、投稿 → 3胡老师搬走木箱 → 愧疚",
+            "示例:1这是\"我\"儿时念念不忘、梦寐以求的书。2阿⻓将\"我\"无意说的话放在心"
+          ],
+          "correct_answer": "示例:1这是\"我\"儿时念念不忘、梦寐以求的书。2阿⻓将\"我\"无意说的话放在心",
+          "explanation": "",
+          "score": 3,
+          "page": 31,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q014",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 12,
+          "question_type": 1,
+          "content": "阅读《胡老师的木箱》,完成思维导图\n1_________ 2_________ 3_________",
+          "options": [
+            "作者运用比喻的修辞手法,将女孩子被⻛吹红的脸比作带霜的柿叶,将冻肿的手比",
+            "示例:文中胡老师其貌不扬,被同事瞧不起甚至取笑,但他毫不在意,病入膏肓仍",
+            "作者在叙述买《山海经》一事时,是从\"我\"对《山海经》的渴慕和阿⻓的关心这一⻆",
+            "1漠视(淡忘)→ 2胡老师坚持写作、投稿 → 3胡老师搬走木箱 → 愧疚"
+          ],
+          "correct_answer": "1漠视(淡忘)→ 2胡老师坚持写作、投稿 → 3胡老师搬走木箱 → 愧疚",
+          "explanation": "",
+          "score": 2,
+          "page": 31,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q015",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 13,
+          "question_type": 1,
+          "content": "指出作者在叙述胡老师的故事时的详略安排,并简述其对表现胡老师形象的作用",
+          "options": [
+            "作者在叙述买《山海经》一事时,是从\"我\"对《山海经》的渴慕和阿⻓的关心这一⻆",
+            "作者在叙述胡老师的故事时,略写了胡老师的外貌、工作环境和同事的态度,详写",
+            "C 【解析】\"全体\"在这里指\"全身\"。",
+            "示例:1这是\"我\"儿时念念不忘、梦寐以求的书。2阿⻓将\"我\"无意说的话放在心"
+          ],
+          "correct_answer": "作者在叙述胡老师的故事时,略写了胡老师的外貌、工作环境和同事的态度,详写",
+          "explanation": "",
+          "score": 3,
+          "page": 31,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q016",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 14,
+          "question_type": 1,
+          "content": "试结合第3段的加点词语,对胡老师这个人物形象进行品析",
+          "options": [
+            "\"只要......就......\"写出了胡老师对工作的认真负责;\"各种各样\"写出了胡老师善于捕",
+            "两个动词气势非凡,运用夸张描写木兰身骑战⻢奔赴战场的情景,展现矫健身姿,",
+            "到→道;燥→躁;敝→敞;诞→涎",
+            "1漠视(淡忘)→ 2胡老师坚持写作、投稿 → 3胡老师搬走木箱 → 愧疚"
+          ],
+          "correct_answer": "\"只要......就......\"写出了胡老师对工作的认真负责;\"各种各样\"写出了胡老师善于捕",
+          "explanation": "",
+          "score": 3,
+          "page": 31,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q020",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 16,
+          "question_type": 1,
+          "content": "你如何理解\"'普通'的伟大\"?",
+          "options": [
+            "周树人;文学家;思想家;革命家;朝花夕拾",
+            "示例:文中胡老师其貌不扬,被同事瞧不起甚至取笑,但他毫不在意,病入膏肓仍",
+            "作者在叙述胡老师的故事时,略写了胡老师的外貌、工作环境和同事的态度,详写",
+            "1漠视(淡忘)→ 2胡老师坚持写作、投稿 → 3胡老师搬走木箱 → 愧疚"
+          ],
+          "correct_answer": "示例:文中胡老师其貌不扬,被同事瞧不起甚至取笑,但他毫不在意,病入膏肓仍",
+          "explanation": "",
+          "score": 3,
+          "page": 32,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q021",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 17,
+          "question_type": 1,
+          "content": "女孩子一出场就对革命战士进行了一系列刁难与批评,请简析这样写的好处",
+          "options": [
+            "欲扬先抑,塑造了一个快人快语、善良热情的女孩子的形象,为下文写对女孩子印",
+            "1漠视(淡忘)→ 2胡老师坚持写作、投稿 → 3胡老师搬走木箱 → 愧疚",
+            "C 【解析】\"全体\"在这里指\"全身\"。",
+            "周树人;文学家;思想家;革命家;朝花夕拾"
+          ],
+          "correct_answer": "欲扬先抑,塑造了一个快人快语、善良热情的女孩子的形象,为下文写对女孩子印",
+          "explanation": "",
+          "score": 3,
+          "page": 33,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q022",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 18,
+          "question_type": 1,
+          "content": "问题导思——妞儿与\"我\"之间的关系经历了怎样的变化?",
+          "options": [
+            "\"只要......就......\"写出了胡老师对工作的认真负责;\"各种各样\"写出了胡老师善于捕",
+            "\"我\"与妞儿的关系起初是有些冲突的。妞儿对\"我\"在河里洗脸表示不满,语气严厉地",
+            "C 【解析】\"全体\"在这里指\"全身\"。",
+            "C 【解析】\"字形瘦⻓,笔画飘逸\"是小篆的字体特点,而这幅书法作品并不是小篆。"
+          ],
+          "correct_answer": "\"我\"与妞儿的关系起初是有些冲突的。妞儿对\"我\"在河里洗脸表示不满,语气严厉地",
+          "explanation": "",
+          "score": 3,
+          "page": 33,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q024",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 19,
+          "question_type": 1,
+          "content": "圈出下列词语中的错别字,并改正\n厚到( ) 烦燥( ) 宽敝( ) 诞水( )",
+          "options": [
+            "到→道;燥→躁;敝→敞;诞→涎",
+            "C 【解析】\"全体\"在这里指\"全身\"。",
+            "两个动词气势非凡,运用夸张描写木兰身骑战⻢奔赴战场的情景,展现矫健身姿,",
+            "作者运用比喻的修辞手法,将女孩子被⻛吹红的脸比作带霜的柿叶,将冻肿的手比"
+          ],
+          "correct_answer": "到→道;燥→躁;敝→敞;诞→涎",
+          "explanation": "",
+          "score": 3,
+          "page": 34,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s004-q025",
+          "paper_id": "exam-chinese-7b-s004",
+          "question_order": 20,
+          "question_type": 1,
+          "content": "从修辞手法的⻆度赏析文中画线的句子",
+          "options": [
+            "作者运用比喻的修辞手法,将女孩子被⻛吹红的脸比作带霜的柿叶,将冻肿的手比",
+            "C 【解析】\"全体\"在这里指\"全身\"。",
+            "到→道;燥→躁;敝→敞;诞→涎",
+            "示例:文中胡老师其貌不扬,被同事瞧不起甚至取笑,但他毫不在意,病入膏肓仍"
+          ],
+          "correct_answer": "作者运用比喻的修辞手法,将女孩子被⻛吹红的脸比作带霜的柿叶,将冻肿的手比",
+          "explanation": "",
+          "score": 3,
+          "page": 34,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        }
+      ]
+    },
+    {
+      "paper_id": "exam-chinese-7b-s005",
+      "title": "七年级语文下册·综合练习 5",
+      "grade_id": "7",
+      "semester": "下册",
+      "subject_id": "chinese",
+      "paper_type": 1,
+      "source_pdf": "七年级语文下册题目与答案.pdf",
+      "description": "第5部分 (p34-p48)",
+      "total_questions": 25,
+      "total_score": 75,
+      "time_limit": 45,
+      "difficulty": 2,
+      "status": 1,
+      "questions": [
+        {
+          "question_id": "exam-chinese-7b-s005-q001",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 1,
+          "question_type": 1,
+          "content": "选文末尾,\"我\"为什么\"一时觉得我对于面前这山,这水,这沙滩,永远不能分离\n了\"?",
+          "options": [
+            "女孩子愿为\"我\"做袜子,这让\"我\"深刻感受到当地人⺠的善良和无私奉献。\"我\"意识",
+            "昔日以捕⻦维生的村⺠,如今变身护⻦迎客的\"⻦人\"。",
+            "它不是开在阳春三月,而是开在寒冬腊月;它不是在花坛暖房里开放,而是在冰天",
+            "傲→遨 瑾→谨 慨→概 俯→腑 均→钧 魂→魄"
+          ],
+          "correct_answer": "女孩子愿为\"我\"做袜子,这让\"我\"深刻感受到当地人⺠的善良和无私奉献。\"我\"意识",
+          "explanation": "",
+          "score": 3,
+          "page": 34,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q003",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 3,
+          "question_type": 1,
+          "content": "\"一个冬天下来,破草鞋堆得超过了台阶\",这一细节描写的作用",
+          "options": [
+            "\"一个冬天\"表明时间之短,破草鞋堆积得超过台阶,说明父亲辛勤劳作,从侧面烘托",
+            "杨利伟英勇无畏、敢于探索、不怕牺牲、求实严谨、无私奉献、沉着稳重、坚毅拼",
+            "本文巧设小标题,通过板块并列式的叙述结构,从不同侧面、多⻆度地展现了陆元",
+            "\"千丝万缕\"一词写出了线索之多、陆元九发现问题之艰难,从而衬托了陆元九一丝不"
+          ],
+          "correct_answer": "\"一个冬天\"表明时间之短,破草鞋堆积得超过台阶,说明父亲辛勤劳作,从侧面烘托",
+          "explanation": "",
+          "score": 3,
+          "page": 35,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q007",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 6,
+          "question_type": 1,
+          "content": "从内容与结构⻆度分析第3段的作用",
+          "options": [
+            "女孩子愿为\"我\"做袜子,这让\"我\"深刻感受到当地人⺠的善良和无私奉献。\"我\"意识",
+            "内容上,补充交代了父亲执着地修台阶的深层原因。结构上,为下文写父亲辛苦备",
+            "傲→遨 瑾→谨 慨→概 俯→腑 均→钧 魂→魄",
+            "本文巧设小标题,通过板块并列式的叙述结构,从不同侧面、多⻆度地展现了陆元"
+          ],
+          "correct_answer": "内容上,补充交代了父亲执着地修台阶的深层原因。结构上,为下文写父亲辛苦备",
+          "explanation": "",
+          "score": 3,
+          "page": 36,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q008",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 7,
+          "question_type": 1,
+          "content": "问题导思——卖油翁为何能\"徐以杓酌油沥之,自钱孔入,而钱不湿\"?",
+          "options": [
+            "示例:100分才及格。理由:这句话是中国航天界流传甚广的一句\"名言\",最能体现",
+            "傲→遨 瑾→谨 慨→概 俯→腑 均→钧 魂→魄",
+            "它不是开在阳春三月,而是开在寒冬腊月;它不是在花坛暖房里开放,而是在冰天",
+            "卖油翁之所以能\"徐以杓酌油沥之,自钱孔入,而钱不湿\",是因为他⻓期在这个动作"
+          ],
+          "correct_answer": "卖油翁之所以能\"徐以杓酌油沥之,自钱孔入,而钱不湿\",是因为他⻓期在这个动作",
+          "explanation": "",
+          "score": 3,
+          "page": 37,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q009",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 8,
+          "question_type": 1,
+          "content": "** 根据语境,在下面句子的横线处填入最恰当的词语是",
+          "options": [
+            "示例:以天下为己任,发奋苦读;为祖国变强盛,毕生奉献。",
+            "它不是开在阳春三月,而是开在寒冬腊月;它不是在花坛暖房里开放,而是在冰天",
+            "B(\"杏林春满\"讲述的是医者董奉治病救人的故事,与\"孝亲敬老\"的主题无关。)",
+            "A(开发)"
+          ],
+          "correct_answer": "A(开发)",
+          "explanation": "",
+          "score": 3,
+          "page": 38,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q010",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 9,
+          "question_type": 1,
+          "content": "** 下列对弄岗村生态文旅发展的理解,不正确的一项是",
+          "options": [
+            "示例:以天下为己任,发奋苦读;为祖国变强盛,毕生奉献。",
+            "D",
+            "杨利伟英勇无畏、敢于探索、不怕牺牲、求实严谨、无私奉献、沉着稳重、坚毅拼",
+            "A(开发)"
+          ],
+          "correct_answer": "D",
+          "explanation": "",
+          "score": 3,
+          "page": 38,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q011",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 10,
+          "question_type": 1,
+          "content": "** 语段中画波浪线的句子有一处语序不当,请指出并修改",
+          "options": [
+            "杨利伟英勇无畏、敢于探索、不怕牺牲、求实严谨、无私奉献、沉着稳重、坚毅拼",
+            "卖油翁之所以能\"徐以杓酌油沥之,自钱孔入,而钱不湿\",是因为他⻓期在这个动作",
+            "女孩子愿为\"我\"做袜子,这让\"我\"深刻感受到当地人⺠的善良和无私奉献。\"我\"意识",
+            "昔日以捕⻦维生的村⺠,如今变身护⻦迎客的\"⻦人\"。"
+          ],
+          "correct_answer": "昔日以捕⻦维生的村⺠,如今变身护⻦迎客的\"⻦人\"。",
+          "explanation": "",
+          "score": 3,
+          "page": 38,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q012",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 11,
+          "question_type": 1,
+          "content": "** 请为下面的句子选择最恰当的关联词",
+          "options": [
+            "A",
+            "A(开发)",
+            "示例:100分才及格。理由:这句话是中国航天界流传甚广的一句\"名言\",最能体现",
+            "示例:以天下为己任,发奋苦读;为祖国变强盛,毕生奉献。"
+          ],
+          "correct_answer": "A",
+          "explanation": "",
+          "score": 3,
+          "page": 38,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q013",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 12,
+          "question_type": 1,
+          "content": "** 孝是中华⺠族的传统美德。下列不符合\"孝亲敬老\"主题的故事是",
+          "options": [
+            "B(\"杏林春满\"讲述的是医者董奉治病救人的故事,与\"孝亲敬老\"的主题无关。)",
+            "它不是开在阳春三月,而是开在寒冬腊月;它不是在花坛暖房里开放,而是在冰天",
+            "A(开发)",
+            "女孩子愿为\"我\"做袜子,这让\"我\"深刻感受到当地人⺠的善良和无私奉献。\"我\"意识"
+          ],
+          "correct_answer": "B(\"杏林春满\"讲述的是医者董奉治病救人的故事,与\"孝亲敬老\"的主题无关。)",
+          "explanation": "",
+          "score": 3,
+          "page": 41,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q014",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 13,
+          "question_type": 1,
+          "content": "** 《驿路梨花》一文引用\"驿路梨花处处开\"这句诗有什么作用?",
+          "options": [
+            "傲→遨 瑾→谨 慨→概 俯→腑 均→钧 魂→魄",
+            "既指在边疆驿路上处处盛开的梨花,又象征着到处都有学习雷锋、助人为乐的人。",
+            "\"一个冬天\"表明时间之短,破草鞋堆积得超过台阶,说明父亲辛勤劳作,从侧面烘托",
+            "杨利伟英勇无畏、敢于探索、不怕牺牲、求实严谨、无私奉献、沉着稳重、坚毅拼"
+          ],
+          "correct_answer": "既指在边疆驿路上处处盛开的梨花,又象征着到处都有学习雷锋、助人为乐的人。",
+          "explanation": "",
+          "score": 3,
+          "page": 41,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q015",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 14,
+          "question_type": 1,
+          "content": "** 阅读材料,概括主要内容",
+          "options": [
+            "年轻人\"词穷\"现象尤为突出,语言表达习惯发生了巨大变化。",
+            "傲→遨 瑾→谨 慨→概 俯→腑 均→钧 魂→魄",
+            "它不是开在阳春三月,而是开在寒冬腊月;它不是在花坛暖房里开放,而是在冰天",
+            "杨利伟英勇无畏、敢于探索、不怕牺牲、求实严谨、无私奉献、沉着稳重、坚毅拼"
+          ],
+          "correct_answer": "年轻人\"词穷\"现象尤为突出,语言表达习惯发生了巨大变化。",
+          "explanation": "",
+          "score": 3,
+          "page": 42,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q016",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 15,
+          "question_type": 1,
+          "content": "** 改写句子",
+          "options": [
+            "它不是开在阳春三月,而是开在寒冬腊月;它不是在花坛暖房里开放,而是在冰天",
+            "杨利伟英勇无畏、敢于探索、不怕牺牲、求实严谨、无私奉献、沉着稳重、坚毅拼",
+            "卖油翁之所以能\"徐以杓酌油沥之,自钱孔入,而钱不湿\",是因为他⻓期在这个动作",
+            "昔日以捕⻦维生的村⺠,如今变身护⻦迎客的\"⻦人\"。"
+          ],
+          "correct_answer": "它不是开在阳春三月,而是开在寒冬腊月;它不是在花坛暖房里开放,而是在冰天",
+          "explanation": "",
+          "score": 3,
+          "page": 44,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q017",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 16,
+          "question_type": 1,
+          "content": "** 拟写座右铭",
+          "options": [
+            "昔日以捕⻦维生的村⺠,如今变身护⻦迎客的\"⻦人\"。",
+            "示例:以天下为己任,发奋苦读;为祖国变强盛,毕生奉献。",
+            "傲→遨 瑾→谨 慨→概 俯→腑 均→钧 魂→魄",
+            "B(\"杏林春满\"讲述的是医者董奉治病救人的故事,与\"孝亲敬老\"的主题无关。)"
+          ],
+          "correct_answer": "示例:以天下为己任,发奋苦读;为祖国变强盛,毕生奉献。",
+          "explanation": "",
+          "score": 3,
+          "page": 45,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q019",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 17,
+          "question_type": 1,
+          "content": "圈出下列词语中的错别字并改正\n傲游 严瑾 慨率 五脏六俯 千均重负 惊心动魂",
+          "options": [
+            "傲→遨 瑾→谨 慨→概 俯→腑 均→钧 魂→魄",
+            "杨利伟英勇无畏、敢于探索、不怕牺牲、求实严谨、无私奉献、沉着稳重、坚毅拼",
+            "昔日以捕⻦维生的村⺠,如今变身护⻦迎客的\"⻦人\"。",
+            "它不是开在阳春三月,而是开在寒冬腊月;它不是在花坛暖房里开放,而是在冰天"
+          ],
+          "correct_answer": "傲→遨 瑾→谨 慨→概 俯→腑 均→钧 魂→魄",
+          "explanation": "",
+          "score": 3,
+          "page": 46,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q022",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 19,
+          "question_type": 1,
+          "content": "从选文中可以看出,杨利伟有哪些优秀品质?",
+          "options": [
+            "杨利伟英勇无畏、敢于探索、不怕牺牲、求实严谨、无私奉献、沉着稳重、坚毅拼",
+            "卖油翁之所以能\"徐以杓酌油沥之,自钱孔入,而钱不湿\",是因为他⻓期在这个动作",
+            "B(\"杏林春满\"讲述的是医者董奉治病救人的故事,与\"孝亲敬老\"的主题无关。)",
+            "示例:100分才及格。理由:这句话是中国航天界流传甚广的一句\"名言\",最能体现"
+          ],
+          "correct_answer": "杨利伟英勇无畏、敢于探索、不怕牺牲、求实严谨、无私奉献、沉着稳重、坚毅拼",
+          "explanation": "",
+          "score": 3,
+          "page": 48,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q023",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 20,
+          "question_type": 1,
+          "content": "本文在结构上有什么特点?这样写有什么好处?",
+          "options": [
+            "A(开发)",
+            "既指在边疆驿路上处处盛开的梨花,又象征着到处都有学习雷锋、助人为乐的人。",
+            "本文巧设小标题,通过板块并列式的叙述结构,从不同侧面、多⻆度地展现了陆元",
+            "\"千丝万缕\"一词写出了线索之多、陆元九发现问题之艰难,从而衬托了陆元九一丝不"
+          ],
+          "correct_answer": "本文巧设小标题,通过板块并列式的叙述结构,从不同侧面、多⻆度地展现了陆元",
+          "explanation": "",
+          "score": 3,
+          "page": 48,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q024",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 21,
+          "question_type": 1,
+          "content": "从分析加点词语的表达效果的⻆度赏析第4段画线的语句",
+          "options": [
+            "\"千丝万缕\"一词写出了线索之多、陆元九发现问题之艰难,从而衬托了陆元九一丝不",
+            "内容上,补充交代了父亲执着地修台阶的深层原因。结构上,为下文写父亲辛苦备",
+            "卖油翁之所以能\"徐以杓酌油沥之,自钱孔入,而钱不湿\",是因为他⻓期在这个动作",
+            "它不是开在阳春三月,而是开在寒冬腊月;它不是在花坛暖房里开放,而是在冰天"
+          ],
+          "correct_answer": "\"千丝万缕\"一词写出了线索之多、陆元九发现问题之艰难,从而衬托了陆元九一丝不",
+          "explanation": "",
+          "score": 3,
+          "page": 48,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s005-q025",
+          "paper_id": "exam-chinese-7b-s005",
+          "question_order": 22,
+          "question_type": 1,
+          "content": "从文章中选择一句话,将本文的标题补充完整并简要说明理由",
+          "options": [
+            "示例:100分才及格。理由:这句话是中国航天界流传甚广的一句\"名言\",最能体现",
+            "傲→遨 瑾→谨 慨→概 俯→腑 均→钧 魂→魄",
+            "卖油翁之所以能\"徐以杓酌油沥之,自钱孔入,而钱不湿\",是因为他⻓期在这个动作",
+            "昔日以捕⻦维生的村⺠,如今变身护⻦迎客的\"⻦人\"。"
+          ],
+          "correct_answer": "示例:100分才及格。理由:这句话是中国航天界流传甚广的一句\"名言\",最能体现",
+          "explanation": "",
+          "score": 3,
+          "page": 48,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        }
+      ]
+    },
+    {
+      "paper_id": "exam-chinese-7b-s006",
+      "title": "七年级语文下册·综合练习 6",
+      "grade_id": "7",
+      "semester": "下册",
+      "subject_id": "chinese",
+      "paper_type": 1,
+      "source_pdf": "七年级语文下册题目与答案.pdf",
+      "description": "第6部分 (p48-p54)",
+      "total_questions": 25,
+      "total_score": 69,
+      "time_limit": 45,
+      "difficulty": 2,
+      "status": 1,
+      "questions": [
+        {
+          "question_id": "exam-chinese-7b-s006-q001",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 1,
+          "question_type": 1,
+          "content": "陆元九作为我国航天事业的重要开拓者之一,他身上有哪些精神值得我们学习?",
+          "options": [
+            "C 【解析】A.应为\"建立和完善\";B.\"培养......水平\"搭配不当;D.应删掉\"使\"。",
+            "\"蛟⻰\"号第18次下潜任务圆满完成。",
+            "1开拓创新、不断探索的精神。2热爱祖国、无私奉献的精神。3踏实、严谨的科",
+            "示例:\"天问\"探火,让我们跨越星际,追寻火星的踪迹;\"嫦娥\"奔月,让我们⻜天揽"
+          ],
+          "correct_answer": "1开拓创新、不断探索的精神。2热爱祖国、无私奉献的精神。3踏实、严谨的科",
+          "explanation": "",
+          "score": 3,
+          "page": 48,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q002",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 2,
+          "question_type": 1,
+          "content": "圈出下列词语中的错别字并改正\n莫然( ) 嘱目( ) 弘图( ) 会声会色( ) 淋漓尽至( ) 愁躇满志( ) 披\n波斩浪( )",
+          "options": [
+            "中国\"蛟⻰\"号科考标志以\"蓝色的大海\"\"蛟⻰\"\"五⻆星\"\"腾⻜的巨⻰\"等元素为基础进",
+            "B 【解析】A.中顿号应改为逗号;C.中问号应在双引号里面;D.中第一个逗号应改",
+            "蓦 瞩 宏 绘 致 踌 劈",
+            "D(53214)"
+          ],
+          "correct_answer": "蓦 瞩 宏 绘 致 踌 劈",
+          "explanation": "",
+          "score": 3,
+          "page": 49,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q004",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 4,
+          "question_type": 1,
+          "content": "本文作者是_________(人名),山东德州人。其报告文学作品《第四极——中国\"蛟⻰\"号",
+          "options": [
+            "策略:进行周密严格的探测,在确认具备试验条件后,他们决定按时下潜。心态:",
+            "C 【解析】A.\"全波段\"有误;B.\"嫦娥二号\"不能标志\"我国探月工程第三步的实施\";",
+            "C 【解析】运用了对比的修辞手法,而非\"夸张\"。",
+            "许晨"
+          ],
+          "correct_answer": "许晨",
+          "explanation": "",
+          "score": 2,
+          "page": 49,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q005",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 5,
+          "question_type": 1,
+          "content": "子轩搜集了\"蛟⻰\"号的相关新闻,请帮他拟一个标题",
+          "options": [
+            "\"蛟⻰\"号第18次下潜任务圆满完成。",
+            "1开拓创新、不断探索的精神。2热爱祖国、无私奉献的精神。3踏实、严谨的科",
+            "B 【解析】A.中顿号应改为逗号;C.中问号应在双引号里面;D.中第一个逗号应改",
+            "示例:\"天问\"探火,让我们跨越星际,追寻火星的踪迹;\"嫦娥\"奔月,让我们⻜天揽"
+          ],
+          "correct_answer": "\"蛟⻰\"号第18次下潜任务圆满完成。",
+          "explanation": "",
+          "score": 3,
+          "page": 50,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q006",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 6,
+          "question_type": 1,
+          "content": "仿照画横线的语句,将空缺处补充完整\n\"神舟\"⻜天,让我们仰望星空,追逐宇宙的奥秘;\"蛟⻰\"探海,让我们潜入深渊,探寻海洋的\n神秘;_________;_________",
+          "options": [
+            "示例:\"天问\"探火,让我们跨越星际,追寻火星的踪迹;\"嫦娥\"奔月,让我们⻜天揽",
+            "中国\"蛟⻰\"号科考标志以\"蓝色的大海\"\"蛟⻰\"\"五⻆星\"\"腾⻜的巨⻰\"等元素为基础进",
+            "D 【解析】\"貌合神离\"与语境不符,应改为\"心有灵犀\"。",
+            "D(53214)"
+          ],
+          "correct_answer": "示例:\"天问\"探火,让我们跨越星际,追寻火星的踪迹;\"嫦娥\"奔月,让我们⻜天揽",
+          "explanation": "",
+          "score": 2,
+          "page": 50,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q007",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 7,
+          "question_type": 1,
+          "content": "请仔细观察中国\"蛟⻰\"号科考标志,写出其构图要素,并说明图形寓意",
+          "options": [
+            "蓦 瞩 宏 绘 致 踌 劈",
+            "中国\"蛟⻰\"号科考标志以\"蓝色的大海\"\"蛟⻰\"\"五⻆星\"\"腾⻜的巨⻰\"等元素为基础进",
+            "1开拓创新、不断探索的精神。2热爱祖国、无私奉献的精神。3踏实、严谨的科",
+            "D(53214)"
+          ],
+          "correct_answer": "中国\"蛟⻰\"号科考标志以\"蓝色的大海\"\"蛟⻰\"\"五⻆星\"\"腾⻜的巨⻰\"等元素为基础进",
+          "explanation": "",
+          "score": 3,
+          "page": 50,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q008",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 8,
+          "question_type": 1,
+          "content": "下列对文章内容的理解与分析不正确的一项是",
+          "options": [
+            "小姑娘困于地心而无法返回地表,但她仍按照原计划努力工作,彰显出她坚强、勇",
+            "C 【解析】A.\"全波段\"有误;B.\"嫦娥二号\"不能标志\"我国探月工程第三步的实施\";",
+            "\"蛟⻰\"号第18次下潜任务圆满完成。",
+            "C 【解析】运用了对比的修辞手法,而非\"夸张\"。"
+          ],
+          "correct_answer": "C 【解析】运用了对比的修辞手法,而非\"夸张\"。",
+          "explanation": "",
+          "score": 3,
+          "page": 51,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q009",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 9,
+          "question_type": 1,
+          "content": "结合文章内容,分析\"蛟⻰号\"海试团队在面对恶劣天气时的应对策略和心态",
+          "options": [
+            "中国\"蛟⻰\"号科考标志以\"蓝色的大海\"\"蛟⻰\"\"五⻆星\"\"腾⻜的巨⻰\"等元素为基础进",
+            "1开拓创新、不断探索的精神。2热爱祖国、无私奉献的精神。3踏实、严谨的科",
+            "\"蛟⻰\"号第18次下潜任务圆满完成。",
+            "策略:进行周密严格的探测,在确认具备试验条件后,他们决定按时下潜。心态:"
+          ],
+          "correct_answer": "策略:进行周密严格的探测,在确认具备试验条件后,他们决定按时下潜。心态:",
+          "explanation": "",
+          "score": 3,
+          "page": 51,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q010",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 10,
+          "question_type": 1,
+          "content": "第4段中的细节描写有何作用?",
+          "options": [
+            "中国\"蛟⻰\"号科考标志以\"蓝色的大海\"\"蛟⻰\"\"五⻆星\"\"腾⻜的巨⻰\"等元素为基础进",
+            "C 【解析】A.应为\"建立和完善\";B.\"培养......水平\"搭配不当;D.应删掉\"使\"。",
+            "细节描写不仅营造了紧张有序的现场氛围,也写出了科学工作者们全神贯注、认真",
+            "C 【解析】A.\"全波段\"有误;B.\"嫦娥二号\"不能标志\"我国探月工程第三步的实施\";"
+          ],
+          "correct_answer": "细节描写不仅营造了紧张有序的现场氛围,也写出了科学工作者们全神贯注、认真",
+          "explanation": "",
+          "score": 3,
+          "page": 51,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q011",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 11,
+          "question_type": 1,
+          "content": "下列对材料的理解和分析,正确的一项是",
+          "options": [
+            "蓦 瞩 宏 绘 致 踌 劈",
+            "中国\"蛟⻰\"号科考标志以\"蓝色的大海\"\"蛟⻰\"\"五⻆星\"\"腾⻜的巨⻰\"等元素为基础进",
+            "C 【解析】A.\"全波段\"有误;B.\"嫦娥二号\"不能标志\"我国探月工程第三步的实施\";",
+            "示例:\"天问\"探火,让我们跨越星际,追寻火星的踪迹;\"嫦娥\"奔月,让我们⻜天揽"
+          ],
+          "correct_answer": "C 【解析】A.\"全波段\"有误;B.\"嫦娥二号\"不能标志\"我国探月工程第三步的实施\";",
+          "explanation": "",
+          "score": 3,
+          "page": 51,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q013",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 13,
+          "question_type": 1,
+          "content": "请从以下名称中选取一个,仿照【材料三】中画线句子的内容,用一段话对这个名称\n加以阐释。备选名称:\"夸父一号\" \"玉兔号\" \"⻓征十号\"",
+          "options": [
+            "\"蛟⻰\"号第18次下潜任务圆满完成。",
+            "D 【解析】\"貌合神离\"与语境不符,应改为\"心有灵犀\"。",
+            "D(53214)",
+            "示例:\"夸父一号\"取自我国的神话故事\"夸父逐日\",彰显了中国人探索宇宙的执着精"
+          ],
+          "correct_answer": "示例:\"夸父一号\"取自我国的神话故事\"夸父逐日\",彰显了中国人探索宇宙的执着精",
+          "explanation": "",
+          "score": 3,
+          "page": 51,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q018",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 16,
+          "question_type": 1,
+          "content": "刘慈欣,中国_________",
+          "options": [
+            "中国\"蛟⻰\"号科考标志以\"蓝色的大海\"\"蛟⻰\"\"五⻆星\"\"腾⻜的巨⻰\"等元素为基础进",
+            "B 【解析】A.中顿号应改为逗号;C.中问号应在双引号里面;D.中第一个逗号应改",
+            "科幻",
+            "小姑娘困于地心而无法返回地表,但她仍按照原计划努力工作,彰显出她坚强、勇"
+          ],
+          "correct_answer": "科幻",
+          "explanation": "",
+          "score": 2,
+          "page": 52,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q019",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 17,
+          "question_type": 1,
+          "content": "下列句中加点词语使用有误的一项是",
+          "options": [
+            "B 【解析】A.中顿号应改为逗号;C.中问号应在双引号里面;D.中第一个逗号应改",
+            "C 【解析】运用了对比的修辞手法,而非\"夸张\"。",
+            "策略:进行周密严格的探测,在确认具备试验条件后,他们决定按时下潜。心态:",
+            "D 【解析】\"貌合神离\"与语境不符,应改为\"心有灵犀\"。"
+          ],
+          "correct_answer": "D 【解析】\"貌合神离\"与语境不符,应改为\"心有灵犀\"。",
+          "explanation": "",
+          "score": 3,
+          "page": 53,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q020",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 18,
+          "question_type": 1,
+          "content": "下列句中标点符号使用无误的一项是",
+          "options": [
+            "\"蛟⻰\"号第18次下潜任务圆满完成。",
+            "C 【解析】A.\"全波段\"有误;B.\"嫦娥二号\"不能标志\"我国探月工程第三步的实施\";",
+            "B 【解析】A.中顿号应改为逗号;C.中问号应在双引号里面;D.中第一个逗号应改",
+            "小姑娘困于地心而无法返回地表,但她仍按照原计划努力工作,彰显出她坚强、勇"
+          ],
+          "correct_answer": "B 【解析】A.中顿号应改为逗号;C.中问号应在双引号里面;D.中第一个逗号应改",
+          "explanation": "",
+          "score": 3,
+          "page": 53,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q021",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 19,
+          "question_type": 1,
+          "content": "下列各项中,没有语病的一项是",
+          "options": [
+            "C 【解析】A.应为\"建立和完善\";B.\"培养......水平\"搭配不当;D.应删掉\"使\"。",
+            "策略:进行周密严格的探测,在确认具备试验条件后,他们决定按时下潜。心态:",
+            "中国\"蛟⻰\"号科考标志以\"蓝色的大海\"\"蛟⻰\"\"五⻆星\"\"腾⻜的巨⻰\"等元素为基础进",
+            "示例:\"天问\"探火,让我们跨越星际,追寻火星的踪迹;\"嫦娥\"奔月,让我们⻜天揽"
+          ],
+          "correct_answer": "C 【解析】A.应为\"建立和完善\";B.\"培养......水平\"搭配不当;D.应删掉\"使\"。",
+          "explanation": "",
+          "score": 3,
+          "page": 53,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q022",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 20,
+          "question_type": 1,
+          "content": "为下面语句排序,最合理的一项是",
+          "options": [
+            "C 【解析】A.应为\"建立和完善\";B.\"培养......水平\"搭配不当;D.应删掉\"使\"。",
+            "B 【解析】A.中顿号应改为逗号;C.中问号应在双引号里面;D.中第一个逗号应改",
+            "中国\"蛟⻰\"号科考标志以\"蓝色的大海\"\"蛟⻰\"\"五⻆星\"\"腾⻜的巨⻰\"等元素为基础进",
+            "D(53214)"
+          ],
+          "correct_answer": "D(53214)",
+          "explanation": "",
+          "score": 3,
+          "page": 54,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q023",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 21,
+          "question_type": 1,
+          "content": "这篇科幻小说有一明一暗两条线索,请根据文章内容填写表格\n明线:地点_________,事件\"我\"带着她的\"眼睛\"一起游历。暗线:地点\"落日六号\",事件_________",
+          "options": [
+            "C 【解析】A.应为\"建立和完善\";B.\"培养......水平\"搭配不当;D.应删掉\"使\"。",
+            "1开拓创新、不断探索的精神。2热爱祖国、无私奉献的精神。3踏实、严谨的科",
+            "C 【解析】A.\"全波段\"有误;B.\"嫦娥二号\"不能标志\"我国探月工程第三步的实施\";",
+            "1草原 2小姑娘独自按研究计划进行地心探测工作。"
+          ],
+          "correct_answer": "1草原 2小姑娘独自按研究计划进行地心探测工作。",
+          "explanation": "",
+          "score": 2,
+          "page": 54,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q024",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 22,
+          "question_type": 1,
+          "content": "伏笔指前文看似无关紧要的事或物,对后文将要呈现的人物或事件预先做的某种提示\n或暗示。请你找到文中的一处伏笔,并具体分析其表达效果。",
+          "options": [
+            "C 【解析】运用了对比的修辞手法,而非\"夸张\"。",
+            "伏笔:前文中,当\"我\"说\"同你周围的太空比起来,这草原太小了\"时,小姑娘\"沉默",
+            "C 【解析】A.应为\"建立和完善\";B.\"培养......水平\"搭配不当;D.应删掉\"使\"。",
+            "策略:进行周密严格的探测,在确认具备试验条件后,他们决定按时下潜。心态:"
+          ],
+          "correct_answer": "伏笔:前文中,当\"我\"说\"同你周围的太空比起来,这草原太小了\"时,小姑娘\"沉默",
+          "explanation": "",
+          "score": 3,
+          "page": 54,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s006-q025",
+          "paper_id": "exam-chinese-7b-s006",
+          "question_order": 23,
+          "question_type": 1,
+          "content": "从选文最后一段中,你可以看出小姑娘怎样的性格特点?",
+          "options": [
+            "C 【解析】运用了对比的修辞手法,而非\"夸张\"。",
+            "中国\"蛟⻰\"号科考标志以\"蓝色的大海\"\"蛟⻰\"\"五⻆星\"\"腾⻜的巨⻰\"等元素为基础进",
+            "小姑娘困于地心而无法返回地表,但她仍按照原计划努力工作,彰显出她坚强、勇",
+            "C 【解析】A.应为\"建立和完善\";B.\"培养......水平\"搭配不当;D.应删掉\"使\"。"
+          ],
+          "correct_answer": "小姑娘困于地心而无法返回地表,但她仍按照原计划努力工作,彰显出她坚强、勇",
+          "explanation": "",
+          "score": 3,
+          "page": 54,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        }
+      ]
+    },
+    {
+      "paper_id": "exam-chinese-7b-s007",
+      "title": "七年级语文下册·综合练习 7",
+      "grade_id": "7",
+      "semester": "下册",
+      "subject_id": "chinese",
+      "paper_type": 1,
+      "source_pdf": "七年级语文下册题目与答案.pdf",
+      "description": "第7部分 (p54-p59)",
+      "total_questions": 25,
+      "total_score": 70,
+      "time_limit": 45,
+      "difficulty": 2,
+      "status": 1,
+      "questions": [
+        {
+          "question_id": "exam-chinese-7b-s007-q001",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 1,
+          "question_type": 1,
+          "content": "下列对《梦之海》(节选)文章内容理解不正确的一项是",
+          "options": [
+            "C 【解析】原文中描述低温艺术家创作的冰块上升过程并不迅速,而是\"整个过程居",
+            "\"求\"是渴求,\"访\"是咨询、征求意⻅,两个字写出了汉文帝求贤时的迫切。",
+            "二人均善于思考、勇于创新。毕昇针对雕版印刷术效率低、不易修改的缺陷进行思",
+            "A 【解析】B.若/印/数十百千本;C.用讫/再火/令药镕;D.其印/为予群从/所得。"
+          ],
+          "correct_answer": "C 【解析】原文中描述低温艺术家创作的冰块上升过程并不迅速,而是\"整个过程居",
+          "explanation": "",
+          "score": 3,
+          "page": 54,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s007-q004",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 3,
+          "question_type": 1,
+          "content": "解释下列句子中加点词的含义",
+          "options": [
+            "C 【解析】这两句诗从字面上看似乎是批评歌女,实际上是诗人借晚唐国事衰微、",
+            "示例:印刷术和造纸术是我国古代劳动人⺠的智慧结晶,为人类的进步、科技的发",
+            "印:1印刷 2字模;帖:1动词,标记 2名词,标签;就:1靠近 2完成;",
+            "A 【解析】\"先抑后扬\"说法错误,应是\"先扬后抑\"。"
+          ],
+          "correct_answer": "印:1印刷 2字模;帖:1动词,标记 2名词,标签;就:1靠近 2完成;",
+          "explanation": "",
+          "score": 3,
+          "page": 55,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s007-q005",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 4,
+          "question_type": 1,
+          "content": "概括颜冬的心路历程,填写表格\n| 情节 | 颜冬的感受 |\n|------|-----------|\n| 低温艺术家出现并展示其非凡的冷冻能力。 | 1_________\n| 2_________",
+          "options": [
+            "二人均善于思考、勇于创新。毕昇针对雕版印刷术效率低、不易修改的缺陷进行思",
+            "\"求\"是渴求,\"访\"是咨询、征求意⻅,两个字写出了汉文帝求贤时的迫切。",
+            "1惊讶和好奇。2低温艺术家\"创作\"出巨大的冰块并将其送入地球轨道,形成壮丽的",
+            "D 【解析】因为天下人都认可、使用蔡伦做的这种纸,所以将其称为\"蔡侯纸\"。"
+          ],
+          "correct_answer": "1惊讶和好奇。2低温艺术家\"创作\"出巨大的冰块并将其送入地球轨道,形成壮丽的",
+          "explanation": "",
+          "score": 2,
+          "page": 55,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s007-q006",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 5,
+          "question_type": 1,
+          "content": "科幻作品的特点之一在于\"经以科学,纬以人文\",请结合文本分析这一特点。",
+          "options": [
+            "A 【解析】\"先抑后扬\"说法错误,应是\"先扬后抑\"。",
+            "《梦之海》以科学想象和人文关怀构建奇幻的科幻世界。科学性上,低温艺术家冻结",
+            "示例:印刷术和造纸术是我国古代劳动人⺠的智慧结晶,为人类的进步、科技的发",
+            "C 【解析】原文中描述低温艺术家创作的冰块上升过程并不迅速,而是\"整个过程居"
+          ],
+          "correct_answer": "《梦之海》以科学想象和人文关怀构建奇幻的科幻世界。科学性上,低温艺术家冻结",
+          "explanation": "",
+          "score": 3,
+          "page": 55,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s007-q011",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 9,
+          "question_type": 1,
+          "content": "下列句子朗读节奏的划分正确的一项是\nA.有/奇字/素无备者 B.若/印数/十百千本 C.用讫/再火令/药镕 D.其印为/予群/从所得",
+          "options": [
+            "《梦之海》以科学想象和人文关怀构建奇幻的科幻世界。科学性上,低温艺术家冻结",
+            "C 【解析】A.动词,完成/动词,进行;B.副词,另外/代词,我;C.都是介词,用;",
+            "A 【解析】B.若/印/数十百千本;C.用讫/再火/令药镕;D.其印/为予群从/所得。",
+            "示例:印刷术和造纸术是我国古代劳动人⺠的智慧结晶,为人类的进步、科技的发"
+          ],
+          "correct_answer": "A 【解析】B.若/印/数十百千本;C.用讫/再火/令药镕;D.其印/为予群从/所得。",
+          "explanation": "",
+          "score": 3,
+          "page": 57,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s007-q012",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 10,
+          "question_type": 1,
+          "content": "下列相关文学文化常识的表述错误的一项是",
+          "options": [
+            "二人均善于思考、勇于创新。毕昇针对雕版印刷术效率低、不易修改的缺陷进行思",
+            "\"犹\"字表示\"还,尚且\"的意思。表面是对歌女不顾时局安危、依旧演奏靡靡之音的埋",
+            "1烟笼寒水月笼沙 夜泊秦淮近酒家 3李商隐《贾生》 4⻘草池塘处处蛙 鉴",
+            "C 【解析】毕昇首创活字印刷术,与指南针、造纸术、火药并称为我国\"古代四大发"
+          ],
+          "correct_answer": "C 【解析】毕昇首创活字印刷术,与指南针、造纸术、火药并称为我国\"古代四大发",
+          "explanation": "",
+          "score": 3,
+          "page": 57,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s007-q015",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 13,
+          "question_type": 1,
+          "content": "本文有些语句用形象的语言介绍了活字印刷的特点,请找出一处,仿照示例加以说明",
+          "options": [
+            "示例一:\"字平如砥\",写出了(所有排在铁板上的)活字平整的特点。示例二:\"瞬",
+            "二人均善于思考、勇于创新。毕昇针对雕版印刷术效率低、不易修改的缺陷进行思",
+            "C 【解析】原文中描述低温艺术家创作的冰块上升过程并不迅速,而是\"整个过程居",
+            "A 【解析】\"先抑后扬\"说法错误,应是\"先扬后抑\"。"
+          ],
+          "correct_answer": "示例一:\"字平如砥\",写出了(所有排在铁板上的)活字平整的特点。示例二:\"瞬",
+          "explanation": "",
+          "score": 3,
+          "page": 57,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s007-q016",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 14,
+          "question_type": 1,
+          "content": "下列各组句子中,加点词语的意思和用法相同的一项是",
+          "options": [
+            "动词,完成/动词,进行;",
+            "副词,另外/代词,我;",
+            "都是介词,用;",
+            "介词,被/动词,成为。"
+          ],
+          "correct_answer": "都是介词,用;",
+          "explanation": "",
+          "score": 3,
+          "page": 58,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s007-q017",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 15,
+          "question_type": 1,
+          "content": "下列对【甲】【乙】两文的理解分析,有误的一项是",
+          "options": [
+            "D 【解析】因为天下人都认可、使用蔡伦做的这种纸,所以将其称为\"蔡侯纸\"。",
+            "二人均善于思考、勇于创新。毕昇针对雕版印刷术效率低、不易修改的缺陷进行思",
+            "1烟笼寒水月笼沙 夜泊秦淮近酒家 3李商隐《贾生》 4⻘草池塘处处蛙 鉴",
+            "C 【解析】原文中描述低温艺术家创作的冰块上升过程并不迅速,而是\"整个过程居"
+          ],
+          "correct_answer": "D 【解析】因为天下人都认可、使用蔡伦做的这种纸,所以将其称为\"蔡侯纸\"。",
+          "explanation": "",
+          "score": 3,
+          "page": 58,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s007-q019",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 17,
+          "question_type": 1,
+          "content": "结合【甲】【乙】两文的内容,说说毕昇与蔡伦有哪些共同点",
+          "options": [
+            "\"犹\"字表示\"还,尚且\"的意思。表面是对歌女不顾时局安危、依旧演奏靡靡之音的埋",
+            "C 【解析】A.动词,完成/动词,进行;B.副词,另外/代词,我;C.都是介词,用;",
+            "二人均善于思考、勇于创新。毕昇针对雕版印刷术效率低、不易修改的缺陷进行思",
+            "C 【解析】原文中描述低温艺术家创作的冰块上升过程并不迅速,而是\"整个过程居"
+          ],
+          "correct_answer": "二人均善于思考、勇于创新。毕昇针对雕版印刷术效率低、不易修改的缺陷进行思",
+          "explanation": "",
+          "score": 3,
+          "page": 58,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s007-q020",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 18,
+          "question_type": 1,
+          "content": "印刷术和造纸术是我国古代四大发明中的两大发明,读了两篇选文后,你有何感悟?",
+          "options": [
+            "印:1印刷 2字模;帖:1动词,标记 2名词,标签;就:1靠近 2完成;",
+            "示例:印刷术和造纸术是我国古代劳动人⺠的智慧结晶,为人类的进步、科技的发",
+            "1烟笼寒水月笼沙 夜泊秦淮近酒家 3李商隐《贾生》 4⻘草池塘处处蛙 鉴",
+            "C 【解析】原文中描述低温艺术家创作的冰块上升过程并不迅速,而是\"整个过程居"
+          ],
+          "correct_answer": "示例:印刷术和造纸术是我国古代劳动人⺠的智慧结晶,为人类的进步、科技的发",
+          "explanation": "",
+          "score": 3,
+          "page": 58,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s007-q021",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 19,
+          "question_type": 1,
+          "content": "请按要求补充诗句\n1月亮意象:_________,_________\n3_________(出处)4⻩梅时节家家雨,_________\n出一山拦。(鉴赏:_________",
+          "options": [
+            "C 【解析】原文中描述低温艺术家创作的冰块上升过程并不迅速,而是\"整个过程居",
+            "二人均善于思考、勇于创新。毕昇针对雕版印刷术效率低、不易修改的缺陷进行思",
+            "1烟笼寒水月笼沙 夜泊秦淮近酒家 3李商隐《贾生》 4⻘草池塘处处蛙 鉴",
+            "印:1印刷 2字模;帖:1动词,标记 2名词,标签;就:1靠近 2完成;"
+          ],
+          "correct_answer": "1烟笼寒水月笼沙 夜泊秦淮近酒家 3李商隐《贾生》 4⻘草池塘处处蛙 鉴",
+          "explanation": "",
+          "score": 2,
+          "page": 59,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s007-q022",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 20,
+          "question_type": 1,
+          "content": "下列对这首诗的理解和分析,不正确的一项是",
+          "options": [
+            "C 【解析】这两句诗从字面上看似乎是批评歌女,实际上是诗人借晚唐国事衰微、",
+            "《梦之海》以科学想象和人文关怀构建奇幻的科幻世界。科学性上,低温艺术家冻结",
+            "C 【解析】A.动词,完成/动词,进行;B.副词,另外/代词,我;C.都是介词,用;",
+            "A 【解析】\"先抑后扬\"说法错误,应是\"先扬后抑\"。"
+          ],
+          "correct_answer": "C 【解析】这两句诗从字面上看似乎是批评歌女,实际上是诗人借晚唐国事衰微、",
+          "explanation": "",
+          "score": 3,
+          "page": 59,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s007-q023",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 21,
+          "question_type": 1,
+          "content": "\"隔江犹唱后庭花\"中的\"犹\"表达什么意思?请结合诗歌内容简要分析。",
+          "options": [
+            "D 【解析】因为天下人都认可、使用蔡伦做的这种纸,所以将其称为\"蔡侯纸\"。",
+            "A 【解析】\"先抑后扬\"说法错误,应是\"先扬后抑\"。",
+            "C 【解析】A.动词,完成/动词,进行;B.副词,另外/代词,我;C.都是介词,用;",
+            "\"犹\"字表示\"还,尚且\"的意思。表面是对歌女不顾时局安危、依旧演奏靡靡之音的埋"
+          ],
+          "correct_answer": "\"犹\"字表示\"还,尚且\"的意思。表面是对歌女不顾时局安危、依旧演奏靡靡之音的埋",
+          "explanation": "",
+          "score": 3,
+          "page": 59,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s007-q024",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 22,
+          "question_type": 1,
+          "content": "下列对诗歌的理解和分析,不正确的一项是",
+          "options": [
+            "A 【解析】\"先抑后扬\"说法错误,应是\"先扬后抑\"。",
+            "印:1印刷 2字模;帖:1动词,标记 2名词,标签;就:1靠近 2完成;",
+            "示例一:\"字平如砥\",写出了(所有排在铁板上的)活字平整的特点。示例二:\"瞬",
+            "1烟笼寒水月笼沙 夜泊秦淮近酒家 3李商隐《贾生》 4⻘草池塘处处蛙 鉴"
+          ],
+          "correct_answer": "A 【解析】\"先抑后扬\"说法错误,应是\"先扬后抑\"。",
+          "explanation": "",
+          "score": 3,
+          "page": 59,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s007-q025",
+          "paper_id": "exam-chinese-7b-s007",
+          "question_order": 23,
+          "question_type": 1,
+          "content": "从炼字的⻆度赏析第一句中\"求\"\"访\"两个字",
+          "options": [
+            "C 【解析】这两句诗从字面上看似乎是批评歌女,实际上是诗人借晚唐国事衰微、",
+            "《梦之海》以科学想象和人文关怀构建奇幻的科幻世界。科学性上,低温艺术家冻结",
+            "\"求\"是渴求,\"访\"是咨询、征求意⻅,两个字写出了汉文帝求贤时的迫切。",
+            "二人均善于思考、勇于创新。毕昇针对雕版印刷术效率低、不易修改的缺陷进行思"
+          ],
+          "correct_answer": "\"求\"是渴求,\"访\"是咨询、征求意⻅,两个字写出了汉文帝求贤时的迫切。",
+          "explanation": "",
+          "score": 3,
+          "page": 59,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        }
+      ]
+    },
+    {
+      "paper_id": "exam-chinese-7b-s008",
+      "title": "七年级语文下册·综合练习 8",
+      "grade_id": "7",
+      "semester": "下册",
+      "subject_id": "chinese",
+      "paper_type": 1,
+      "source_pdf": "七年级语文下册题目与答案.pdf",
+      "description": "第8部分 (p60-p65)",
+      "total_questions": 25,
+      "total_score": 72,
+      "time_limit": 45,
+      "difficulty": 2,
+      "status": 1,
+      "questions": [
+        {
+          "question_id": "exam-chinese-7b-s008-q001",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 1,
+          "question_type": 1,
+          "content": "下列对诗歌的理解和分析不正确的一项是",
+          "options": [
+            "C 【解析】运用的是拟人的修辞手法,一\"放\"一\"拦\"将山拟人化,而不是夸张。",
+            "B 【解析】\"可歌可泣\"意思是值得歌颂,使人感动得流泪,与前面\"生死存亡的关键",
+            "B 【解析】\"完全来自秦始皇陵出土的铜⻋⻢\"说法太过绝对。",
+            "B 【解析】据材料一第1段可知,相关调查的对象并非全国各地的⻘少年。"
+          ],
+          "correct_answer": "C 【解析】运用的是拟人的修辞手法,一\"放\"一\"拦\"将山拟人化,而不是夸张。",
+          "explanation": "",
+          "score": 3,
+          "page": 60,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q002",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 2,
+          "question_type": 1,
+          "content": "科技节上,小文想把这首诗作为自己追逐科研梦想的箴言。请结合诗歌内容,简要概\n括小文同学把本首诗作为箴言的原因。",
+          "options": [
+            "B 【解析】\"完全来自秦始皇陵出土的铜⻋⻢\"说法太过绝对。",
+            "示例:踏⻘又叫\"春游\",古时亦有\"探春\"\"寻春\"等称谓。它源于远古农耕祭祀的迎春",
+            "示例:小文想勉励自己:科研道路如同行山路,无数艰难险阻如山拦在路前。不能",
+            "示例:1积极参与校园榜样教育活动。2积极向榜样学习,参加有益的社会活动,"
+          ],
+          "correct_answer": "示例:小文想勉励自己:科研道路如同行山路,无数艰难险阻如山拦在路前。不能",
+          "explanation": "",
+          "score": 3,
+          "page": 60,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q003",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 3,
+          "question_type": 1,
+          "content": "古诗文默写\n1当窗理云鬓,_________(《木兰诗》)2_________,弹琴复⻓啸(王维《竹里馆》)3_________\n人不起故园情(李白《春夜洛城闻笛》)4_________,_________(韩愈《晚春》珍惜光阴,不失时\n机)5苔痕上阶绿,_________(刘禹锡《陋室铭》)6_________,_________(杜牧《泊秦淮》借古讽\n今,心忧国家)7山重水复疑无路,_________(陆游《游山西村》)8有约不来过夜半,_________\n(赵师秀《约客》)9_________,_________\n\n请对\"闲敲棋子落灯花\"进行简要赏析",
+          "options": [
+            "示例:小文想勉励自己:科研道路如同行山路,无数艰难险阻如山拦在路前。不能",
+            "C 【解析】\"鞠躬尽瘁\"意思是小心谨慎,贡献出全部精力,与下文\"为人⺠做事\"语境",
+            "B 【解析】据材料一第1段可知,相关调查的对象并非全国各地的⻘少年。",
+            "\"敲\"字写明诗人约客而客人久久未至,诗人在棋盘上轻轻敲打棋子,将⻓⻓的灯花震"
+          ],
+          "correct_answer": "\"敲\"字写明诗人约客而客人久久未至,诗人在棋盘上轻轻敲打棋子,将⻓⻓的灯花震",
+          "explanation": "",
+          "score": 3,
+          "page": 60,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q004",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 4,
+          "question_type": 1,
+          "content": "两诗结尾均写到了\"后庭花\",两者的含义是否一样?【甲】《泊秦淮》【乙】《金陵怀\n古》",
+          "options": [
+            "示例:踏⻘又叫\"春游\",古时亦有\"探春\"\"寻春\"等称谓。它源于远古农耕祭祀的迎春",
+            "C 【解析】运用的是拟人的修辞手法,一\"放\"一\"拦\"将山拟人化,而不是夸张。",
+            "两诗结尾的\"后庭花\"含义并不完全相同。【甲】诗中的\"后庭花\"借指商女所唱,暗讽",
+            "1\"望舒\"是驾⻋女神,也指代月亮,既贴合月球⻋的内涵,也寄托了中华儿女世代的"
+          ],
+          "correct_answer": "两诗结尾的\"后庭花\"含义并不完全相同。【甲】诗中的\"后庭花\"借指商女所唱,暗讽",
+          "explanation": "",
+          "score": 3,
+          "page": 60,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q007",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 6,
+          "question_type": 1,
+          "content": "填入画横线处最恰当的成语\nA.鲜为人知 B.锋芒毕露 C.鞠躬尽瘁 D.气冲斗牛",
+          "options": [
+            "1\"望舒\"是驾⻋女神,也指代月亮,既贴合月球⻋的内涵,也寄托了中华儿女世代的",
+            "C 【解析】运用的是拟人的修辞手法,一\"放\"一\"拦\"将山拟人化,而不是夸张。",
+            "B 【解析】\"完全来自秦始皇陵出土的铜⻋⻢\"说法太过绝对。",
+            "C 【解析】\"鞠躬尽瘁\"意思是小心谨慎,贡献出全部精力,与下文\"为人⺠做事\"语境"
+          ],
+          "correct_answer": "C 【解析】\"鞠躬尽瘁\"意思是小心谨慎,贡献出全部精力,与下文\"为人⺠做事\"语境",
+          "explanation": "",
+          "score": 3,
+          "page": 61,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q008",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 7,
+          "question_type": 1,
+          "content": "根据资料夹信息,介绍\"踏⻘\"这项活动",
+          "options": [
+            "C 【解析】\"鞠躬尽瘁\"意思是小心谨慎,贡献出全部精力,与下文\"为人⺠做事\"语境",
+            "B 【解析】\"完全来自秦始皇陵出土的铜⻋⻢\"说法太过绝对。",
+            "示例:踏⻘又叫\"春游\",古时亦有\"探春\"\"寻春\"等称谓。它源于远古农耕祭祀的迎春",
+            "示例:《基石》海报中的\"钉子\"象征着继承雷锋精神的中国特色社会主义的建设者"
+          ],
+          "correct_answer": "示例:踏⻘又叫\"春游\",古时亦有\"探春\"\"寻春\"等称谓。它源于远古农耕祭祀的迎春",
+          "explanation": "",
+          "score": 3,
+          "page": 61,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q009-sub1",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 8,
+          "question_type": 2,
+          "content": "1造化钟神秀,_________ 2⻩梅时节家家雨,（略） 3出淤泥而不染,（略）",
+          "options": null,
+          "correct_answer": "1阴阳割昏晓 2⻘草池塘处处蛙 3濯清涟而不妖 4隔江犹唱后庭花 5化作",
+          "explanation": "",
+          "score": 2,
+          "page": 62,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "1造化钟神秀,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q009-sub2",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 9,
+          "question_type": 2,
+          "content": "1造化钟神秀,（略） 2⻩梅时节家家雨,_________ 3出淤泥而不染,（略）",
+          "options": null,
+          "correct_answer": "春泥更护花 6独怆然而涕下 7惟吾德馨 8山重水复疑无路,柳暗花明又一村 10政",
+          "explanation": "",
+          "score": 2,
+          "page": 62,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "1造化钟神秀,_________ 2⻩梅时节家家雨,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q009-sub3",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 10,
+          "question_type": 2,
+          "content": "1造化钟神秀,（略） 2⻩梅时节家家雨,（略） 3出淤泥而不染,_________",
+          "options": null,
+          "correct_answer": "入万山围子里",
+          "explanation": "",
+          "score": 2,
+          "page": 62,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "1造化钟神秀,_________ 2⻩梅时节家家雨,_________ 3出淤泥而不染,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q009-sub4",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 11,
+          "question_type": 2,
+          "content": "亡国恨,_________ 5落红不是无情物,（略） 6念天地之悠悠,（略）",
+          "options": null,
+          "correct_answer": "巩固训练(二)",
+          "explanation": "",
+          "score": 2,
+          "page": 62,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "亡国恨,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q009-sub5",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 12,
+          "question_type": 2,
+          "content": "亡国恨,（略） 5落红不是无情物,_________ 6念天地之悠悠,（略）",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 62,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "亡国恨,_________ 5落红不是无情物,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q009-sub6",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 13,
+          "question_type": 2,
+          "content": "亡国恨,（略） 5落红不是无情物,（略） 6念天地之悠悠,_________",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 62,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "亡国恨,_________ 5落红不是无情物,_________ 6念天地之悠悠,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q009-sub7",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 14,
+          "question_type": 2,
+          "content": "_________ 8（略）,（略）(《游山西村》道出世间事物消⻓变化的哲理) 10（略）",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 62,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "亡国恨,_________ 5落红不是无情物,_________ 6念天地之悠悠,_________"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q009-sub8",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 15,
+          "question_type": 2,
+          "content": "（略） 8_________,（略）(《游山西村》道出世间事物消⻓变化的哲理) 10（略）",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 62,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "_________ 8"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q009-sub9",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 16,
+          "question_type": 2,
+          "content": "（略） 8（略）,_________(《游山西村》道出世间事物消⻓变化的哲理) 10（略）",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 62,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "_________ 8_________,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q009-sub10",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 17,
+          "question_type": 2,
+          "content": "（略） 8（略）,（略）(《游山西村》道出世间事物消⻓变化的哲理) 10_________",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 62,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "_________ 8_________,_________(《游山西村》道出世间事物消⻓变化的哲理) 10"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q011",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 18,
+          "question_type": 1,
+          "content": "填入画横线处最恰当的成语\nA.目不窥园 B.可歌可泣 C.当之无愧 D.沥尽心血",
+          "options": [
+            "B 【解析】\"可歌可泣\"意思是值得歌颂,使人感动得流泪,与前面\"生死存亡的关键",
+            "\"华盖\"使得月球⻋看起来更加美观、典雅;有利于铺设太阳能电池;为航天员遮挡强",
+            "C 【解析】\"鞠躬尽瘁\"意思是小心谨慎,贡献出全部精力,与下文\"为人⺠做事\"语境",
+            "示例:踏⻘又叫\"春游\",古时亦有\"探春\"\"寻春\"等称谓。它源于远古农耕祭祀的迎春"
+          ],
+          "correct_answer": "B 【解析】\"可歌可泣\"意思是值得歌颂,使人感动得流泪,与前面\"生死存亡的关键",
+          "explanation": "",
+          "score": 3,
+          "page": 62,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q013",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 20,
+          "question_type": 1,
+          "content": "根据资料夹信息,介绍红军过的草地",
+          "options": [
+            "示例:红军过的草地主要是现在的川西北若尔盖地区,位于⻘藏高原与四川盆地的",
+            "示例:踏⻘又叫\"春游\",古时亦有\"探春\"\"寻春\"等称谓。它源于远古农耕祭祀的迎春",
+            "两诗结尾的\"后庭花\"含义并不完全相同。【甲】诗中的\"后庭花\"借指商女所唱,暗讽",
+            "C 【解析】\"鞠躬尽瘁\"意思是小心谨慎,贡献出全部精力,与下文\"为人⺠做事\"语境"
+          ],
+          "correct_answer": "示例:红军过的草地主要是现在的川西北若尔盖地区,位于⻘藏高原与四川盆地的",
+          "explanation": "",
+          "score": 3,
+          "page": 63,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q014-sub1",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 21,
+          "question_type": 2,
+          "content": "1曹操《观沧海》:_________,若出其里 2⻢致远《天净沙·秋思》:夕阳西下,（略）",
+          "options": null,
+          "correct_answer": "1星汉灿烂 2断肠人在天涯 3正是江南好⻛景,落花时节又逢君 4遥怜故园",
+          "explanation": "",
+          "score": 2,
+          "page": 63,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "1曹操《观沧海》:"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q014-sub2",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 22,
+          "question_type": 2,
+          "content": "1曹操《观沧海》:（略）,若出其里 2⻢致远《天净沙·秋思》:夕阳西下,_________",
+          "options": null,
+          "correct_answer": "菊,应傍战场开 5回乐烽前沙似雪,受降城外月如霜 6峨眉山月半轮秋,影入平羌江",
+          "explanation": "",
+          "score": 2,
+          "page": 63,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "1曹操《观沧海》:_________,若出其里 2⻢致远《天净沙·秋思》:夕阳西下,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q014-sub3",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 23,
+          "question_type": 2,
+          "content": "《江南逢李龟年》借花传达个人身世之悲:_________,（略）",
+          "options": null,
+          "correct_answer": "水流",
+          "explanation": "",
+          "score": 2,
+          "page": 63,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "《江南逢李龟年》借花传达个人身世之悲:"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q014-sub4",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 24,
+          "question_type": 2,
+          "content": "《江南逢李龟年》借花传达个人身世之悲:（略）,_________",
+          "options": null,
+          "correct_answer": "巩固训练(三)",
+          "explanation": "",
+          "score": 2,
+          "page": 63,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "《江南逢李龟年》借花传达个人身世之悲:_________,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q014-sub5",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 25,
+          "question_type": 2,
+          "content": "借花寄托思乡之情、忧⺠之意:_________,（略）",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 63,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "借花寄托思乡之情、忧⺠之意:"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q014-sub6",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 26,
+          "question_type": 2,
+          "content": "借花寄托思乡之情、忧⺠之意:（略）,_________",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 63,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "借花寄托思乡之情、忧⺠之意:_________,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q014-sub7",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 27,
+          "question_type": 2,
+          "content": "如霜:_________,（略） 6李白《峨眉山月歌》⻘山高峻,明月有情:（略）,（略）",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 63,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "如霜:"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q014-sub8",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 28,
+          "question_type": 2,
+          "content": "如霜:（略）,_________ 6李白《峨眉山月歌》⻘山高峻,明月有情:（略）,（略）",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 63,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "如霜:_________,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q014-sub9",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 29,
+          "question_type": 2,
+          "content": "如霜:（略）,（略） 6李白《峨眉山月歌》⻘山高峻,明月有情:_________,（略）",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 63,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "如霜:_________,_________ 6李白《峨眉山月歌》⻘山高峻,明月有情:"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q014-sub10",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 30,
+          "question_type": 2,
+          "content": "如霜:（略）,（略） 6李白《峨眉山月歌》⻘山高峻,明月有情:（略）,_________",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 63,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "recitation",
+          "previous_line": "如霜:_________,_________ 6李白《峨眉山月歌》⻘山高峻,明月有情:_________,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q017",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 32,
+          "question_type": 1,
+          "content": "A、B、C三处选词填空(备选:家喻戶晓、不以为然、气冲斗牛、微不足道、坚韧不\n拔)",
+          "options": [
+            "A.微不足道 B.坚韧不拔 C.家喻戶晓",
+            "B 【解析】\"完全来自秦始皇陵出土的铜⻋⻢\"说法太过绝对。",
+            "C 【解析】运用的是拟人的修辞手法,一\"放\"一\"拦\"将山拟人化,而不是夸张。",
+            "示例:踏⻘又叫\"春游\",古时亦有\"探春\"\"寻春\"等称谓。它源于远古农耕祭祀的迎春"
+          ],
+          "correct_answer": "A.微不足道 B.坚韧不拔 C.家喻戶晓",
+          "explanation": "",
+          "score": 3,
+          "page": 63,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q018",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 33,
+          "question_type": 1,
+          "content": "根据\"雷锋精神\"的内涵,解读《螺丝钉》海报的寓意",
+          "options": [
+            "示例:《基石》海报中的\"钉子\"象征着继承雷锋精神的中国特色社会主义的建设者",
+            "\"华盖\"使得月球⻋看起来更加美观、典雅;有利于铺设太阳能电池;为航天员遮挡强",
+            "C 【解析】运用的是拟人的修辞手法,一\"放\"一\"拦\"将山拟人化,而不是夸张。",
+            "B 【解析】\"完全来自秦始皇陵出土的铜⻋⻢\"说法太过绝对。"
+          ],
+          "correct_answer": "示例:《基石》海报中的\"钉子\"象征着继承雷锋精神的中国特色社会主义的建设者",
+          "explanation": "",
+          "score": 3,
+          "page": 64,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p064_0.jpeg"
+          ],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q019-sub1",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 34,
+          "question_type": 2,
+          "content": "1当窗理云鬓,_________(《木兰诗》)2（略）,弹琴复⻓啸(王维《竹里馆》)3（略）",
+          "options": null,
+          "correct_answer": "1对镜帖花⻩ 2独坐幽篁里 3此夜曲中闻折柳 4杨花榆荚无才思,惟解漫天",
+          "explanation": "",
+          "score": 2,
+          "page": 64,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p064_0.jpeg"
+          ],
+          "category": "recitation",
+          "previous_line": "1当窗理云鬓,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q019-sub2",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 35,
+          "question_type": 2,
+          "content": "1当窗理云鬓,（略）(《木兰诗》)2_________,弹琴复⻓啸(王维《竹里馆》)3（略）",
+          "options": null,
+          "correct_answer": "作雪⻜ 5草色入帘⻘ 6商女不知亡国恨,隔江犹唱后庭花 7柳暗花明又一村 8闲",
+          "explanation": "",
+          "score": 2,
+          "page": 64,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p064_0.jpeg"
+          ],
+          "category": "recitation",
+          "previous_line": "1当窗理云鬓,_________(《木兰诗》)2"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q019-sub3",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 36,
+          "question_type": 2,
+          "content": "1当窗理云鬓,（略）(《木兰诗》)2（略）,弹琴复⻓啸(王维《竹里馆》)3_________",
+          "options": null,
+          "correct_answer": "敲棋子落灯花 9落红不是无情物,化作春泥更护花",
+          "explanation": "",
+          "score": 2,
+          "page": 64,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p064_0.jpeg"
+          ],
+          "category": "recitation",
+          "previous_line": "1当窗理云鬓,_________(《木兰诗》)2_________,弹琴复⻓啸(王维《竹里馆》)3"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q019-sub4",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 37,
+          "question_type": 2,
+          "content": "人不起故园情(李白《春夜洛城闻笛》)4_________,（略）(韩愈《晚春》珍惜光阴,不失时",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 64,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p064_0.jpeg"
+          ],
+          "category": "recitation",
+          "previous_line": "人不起故园情(李白《春夜洛城闻笛》)4"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q019-sub5",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 38,
+          "question_type": 2,
+          "content": "人不起故园情(李白《春夜洛城闻笛》)4（略）,_________(韩愈《晚春》珍惜光阴,不失时",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 64,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p064_0.jpeg"
+          ],
+          "category": "recitation",
+          "previous_line": "人不起故园情(李白《春夜洛城闻笛》)4_________,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q019-sub6",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 39,
+          "question_type": 2,
+          "content": "机)5苔痕上阶绿,_________(刘禹锡《陋室铭》)6（略）,（略）(杜牧《泊秦淮》借古讽",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 64,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p064_0.jpeg"
+          ],
+          "category": "recitation",
+          "previous_line": "机)5苔痕上阶绿,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q019-sub7",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 40,
+          "question_type": 2,
+          "content": "机)5苔痕上阶绿,（略）(刘禹锡《陋室铭》)6_________,（略）(杜牧《泊秦淮》借古讽",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 64,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p064_0.jpeg"
+          ],
+          "category": "recitation",
+          "previous_line": "机)5苔痕上阶绿,_________(刘禹锡《陋室铭》)6"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q019-sub8",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 41,
+          "question_type": 2,
+          "content": "机)5苔痕上阶绿,（略）(刘禹锡《陋室铭》)6（略）,_________(杜牧《泊秦淮》借古讽",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 64,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p064_0.jpeg"
+          ],
+          "category": "recitation",
+          "previous_line": "机)5苔痕上阶绿,_________(刘禹锡《陋室铭》)6_________,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q019-sub9",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 42,
+          "question_type": 2,
+          "content": "今,心忧国家)7山重水复疑无路,_________(陆游《游山西村》)8有约不来过夜半,（略）",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 64,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p064_0.jpeg"
+          ],
+          "category": "recitation",
+          "previous_line": "今,心忧国家)7山重水复疑无路,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q019-sub10",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 43,
+          "question_type": 2,
+          "content": "今,心忧国家)7山重水复疑无路,（略）(陆游《游山西村》)8有约不来过夜半,_________",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 64,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p064_0.jpeg"
+          ],
+          "category": "recitation",
+          "previous_line": "今,心忧国家)7山重水复疑无路,_________(陆游《游山西村》)8有约不来过夜半,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q019-sub11",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 44,
+          "question_type": 2,
+          "content": "(赵师秀《约客》)9_________,（略）",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 64,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p064_0.jpeg"
+          ],
+          "category": "recitation",
+          "previous_line": "(赵师秀《约客》)9"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q019-sub12",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 45,
+          "question_type": 2,
+          "content": "(赵师秀《约客》)9（略）,_________",
+          "options": null,
+          "correct_answer": "",
+          "explanation": "",
+          "score": 2,
+          "page": 64,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p064_0.jpeg"
+          ],
+          "category": "recitation",
+          "previous_line": "(赵师秀《约客》)9_________,"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q020",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 46,
+          "question_type": 1,
+          "content": "下列对以上材料的理解和判断,不正确的一项是",
+          "options": [
+            "\"华盖\"使得月球⻋看起来更加美观、典雅;有利于铺设太阳能电池;为航天员遮挡强",
+            "B 【解析】\"完全来自秦始皇陵出土的铜⻋⻢\"说法太过绝对。",
+            "示例:1积极参与校园榜样教育活动。2积极向榜样学习,参加有益的社会活动,",
+            "B 【解析】\"可歌可泣\"意思是值得歌颂,使人感动得流泪,与前面\"生死存亡的关键"
+          ],
+          "correct_answer": "B 【解析】\"完全来自秦始皇陵出土的铜⻋⻢\"说法太过绝对。",
+          "explanation": "",
+          "score": 3,
+          "page": 65,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q021",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 47,
+          "question_type": 1,
+          "content": "结合【材料一】和【材料二】,说说\"望舒之辇\"载人月球⻋顶部\"华盖\"的设计有哪些妙\n处?",
+          "options": [
+            "示例:踏⻘又叫\"春游\",古时亦有\"探春\"\"寻春\"等称谓。它源于远古农耕祭祀的迎春",
+            "示例:红军过的草地主要是现在的川西北若尔盖地区,位于⻘藏高原与四川盆地的",
+            "\"华盖\"使得月球⻋看起来更加美观、典雅;有利于铺设太阳能电池;为航天员遮挡强",
+            "两诗结尾的\"后庭花\"含义并不完全相同。【甲】诗中的\"后庭花\"借指商女所唱,暗讽"
+          ],
+          "correct_answer": "\"华盖\"使得月球⻋看起来更加美观、典雅;有利于铺设太阳能电池;为航天员遮挡强",
+          "explanation": "",
+          "score": 3,
+          "page": 65,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q022",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 48,
+          "question_type": 1,
+          "content": "结合【材料一】和【材料三】分析,中国载人月球⻋命名为\"望舒之辇\"的原因有哪\n些?",
+          "options": [
+            "示例:小学生对榜样的关注更多体现在比较生活化的内容上。初中生对榜样的公益",
+            "示例:踏⻘又叫\"春游\",古时亦有\"探春\"\"寻春\"等称谓。它源于远古农耕祭祀的迎春",
+            "1\"望舒\"是驾⻋女神,也指代月亮,既贴合月球⻋的内涵,也寄托了中华儿女世代的",
+            "两诗结尾的\"后庭花\"含义并不完全相同。【甲】诗中的\"后庭花\"借指商女所唱,暗讽"
+          ],
+          "correct_answer": "1\"望舒\"是驾⻋女神,也指代月亮,既贴合月球⻋的内涵,也寄托了中华儿女世代的",
+          "explanation": "",
+          "score": 3,
+          "page": 65,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q023",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 49,
+          "question_type": 1,
+          "content": "下列与\"榜样\"相关的解读与分析有误的一项是",
+          "options": [
+            "B 【解析】\"完全来自秦始皇陵出土的铜⻋⻢\"说法太过绝对。",
+            "B 【解析】据材料一第1段可知,相关调查的对象并非全国各地的⻘少年。",
+            "示例:小学生对榜样的关注更多体现在比较生活化的内容上。初中生对榜样的公益",
+            "示例:红军过的草地主要是现在的川西北若尔盖地区,位于⻘藏高原与四川盆地的"
+          ],
+          "correct_answer": "B 【解析】据材料一第1段可知,相关调查的对象并非全国各地的⻘少年。",
+          "explanation": "",
+          "score": 3,
+          "page": 65,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q024",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 50,
+          "question_type": 1,
+          "content": "小学生、初中生和高中生对榜样的关注有什么不同?",
+          "options": [
+            "B 【解析】\"可歌可泣\"意思是值得歌颂,使人感动得流泪,与前面\"生死存亡的关键",
+            "C 【解析】\"鞠躬尽瘁\"意思是小心谨慎,贡献出全部精力,与下文\"为人⺠做事\"语境",
+            "示例:踏⻘又叫\"春游\",古时亦有\"探春\"\"寻春\"等称谓。它源于远古农耕祭祀的迎春",
+            "示例:小学生对榜样的关注更多体现在比较生活化的内容上。初中生对榜样的公益"
+          ],
+          "correct_answer": "示例:小学生对榜样的关注更多体现在比较生活化的内容上。初中生对榜样的公益",
+          "explanation": "",
+          "score": 3,
+          "page": 65,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s008-q025",
+          "paper_id": "exam-chinese-7b-s008",
+          "question_order": 51,
+          "question_type": 1,
+          "content": "作为⻘少年,你如何汲取身边榜样的力量?",
+          "options": [
+            "C 【解析】\"鞠躬尽瘁\"意思是小心谨慎,贡献出全部精力,与下文\"为人⺠做事\"语境",
+            "B 【解析】\"完全来自秦始皇陵出土的铜⻋⻢\"说法太过绝对。",
+            "示例:小文想勉励自己:科研道路如同行山路,无数艰难险阻如山拦在路前。不能",
+            "示例:1积极参与校园榜样教育活动。2积极向榜样学习,参加有益的社会活动,"
+          ],
+          "correct_answer": "示例:1积极参与校园榜样教育活动。2积极向榜样学习,参加有益的社会活动,",
+          "explanation": "",
+          "score": 3,
+          "page": 65,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        }
+      ]
+    },
+    {
+      "paper_id": "exam-chinese-7b-s009",
+      "title": "七年级语文下册·综合练习 9",
+      "grade_id": "7",
+      "semester": "下册",
+      "subject_id": "chinese",
+      "paper_type": 1,
+      "source_pdf": "七年级语文下册题目与答案.pdf",
+      "description": "第9部分 (p66-p71)",
+      "total_questions": 25,
+      "total_score": 74,
+      "time_limit": 45,
+      "difficulty": 2,
+      "status": 1,
+      "questions": [
+        {
+          "question_id": "exam-chinese-7b-s009-q001",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 1,
+          "question_type": 1,
+          "content": "小文总是把\"箫鼓追随春社近\"的\"箫\"字写成\"萧\",请根据不同偏旁的含义,帮他记住\n这个字的正确写法",
+          "options": [
+            "匠人在重复,大师在创造;匠人在实践层面,大师在理论层面;匠人较单一,大师",
+            "示例:1⻘年应具有国家未来的主人翁的意识,主动担当起国家富强、⺠族复兴的",
+            "\"爆米花香\"中的\"香\"不仅寄托了作者对爆米花的喜爱,也流露了作者对童年生活的怀",
+            "\"箫\"指的是一种管乐器,因此是竹字头(\"⺮\");而\"萧\"则表示冷落、衰败,所以是"
+          ],
+          "correct_answer": "\"箫\"指的是一种管乐器,因此是竹字头(\"⺮\");而\"萧\"则表示冷落、衰败,所以是",
+          "explanation": "",
+          "score": 3,
+          "page": 66,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q002",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 2,
+          "question_type": 1,
+          "content": "结合【材料三】并联系生活实际,你认为有哪些利于汉字传承的措施?",
+          "options": [
+            "示例:1⻘年应具有国家未来的主人翁的意识,主动担当起国家富强、⺠族复兴的",
+            "示例:1开设汉字课程,学习汉字书写和汉字文化,加深对汉字的理解和掌握。2",
+            "匠人在重复,大师在创造;匠人在实践层面,大师在理论层面;匠人较单一,大师",
+            "这句话精辟地阐述了匠人和大师之间的关系,匠人是基础,大师是在匠人的基础上"
+          ],
+          "correct_answer": "示例:1开设汉字课程,学习汉字书写和汉字文化,加深对汉字的理解和掌握。2",
+          "explanation": "",
+          "score": 3,
+          "page": 66,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q003",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 3,
+          "question_type": 1,
+          "content": "下列对材料内容的理解不正确的一项是",
+          "options": [
+            "\"箫\"指的是一种管乐器,因此是竹字头(\"⺮\");而\"萧\"则表示冷落、衰败,所以是",
+            "C 【解析】结合第7段和第8段可知,此处并非高兴而是失落中有所感悟。",
+            "C 【解析】\"唯一纪年历法\"与原文不符。据材料二\"'干支纪年法'是中国古代纪年历法",
+            "题目串起了\"我\"陪母亲在端午节月影下包粽子的两个场景。童年时充满欢乐和期盼;"
+          ],
+          "correct_answer": "C 【解析】\"唯一纪年历法\"与原文不符。据材料二\"'干支纪年法'是中国古代纪年历法",
+          "explanation": "",
+          "score": 3,
+          "page": 66,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q004",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 4,
+          "question_type": 1,
+          "content": "按照\"干支纪年法\",2025年被称为\"乙⺒蛇年\",那么2026年应被称为什么年呢?",
+          "options": [
+            "示例:1这碗阳春面是对牺牲官兵们的承诺,以此为招牌菜,代表着对烈士的缅",
+            "2026年是丙午⻢年。根据\"干支纪年法\",2025年是\"乙⺒蛇年\",每年立春换年,天",
+            "示例:我的家乡春节期间会举办庙会,人们在庙会上观看舞⻰舞狮表演、品尝各种",
+            "\"爆米花香\"中的\"香\"不仅寄托了作者对爆米花的喜爱,也流露了作者对童年生活的怀"
+          ],
+          "correct_answer": "2026年是丙午⻢年。根据\"干支纪年法\",2025年是\"乙⺒蛇年\",每年立春换年,天",
+          "explanation": "",
+          "score": 3,
+          "page": 66,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q005",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 5,
+          "question_type": 1,
+          "content": "请结合材料和本地实际,说说你的家乡通过哪些活动庆贺新春?这些活动有何寓意?",
+          "options": [
+            "示例:我的家乡春节期间会举办庙会,人们在庙会上观看舞⻰舞狮表演、品尝各种",
+            "题目串起了\"我\"陪母亲在端午节月影下包粽子的两个场景。童年时充满欢乐和期盼;",
+            "本段先提出\"⻘年要担当,就要有深厚的爱国情怀\"的观点;然后讲道理,摆事实,列",
+            "C 【解析】结合第7段和第8段可知,此处并非高兴而是失落中有所感悟。"
+          ],
+          "correct_answer": "示例:我的家乡春节期间会举办庙会,人们在庙会上观看舞⻰舞狮表演、品尝各种",
+          "explanation": "",
+          "score": 3,
+          "page": 66,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q006",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 6,
+          "question_type": 1,
+          "content": "下列对文章的理解和分析,不正确的一项是",
+          "options": [
+            "这句话精辟地阐述了匠人和大师之间的关系,匠人是基础,大师是在匠人的基础上",
+            "C 【解析】结合第7段和第8段可知,此处并非高兴而是失落中有所感悟。",
+            "示例:我的家乡春节期间会举办庙会,人们在庙会上观看舞⻰舞狮表演、品尝各种",
+            "题目串起了\"我\"陪母亲在端午节月影下包粽子的两个场景。童年时充满欢乐和期盼;"
+          ],
+          "correct_answer": "C 【解析】结合第7段和第8段可知,此处并非高兴而是失落中有所感悟。",
+          "explanation": "",
+          "score": 3,
+          "page": 67,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q008",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 8,
+          "question_type": 1,
+          "content": "结合全文,谈谈你对题目《将月光包进粽叶》的理解",
+          "options": [
+            "示例:1这碗阳春面是对牺牲官兵们的承诺,以此为招牌菜,代表着对烈士的缅",
+            "这句话精辟地阐述了匠人和大师之间的关系,匠人是基础,大师是在匠人的基础上",
+            "题目串起了\"我\"陪母亲在端午节月影下包粽子的两个场景。童年时充满欢乐和期盼;",
+            "\"爆米花香\"中的\"香\"不仅寄托了作者对爆米花的喜爱,也流露了作者对童年生活的怀"
+          ],
+          "correct_answer": "题目串起了\"我\"陪母亲在端午节月影下包粽子的两个场景。童年时充满欢乐和期盼;",
+          "explanation": "",
+          "score": 3,
+          "page": 67,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q009",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 9,
+          "question_type": 1,
+          "content": "请简析本文第2段与《爱莲说》在写法上的共同点",
+          "options": [
+            "示例:1开设汉字课程,学习汉字书写和汉字文化,加深对汉字的理解和掌握。2",
+            "本文第2段和《爱莲说》都运用了衬托(对比)的手法。本文第2段以萱草、⻩",
+            "这句话精辟地阐述了匠人和大师之间的关系,匠人是基础,大师是在匠人的基础上",
+            "示例:1⻘年应具有国家未来的主人翁的意识,主动担当起国家富强、⺠族复兴的"
+          ],
+          "correct_answer": "本文第2段和《爱莲说》都运用了衬托(对比)的手法。本文第2段以萱草、⻩",
+          "explanation": "",
+          "score": 3,
+          "page": 67,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q010",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 10,
+          "question_type": 1,
+          "content": "下列对文章内容的理解和分析,不正确的一项是",
+          "options": [
+            "示例:1这碗阳春面是对牺牲官兵们的承诺,以此为招牌菜,代表着对烈士的缅",
+            "B 【解析】\"倒叙\"有误,第3段运用的是插叙。",
+            "\"箫\"指的是一种管乐器,因此是竹字头(\"⺮\");而\"萧\"则表示冷落、衰败,所以是",
+            "示例:夕阳像熟了的柿子一般饱满滋润,阳光倾斜着行走,将每个人的身影拉⻓。"
+          ],
+          "correct_answer": "B 【解析】\"倒叙\"有误,第3段运用的是插叙。",
+          "explanation": "",
+          "score": 3,
+          "page": 67,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q011",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 11,
+          "question_type": 1,
+          "content": "根据文章内容填写表格\n| 时间 | 葵花的生⻓ | 祖母的表现、做法 |\n|------|-----------|----------------|\n| 开春 | 1_________\n| 春雨过后 | 发芽生⻓ | 2_________\n| 几番⻛雨后 | 3_________",
+          "options": [
+            "题目串起了\"我\"陪母亲在端午节月影下包粽子的两个场景。童年时充满欢乐和期盼;",
+            "1等待萌芽 2小心翼翼侍弄葵花苗 3⻓成人那么高",
+            "示例:1⻘年应具有国家未来的主人翁的意识,主动担当起国家富强、⺠族复兴的",
+            "示例:当我们遇到困难、遭遇打击时,我们要像紫藤萝、向日葵一样,用饱满的生"
+          ],
+          "correct_answer": "1等待萌芽 2小心翼翼侍弄葵花苗 3⻓成人那么高",
+          "explanation": "",
+          "score": 2,
+          "page": 68,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q013",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 13,
+          "question_type": 1,
+          "content": "品读链接材料,根据《葵花地》的内容,联系生活,谈谈你对\"生命\"的认识和理解\n【链接材料】花和人都会遇到各种各样的不幸,但是生命的⻓河是无止境的。(宗璞《紫藤萝\n瀑布》)",
+          "options": [
+            "示例:当我们遇到困难、遭遇打击时,我们要像紫藤萝、向日葵一样,用饱满的生",
+            "匠人在重复,大师在创造;匠人在实践层面,大师在理论层面;匠人较单一,大师",
+            "示例:1这碗阳春面是对牺牲官兵们的承诺,以此为招牌菜,代表着对烈士的缅",
+            "本段先提出\"⻘年要担当,就要有深厚的爱国情怀\"的观点;然后讲道理,摆事实,列"
+          ],
+          "correct_answer": "示例:当我们遇到困难、遭遇打击时,我们要像紫藤萝、向日葵一样,用饱满的生",
+          "explanation": "",
+          "score": 3,
+          "page": 68,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q014",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 14,
+          "question_type": 1,
+          "content": "结合语境,自选⻆度赏析下面的句子\n段光沉默着,小心翼翼地为烈士们分面,一碗接一碗,他终于没能忍住眼眶边打转的眼泪。",
+          "options": [
+            "示例:\"沉默\"\"小心翼翼\"等神态、动作描写,形象地写出段光为烈士分面时强忍泪",
+            "本文第2段和《爱莲说》都运用了衬托(对比)的手法。本文第2段以萱草、⻩",
+            "B 【解析】\"倒叙\"有误,第3段运用的是插叙。",
+            "A 【解析】本文开篇通过引用名言引出中心观点,并非直接引用名言作为中心观"
+          ],
+          "correct_answer": "示例:\"沉默\"\"小心翼翼\"等神态、动作描写,形象地写出段光为烈士分面时强忍泪",
+          "explanation": "",
+          "score": 3,
+          "page": 69,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q015",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 15,
+          "question_type": 1,
+          "content": "请在第9段横线处补上适当的环境描写(至少两句),烘托出战士们完成任务后轻松\n愉悦的心情",
+          "options": [
+            "C 【解析】结合第7段和第8段可知,此处并非高兴而是失落中有所感悟。",
+            "示例:我的家乡春节期间会举办庙会,人们在庙会上观看舞⻰舞狮表演、品尝各种",
+            "示例:夕阳像熟了的柿子一般饱满滋润,阳光倾斜着行走,将每个人的身影拉⻓。",
+            "示例:\"沉默\"\"小心翼翼\"等神态、动作描写,形象地写出段光为烈士分面时强忍泪"
+          ],
+          "correct_answer": "示例:夕阳像熟了的柿子一般饱满滋润,阳光倾斜着行走,将每个人的身影拉⻓。",
+          "explanation": "",
+          "score": 3,
+          "page": 69,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q016",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 16,
+          "question_type": 1,
+          "content": "文章第10段为什么说\"这碗面看着简单,却是我们连队的招牌菜\"?",
+          "options": [
+            "\"箫\"指的是一种管乐器,因此是竹字头(\"⺮\");而\"萧\"则表示冷落、衰败,所以是",
+            "本段先提出\"⻘年要担当,就要有深厚的爱国情怀\"的观点;然后讲道理,摆事实,列",
+            "示例:1开设汉字课程,学习汉字书写和汉字文化,加深对汉字的理解和掌握。2",
+            "示例:1这碗阳春面是对牺牲官兵们的承诺,以此为招牌菜,代表着对烈士的缅"
+          ],
+          "correct_answer": "示例:1这碗阳春面是对牺牲官兵们的承诺,以此为招牌菜,代表着对烈士的缅",
+          "explanation": "",
+          "score": 3,
+          "page": 69,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q017",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 17,
+          "question_type": 1,
+          "content": "结合语境,赏析第11段中加点词语\"咀嚼\"",
+          "options": [
+            "C 【解析】\"唯一纪年历法\"与原文不符。据材料二\"'干支纪年法'是中国古代纪年历法",
+            "示例:当我们遇到困难、遭遇打击时,我们要像紫藤萝、向日葵一样,用饱满的生",
+            "\"咀嚼\"本义是\"用牙⻮磨碎⻝物\",在这里是\"反复体会\"的意思,用\"咀嚼\"这个词,准",
+            "示例:我的家乡春节期间会举办庙会,人们在庙会上观看舞⻰舞狮表演、品尝各种"
+          ],
+          "correct_answer": "\"咀嚼\"本义是\"用牙⻮磨碎⻝物\",在这里是\"反复体会\"的意思,用\"咀嚼\"这个词,准",
+          "explanation": "",
+          "score": 3,
+          "page": 69,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q018",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 18,
+          "question_type": 1,
+          "content": "文章以《爆米花香》为题,有哪些妙处?",
+          "options": [
+            "匠人在重复,大师在创造;匠人在实践层面,大师在理论层面;匠人较单一,大师",
+            "1等待萌芽 2小心翼翼侍弄葵花苗 3⻓成人那么高",
+            "本文第2段和《爱莲说》都运用了衬托(对比)的手法。本文第2段以萱草、⻩",
+            "1强调爆米花\"香\",可以激发读者的阅读兴趣。2概括文章主要内容\"爆米花香\"。3"
+          ],
+          "correct_answer": "1强调爆米花\"香\",可以激发读者的阅读兴趣。2概括文章主要内容\"爆米花香\"。3",
+          "explanation": "",
+          "score": 3,
+          "page": 69,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q019",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 19,
+          "question_type": 1,
+          "content": "下列对本文有关内容的理解和分析,不正确的一项是",
+          "options": [
+            "B 【解析】\"倒叙\"有误,第3段运用的是插叙。",
+            "\"箫\"指的是一种管乐器,因此是竹字头(\"⺮\");而\"萧\"则表示冷落、衰败,所以是",
+            "A 【解析】本文开篇通过引用名言引出中心观点,并非直接引用名言作为中心观",
+            "\"咀嚼\"本义是\"用牙⻮磨碎⻝物\",在这里是\"反复体会\"的意思,用\"咀嚼\"这个词,准"
+          ],
+          "correct_answer": "A 【解析】本文开篇通过引用名言引出中心观点,并非直接引用名言作为中心观",
+          "explanation": "",
+          "score": 3,
+          "page": 70,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q020",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 20,
+          "question_type": 1,
+          "content": "简要分析第3段的行文思路",
+          "options": [
+            "示例:我的家乡春节期间会举办庙会,人们在庙会上观看舞⻰舞狮表演、品尝各种",
+            "示例:1这碗阳春面是对牺牲官兵们的承诺,以此为招牌菜,代表着对烈士的缅",
+            "本段先提出\"⻘年要担当,就要有深厚的爱国情怀\"的观点;然后讲道理,摆事实,列",
+            "\"爆米花香\"中的\"香\"不仅寄托了作者对爆米花的喜爱,也流露了作者对童年生活的怀"
+          ],
+          "correct_answer": "本段先提出\"⻘年要担当,就要有深厚的爱国情怀\"的观点;然后讲道理,摆事实,列",
+          "explanation": "",
+          "score": 3,
+          "page": 70,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q021",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 21,
+          "question_type": 1,
+          "content": "读了本文,你认为⻘年应该怎样做才能担当起重任?",
+          "options": [
+            "这句话精辟地阐述了匠人和大师之间的关系,匠人是基础,大师是在匠人的基础上",
+            "示例:1开设汉字课程,学习汉字书写和汉字文化,加深对汉字的理解和掌握。2",
+            "C 【解析】\"唯一纪年历法\"与原文不符。据材料二\"'干支纪年法'是中国古代纪年历法",
+            "示例:1⻘年应具有国家未来的主人翁的意识,主动担当起国家富强、⺠族复兴的"
+          ],
+          "correct_answer": "示例:1⻘年应具有国家未来的主人翁的意识,主动担当起国家富强、⺠族复兴的",
+          "explanation": "",
+          "score": 3,
+          "page": 70,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q022",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 22,
+          "question_type": 1,
+          "content": "下列关于文章内容的理解,说法正确的一项是",
+          "options": [
+            "D",
+            "本段先提出\"⻘年要担当,就要有深厚的爱国情怀\"的观点;然后讲道理,摆事实,列",
+            "2026年是丙午⻢年。根据\"干支纪年法\",2025年是\"乙⺒蛇年\",每年立春换年,天",
+            "这句话精辟地阐述了匠人和大师之间的关系,匠人是基础,大师是在匠人的基础上"
+          ],
+          "correct_answer": "D",
+          "explanation": "",
+          "score": 3,
+          "page": 70,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q023",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 23,
+          "question_type": 1,
+          "content": "统观全文,匠人与大师的区别主要表现在哪些方面?",
+          "options": [
+            "匠人在重复,大师在创造;匠人在实践层面,大师在理论层面;匠人较单一,大师",
+            "示例:1开设汉字课程,学习汉字书写和汉字文化,加深对汉字的理解和掌握。2",
+            "这句话精辟地阐述了匠人和大师之间的关系,匠人是基础,大师是在匠人的基础上",
+            "题目串起了\"我\"陪母亲在端午节月影下包粽子的两个场景。童年时充满欢乐和期盼;"
+          ],
+          "correct_answer": "匠人在重复,大师在创造;匠人在实践层面,大师在理论层面;匠人较单一,大师",
+          "explanation": "",
+          "score": 3,
+          "page": 70,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q024",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 24,
+          "question_type": 1,
+          "content": "\"爆米花香\"的\"香\"寄托了\"我\"的哪些情感?",
+          "options": [
+            "本段先提出\"⻘年要担当,就要有深厚的爱国情怀\"的观点;然后讲道理,摆事实,列",
+            "\"爆米花香\"中的\"香\"不仅寄托了作者对爆米花的喜爱,也流露了作者对童年生活的怀",
+            "匠人在重复,大师在创造;匠人在实践层面,大师在理论层面;匠人较单一,大师",
+            "2026年是丙午⻢年。根据\"干支纪年法\",2025年是\"乙⺒蛇年\",每年立春换年,天"
+          ],
+          "correct_answer": "\"爆米花香\"中的\"香\"不仅寄托了作者对爆米花的喜爱,也流露了作者对童年生活的怀",
+          "explanation": "",
+          "score": 3,
+          "page": 70,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s009-q025",
+          "paper_id": "exam-chinese-7b-s009",
+          "question_order": 25,
+          "question_type": 1,
+          "content": "怎样理解第5段中的画线句\"大师是辉煌的里程碑,匠人是可贵的铺路石\"?",
+          "options": [
+            "\"箫\"指的是一种管乐器,因此是竹字头(\"⺮\");而\"萧\"则表示冷落、衰败,所以是",
+            "\"爆米花香\"中的\"香\"不仅寄托了作者对爆米花的喜爱,也流露了作者对童年生活的怀",
+            "示例:1⻘年应具有国家未来的主人翁的意识,主动担当起国家富强、⺠族复兴的",
+            "这句话精辟地阐述了匠人和大师之间的关系,匠人是基础,大师是在匠人的基础上"
+          ],
+          "correct_answer": "这句话精辟地阐述了匠人和大师之间的关系,匠人是基础,大师是在匠人的基础上",
+          "explanation": "",
+          "score": 3,
+          "page": 71,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        }
+      ]
+    },
+    {
+      "paper_id": "exam-chinese-7b-s010",
+      "title": "七年级语文下册·综合练习 10",
+      "grade_id": "7",
+      "semester": "下册",
+      "subject_id": "chinese",
+      "paper_type": 1,
+      "source_pdf": "七年级语文下册题目与答案.pdf",
+      "description": "第10部分 (p71-p82)",
+      "total_questions": 25,
+      "total_score": 71,
+      "time_limit": 45,
+      "difficulty": 2,
+      "status": 1,
+      "questions": [
+        {
+          "question_id": "exam-chinese-7b-s010-q002",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 2,
+          "question_type": 1,
+          "content": "同学们决定以\"家国情怀\"为专题整理古诗文材料,请按要求填写相关的内容\n| 作者 | 题目 | 批注 | 诗文 |\n|------|------|------|------|\n| 佚名 | 《木兰诗》 | 夸张,远行万里,投身战事,像⻜一样越山度关 | 1_________,_________\n| 龚自珍 | 2_________ | 比喻,以\"落红\"自比 | 3_________,_________\n| 岑参 | 《逢入京使》 | 抒情,对家人的万千思念 | 4_________,_________\n| 5_________ | 《游山西村》 | 描写,农人欢天喜地庆贺\"春社\" | 箫鼓追随春社近,6_________\n| 杜牧 | 《泊秦淮》 | 用典,批评歌女唱亡国之音 | 7_________,_________\n| 李商隐 | 《贾生》 | 托古讽今 | 8_________\n\n请从描写⻆度为第2段画线句做批注",
+          "options": [
+            "D 【解析】D项错误,北海以慢享旅居为核心,防城港凭边海⻛情出圈,钦州以观",
+            "C 【解析】【材料二】第3段提到\"借助短视频平台,旅游目的地提升了曝光度和知",
+            "示例:小文,别担心,参加劳动不仅不会影响学习,还会给你带来不少帮助呢。劳",
+            "运用语言描写,通过描写焦裕禄教育儿子不能看\"白戏\"时说的话,生动形象地刻画出"
+          ],
+          "correct_answer": "运用语言描写,通过描写焦裕禄教育儿子不能看\"白戏\"时说的话,生动形象地刻画出",
+          "explanation": "",
+          "score": 3,
+          "page": 71,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q003",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 3,
+          "question_type": 1,
+          "content": "文中第3段和第6段都写到了姐姐流泪,请结合文章分析姐姐两次流泪的不同心理感\n受",
+          "options": [
+            "示例:第3段\"姐姐经常默默流泪\"既是不甘心、不理解父亲的决定,也是因工作劳",
+            "D 【解析】根据对联知识可知,D项\"空谷幽兰\"是偏正结构,\"绝美人\"是偏正结构,",
+            "D 【解析】D项错误,北海以慢享旅居为核心,防城港凭边海⻛情出圈,钦州以观",
+            "尼·奥斯特洛夫斯基;崇高的理想主义光芒;童工(杂役);朱赫来"
+          ],
+          "correct_answer": "示例:第3段\"姐姐经常默默流泪\"既是不甘心、不理解父亲的决定,也是因工作劳",
+          "explanation": "",
+          "score": 3,
+          "page": 71,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q004",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 4,
+          "question_type": 1,
+          "content": "同学们决定以\"家国情怀\"为专题整理古诗文材料,请按要求填写相关的内容\n| 作者 | 题目 | 批注 | 诗文 |\n|------|------|------|------|\n| 佚名 | 《木兰诗》 | 夸张,远行万里,投身战事,像⻜一样越山度关 | 1_________,_________\n| 龚自珍 | 2_________ | 比喻,以\"落红\"自比 | 3_________,_________\n| 岑参 | 《逢入京使》 | 抒情,对家人的万千思念 | 4_________,_________\n| 5_________ | 《游山西村》 | 描写,农人欢天喜地庆贺\"春社\" | 箫鼓追随春社近,6_________\n| 杜牧 | 《泊秦淮》 | 用典,批评歌女唱亡国之音 | 7_________,_________\n| 李商隐 | 《贾生》 | 托古讽今 | 8_________\n\n请从描写⻆度为第2段画线句做批注\n\n请结合文章内容和链接材料,联系生活实际,谈谈良好家⻛对你的影响",
+          "options": [
+            "B 【解析】A.依赖:侧重依靠他人或事物,不能自主,不符合语境。B.依托:指依",
+            "D 【解析】根据对联知识可知,D项\"空谷幽兰\"是偏正结构,\"绝美人\"是偏正结构,",
+            "运用语言描写,通过描写焦裕禄教育儿子不能看\"白戏\"时说的话,生动形象地刻画出",
+            "示例:焦裕禄教导子女不搞特殊化、吃苦耐劳、正直无私,让子女终身受益且代代"
+          ],
+          "correct_answer": "示例:焦裕禄教导子女不搞特殊化、吃苦耐劳、正直无私,让子女终身受益且代代",
+          "explanation": "",
+          "score": 3,
+          "page": 71,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q005",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 5,
+          "question_type": 1,
+          "content": "下列说法最符合文意的一项是",
+          "options": [
+            "示例:第3段\"姐姐经常默默流泪\"既是不甘心、不理解父亲的决定,也是因工作劳",
+            "C 【解析】【材料二】第3段提到\"借助短视频平台,旅游目的地提升了曝光度和知",
+            "示例:图中有文字\"傲与谦\",画中饱满的⻨穗\"低下了头\",干瘪的⻨穗却\"高昂着",
+            "B"
+          ],
+          "correct_answer": "B",
+          "explanation": "",
+          "score": 3,
+          "page": 71,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q006",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 6,
+          "question_type": 1,
+          "content": "同学们决定以\"家国情怀\"为专题整理古诗文材料,请按要求填写相关的内容\n| 作者 | 题目 | 批注 | 诗文 |\n|------|------|------|------|\n| 佚名 | 《木兰诗》 | 夸张,远行万里,投身战事,像⻜一样越山度关 | 1_________,_________\n| 龚自珍 | 2_________ | 比喻,以\"落红\"自比 | 3_________,_________\n| 岑参 | 《逢入京使》 | 抒情,对家人的万千思念 | 4_________,_________\n| 5_________ | 《游山西村》 | 描写,农人欢天喜地庆贺\"春社\" | 箫鼓追随春社近,6_________\n| 杜牧 | 《泊秦淮》 | 用典,批评歌女唱亡国之音 | 7_________,_________\n| 李商隐 | 《贾生》 | 托古讽今 | 8_________\n\n请从描写⻆度为第2段画线句做批注\n\n请结合文章内容和链接材料,联系生活实际,谈谈良好家⻛对你的影响\n\n小文所在的学校开展\"走进田间\"劳动教育实践活动。他担心参加活动会影响学习,不\n愿意参加。假如你是他的好朋友,请结合选文内容,劝他参加此次活动。",
+          "options": [
+            "B 【解析】A.依赖:侧重依靠他人或事物,不能自主,不符合语境。B.依托:指依",
+            "示例:小文,别担心,参加劳动不仅不会影响学习,还会给你带来不少帮助呢。劳",
+            "示例:1种植课,种植葱、姜、蒜等。2收纳整理课,可以整理自己的书包、书",
+            "示例:焦裕禄教导子女不搞特殊化、吃苦耐劳、正直无私,让子女终身受益且代代"
+          ],
+          "correct_answer": "示例:小文,别担心,参加劳动不仅不会影响学习,还会给你带来不少帮助呢。劳",
+          "explanation": "",
+          "score": 3,
+          "page": 72,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p072_0.png"
+          ],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q007",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 7,
+          "question_type": 1,
+          "content": "劳动课程是必修课,请你结合你的学习和生活实际,说一说学校可以开设哪些有意义\n的劳动课。",
+          "options": [
+            "示例:我会选\"家和万事兴\"。理由:我家人口较多,是典型的三世同堂,希望在\"家",
+            "示例:图中有文字\"傲与谦\",画中饱满的⻨穗\"低下了头\",干瘪的⻨穗却\"高昂着",
+            "示例:1种植课,种植葱、姜、蒜等。2收纳整理课,可以整理自己的书包、书",
+            "D 【解析】根据对联知识可知,D项\"空谷幽兰\"是偏正结构,\"绝美人\"是偏正结构,"
+          ],
+          "correct_answer": "示例:1种植课,种植葱、姜、蒜等。2收纳整理课,可以整理自己的书包、书",
+          "explanation": "",
+          "score": 3,
+          "page": 72,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p072_0.png"
+          ],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q008",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 8,
+          "question_type": 1,
+          "content": "《钢铁是怎样炼成的》的作者是_________,作为一部闪烁着_________\n成功之处就在于塑造了保尔·柯察金这一无产阶级英雄形象。保尔当过_________\n层饱受折磨和侮辱,后来在_________(人名)的影响下逐步走上革命道路。",
+          "options": [
+            "尼·奥斯特洛夫斯基;崇高的理想主义光芒;童工(杂役);朱赫来",
+            "D 【解析】根据对联知识可知,D项\"空谷幽兰\"是偏正结构,\"绝美人\"是偏正结构,",
+            "示例:我会选\"家和万事兴\"。理由:我家人口较多,是典型的三世同堂,希望在\"家",
+            "示例:图中有文字\"傲与谦\",画中饱满的⻨穗\"低下了头\",干瘪的⻨穗却\"高昂着"
+          ],
+          "correct_answer": "尼·奥斯特洛夫斯基;崇高的理想主义光芒;童工(杂役);朱赫来",
+          "explanation": "",
+          "score": 2,
+          "page": 74,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p074_0.png"
+          ],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q009",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 9,
+          "question_type": 1,
+          "content": "《竹韵》小报的\"咏竹诗联\"栏目里,有一副对联的下联与别的对联弄混了。请你判断哪\n一句是这副对联的下联?(填序号)上联:凌云劲竹真君子\nA.野泉声入砚池中 B.清香移在菊花枝 C.梅梢月斜人影孤 D.空谷幽兰绝美人",
+          "options": [
+            "D 【解析】D项错误,北海以慢享旅居为核心,防城港凭边海⻛情出圈,钦州以观",
+            "D 【解析】根据对联知识可知,D项\"空谷幽兰\"是偏正结构,\"绝美人\"是偏正结构,",
+            "语病类型:不合逻辑。修改:北部湾畔的暖冬之旅,是自然馈赠与人文智慧的结",
+            "方案三:开展孝亲敬老演讲比赛 方案四:举行孝亲敬老话剧表演"
+          ],
+          "correct_answer": "D 【解析】根据对联知识可知,D项\"空谷幽兰\"是偏正结构,\"绝美人\"是偏正结构,",
+          "explanation": "",
+          "score": 3,
+          "page": 77,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p077_0.jpeg"
+          ],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q010",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 10,
+          "question_type": 1,
+          "content": "【赏漫画】班级决定制作\"学生素养提升实践活动手册\",选择了一张图片作为活动手册\n封底的背景图片,请你说说选择的理由。\n(附\"傲与谦\"漫画图片:饱满的⻨穗\"低下了头\",干瘪的⻨穗却\"高昂着头\")",
+          "options": [
+            "D 【解析】D项错误,北海以慢享旅居为核心,防城港凭边海⻛情出圈,钦州以观",
+            "示例:我不赞同\"将来再尽孝\"的观点,尽孝要从现在做起。多陪伴父母,常为父母做",
+            "[A]我的萝卜和梨一样甜。[B]我的梨和萝卜一样便宜。",
+            "示例:图中有文字\"傲与谦\",画中饱满的⻨穗\"低下了头\",干瘪的⻨穗却\"高昂着"
+          ],
+          "correct_answer": "示例:图中有文字\"傲与谦\",画中饱满的⻨穗\"低下了头\",干瘪的⻨穗却\"高昂着",
+          "explanation": "",
+          "score": 3,
+          "page": 77,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p077_0.jpeg"
+          ],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q011",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 11,
+          "question_type": 1,
+          "content": "【评书法】请你根据书法的特点和活动主题,将评语补充完整。\n评委评语:作品一用行书撰写,飘逸灵动,写出了君子的雅逸⻛度。作品二用_________",
+          "options": [
+            "示例:1种植课,种植葱、姜、蒜等。2收纳整理课,可以整理自己的书包、书",
+            "(示例)隶书写成,秀美丰润(古朴匀称/丰腴饱满/踏实稳重/蚕头燕尾/雄浑质朴/提按",
+            "D 【解析】根据对联知识可知,D项\"空谷幽兰\"是偏正结构,\"绝美人\"是偏正结构,",
+            "[A]我的萝卜和梨一样甜。[B]我的梨和萝卜一样便宜。"
+          ],
+          "correct_answer": "(示例)隶书写成,秀美丰润(古朴匀称/丰腴饱满/踏实稳重/蚕头燕尾/雄浑质朴/提按",
+          "explanation": "",
+          "score": 2,
+          "page": 78,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p078_0.png"
+          ],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q012",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 12,
+          "question_type": 1,
+          "content": "【说吆喝】集贸市场上,两个小贩竞相吆喝,招揽生意。[A]卖萝卜小贩吆喝道:\"快\n来买呀,梨样甜。\" [B]卖梨的也吆喝道:\"不买白不买,萝卜样的价儿。\"两人吆喝的意思\n分别是?",
+          "options": [
+            "示例:图中有文字\"傲与谦\",画中饱满的⻨穗\"低下了头\",干瘪的⻨穗却\"高昂着",
+            "[A]我的萝卜和梨一样甜。[B]我的梨和萝卜一样便宜。",
+            "示例:学习(记住)祖训;学习⻓辈(父母)的优良言行;遵守一些好规矩。(答出",
+            "语病类型:不合逻辑。修改:北部湾畔的暖冬之旅,是自然馈赠与人文智慧的结"
+          ],
+          "correct_answer": "[A]我的萝卜和梨一样甜。[B]我的梨和萝卜一样便宜。",
+          "explanation": "",
+          "score": 3,
+          "page": 78,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p078_0.png"
+          ],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q013",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 13,
+          "question_type": 1,
+          "content": "【开展\"孝亲敬老,从我做起\"综合性学习活动】小南同学为本次活动设计了两种活动方\n案,请你再设计两种。方案一:摘录孝亲敬老名言 方案二:征集孝亲敬老故事",
+          "options": [
+            "示例:我不赞同\"将来再尽孝\"的观点,尽孝要从现在做起。多陪伴父母,常为父母做",
+            "(示例)隶书写成,秀美丰润(古朴匀称/丰腴饱满/踏实稳重/蚕头燕尾/雄浑质朴/提按",
+            "方案三:开展孝亲敬老演讲比赛 方案四:举行孝亲敬老话剧表演",
+            "[A]我的萝卜和梨一样甜。[B]我的梨和萝卜一样便宜。"
+          ],
+          "correct_answer": "方案三:开展孝亲敬老演讲比赛 方案四:举行孝亲敬老话剧表演",
+          "explanation": "",
+          "score": 3,
+          "page": 78,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p078_0.png"
+          ],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q014",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 14,
+          "question_type": 1,
+          "content": "1从\"父母心愿\"汇总表中,你发现了什么问题?2你认为应该如何解决这个问题?\n| 心愿 | 希望子女常回家看看 | 希望在子女陪同或帮助下旅游 | 希望子女购置物品 | 其他 |\n|-----|------------------|------------------------|---------------|-----|\n| 比例 | 73.9% | 14.5% | 7.9% | 3.7% |",
+          "options": [
+            "示例:1种植课,种植葱、姜、蒜等。2收纳整理课,可以整理自己的书包、书",
+            "示例:我会选\"家和万事兴\"。理由:我家人口较多,是典型的三世同堂,希望在\"家",
+            "1大多数父母的心愿是希望孩子常回家看看。2示例:子女们合理安排工作、学习",
+            "语病类型:不合逻辑。修改:北部湾畔的暖冬之旅,是自然馈赠与人文智慧的结"
+          ],
+          "correct_answer": "1大多数父母的心愿是希望孩子常回家看看。2示例:子女们合理安排工作、学习",
+          "explanation": "",
+          "score": 3,
+          "page": 78,
+          "has_image": 1,
+          "image_urls": [
+            "http://localhost:8080/chinese_pages/7b-chinese_p078_0.png"
+          ],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q015",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 15,
+          "question_type": 1,
+          "content": "针对\"将来再尽孝\"的观点,你怎么看?请谈谈你的看法。要求:观点明确,80字以\n内。",
+          "options": [
+            "示例:1种植课,种植葱、姜、蒜等。2收纳整理课,可以整理自己的书包、书",
+            "示例:我不赞同\"将来再尽孝\"的观点,尽孝要从现在做起。多陪伴父母,常为父母做",
+            "示例:图中有文字\"傲与谦\",画中饱满的⻨穗\"低下了头\",干瘪的⻨穗却\"高昂着",
+            "尼·奥斯特洛夫斯基;崇高的理想主义光芒;童工(杂役);朱赫来"
+          ],
+          "correct_answer": "示例:我不赞同\"将来再尽孝\"的观点,尽孝要从现在做起。多陪伴父母,常为父母做",
+          "explanation": "",
+          "score": 3,
+          "page": 79,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q016",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 16,
+          "question_type": 1,
+          "content": "【展家⻛】下面有三项体现家⻛的内容,假如你想请书法家将其写成一幅字挂在家里,\n你会选哪项,请结合家庭实际阐述理由。家和万事兴 / 天道酬勤 / 百善孝为先",
+          "options": [
+            "D 【解析】D项错误,北海以慢享旅居为核心,防城港凭边海⻛情出圈,钦州以观",
+            "(示例)隶书写成,秀美丰润(古朴匀称/丰腴饱满/踏实稳重/蚕头燕尾/雄浑质朴/提按",
+            "示例:我会选\"家和万事兴\"。理由:我家人口较多,是典型的三世同堂,希望在\"家",
+            "[A]我的萝卜和梨一样甜。[B]我的梨和萝卜一样便宜。"
+          ],
+          "correct_answer": "示例:我会选\"家和万事兴\"。理由:我家人口较多,是典型的三世同堂,希望在\"家",
+          "explanation": "",
+          "score": 3,
+          "page": 79,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q017",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 17,
+          "question_type": 1,
+          "content": "【寻家⻛】我们可以通过哪些途径把优良的家⻛传承下来?请结合材料写出两种。",
+          "options": [
+            "方案三:开展孝亲敬老演讲比赛 方案四:举行孝亲敬老话剧表演",
+            "示例:学习(记住)祖训;学习⻓辈(父母)的优良言行;遵守一些好规矩。(答出",
+            "示例:第3段\"姐姐经常默默流泪\"既是不甘心、不理解父亲的决定,也是因工作劳",
+            "示例:图中有文字\"傲与谦\",画中饱满的⻨穗\"低下了头\",干瘪的⻨穗却\"高昂着"
+          ],
+          "correct_answer": "示例:学习(记住)祖训;学习⻓辈(父母)的优良言行;遵守一些好规矩。(答出",
+          "explanation": "",
+          "score": 3,
+          "page": 79,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q019",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 18,
+          "question_type": 1,
+          "content": "同学们决定以\"家国情怀\"为专题整理古诗文材料,请按要求填写相关的内容\n| 作者 | 题目 | 批注 | 诗文 |\n|------|------|------|------|\n| 佚名 | 《木兰诗》 | 夸张,远行万里,投身战事,像⻜一样越山度关 | 1_________,_________\n| 龚自珍 | 2_________ | 比喻,以\"落红\"自比 | 3_________,_________\n| 岑参 | 《逢入京使》 | 抒情,对家人的万千思念 | 4_________,_________\n| 5_________ | 《游山西村》 | 描写,农人欢天喜地庆贺\"春社\" | 箫鼓追随春社近,6_________\n| 杜牧 | 《泊秦淮》 | 用典,批评歌女唱亡国之音 | 7_________,_________\n| 李商隐 | 《贾生》 | 托古讽今 | 8_________\n\n请从描写⻆度为第2段画线句做批注\n\n请结合文章内容和链接材料,联系生活实际,谈谈良好家⻛对你的影响\n\n小文所在的学校开展\"走进田间\"劳动教育实践活动。他担心参加活动会影响学习,不\n愿意参加。假如你是他的好朋友,请结合选文内容,劝他参加此次活动。\n\n根据语境,在下面句子的横线处填入最恰当的词语\n北部湾三市_________",
+          "options": [
+            "依赖:侧重依靠他人或事物,不能自主,不符合语境。",
+            "依托:指依",
+            "依附:带有附属、依从的意味,语义",
+            "依据:多作名词或介词,指根据,如\"依据事实\",不能作谓语动词。"
+          ],
+          "correct_answer": "依托:指依",
+          "explanation": "",
+          "score": 3,
+          "page": 80,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q020",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 19,
+          "question_type": 1,
+          "content": "下列对北部湾三市文旅相关内容的理解,不正确的一项是",
+          "options": [
+            "D 【解析】D项错误,北海以慢享旅居为核心,防城港凭边海⻛情出圈,钦州以观",
+            "示例:1种植课,种植葱、姜、蒜等。2收纳整理课,可以整理自己的书包、书",
+            "尼·奥斯特洛夫斯基;崇高的理想主义光芒;童工(杂役);朱赫来",
+            "C 【解析】【材料二】第3段提到\"借助短视频平台,旅游目的地提升了曝光度和知"
+          ],
+          "correct_answer": "D 【解析】D项错误,北海以慢享旅居为核心,防城港凭边海⻛情出圈,钦州以观",
+          "explanation": "",
+          "score": 3,
+          "page": 80,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q021",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 20,
+          "question_type": 1,
+          "content": "语段中画横线的句子有一处语病,请指出并修改",
+          "options": [
+            "示例:1种植课,种植葱、姜、蒜等。2收纳整理课,可以整理自己的书包、书",
+            "语病类型:不合逻辑。修改:北部湾畔的暖冬之旅,是自然馈赠与人文智慧的结",
+            "C 【解析】【材料二】第3段提到\"借助短视频平台,旅游目的地提升了曝光度和知",
+            "示例:第3段\"姐姐经常默默流泪\"既是不甘心、不理解父亲的决定,也是因工作劳"
+          ],
+          "correct_answer": "语病类型:不合逻辑。修改:北部湾畔的暖冬之旅,是自然馈赠与人文智慧的结",
+          "explanation": "",
+          "score": 3,
+          "page": 80,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q022",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 21,
+          "question_type": 1,
+          "content": "请在语段中□处填入恰当的标点符号",
+          "options": [
+            "D 【解析】D项错误,北海以慢享旅居为核心,防城港凭边海⻛情出圈,钦州以观",
+            ",(逗号)",
+            "示例:我不赞同\"将来再尽孝\"的观点,尽孝要从现在做起。多陪伴父母,常为父母做",
+            "C 【解析】【材料二】第3段提到\"借助短视频平台,旅游目的地提升了曝光度和知"
+          ],
+          "correct_answer": ",(逗号)",
+          "explanation": "",
+          "score": 3,
+          "page": 80,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q023",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 22,
+          "question_type": 1,
+          "content": "同学们决定以\"家国情怀\"为专题整理古诗文材料,请按要求填写相关的内容\n| 作者 | 题目 | 批注 | 诗文 |\n|------|------|------|------|\n| 佚名 | 《木兰诗》 | 夸张,远行万里,投身战事,像⻜一样越山度关 | 1_________,_________\n| 龚自珍 | 2_________ | 比喻,以\"落红\"自比 | 3_________,_________\n| 岑参 | 《逢入京使》 | 抒情,对家人的万千思念 | 4_________,_________\n| 5_________ | 《游山西村》 | 描写,农人欢天喜地庆贺\"春社\" | 箫鼓追随春社近,6_________\n| 杜牧 | 《泊秦淮》 | 用典,批评歌女唱亡国之音 | 7_________,_________\n| 李商隐 | 《贾生》 | 托古讽今 | 8_________",
+          "options": [
+            "示例:我不赞同\"将来再尽孝\"的观点,尽孝要从现在做起。多陪伴父母,常为父母做",
+            "D 【解析】D项错误,北海以慢享旅居为核心,防城港凭边海⻛情出圈,钦州以观",
+            "语病类型:不合逻辑。修改:北部湾畔的暖冬之旅,是自然馈赠与人文智慧的结",
+            "1万里赴戎机,关山度若⻜ 2《己亥杂诗》(其五) 3落红不是无情物,化作春"
+          ],
+          "correct_answer": "1万里赴戎机,关山度若⻜ 2《己亥杂诗》(其五) 3落红不是无情物,化作春",
+          "explanation": "",
+          "score": 2,
+          "page": 81,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q024",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 23,
+          "question_type": 1,
+          "content": "下列说法与材料意思不相符的一项是",
+          "options": [
+            "示例:我不赞同\"将来再尽孝\"的观点,尽孝要从现在做起。多陪伴父母,常为父母做",
+            "1大多数父母的心愿是希望孩子常回家看看。2示例:子女们合理安排工作、学习",
+            "C 【解析】【材料二】第3段提到\"借助短视频平台,旅游目的地提升了曝光度和知",
+            "尼·奥斯特洛夫斯基;崇高的理想主义光芒;童工(杂役);朱赫来"
+          ],
+          "correct_answer": "C 【解析】【材料二】第3段提到\"借助短视频平台,旅游目的地提升了曝光度和知",
+          "explanation": "",
+          "score": 3,
+          "page": 81,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s010-q025",
+          "paper_id": "exam-chinese-7b-s010",
+          "question_order": 24,
+          "question_type": 1,
+          "content": "同学们决定以\"家国情怀\"为专题整理古诗文材料,请按要求填写相关的内容\n| 作者 | 题目 | 批注 | 诗文 |\n|------|------|------|------|\n| 佚名 | 《木兰诗》 | 夸张,远行万里,投身战事,像⻜一样越山度关 | 1_________,_________\n| 龚自珍 | 2_________ | 比喻,以\"落红\"自比 | 3_________,_________\n| 岑参 | 《逢入京使》 | 抒情,对家人的万千思念 | 4_________,_________\n| 5_________ | 《游山西村》 | 描写,农人欢天喜地庆贺\"春社\" | 箫鼓追随春社近,6_________\n| 杜牧 | 《泊秦淮》 | 用典,批评歌女唱亡国之音 | 7_________,_________\n| 李商隐 | 《贾生》 | 托古讽今 | 8_________\n\n请从描写⻆度为第2段画线句做批注\n\n请结合文章内容和链接材料,联系生活实际,谈谈良好家⻛对你的影响\n\n小文所在的学校开展\"走进田间\"劳动教育实践活动。他担心参加活动会影响学习,不\n愿意参加。假如你是他的好朋友,请结合选文内容,劝他参加此次活动。\n\n根据语境,在下面句子的横线处填入最恰当的词语\n北部湾三市_________\n\n各地文旅的创新举措提升了旅游品质,请你结合材料概括各地文旅的举措带来的积极\n作用。(写出三点即可)",
+          "options": [
+            "1大多数父母的心愿是希望孩子常回家看看。2示例:子女们合理安排工作、学习",
+            "示例:我不赞同\"将来再尽孝\"的观点,尽孝要从现在做起。多陪伴父母,常为父母做",
+            "示例:点燃了人⺠群众的出游热情;提升旅游目的地的曝光度和知名度;拉动旅游",
+            "1万里赴戎机,关山度若⻜ 2《己亥杂诗》(其五) 3落红不是无情物,化作春"
+          ],
+          "correct_answer": "示例:点燃了人⺠群众的出游热情;提升旅游目的地的曝光度和知名度;拉动旅游",
+          "explanation": "",
+          "score": 3,
+          "page": 82,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        }
+      ]
+    },
+    {
+      "paper_id": "exam-chinese-7b-s011",
+      "title": "七年级语文下册·综合练习 11",
+      "grade_id": "7",
+      "semester": "下册",
+      "subject_id": "chinese",
+      "paper_type": 1,
+      "source_pdf": "七年级语文下册题目与答案.pdf",
+      "description": "第11部分 (p82-p84)",
+      "total_questions": 12,
+      "total_score": 35,
+      "time_limit": 45,
+      "difficulty": 2,
+      "status": 1,
+      "questions": [
+        {
+          "question_id": "exam-chinese-7b-s011-q001",
+          "paper_id": "exam-chinese-7b-s011",
+          "question_order": 1,
+          "question_type": 1,
+          "content": "\"小砂糖橘\"视频持续火爆,网友纷纷喊话广西文旅接住这波\"流量\"。如何把\"流\n量\"变\"留量\",提升广西旅游品牌的影响力?请你结合材料提两点建议。",
+          "options": [
+            "示例:1开发更多创意满满、体验感更足的旅游新场景。2利用短视频平台宣传广",
+            "这句话运用了动作描写、神态描写和语言描写。\"瞪\"\"哆嗦\"等是动作描写,母亲的话",
+            "示例一:\"岱宗夫如何?⻬鲁⻘未了\",开篇以问答形式表现泰山的雄伟,空间上跨越",
+            "【甲】文中的莲\"出淤泥而不染,濯清涟而不妖\",表现了君子在污浊的环境中保持独"
+          ],
+          "correct_answer": "示例:1开发更多创意满满、体验感更足的旅游新场景。2利用短视频平台宣传广",
+          "explanation": "",
+          "score": 3,
+          "page": 82,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s011-q002",
+          "paper_id": "exam-chinese-7b-s011",
+          "question_order": 2,
+          "question_type": 1,
+          "content": "下列对文章的理解不正确的一项是",
+          "options": [
+            "C 【解析】选项中,母亲\"对李婶心怀强烈的不满之情\"的说法有误。",
+            "示例一:\"岱宗夫如何?⻬鲁⻘未了\",开篇以问答形式表现泰山的雄伟,空间上跨越",
+            "1借戒指 2赔戒指 3还戒指",
+            "D 【解析】\"会当\"是\"终当(终要)\"的意思,说明诗人写作该诗时并未登临泰山顶"
+          ],
+          "correct_answer": "C 【解析】选项中,母亲\"对李婶心怀强烈的不满之情\"的说法有误。",
+          "explanation": "",
+          "score": 3,
+          "page": 82,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s011-q003",
+          "paper_id": "exam-chinese-7b-s011",
+          "question_order": 3,
+          "question_type": 1,
+          "content": "仔细阅读选文,请根据提示将文章的故事情节填入下面的括号内\n(1_________)—丢戒指—(2_________)—现戒指—(3_________",
+          "options": [
+            "1\"闪光的戒指\"是文章的线索。2表面是指金戒指的光泽闪闪发亮,实际上是指母亲",
+            "1借戒指 2赔戒指 3还戒指",
+            "示例:1开发更多创意满满、体验感更足的旅游新场景。2利用短视频平台宣传广",
+            "示例一:\"岱宗夫如何?⻬鲁⻘未了\",开篇以问答形式表现泰山的雄伟,空间上跨越"
+          ],
+          "correct_answer": "1借戒指 2赔戒指 3还戒指",
+          "explanation": "",
+          "score": 2,
+          "page": 82,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s011-q004",
+          "paper_id": "exam-chinese-7b-s011",
+          "question_order": 4,
+          "question_type": 1,
+          "content": "请从描写⻆度赏析文章中画横线的句子\n\"母亲惊愕地瞪圆了双眼,端着面瓢的手也在不停地哆嗦着,颤着声说:'我把戒指放在沙发扶\n手上了,你没有看到?'\"",
+          "options": [
+            "这句话运用了动作描写、神态描写和语言描写。\"瞪\"\"哆嗦\"等是动作描写,母亲的话",
+            "运用了衬托的手法,用菊花和牡丹衬托莲,以突出莲的高洁品质。",
+            "1借戒指 2赔戒指 3还戒指",
+            "【甲】文中的莲\"出淤泥而不染,濯清涟而不妖\",表现了君子在污浊的环境中保持独"
+          ],
+          "correct_answer": "这句话运用了动作描写、神态描写和语言描写。\"瞪\"\"哆嗦\"等是动作描写,母亲的话",
+          "explanation": "",
+          "score": 3,
+          "page": 82,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s011-q005",
+          "paper_id": "exam-chinese-7b-s011",
+          "question_order": 5,
+          "question_type": 1,
+          "content": "文章以《闪光的戒指》为题有什么作用?请说说你的理解。",
+          "options": [
+            "1\"闪光的戒指\"是文章的线索。2表面是指金戒指的光泽闪闪发亮,实际上是指母亲",
+            "1借戒指 2赔戒指 3还戒指",
+            "这句话运用了动作描写、神态描写和语言描写。\"瞪\"\"哆嗦\"等是动作描写,母亲的话",
+            "运用了衬托的手法,用菊花和牡丹衬托莲,以突出莲的高洁品质。"
+          ],
+          "correct_answer": "1\"闪光的戒指\"是文章的线索。2表面是指金戒指的光泽闪闪发亮,实际上是指母亲",
+          "explanation": "",
+          "score": 3,
+          "page": 82,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s011-q006",
+          "paper_id": "exam-chinese-7b-s011",
+          "question_order": 6,
+          "question_type": 1,
+          "content": "下列对《望岳》的赏析,错误的一项是",
+          "options": [
+            "D 【解析】\"会当\"是\"终当(终要)\"的意思,说明诗人写作该诗时并未登临泰山顶",
+            "1\"闪光的戒指\"是文章的线索。2表面是指金戒指的光泽闪闪发亮,实际上是指母亲",
+            "示例一:\"岱宗夫如何?⻬鲁⻘未了\",开篇以问答形式表现泰山的雄伟,空间上跨越",
+            "C 【解析】A.都是助词,\"的\"的意思;B.都是介词,\"自从\"的意思;C.表转折的连"
+          ],
+          "correct_answer": "D 【解析】\"会当\"是\"终当(终要)\"的意思,说明诗人写作该诗时并未登临泰山顶",
+          "explanation": "",
+          "score": 3,
+          "page": 83,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s011-q007",
+          "paper_id": "exam-chinese-7b-s011",
+          "question_order": 7,
+          "question_type": 1,
+          "content": "\"语不惊人死不休\"在《望岳》中有多处体现。请以具体诗句为例,进行分析。",
+          "options": [
+            "示例一:\"岱宗夫如何?⻬鲁⻘未了\",开篇以问答形式表现泰山的雄伟,空间上跨越",
+            "1\"闪光的戒指\"是文章的线索。2表面是指金戒指的光泽闪闪发亮,实际上是指母亲",
+            "【甲】文中的莲\"出淤泥而不染,濯清涟而不妖\",表现了君子在污浊的环境中保持独",
+            "运用了衬托的手法,用菊花和牡丹衬托莲,以突出莲的高洁品质。"
+          ],
+          "correct_answer": "示例一:\"岱宗夫如何?⻬鲁⻘未了\",开篇以问答形式表现泰山的雄伟,空间上跨越",
+          "explanation": "",
+          "score": 3,
+          "page": 83,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s011-q008",
+          "paper_id": "exam-chinese-7b-s011",
+          "question_order": 8,
+          "question_type": 1,
+          "content": "下列加点词的意义和用法不相同的一项是",
+          "options": [
+            "都是助词,\"的\"的意思;",
+            "都是介词,\"自从\"的意思;",
+            "表转折的连",
+            "都是副词,\"很,十分\"的意思。"
+          ],
+          "correct_answer": "表转折的连",
+          "explanation": "",
+          "score": 3,
+          "page": 83,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s011-q009",
+          "paper_id": "exam-chinese-7b-s011",
+          "question_order": 9,
+          "question_type": 1,
+          "content": "下列对选文有关内容的概括与分析,正确的一项是",
+          "options": [
+            "C 【解析】A.都是助词,\"的\"的意思;B.都是介词,\"自从\"的意思;C.表转折的连",
+            "运用了衬托的手法,用菊花和牡丹衬托莲,以突出莲的高洁品质。",
+            "1借戒指 2赔戒指 3还戒指",
+            "A"
+          ],
+          "correct_answer": "A",
+          "explanation": "",
+          "score": 3,
+          "page": 83,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        },
+        {
+          "question_id": "exam-chinese-7b-s011-q011",
+          "paper_id": "exam-chinese-7b-s011",
+          "question_order": 11,
+          "question_type": 1,
+          "content": "【甲】文主要是写\"莲\",为什么还要写\"菊\"和\"牡丹\"?",
+          "options": [
+            "1借戒指 2赔戒指 3还戒指",
+            "【甲】文中的莲\"出淤泥而不染,濯清涟而不妖\",表现了君子在污浊的环境中保持独",
+            "D 【解析】\"会当\"是\"终当(终要)\"的意思,说明诗人写作该诗时并未登临泰山顶",
+            "运用了衬托的手法,用菊花和牡丹衬托莲,以突出莲的高洁品质。"
+          ],
+          "correct_answer": "运用了衬托的手法,用菊花和牡丹衬托莲,以突出莲的高洁品质。",
+          "explanation": "",
+          "score": 3,
+          "page": 83,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "jiyu"
+        },
+        {
+          "question_id": "exam-chinese-7b-s011-q012",
+          "paper_id": "exam-chinese-7b-s011",
+          "question_order": 12,
+          "question_type": 1,
+          "content": "【甲】【乙】两文都表现了\"君子\"形象,但侧重点有所不同,请结合选文简要分析。",
+          "options": [
+            "示例一:\"岱宗夫如何?⻬鲁⻘未了\",开篇以问答形式表现泰山的雄伟,空间上跨越",
+            "【甲】文中的莲\"出淤泥而不染,濯清涟而不妖\",表现了君子在污浊的环境中保持独",
+            "1借戒指 2赔戒指 3还戒指",
+            "这句话运用了动作描写、神态描写和语言描写。\"瞪\"\"哆嗦\"等是动作描写,母亲的话"
+          ],
+          "correct_answer": "【甲】文中的莲\"出淤泥而不染,濯清涟而不妖\",表现了君子在污浊的环境中保持独",
+          "explanation": "",
+          "score": 3,
+          "page": 84,
+          "has_image": 0,
+          "image_urls": [],
+          "category": "reading"
+        }
+      ]
+    }
+  ]
+}

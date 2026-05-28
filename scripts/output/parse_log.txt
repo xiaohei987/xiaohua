@@ -1,0 +1,26 @@
+Processing 7A PDF...
+Found 16 sections
+  1. 春 (p6-p16)
+  2. 济南的冬天 (p17-p34)
+  4. 古代诗歌四首 (p35-p61)
+  6. 散 步 (p62-p80)
+  8. 《世说新语》二则 (p81-p105)
+  9. 从百草园到三味书屋 (p106-p116)
+  10. 往事依依 (p117-p167)
+  13. 纪念白求恩 (p168-p194)
+  16. 诫子书 (p195-p220)
+  17. 猫 (p221-p229)
+  ... and 6 more
+
+7A: 16 papers, 488 questions
+
+Processing 7B PDF...
+Found 4 sections
+  1. 邓稼先 (p2-p2)
+  5. ⻩河颂 (p3-p3)
+  11. 山地回忆 (p4-p4)
+  17. 短文两篇 (p5-p84)
+
+7B: 0 papers, 0 questions
+
+Done!

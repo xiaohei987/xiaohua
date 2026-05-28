@@ -1,0 +1,39 @@
+name: xiaohua_class
+description: 小桦补习班 — 移动端
+publish_to: 'none'
+version: 1.0.28+29
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  dio: ^5.7.0
+  shared_preferences: ^2.3.2
+  go_router: ^14.2.7
+  flutter_svg: ^2.0.10
+  fl_chart: ^0.68.0
+  image_picker: ^1.1.2
+  flutter_sound: ^9.2.13
+  permission_handler: ^11.3.1
+  package_info_plus: ^8.0.2
+  path_provider: ^2.1.4
+  open_filex: ^4.5.0
+  url_launcher: ^6.3.0
+  flutter_localizations:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+    - assets/textbook_pages/
+    - assets/textbook_pages/7a/

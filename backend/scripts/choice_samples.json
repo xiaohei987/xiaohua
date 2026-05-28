@@ -1,0 +1,302 @@
+[
+  {
+    "question_num": 6,
+    "content": "1.如图6，两只手的食指和拇指在同一个平面内，\n它们构成的一对角可看成是( ).\nA.对顶角 B.同位角\nC.内错角 D.同旁内角",
+    "question_type": 1,
+    "chapter": "数据的收集、整理与描述",
+    "section": "基础巩固",
+    "page": 5,
+    "has_figure": true,
+    "image_url": "/api/file/download/math_figures/math_7b_p5.png"
+  },
+  {
+    "question_num": 16,
+    "content": "例1（1）下列说法正确的是( ).\nA.在同一平面内，不相交的两条射线是平行线\nB.在同一平面内，不相交的两条线段是平行线\nC.在同一平面内，两条不重合的直线的位置关系不是相交就是平行\nD.不相交的两条直线是平行线",
+    "question_type": 1,
+    "chapter": "数据的收集、整理与描述",
+    "section": "针对训练",
+    "page": 9,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 17,
+    "content": "1.给出下列生活实例：①交通路口的斑马线；②天上的彩虹；③军训的\n纵队；④百米跑道线；⑤火车的平直铁轨线.其中属于平行线的有\n( ).\nA.1个 B.2个 C.3个 D.4个",
+    "question_type": 1,
+    "chapter": "数据的收集、整理与描述",
+    "section": "针对训练",
+    "page": 9,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 18,
+    "content": "1.如图4，将一张长方形纸沿同一方向对折两次，产生的三条折痕的位\n置关系是( ).\nA.平行 B.垂直 C.平行或垂直 D.无法确定",
+    "question_type": 1,
+    "chapter": "数据的收集、整理与描述",
+    "section": "基础巩固",
+    "page": 9,
+    "has_figure": true,
+    "image_url": "/api/file/download/math_figures/math_7b_p9.png"
+  },
+  {
+    "question_num": 19,
+    "content": "3.过一点画已知直线的平行线，( ).\nA.有且只有一条 B.不存在\nC.有两条 D.有且只有一条或不存在\n已知直线外时，根据平行线的基本事实可知，有且只有一条直线与已知\n直线平行.",
+    "question_type": 1,
+    "chapter": "数据的收集、整理与描述",
+    "section": "基础巩固",
+    "page": 10,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 25,
+    "content": "A.相交 B.相交且垂直 C.平行 D.不能确定\n关系直接得出结论.",
+    "question_type": 1,
+    "chapter": "数据的收集、整理与描述",
+    "section": "基础巩固",
+    "page": 12,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 37,
+    "content": "1.下列语句属于定义的是( ).\nA.两点确定一条直线\nB.线段是直线上的两点和两点间的部分\nC.同角或等角的补角相等\nD.内错角相等，两直线平行",
+    "question_type": 1,
+    "chapter": "数据的收集、整理与描述",
+    "section": "基础巩固",
+    "page": 18,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 38,
+    "content": "2.下列命题为真命题的是( ).\nA.相等的角是对顶角\nB.垂直于同一直线的两条直线平行\nC.同角的余角互补\nD.经过直线外一点，有且只有一条直线与这条直线平行\n3.命题“如果两个角互为邻补角，那么这两个角互补”的题设是_________\n__________；命题“平行于同一条直线的两直线平行”的结论是________\n_____.",
+    "question_type": 1,
+    "chapter": "数据的收集、整理与描述",
+    "section": "基础巩固",
+    "page": 18,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 46,
+    "content": "1.下列各组图形可以通过平移一个图形得到另一个图形的是( ).\nA. B. C. D.",
+    "question_type": 1,
+    "chapter": "数据的收集、整理与描述",
+    "section": "针对训练",
+    "page": 23,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 47,
+    "content": "1.[2023湖南郴州中考]下列图形能由图5中的图形通过平\n移得到的是( ).\nA. B. C. D.",
+    "question_type": 1,
+    "chapter": "数据的收集、整理与描述",
+    "section": "基础巩固",
+    "page": 23,
+    "has_figure": true,
+    "image_url": "/api/file/download/math_figures/math_7b_p23.png"
+  },
+  {
+    "question_num": 54,
+    "content": "1.图6所示的四个图形中，能够通过基本图形平移得到的有( ).\nA.1个 B.2个 C.3个 D.4个",
+    "question_type": 1,
+    "chapter": "数据的收集、整理与描述",
+    "section": "基础巩固",
+    "page": 27,
+    "has_figure": true,
+    "image_url": "/api/file/download/math_figures/math_7b_p27.png"
+  },
+  {
+    "question_num": 66,
+    "content": "（建议完成时间：40分钟 满分：100分 附加题：20分）\n一、选择题（每小题4分，共40分）\n1.如图1，杭州第19届亚运会会徽“潮涌”的主体图形由扇面、\n钱塘江、钱江潮头、赛道、互联网符号及象征亚奥理事会的\n太阳图形6个元素组成，赛道代表体育竞技，互联网符号契\n合杭州城市特色，江潮奔涌表达了勇立潮头的精神气质.下列\n各图中，能由图1的会徽经过平移得到的是( ).\nA. B. C. D.",
+    "question_type": 1,
+    "chapter": "相交线与平行线",
+    "section": "综合拓展",
+    "page": 32,
+    "has_figure": true,
+    "image_url": "/api/file/download/math_figures/math_7b_p32.png"
+  },
+  {
+    "question_num": 67,
+    "content": "3.[2025广西中考]在跳远比赛中，某同学从点C 处起跳后，在沙池留下的\n脚印如图与所示，测量线段AB 的长度作为他此次跳远成\n绩（最近着地点到起跳线的最短距离），依据的数学原理\n是（ ）.\nA.垂线段最短\nB.两点确定一条直线\nC.两点之间，线段最短\nD.两直线平行，内错角相等",
+    "question_type": 1,
+    "chapter": "相交线与平行线",
+    "section": "综合拓展",
+    "page": 34,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 68,
+    "content": "4.[生活情境]如图4，把两根笔直的筷子交叉放在一起，下列结论正确\n的是（ ）.\nA.∠1>∠2\nB.∠2+∠1=90°\nC.∠1+∠3=180°\nD.2∠2=∠4",
+    "question_type": 1,
+    "chapter": "相交线与平行线",
+    "section": "综合拓展",
+    "page": 35,
+    "has_figure": true,
+    "image_url": "/api/file/download/math_figures/math_7b_p35.png"
+  },
+  {
+    "question_num": 69,
+    "content": "6.下列命题属于假命题的是( ).\nA.对顶角一定相等\nB.平移不改变图形的形状和大小\nC.两条直线被第三条直线所截，同位角相等\nD.相等的角不一定是对顶角",
+    "question_type": 1,
+    "chapter": "相交线与平行线",
+    "section": "综合拓展",
+    "page": 36,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 102,
+    "content": "1.125的立方根是( ).\nA.4和5之间 B.5和6之间 C.7和8之间 D.8和9之间\n3.若一个正方体的体积是5，则该正方体的棱长是( ).",
+    "question_type": 1,
+    "chapter": "实数",
+    "section": "基础巩固",
+    "page": 47,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 108,
+    "content": "1.下列说法正确的是( ).\nA.带根号的数都是无理数 B.无理数都是无限小数\nC.不循环的小数都是无理数 D.分数都是无理数",
+    "question_type": 1,
+    "chapter": "实数",
+    "section": "针对训练",
+    "page": 48,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 111,
+    "content": "2.下列说法正确的是( ).\nA.无理数包括正无理数、零和负无理数\nB.无限小数都是无理数\nC.正实数包括正有理数和正无理数\nD.实数可以分为正实数和负实数两类",
+    "question_type": 1,
+    "chapter": "实数",
+    "section": "综合拓展",
+    "page": 49,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 123,
+    "content": "（建议完成时间：40分钟 满分：100分 附加题：20分）\n一、选择题（每小题4分，共40分）\nA.10的算术平方根 B.10的平方根\nC.10的平方 D.10的立方\n3.下列实数最大的是( ).\n2.[2024四川内江中考]16的平方根是（ ）.",
+    "question_type": 1,
+    "chapter": "实数",
+    "section": "基础巩固",
+    "page": 52,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 124,
+    "content": "A.1 B.2 C.3 D.4\n5.下列说法正确的是( ).\nA.任意实数都有平方根\nB.任意实数都有立方根\nC.任意实数都有平方根和立方根\nD.正数的平方根和立方根都只有一个",
+    "question_type": 1,
+    "chapter": "实数",
+    "section": "基础巩固",
+    "page": 53,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 131,
+    "content": "2.如图2，在平面直角坐标系中，笑脸位于( ).\nA.第一象限 B.第二象限 C.第三象限 D.第四象限",
+    "question_type": 1,
+    "chapter": "平面直角坐标系",
+    "section": "例题",
+    "page": 55,
+    "has_figure": true,
+    "image_url": "/api/file/download/math_figures/math_7b_p55.png"
+  },
+  {
+    "question_num": 149,
+    "content": "2.在平面直角坐标系中，将正方形各顶点的纵坐标都减去5，横坐标保\n持不变，所得图形与原图形相比( ).\nA.向上平移了5个单位长度 B.向下平移了5个单位长度\nC.向右平移了5个单位长度 D.向左平移了5个单位长度\n综合·实践·创新-项目学习（三） “寻宝通关”游戏",
+    "question_type": 1,
+    "chapter": "平面直角坐标系",
+    "section": "基础巩固",
+    "page": 66,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 159,
+    "content": "（建议完成时间：40分钟 满分：100分 附加题：20分）\n一、选择题（每小题4分，共40分）\n1.下列表述不能确定具体位置的是( ).\nA.第一象限 B.第二象限 C.第三象限 D.第四象限",
+    "question_type": 1,
+    "chapter": "平面直角坐标系",
+    "section": "基础巩固",
+    "page": 69,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 166,
+    "content": "1.下列方程组不属于二元一次方程组的是( ).\nA.0 B.1 C.2 D.3",
+    "question_type": 1,
+    "chapter": "二元一次方程组",
+    "section": "基础巩固",
+    "page": 72,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 193,
+    "content": "2.《九章算术》中记载了这样一个问题：“今有共买羊，人出五，不足四\n十五；人出七，不足三，问人数、羊价各几何？”其大意是：今有人合\n伙买羊，若每人出5钱，则还差45钱；若每人出7钱，则还差3钱，问合\n伙人数、羊价各是多少？此问题中羊价为( ).\nA.160钱 B.155钱 C.150钱 D.145钱",
+    "question_type": 1,
+    "chapter": "二元一次方程组",
+    "section": "基础巩固",
+    "page": 80,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 231,
+    "content": "8.[2025黑龙江中考]为促进学生德智体美劳全面发展，某校计划用1200\n元购买足球和篮球（两种都要买）用于课外活动，其中足球80元/个，\n篮球120元/个，共有多少种购买方案（ ）.\nA.6 B.7 C.4 D.5",
+    "question_type": 1,
+    "chapter": "二元一次方程组",
+    "section": "综合拓展",
+    "page": 93,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 239,
+    "content": "A.①④ B.①②④ C.①③④ D.①②③\n3.下列说法错误的是( ).",
+    "question_type": 1,
+    "chapter": "二元一次方程组与不等式组",
+    "section": "基础巩固",
+    "page": 96,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 246,
+    "content": "A.不等式的性质1 B.不等式的性质2\nC.不等式的性质3 D.以上答案均不对",
+    "question_type": 1,
+    "chapter": "二元一次方程组与不等式组",
+    "section": "针对训练",
+    "page": 98,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 266,
+    "content": "2.小军准备用50元钱买甲、乙两种饮料共10瓶，已知甲饮料每瓶7元，\n乙饮料每瓶4元，则小军最多能买甲饮料( ).\nA.2瓶 B.3瓶 C.4瓶 D.5瓶",
+    "question_type": 1,
+    "chapter": "二元一次方程组与不等式组",
+    "section": "基础巩固",
+    "page": 103,
+    "has_figure": false,
+    "image_url": null
+  },
+  {
+    "question_num": 293,
+    "content": "例1 下列调查中，最适合采用全面调查的是( ).\nA.检测长征运载火箭的零部件质量情况\nB.了解全国中小学生课外阅读情况\nC.调查某批次汽车的抗撞击能力\nD.检测某城市的空气质量",
+    "question_type": 1,
+    "chapter": "数据的收集、整理与描述",
+    "section": "针对训练",
+    "page": 112,
+    "has_figure": false,
+    "image_url": null
+  }
+]

@@ -1,0 +1,55 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: xiaohua-class-backend
+  profiles:
+    active: dev
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/xiaohua_class?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: root
+    # 生产环境请通过环境变量 DB_PASSWORD 覆盖
+    password: ${DB_PASSWORD:13117782796a-z}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      connection-timeout: 30000
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+
+# 自定义配置
+xiaohua:
+  jwt:
+    # 生产环境请通过环境变量 JWT_SECRET 覆盖为强随机串
+    # 生成方式：openssl rand -base64 48
+    secret: ${JWT_SECRET:xiaohua-class-secret-key-please-change-in-production-env}
+    expire-days: 2
+  init-test-users: true
+  file:
+    upload-dir: uploads
+  web-search:
+    enabled: true
+    timeout-seconds: 30
+    engine: baidu              # baidu / duckduckgo / bing
+    # bing-api-key: ${BING_API_KEY:}   # Azure Bing Search API Key（有Key时优先使用Bing）
+
+logging:
+  level:
+    com.xiaohua.classapp: INFO
+    com.xiaohua.classapp.mapper: WARN

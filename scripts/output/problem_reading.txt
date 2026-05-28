@@ -1,0 +1,94 @@
+=== exam-chinese-7a-s002-q001 ===
+first_line: 情景交融
+content_len: 198
+correct: 正确
+
+=== exam-chinese-7a-s003-q033 ===
+first_line: 梳理文章情节,在方框内填空。
+content_len: 449
+correct: 母亲去世
+
+=== exam-chinese-7a-s004-q009 ===
+first_line: 用简洁的语言归纳选段的主旨。
+content_len: 479
+correct: 选段通过描写祖孙三代人在散步时产生的一个小分歧,生动地展现出一
+
+=== exam-chinese-7a-s004-q010 ===
+first_line: 简要分析加点词语的表达效果。
+content_len: 34
+correct: “总算”既写出了“我”对春天的急切盼望,又写出了“我”对经历了漫⻓严
+
+=== exam-chinese-7a-s004-q012 ===
+first_line: 简析第4段画横线的句子。
+content_len: 811
+correct: 正确
+
+=== exam-chinese-7a-s004-q019 ===
+first_line: 表达技巧
+content_len: 238
+correct: 《荷叶·母亲》:运用象征手法,托物言情。作者看到雨中的荷叶
+
+=== exam-chinese-7a-s005-q002 ===
+first_line: 表达技巧
+content_len: 210
+correct: 正确
+
+=== exam-chinese-7a-s005-q020 ===
+first_line: 【甲】【乙】两文表现的共同主题是什么?魏文侯、陈太丘的朋友
+content_len: 107
+correct: 为人要讲诚信。
+
+=== exam-chinese-7a-s005-q025 ===
+first_line: 阅读下列材料,说说你从中获得的交友启示。
+content_len: 241
+correct: 交朋友不能以金钱、利益和权势等为标准,真诚用心才能交到⻓久的朋友;应多交品德高尚的朋友,不与势利
+
+=== exam-chinese-7a-s007-q048 ===
+first_line: 阅读下面的文段,完成练习。
+content_len: 233
+correct: 寿镜吾
+
+=== exam-chinese-7a-s007-q051 ===
+first_line: 根据提示,完成诗句填空。
+content_len: 215
+correct: 影入平羌江水流
+
+=== exam-chinese-7a-s009-q018 ===
+first_line: 【甲】【乙】两文都是父亲对孩子进行的劝诫的书信,带给我们不
+content_len: 67
+correct: 示例:“年与时驰,意与日去,遂成枯落”启示我们,流年似水,蹉跎时
+
+=== exam-chinese-7a-s013-q009 ===
+first_line: 根据课文内容填空。
+content_len: 184
+correct: 一狼径去,其一犬坐于前
+
+=== exam-chinese-7a-s013-q016 ===
+first_line: 下列说法不正确的一项是( )
+content_len: 14
+correct: D
+
+=== exam-chinese-7a-s013-q020 ===
+first_line: 量词是表示单位的词。
+content_len: 37
+correct: 八、概括文章的中心思想的方法
+
+=== exam-chinese-7a-s015-q001 ===
+first_line: 写作特点
+content_len: 199
+correct: 结局的想象同样是合乎逻辑的。皇帝意识到自己出了丑,又生怕别
+
+=== exam-chinese-7a-s016-q009 ===
+first_line: 下列表述不准确的一项是( )
+content_len: 487
+correct: 《赫耳墨斯和雕像者》《蚊子和狮子》都是先点明寓意,再叙述故事。
+
+=== exam-chinese-7a-s016-q019 ===
+first_line: 阅读文段,完成练习。
+content_len: 172
+correct: 二
+
+=== exam-chinese-7a-s016-q022 ===
+first_line: 阅读下面的片段,填空。
+content_len: 124
+correct: 孙悟空

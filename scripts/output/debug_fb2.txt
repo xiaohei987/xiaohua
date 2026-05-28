@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "<string>", line 31, in <module>
+    print(f"ID: {q['question_id']}, tail: {tail[:80]}")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'gbk' codec can't encode character '\u2ed3' in position 40: illegal multibyte sequence
+No underscores at all: 0
+
+=== Content with answer contamination pattern ===
+ID: exam-chinese-7a-s001-q001, tail: 明亮滋润。
+ID: exam-chinese-7a-s001-q002, tail: ,嬉戏玩耍。
+呼朋引类
+ID: exam-chinese-7a-s001-q003, tail: ,江苏扬州人,散文家、诗人、学者。
+著有诗文集《踪迹》,散文集《背影》《欧游杂记》《你我》等。
+ID: exam-chinese-7a-s001-q006, tail: 形容女子打扮得十分艳丽。这里比喻姿态优美。

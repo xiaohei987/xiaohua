@@ -1,0 +1,72 @@
+package com.xiaohua.classapp.controller;
+
+import com.xiaohua.classapp.common.ApiResponse;
+import com.xiaohua.classapp.entity.KnowledgeBook;
+import com.xiaohua.classapp.entity.KnowledgePoint;
+import com.xiaohua.classapp.entity.KnowledgeSubject;
+import com.xiaohua.classapp.service.KnowledgeReciteService;
+import com.xiaohua.classapp.service.KnowledgeService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/knowledge")
+@RequiredArgsConstructor
+public class KnowledgeController {
+
+    private final KnowledgeService knowledgeService;
+    private final KnowledgeReciteService knowledgeReciteService;
+
+    @GetMapping("/subjects")
+    public ApiResponse<List<KnowledgeSubject>> getSubjects() {
+        return ApiResponse.ok(knowledgeService.getSubjects());
+    }
+
+    @GetMapping("/books")
+    public ApiResponse<List<KnowledgeBook>> getBooks(
+            @RequestParam String subjectId,
+            @RequestParam String gradeId) {
+        return ApiResponse.ok(knowledgeService.getBooks(subjectId, gradeId));
+    }
+
+    @GetMapping("/points")
+    public ApiResponse<List<KnowledgePoint>> getPoints(
+            @RequestParam String bookId) {
+        return ApiResponse.ok(knowledgeService.getPoints(bookId));
+    }
+
+    @GetMapping("/points/random")
+    public ApiResponse<KnowledgePoint> getRandomPoint(
+            @RequestParam String bookId) {
+        KnowledgePoint point = knowledgeService.getRandomPoint(bookId);
+        return ApiResponse.ok(point);
+    }
+
+    @GetMapping("/points/{pointId}")
+    public ApiResponse<KnowledgePoint> getPointDetail(
+            @PathVariable String pointId) {
+        return ApiResponse.ok(knowledgeService.getPointDetail(pointId));
+    }
+
+    @PostMapping("/recite")
+    public ApiResponse<Map<String, Object>> submitRecite(
+            @RequestBody Map<String, Object> body) {
+        Integer userId = Integer.valueOf(
+                SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString()
+        );
+        String pointId = (String) body.get("pointId");
+        String mode = (String) body.get("mode");
+        String userSpeech = (String) body.get("userSpeech");
+        Integer matchedKeywords = (Integer) body.get("matchedKeywords");
+        Integer totalKeywords = (Integer) body.get("totalKeywords");
+        Double accuracy = ((Number) body.get("accuracy")).doubleValue();
+
+        Map<String, Object> result = knowledgeReciteService.submitRecite(
+                userId, pointId, mode, userSpeech, matchedKeywords, totalKeywords, accuracy);
+        return ApiResponse.ok(result);
+    }
+}

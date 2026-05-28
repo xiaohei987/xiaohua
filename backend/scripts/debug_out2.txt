@@ -1,0 +1,15 @@
+共查询到 726 道题目
+Traceback (most recent call last):
+  File "C:\Users\xiaohei\Desktop\xiaohua\backend\scripts\clean_answer_contamination.py", line 368, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\xiaohei\Desktop\xiaohua\backend\scripts\clean_answer_contamination.py", line 329, in main
+    new_content, modified, reasons = clean_single_question(qid, content)
+                                     ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\xiaohei\Desktop\xiaohua\backend\scripts\clean_answer_contamination.py", line 254, in clean_single_question
+    content, was_fill_truncated = truncate_fill_blank_tail(content)
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\xiaohei\Desktop\xiaohua\backend\scripts\clean_answer_contamination.py", line 138, in truncate_fill_blank_tail
+    print(f'DEBUG qid={qid}: last_line={repr(last_line)}, len={len(last_line)}')
+                       ^^^
+NameError: name 'qid' is not defined. Did you mean: 'id'?

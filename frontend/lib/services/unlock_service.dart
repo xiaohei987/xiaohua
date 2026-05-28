@@ -1,0 +1,153 @@
+import '../data/poems/poem_data.dart';
+import '../data/repositories/lesson_repository.dart';
+import '../models/knowledge/knowledge_point.dart';
+import 'challenge/quiz_storage.dart';
+import 'knowledge/knowledge_progress_storage.dart';
+import 'poem/poem_storage.dart';
+import 'token_storage.dart';
+
+/// 解锁联动服务。
+///
+/// 闯关解锁、古诗解锁（背诵/默写各自独立）、知识点解锁（背诵/默写各自独立）。
+/// 管理员（role = admin）自动全部解锁。
+class UnlockService {
+  UnlockService._();
+  static final UnlockService I = UnlockService._();
+
+  final Map<String, List<dynamic>> _textbookCache = {};
+
+  String _cacheKey(String gradeId, String subjectId) => '$gradeId-$subjectId';
+
+  Future<bool> isAdmin() async {
+    final user = await TokenStorage.I.readUser();
+    if (user == null) return false;
+    final role = user['role'] as String?;
+    return role == 'admin';
+  }
+
+  Future<bool> isBookCompleted(String bookId) async {
+    final allLessonIds = await LessonRepository.I.getBookLessonIds(bookId);
+    if (allLessonIds.isEmpty) return false;
+    final completedIds = await QuizStorage.I.getCompletedLessonIds();
+    return allLessonIds.every((id) => completedIds.contains(id));
+  }
+
+  Future<bool> isUnlocked(String subjectId, String gradeId, String semester) async {
+    if (await isAdmin()) return true;
+    try {
+      final cacheKey = _cacheKey(gradeId, subjectId);
+      var books = _textbookCache[cacheKey];
+      if (books == null) {
+        books = await LessonRepository.I.getTextbooks(gradeId, subjectId);
+        _textbookCache[cacheKey] = books;
+      }
+      final book = books.firstWhere(
+        (b) => b.semester == semester,
+        orElse: () => throw Exception('Book not found'),
+      );
+      return await isBookCompleted(book.id);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> isSubjectUnlocked(String subjectId) async {
+    if (await isAdmin()) return true;
+    final results = await Future.wait([
+      isUnlocked(subjectId, '7', '上册'),
+      isUnlocked(subjectId, '7', '下册'),
+    ]);
+    return results.any((r) => r);
+  }
+
+  void clearCache() {
+    _textbookCache.clear();
+  }
+
+  // ========================================
+  // 古诗解锁（背诵/默写各自独立）
+  // ========================================
+
+  /// [type] = 'recite' | 'dictation'
+  Future<bool> isPoemUnlocked(String poemId, String type) async {
+    if (await isAdmin()) return true;
+
+    final allPoems = PoemData.I.allPoems;
+    final semesterPoems = allPoems.where((p) => p.semester == _semesterOf(poemId)).toList();
+    if (semesterPoems.isEmpty) return true;
+
+    final index = semesterPoems.indexWhere((p) => p.id == poemId);
+    if (index <= 0) return true;
+
+    final prevPoemId = semesterPoems[index - 1].id;
+    final passed = await PoemStorage.I.getPassedPoemIds(type);
+    return passed.contains(prevPoemId);
+  }
+
+  Future<Set<String>> getUnlockedPoemIds(String semester, String type) async {
+    if (await isAdmin()) {
+      return PoemData.I.allPoems.where((p) => p.semester == semester || semester == 'all').map((p) => p.id).toSet();
+    }
+
+    final passed = await PoemStorage.I.getPassedPoemIds(type);
+    final semesterPoems = semester == 'all'
+        ? PoemData.I.allPoems
+        : PoemData.I.allPoems.where((p) => p.semester == semester).toList();
+
+    final unlocked = <String>{};
+    for (final sem in {'上册', '下册'}) {
+      final poems = semesterPoems.where((p) => p.semester == sem).toList();
+      for (int i = 0; i < poems.length; i++) {
+        if (i == 0) {
+          unlocked.add(poems[i].id);
+        } else if (passed.contains(poems[i - 1].id)) {
+          unlocked.add(poems[i].id);
+        } else {
+          break;
+        }
+      }
+    }
+    return unlocked;
+  }
+
+  String _semesterOf(String poemId) {
+    if (poemId.startsWith('7a')) return '上册';
+    if (poemId.startsWith('7b')) return '下册';
+    return '上册';
+  }
+
+  // ========================================
+  // 知识点解锁（背诵/默写各自独立）
+  // ========================================
+
+  /// [type] = 'recite' | 'dictation'
+  Future<bool> isKnowledgePointUnlocked(String pointId, List<KnowledgePoint> allPoints, String type) async {
+    if (await isAdmin()) return true;
+
+    final index = allPoints.indexWhere((p) => p.pointId == pointId);
+    if (index <= 0) return true;
+
+    final prevPointId = allPoints[index - 1].pointId;
+    final passed = await KnowledgeProgressStorage.I.getPassedPointIds(type);
+    return passed.contains(prevPointId);
+  }
+
+  Future<Set<String>> getUnlockedKnowledgePointIds(List<KnowledgePoint> allPoints, String type) async {
+    if (await isAdmin()) {
+      return allPoints.map((p) => p.pointId).toSet();
+    }
+
+    final passed = await KnowledgeProgressStorage.I.getPassedPointIds(type);
+    final unlocked = <String>{};
+    for (int i = 0; i < allPoints.length; i++) {
+      if (i == 0) {
+        unlocked.add(allPoints[i].pointId);
+      } else if (passed.contains(allPoints[i - 1].pointId)) {
+        unlocked.add(allPoints[i].pointId);
+      } else {
+        break;
+      }
+    }
+    return unlocked;
+  }
+}

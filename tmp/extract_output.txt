@@ -1,0 +1,85 @@
+Processing: 2026春季七年级数学期中试卷 .pdf
+  Extracted 0 problems
+Processing: 七年级数学期中考试试卷 .pdf
+  Extracted 0 problems
+Processing: 平面直角坐标系_全章素养达标训练A.pdf
+  Extracted 0 problems
+Processing: 数学七年级下册_习题集_含图_最终版.pdf
+  Extracted 12 problems
+Processing: 相交线与平行线_全章素养达标训练B.pdf
+  Extracted 0 problems
+
+Total unique problems: 12
+
+By source:
+  习题集: 12
+
+By chapter:
+  不等式与不等式组: 2
+  二元一次方程组: 1
+  实数: 9
+
+Output written to C:/Users/xiaohei/Desktop/xiaohua/tmp/extracted_7b.json
+
+=== Sample problems ===
+
+[1] Chapter: 实数, Source: 习题集, Page: 42
+5.[教材第40页例1变式]求下列各数的平方根：
+（1）0.04；
+平方根（3课时）-第二课时 算术平方根
+
+[2] Chapter: 实数, Source: 习题集, Page: 43
+求下列各数的算术平方根：
+（1）25；
+（2）0.64；
+的平方值.第（3）题可先将带分数化为假分数，第（4）题可先求出平
+方值.
+
+[3] Chapter: 实数, Source: 习题集, Page: 43
+求下列各式的值：
+例3 [教材第44页练习第2题变式]
+题 86
+
+[4] Chapter: 实数, Source: 习题集, Page: 44
+4.求下列各数的算术平方根：
+（1）36；
+（2）0.81；
+
+[5] Chapter: 实数, Source: 习题集, Page: 45
+例1 用计算器求下列各式的值：
+（2）77.088 4；
+
+[6] Chapter: 实数, Source: 习题集, Page: 46
+4.[教材第46页练习第1题变式]用计算器求下列各式的值：
+0.24
+8.832
+0.866
+
+[7] Chapter: 实数, Source: 习题集, Page: 48
+4.用计算器求下列各式的值：（结果保留小数点后三位）
+10.726
+实数及其简单运算（2课时）-第一课时 实数的有关概念
+
+[8] Chapter: 实数, Source: 习题集, Page: 52
+求下列各数的相反数与绝对值.
+题 116
+例2 [教材第56页例2、例3变式]
+
+[9] Chapter: 实数, Source: 习题集, Page: 52
+计算：
+题 117
+例2 [教材第56页例2、例3变式]
+
+[10] Chapter: 二元一次方程组, Source: 习题集, Page: 94
+15.（每小题7分，共14分）解下列方程组：
+
+[11] Chapter: 不等式与不等式组, Source: 习题集, Page: 102
+例2 解下列不等式，并在数轴上表示解集：
+母时要注意不要漏乘.在数轴上表示解集时，要注意空心圆圈与实心圆
+点的区别.
+题 256
+例2 解下列不等式，并在数轴上表示解集：
+
+[12] Chapter: 不等式与不等式组, Source: 习题集, Page: 103
+（2）解下列绝对值不等式：
+一元一次不等式（2课时）-第二课时 一元一次不等式的应用

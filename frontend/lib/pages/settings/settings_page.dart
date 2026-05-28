@@ -1,0 +1,1910 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+
+import '../../config/app_colors.dart';
+import '../../config/app_config.dart';
+import '../../models/user.dart';
+import '../../services/api_client.dart';
+import '../../services/app_update_service.dart';
+import '../../services/token_storage.dart';
+import '../../widgets/app_bottom_nav_bar.dart';
+import '../../widgets/app_update_dialog.dart';
+import '../../widgets/coin_display.dart';
+import '../../widgets/gradient_background.dart';
+
+/// 设置页面 — 普通用户：设置头像 / 用户名 / 退出账号
+/// 管理员额外显示：金币奖励配置
+class SettingsPage extends StatefulWidget {
+  const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage>
+    with TickerProviderStateMixin {
+  User? _user;
+  bool _isAdmin = false;
+  bool _loading = true;
+  bool _saving = false;
+  bool _updatingAvatar = false;
+  bool _updatingRealName = false;
+  bool _checkingUpdate = false;
+  String _currentVersion = '';
+  bool _settingUserCoins = false;
+  bool _loadingUsers = false;
+  String? _selectedUsername;
+  List<Map<String, dynamic>> _users = [];
+
+  late AnimationController _animCtl;
+  late Animation<double> _fadeAnim;
+  late Animation<Offset> _slideAnim;
+
+  final _setCoinsCtrl = TextEditingController();
+  final Map<String, TextEditingController> _controllers = {};
+  final Map<String, TextEditingController> _bankControllers = {};
+  final Map<String, TextEditingController> _storeControllers = {};
+  final Map<String, String> _storeLabels = {
+    'store_double_coins_price': '双倍金币卡价格（金币）',
+    'store_double_coins_duration_minutes': '双倍金币卡有效时长（分钟）',
+    'store_hint_pack_price': '提示道具包价格（金币）',
+    'store_hint_pack_quantity': '提示道具包每次购买数量（张）',
+  };
+  bool _savingStore = false;
+  final Map<String, String> _labels = {
+    'challenge_first_reward': '闯关首次完成奖励',
+    'practice_reward': '练习达标每次奖励',
+    'practice_daily_limit': '练习每日金币上限',
+    'task_daily_reward': '每日任务完成奖励',
+    'task_weekly_reward': '每周任务完成奖励',
+    'exam_reward': '考试试炼达标奖励',
+    'exam_accuracy_threshold': '考试达标正确率阈值(%)',
+    'practice_accuracy_threshold': '知识点默写达标正确率阈值(%)',
+    'wrong_training_reward': '错题训练达标奖励金币',
+    'wrong_training_accuracy_threshold': '错题训练达标正确率阈值(%)',
+    'recite_select_reward': '知识点背诵-选择背诵奖励',
+    'recite_random_reward': '知识点背诵-随机背诵奖励',
+    'recite_accuracy_threshold': '知识点背诵达标正确率阈值(%)',
+    'poem_recite_accuracy_threshold': '古诗背诵达标正确率阈值(%)',
+    'poem_dictation_accuracy_threshold': '古诗默写达标正确率阈值(%)',
+    'knowledge_dictation_display_seconds': '知识点默写句子显示时长(秒)',
+  };
+  final Map<String, String> _bankLabels = {
+    'bank_current_weekly_rate': '活期存款周利率',
+    'bank_fixed_weekly_rate': '定期存款周利率',
+  };
+  bool _savingBank = false;
+
+  final List<_AvatarOption> _avatarOptions = [
+    const _AvatarOption(color: Color(0xFF6366F1), icon: Icons.person),
+    const _AvatarOption(color: Color(0xFFEC4899), icon: Icons.face),
+    const _AvatarOption(color: Color(0xFF10B981), icon: Icons.sentiment_satisfied),
+    const _AvatarOption(color: Color(0xFFF59E0B), icon: Icons.emoji_emotions),
+    const _AvatarOption(color: Color(0xFF3B82F6), icon: Icons.smart_toy),
+    const _AvatarOption(color: Color(0xFF8B5CF6), icon: Icons.star),
+  ];
+
+  List<_ConfigGroup> get _configGroups => const [
+    _ConfigGroup(
+      title: '闯关与练习',
+      icon: Icons.school_rounded,
+      color: AppColors.primary,
+      keys: ['challenge_first_reward', 'practice_reward', 'practice_daily_limit'],
+    ),
+    _ConfigGroup(
+      title: '任务奖励',
+      icon: Icons.task_alt_rounded,
+      color: AppColors.subjectEnglish,
+      keys: ['task_daily_reward', 'task_weekly_reward'],
+    ),
+    _ConfigGroup(
+      title: '考试试炼',
+      icon: Icons.assignment_turned_in_rounded,
+      color: AppColors.subjectHistory,
+      keys: ['exam_reward', 'exam_accuracy_threshold'],
+    ),
+    _ConfigGroup(
+      title: '错题训练',
+      icon: Icons.psychology_alt_rounded,
+      color: Color(0xFFE65100),
+      keys: ['wrong_training_reward', 'wrong_training_accuracy_threshold'],
+    ),
+    _ConfigGroup(
+      title: '背诵与默写',
+      icon: Icons.auto_stories_rounded,
+      color: AppColors.typeRecitation,
+      keys: [
+        'practice_accuracy_threshold',
+        'recite_select_reward',
+        'recite_random_reward',
+        'recite_accuracy_threshold',
+        'poem_recite_accuracy_threshold',
+        'poem_dictation_accuracy_threshold',
+        'knowledge_dictation_display_seconds',
+      ],
+    ),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _animCtl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
+    _fadeAnim = CurvedAnimation(parent: _animCtl, curve: Curves.easeOut);
+    _slideAnim = Tween<Offset>(
+      begin: const Offset(0, 0.05),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _animCtl, curve: Curves.easeOutCubic));
+    _loadUser();
+  }
+
+  @override
+  void dispose() {
+    _animCtl.dispose();
+    for (final c in _controllers.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _loadUser() async {
+    final m = await TokenStorage.I.readUser();
+    final pkgInfo = await PackageInfo.fromPlatform();
+    if (m != null && mounted) {
+      final user = User.fromJson(m);
+      setState(() {
+        _user = user;
+        _isAdmin = user.role == 'admin';
+        _loading = false;
+        _currentVersion = 'v${pkgInfo.version}(${pkgInfo.buildNumber})';
+      });
+      if (_isAdmin) {
+        _loadSettings();
+        _loadBankSettings();
+        _loadStoreSettings();
+        _loadUsers();
+      }
+      _animCtl.forward();
+    } else {
+      setState(() {
+        _loading = false;
+        _currentVersion = 'v${pkgInfo.version}(${pkgInfo.buildNumber})';
+      });
+      _animCtl.forward();
+    }
+  }
+
+  Future<void> _loadSettings() async {
+    // 先给所有配置项填入默认值，防止新 key 在数据库无记录时控制器为 null
+    for (final key in _labels.keys) {
+      if (!_controllers.containsKey(key)) {
+        _controllers[key] = TextEditingController(text: '60');
+      }
+    }
+    try {
+      final response = await ApiClient.I.dio.get('/admin/coin-settings');
+      final data = response.data['data'] as Map<String, dynamic>;
+      if (mounted) {
+        setState(() {
+          for (final entry in data.entries) {
+            _controllers[entry.key] = TextEditingController(
+              text: (entry.value as num).toInt().toString(),
+            );
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('加载配置失败: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _loadBankSettings() async {
+    try {
+      final response = await ApiClient.I.dio.get('/admin/bank-settings');
+      final data = response.data['data'] as Map<String, dynamic>;
+      if (mounted) {
+        setState(() {
+          for (final entry in data.entries) {
+            _bankControllers[entry.key] = TextEditingController(
+              text: entry.value.toString(),
+            );
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('加载银行配置失败: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _saveBankSettings() async {
+    setState(() => _savingBank = true);
+    try {
+      final settings = <String, String>{};
+      for (final entry in _bankControllers.entries) {
+        final text = entry.value.text.trim();
+        if (text.isEmpty) {
+          throw FormatException('${_bankLabels[entry.key]} 不能为空');
+        }
+        final value = double.tryParse(text);
+        if (value == null || value < 0) {
+          throw FormatException('${_bankLabels[entry.key]} 必须为非负数');
+        }
+        settings[entry.key] = text;
+      }
+
+      await ApiClient.I.dio.post('/admin/bank-settings', data: settings);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('银行利率保存成功'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('保存失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingBank = false);
+    }
+  }
+
+  Future<void> _loadStoreSettings() async {
+    try {
+      final response = await ApiClient.I.dio.get('/admin/store-settings');
+      final data = response.data['data'] as Map<String, dynamic>;
+      if (mounted) {
+        setState(() {
+          for (final entry in data.entries) {
+            _storeControllers[entry.key] = TextEditingController(
+              text: entry.value.toString(),
+            );
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('加载商店配置失败: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _saveStoreSettings() async {
+    setState(() => _savingStore = true);
+    try {
+      final settings = <String, String>{};
+      for (final entry in _storeControllers.entries) {
+        final text = entry.value.text.trim();
+        if (text.isEmpty) {
+          throw FormatException('${_storeLabels[entry.key]} 不能为空');
+        }
+        final value = int.tryParse(text);
+        if (value == null || value < 0) {
+          throw FormatException('${_storeLabels[entry.key]} 必须为非负整数');
+        }
+        settings[entry.key] = text;
+      }
+
+      await ApiClient.I.dio.post('/admin/store-settings', data: settings);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('商店配置保存成功'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('保存失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingStore = false);
+    }
+  }
+
+  Future<void> _loadUsers() async {
+    setState(() => _loadingUsers = true);
+    try {
+      final response = await ApiClient.I.dio.get('/admin/coin-settings/users');
+      final list = response.data['data'] as List<dynamic>;
+      if (mounted) {
+        setState(() {
+          _users = list.cast<Map<String, dynamic>>();
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('加载用户列表失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loadingUsers = false);
+    }
+  }
+
+  Future<void> _saveSettings() async {
+    setState(() => _saving = true);
+    try {
+      final settings = <String, int>{};
+      for (final entry in _controllers.entries) {
+        final value = int.tryParse(entry.value.text.trim()) ?? 0;
+        if (value < 0) {
+          throw FormatException('${_labels[entry.key]} 不能为负数');
+        }
+        settings[entry.key] = value;
+      }
+
+      await ApiClient.I.dio.post('/admin/coin-settings', data: settings);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('配置保存成功'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('保存失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _setUserCoins(String action) async {
+    final username = _selectedUsername;
+    final coinsText = _setCoinsCtrl.text.trim();
+    if (username == null || username.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('请选择目标账号')),
+      );
+      return;
+    }
+    final coins = int.tryParse(coinsText);
+    if (coins == null || coins < 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('金币数量必须为非负整数')),
+      );
+      return;
+    }
+
+    setState(() => _settingUserCoins = true);
+    try {
+      await ApiClient.I.dio.post(
+        '/admin/coin-settings/user-coins',
+        data: {'username': username, 'coins': coins, 'action': action},
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(action == 'add' ? '给予金币成功' : '修改金币成功'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+        setState(() => _selectedUsername = null);
+        _setCoinsCtrl.clear();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('操作失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _settingUserCoins = false);
+    }
+  }
+
+  Future<void> _updateAvatar(String avatar) async {
+    setState(() => _updatingAvatar = true);
+    try {
+      final response = await ApiClient.I.dio.put('/auth/avatar', data: {'avatar': avatar});
+      final user = User.fromJson(response.data['data'] as Map<String, dynamic>);
+      await TokenStorage.I.writeUser(user.toJson());
+      if (mounted) {
+        setState(() => _user = user);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('头像更换成功'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('更换失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _updatingAvatar = false);
+    }
+  }
+
+  void _showAvatarPicker() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        padding: const EdgeInsets.all(24),
+        decoration: const BoxDecoration(
+          color: Color(0xFFFDFBF7),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              '选择头像',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textDark,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Wrap(
+              spacing: 16,
+              runSpacing: 16,
+              alignment: WrapAlignment.center,
+              children: _avatarOptions.map((opt) {
+                final isSelected = _user?.avatar == opt.color.value.toString();
+                return _AvatarPickerItem(
+                  option: opt,
+                  isSelected: isSelected,
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _updateAvatar(opt.color.value.toString());
+                  },
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 16),
+            Divider(color: Colors.grey.shade200, thickness: 1),
+            const SizedBox(height: 16),
+            _ClayButton(
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickCustomAvatar();
+              },
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.photo_library_rounded,
+                      color: AppColors.primary, size: 22),
+                  SizedBox(width: 10),
+                  Text(
+                    '从相册选择',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textDark,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickCustomAvatar() async {
+    try {
+      final picker = ImagePicker();
+      final image = await picker.pickImage(source: ImageSource.gallery);
+      if (image == null) return;
+
+      setState(() => _updatingAvatar = true);
+
+      final bytes = await image.readAsBytes();
+      final formData = FormData.fromMap({
+        'file': MultipartFile.fromBytes(bytes, filename: image.name),
+      });
+
+      final response = await ApiClient.I.dio.post('/file/upload', data: formData);
+      final url = response.data['data'] as String;
+
+      await _updateAvatar(url);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('上传失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _updatingAvatar = false);
+    }
+  }
+
+  Future<void> _checkForUpdate() async {
+    setState(() => _checkingUpdate = true);
+    try {
+      final updateInfo = await AppUpdateService.I.checkUpdate();
+      if (!mounted) return;
+
+      if (updateInfo != null) {
+        await showAppUpdateDialog(
+          context,
+          versionName: updateInfo.versionName,
+          changelog: updateInfo.changelog,
+          forceUpdate: updateInfo.forceUpdate,
+          onDownload: (onProgress) => AppUpdateService.I.downloadApk(
+            updateInfo.downloadUrl,
+            onProgress: onProgress,
+          ),
+          onInstall: (filePath) => AppUpdateService.I.installApk(filePath),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('已是最新版本'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('检查更新失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _checkingUpdate = false);
+    }
+  }
+
+  Future<void> _logout() async {
+    await TokenStorage.I.clear();
+    if (mounted) context.go('/login');
+  }
+
+  void _showRealNameDialog() {
+    final controller = TextEditingController(text: _user?.realName ?? '');
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFFFDFBF7),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          '修改名字',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textDark),
+        ),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 20,
+          decoration: InputDecoration(
+            hintText: '输入你的名字',
+            filled: true,
+            fillColor: Colors.grey.shade100,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
+            ),
+            contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('取消', style: TextStyle(color: AppColors.textGrey)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final name = controller.text.trim();
+              Navigator.pop(ctx);
+              _updateRealName(name);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              elevation: 0,
+            ),
+            child: const Text('确定'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _updateRealName(String realName) async {
+    if (realName.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('名字不能为空')),
+      );
+      return;
+    }
+    if (realName == _user?.realName) return;
+
+    setState(() => _updatingRealName = true);
+    try {
+      final response = await ApiClient.I.dio.put('/auth/profile', data: {'realName': realName});
+      final user = User.fromJson(response.data['data'] as Map<String, dynamic>);
+      await TokenStorage.I.writeUser(user.toJson());
+      if (mounted) {
+        setState(() => _user = user);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('名字修改成功'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('修改失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _updatingRealName = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.scaffoldBg,
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        title: const Text('设置', style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+        backgroundColor: Colors.transparent,
+        foregroundColor: AppColors.textDark,
+        elevation: 0,
+      ),
+      bottomNavigationBar: const AppBottomNavBar(currentIndex: 5),
+      body: GradientBackground(
+        child: SafeArea(
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : FadeTransition(
+                  opacity: _fadeAnim,
+                  child: SlideTransition(
+                    position: _slideAnim,
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _buildUserCard(),
+                              const SizedBox(height: 24),
+                              _buildSectionTitle('个人设置', '管理你的账号信息'),
+                              const SizedBox(height: 12),
+                              _SettingsTile(
+                                icon: Icons.account_circle_outlined,
+                                iconColor: AppColors.primary,
+                                title: '头像',
+                                subtitle: '点击更换头像',
+                                trailing: _updatingAvatar
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : _buildAvatarCircle(size: 40),
+                                onTap: _showAvatarPicker,
+                              ),
+                              const SizedBox(height: 12),
+                              _SettingsTile(
+                                icon: Icons.badge_outlined,
+                                iconColor: AppColors.primary,
+                                title: '名字',
+                                subtitle: _user?.realName ?? '点击设置名字',
+                                trailing: _updatingRealName
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : Icon(Icons.chevron_right_rounded,
+                                        size: 20, color: Colors.grey.shade400),
+                                onTap: _showRealNameDialog,
+                              ),
+                              const SizedBox(height: 12),
+                              _SettingsTile(
+                                icon: Icons.system_update_outlined,
+                                iconColor: AppColors.primary,
+                                title: '检查更新',
+                                subtitle: '当前版本 $_currentVersion',
+                                trailing: _checkingUpdate
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : Icon(Icons.chevron_right_rounded,
+                                        size: 20, color: Colors.grey.shade400),
+                                onTap: _checkForUpdate,
+                              ),
+                              const SizedBox(height: 24),
+                              if (_isAdmin) ...[
+                                _buildSectionTitle('系统管理', '分组管理各模块参数'),
+                                const SizedBox(height: 12),
+                                _buildAdminConfigGroups(),
+                                const SizedBox(height: 16),
+                                _AdminPrimaryButton(
+                                  label: '保存全部配置',
+                                  loading: _saving,
+                                  onPressed: _saveSettings,
+                                ),
+                                const SizedBox(height: 20),
+                                _buildBankConfigCard(),
+                                const SizedBox(height: 12),
+                                _AdminPrimaryButton(
+                                  label: '保存银行利率',
+                                  loading: _savingBank,
+                                  onPressed: _saveBankSettings,
+                                ),
+                                const SizedBox(height: 20),
+                                _buildStoreConfigCard(),
+                                const SizedBox(height: 12),
+                                _AdminPrimaryButton(
+                                  label: '保存商店配置',
+                                  loading: _savingStore,
+                                  onPressed: _saveStoreSettings,
+                                ),
+                                const SizedBox(height: 20),
+                                _buildSectionTitle('用户金币管理', '给予或修改用户金币'),
+                                const SizedBox(height: 12),
+                                _buildUserCoinsField(),
+                                const SizedBox(height: 16),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _AdminPrimaryButton(
+                                        label: '给予金币',
+                                        loading: _settingUserCoins,
+                                        backgroundColor: AppColors.success,
+                                        onPressed: () => _setUserCoins('add'),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: _AdminPrimaryButton(
+                                        label: '修改金币',
+                                        loading: _settingUserCoins,
+                                        backgroundColor: AppColors.secondary,
+                                        onPressed: () => _setUserCoins('set'),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 24),
+                              ],
+                              _buildSectionTitle('账号', '退出当前登录'),
+                              const SizedBox(height: 12),
+                              _SettingsTile(
+                                icon: Icons.logout_rounded,
+                                iconColor: AppColors.error,
+                                title: '退出登录',
+                                subtitle: '',
+                                trailing: Icon(Icons.chevron_right_rounded,
+                                    size: 20, color: Colors.grey.shade400),
+                                onTap: _logout,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+
+  // ── Hero Banner 用户卡片 ─────────────────────────────
+  Widget _buildUserCard() {
+    final user = _user;
+    final name = user?.displayName ?? '同学';
+    final role = user?.role ?? '';
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.secondary, AppColors.secondaryLight],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withOpacity(0.13), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.secondary.withOpacity(0.28),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+          BoxShadow(
+            color: AppColors.secondaryDark.withOpacity(0.10),
+            blurRadius: 3,
+            offset: const Offset(0, 16),
+          ),
+          const BoxShadow(
+            color: AppColors.innerHighlight,
+            blurRadius: 1,
+            offset: Offset(0, -1),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          // 装饰圆形
+          Positioned(
+            right: -30,
+            top: -30,
+            child: Container(
+              width: 120,
+              height: 120,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withOpacity(0.08),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 40,
+            bottom: -20,
+            child: Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withOpacity(0.06),
+              ),
+            ),
+          ),
+          // 内容
+          Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white.withOpacity(0.35), width: 2),
+                ),
+                child: _buildAvatarCircle(size: 56),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.white.withOpacity(0.10)),
+                      ),
+                      child: Text(
+                        _roleLabel(role),
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (user != null)
+                CoinDisplay(
+                  coins: user.coins,
+                  color: Colors.amber.shade300,
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAvatarCircle({double size = 48}) {
+    final user = _user;
+    if (user == null) {
+      return Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withOpacity(0.2),
+        ),
+        child: Icon(Icons.person, size: size * 0.5, color: Colors.white70),
+      );
+    }
+
+    final avatar = user.avatar;
+    if (avatar != null && (avatar.startsWith('http') || avatar.startsWith('/'))) {
+      final url = avatar.startsWith('http') ? avatar : AppConfig.apiBase + avatar;
+      return Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          image: DecorationImage(
+            image: NetworkImage(url),
+            fit: BoxFit.cover,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.15),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final avatarValue = int.tryParse(avatar ?? '');
+    if (avatarValue != null) {
+      final color = Color(avatarValue);
+      return Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color,
+          boxShadow: [
+            BoxShadow(
+              color: color.withOpacity(0.3),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        alignment: Alignment.center,
+        child: Icon(Icons.person, size: size * 0.5, color: Colors.white),
+      );
+    }
+
+    final initial = user.displayName.characters.first.toUpperCase();
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withOpacity(0.2),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        initial,
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: size * 0.4,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+
+  String _roleLabel(String role) {
+    return switch (role) {
+      'admin' => '管理员',
+      'teacher' => '老师',
+      'student' => '学生',
+      _ => role,
+    };
+  }
+
+  // ── Section Title（支持副标题） ─────────────────────────
+  Widget _buildSectionTitle(String title, String subtitle) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          width: 4,
+          height: 18,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [AppColors.primary, AppColors.primaryDark],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textDark,
+                letterSpacing: 0.6,
+              ),
+            ),
+            if (subtitle.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textGrey.withOpacity(0.85),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ── 管理员配置分组折叠面板 ─────────────────────────────
+  Widget _buildAdminConfigGroups() {
+    return Column(
+      children: _configGroups.map((group) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
+              boxShadow: [
+                BoxShadow(
+                  color: group.color.withOpacity(0.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+                const BoxShadow(
+                  color: AppColors.innerHighlight,
+                  blurRadius: 1.5,
+                  offset: Offset(0, -1),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: ExpansionTile(
+                initiallyExpanded: false,
+                tilePadding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
+                childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                backgroundColor: Colors.transparent,
+                collapsedBackgroundColor: Colors.transparent,
+                shape: const Border(),
+                collapsedShape: const Border(),
+                iconColor: group.color,
+                collapsedIconColor: AppColors.textGrey,
+                leading: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: group.color.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(group.icon, size: 18, color: group.color),
+                ),
+                title: Text(
+                  group.title,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                subtitle: Text(
+                  '${group.keys.length} 项配置',
+                  style: const TextStyle(fontSize: 11, color: AppColors.textGrey),
+                ),
+                children: group.keys.map((key) => _buildConfigRow(key, group.color)).toList(),
+              ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildConfigRow(String key, Color accentColor) {
+    final controller = _controllers[key];
+    final label = _labels[key]!;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textDark,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 80,
+            child: controller != null
+                ? TextField(
+                    controller: controller,
+                    keyboardType: TextInputType.number,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: accentColor,
+                    ),
+                    decoration: InputDecoration(
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                      filled: true,
+                      fillColor: accentColor.withOpacity(0.06),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide.none,
+                      ),
+                      isDense: true,
+                    ),
+                  )
+                : const SizedBox(
+                    height: 34,
+                    child: Center(
+                      child: SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── 银行利率配置卡片 ─────────────────────────────────
+  Widget _buildBankConfigCard() {
+    const bankColor = Color(0xFF2E8B57);
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: bankColor.withOpacity(0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+          const BoxShadow(
+            color: AppColors.innerHighlight,
+            blurRadius: 1.5,
+            offset: Offset(0, -1),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: bankColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.account_balance_rounded, size: 18, color: bankColor),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '银行利率',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      '2 项配置',
+                      style: TextStyle(fontSize: 11, color: AppColors.textGrey),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ..._bankLabels.entries.map((entry) {
+            final controller = _bankControllers[entry.key];
+            final hint = entry.key == 'bank_current_weekly_rate'
+                ? '默认 0.001'
+                : '默认 0.01';
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          entry.value,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textDark,
+                          ),
+                        ),
+                        Text(
+                          hint,
+                          style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 90,
+                    child: controller != null
+                        ? TextField(
+                            controller: controller,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: bankColor,
+                            ),
+                            decoration: InputDecoration(
+                              contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                              filled: true,
+                              fillColor: bankColor.withOpacity(0.06),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide.none,
+                              ),
+                              isDense: true,
+                            ),
+                          )
+                        : const SizedBox(
+                            height: 34,
+                            child: Center(
+                              child: SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  // ── 商店配置卡片 ──────────────────────────────────────
+  Widget _buildStoreConfigCard() {
+    const storeColor = Color(0xFFF57C00);
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: storeColor.withOpacity(0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+          const BoxShadow(
+            color: AppColors.innerHighlight,
+            blurRadius: 1.5,
+            offset: Offset(0, -1),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: storeColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.storefront_rounded, size: 18, color: storeColor),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '商店配置',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      '4 项配置',
+                      style: TextStyle(fontSize: 11, color: AppColors.textGrey),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ..._storeLabels.entries.map((entry) {
+            final controller = _storeControllers[entry.key];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      entry.value,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 80,
+                    child: controller != null
+                        ? TextField(
+                            controller: controller,
+                            keyboardType: TextInputType.number,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: storeColor,
+                            ),
+                            decoration: InputDecoration(
+                              contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                              filled: true,
+                              fillColor: storeColor.withOpacity(0.06),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide.none,
+                              ),
+                              isDense: true,
+                            ),
+                          )
+                        : const SizedBox(
+                            height: 34,
+                            child: Center(
+                              child: SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  // ── 用户金币管理 ──────────────────────────────────────
+  Widget _buildUserCoinsField() {
+    return _ClayCard(
+      shadowColor: AppColors.secondary.withOpacity(0.12),
+      child: Column(
+        children: [
+          _loadingUsers
+              ? Container(
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Row(
+                    children: [
+                      SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      SizedBox(width: 12),
+                      Text('加载用户列表...'),
+                    ],
+                  ),
+                )
+              : DropdownButtonFormField<String>(
+                  value: _selectedUsername,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: '目标账号',
+                    hintText: '选择要操作的用户',
+                    prefixIcon: const Icon(Icons.person_outline),
+                    filled: true,
+                    fillColor: AppColors.secondarySoftBg,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding:
+                        const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  ),
+                  items: _users.map((u) {
+                    final username = u['username'] as String;
+                    final realName = u['realName'] as String?;
+                    final coins = (u['coins'] as num?)?.toInt() ?? 0;
+                    final display = realName != null && realName.isNotEmpty
+                        ? '$username ($realName) · $coins金币'
+                        : '$username · $coins金币';
+                    return DropdownMenuItem<String>(
+                      value: username,
+                      child: Text(
+                        display,
+                        style: const TextStyle(fontSize: 14),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (val) => setState(() => _selectedUsername = val),
+                ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _setCoinsCtrl,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: '金币数量',
+              hintText: '输入金币数量（给予=增加，修改=设为）',
+              prefixIcon: const Icon(Icons.monetization_on_outlined),
+              filled: true,
+              fillColor: AppColors.secondarySoftBg,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+              contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── ClayCard 组件（局部复刻）─────────────────────────────
+class _ClayCard extends StatefulWidget {
+  final Widget child;
+  final Color shadowColor;
+  final EdgeInsetsGeometry padding;
+  final VoidCallback? onTap;
+
+  const _ClayCard({
+    required this.child,
+    this.shadowColor = AppColors.shadowOuter,
+    this.padding = const EdgeInsets.all(20),
+    this.onTap,
+  });
+
+  @override
+  State<_ClayCard> createState() => _ClayCardState();
+}
+
+class _ClayCardState extends State<_ClayCard> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isPressable = widget.onTap != null;
+
+    return GestureDetector(
+      onTapDown: isPressable ? (_) => setState(() => _pressed = true) : null,
+      onTapCancel: isPressable ? () => setState(() => _pressed = false) : null,
+      onTapUp: isPressable
+          ? (_) {
+              setState(() => _pressed = false);
+              widget.onTap!();
+            }
+          : null,
+      child: AnimatedScale(
+        duration: const Duration(milliseconds: 120),
+        scale: _pressed ? 0.97 : 1.0,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: widget.padding,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.6),
+              width: 1.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: widget.shadowColor,
+                blurRadius: _pressed ? 6 : 20,
+                offset: Offset(0, _pressed ? 3 : 10),
+              ),
+              const BoxShadow(
+                color: AppColors.innerHighlight,
+                blurRadius: 2,
+                offset: Offset(0, -1),
+              ),
+            ],
+          ),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+// ── 设置项 Tile（ClayCard 包装）──────────────────────────
+class _SettingsTile extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String subtitle;
+  final Widget trailing;
+  final VoidCallback onTap;
+
+  const _SettingsTile({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+    required this.trailing,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return _ClayCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: iconColor.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 20, color: iconColor),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                if (subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textGrey,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          trailing,
+        ],
+      ),
+    );
+  }
+}
+
+// ── 管理员按钮（PrimaryButton 风格）──────────────────────
+class _AdminPrimaryButton extends StatefulWidget {
+  final String label;
+  final bool loading;
+  final VoidCallback? onPressed;
+  final Color backgroundColor;
+
+  const _AdminPrimaryButton({
+    required this.label,
+    required this.onPressed,
+    this.loading = false,
+    this.backgroundColor = AppColors.secondary,
+  });
+
+  @override
+  State<_AdminPrimaryButton> createState() => _AdminPrimaryButtonState();
+}
+
+class _AdminPrimaryButtonState extends State<_AdminPrimaryButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final disabled = widget.loading || widget.onPressed == null;
+
+    return GestureDetector(
+      onTapDown: disabled ? null : (_) => setState(() => _pressed = true),
+      onTapCancel: disabled ? null : () => setState(() => _pressed = false),
+      onTapUp: disabled
+          ? null
+          : (_) {
+              setState(() => _pressed = false);
+              widget.onPressed!();
+            },
+      child: AnimatedScale(
+        duration: const Duration(milliseconds: 120),
+        scale: _pressed ? 0.97 : 1.0,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          height: 52,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: disabled
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      widget.backgroundColor.withOpacity(0.9),
+                      widget.backgroundColor,
+                    ],
+                  ),
+            color: disabled ? widget.backgroundColor.withOpacity(0.45) : null,
+            boxShadow: disabled
+                ? []
+                : [
+                    BoxShadow(
+                      color: widget.backgroundColor.withOpacity(0.35),
+                      blurRadius: _pressed ? 6 : 16,
+                      offset: Offset(0, _pressed ? 2 : 6),
+                    ),
+                    if (!_pressed)
+                      BoxShadow(
+                        color: widget.backgroundColor.withOpacity(0.15),
+                        blurRadius: 3,
+                        offset: const Offset(0, 12),
+                      ),
+                    const BoxShadow(
+                      color: AppColors.innerHighlight,
+                      blurRadius: 1.5,
+                      offset: Offset(0, -1),
+                    ),
+                  ],
+          ),
+          child: Center(
+            child: widget.loading
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.4,
+                      color: Colors.white,
+                    ),
+                  )
+                : Text(
+                    widget.label,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── 头像选择器单项（ClayCard 圆形）────────────────────────
+class _AvatarPickerItem extends StatefulWidget {
+  final _AvatarOption option;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _AvatarPickerItem({
+    required this.option,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  State<_AvatarPickerItem> createState() => _AvatarPickerItemState();
+}
+
+class _AvatarPickerItemState extends State<_AvatarPickerItem> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: widget.onTap,
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: widget.isSelected ? 1.1 : (_pressed ? 0.92 : 1.0),
+        duration: const Duration(milliseconds: 150),
+        child: Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            color: widget.option.color,
+            shape: BoxShape.circle,
+            border: widget.isSelected
+                ? Border.all(color: AppColors.primary, width: 3)
+                : Border.all(color: Colors.white.withOpacity(0.6), width: 2),
+            boxShadow: [
+              BoxShadow(
+                color: widget.option.color.withOpacity(0.3),
+                blurRadius: _pressed ? 6 : 12,
+                offset: Offset(0, _pressed ? 3 : 4),
+              ),
+              const BoxShadow(
+                color: AppColors.innerHighlight,
+                blurRadius: 2,
+                offset: Offset(0, -1),
+              ),
+            ],
+          ),
+          alignment: Alignment.center,
+          child: Icon(widget.option.icon, color: Colors.white, size: 28),
+        ),
+      ),
+    );
+  }
+}
+
+// ── 通用 Clay 按钮（底部 Sheet 用）────────────────────────
+class _ClayButton extends StatefulWidget {
+  final Widget child;
+  final VoidCallback onTap;
+
+  const _ClayButton({required this.child, required this.onTap});
+
+  @override
+  State<_ClayButton> createState() => _ClayButtonState();
+}
+
+class _ClayButtonState extends State<_ClayButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: widget.onTap,
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.97 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+          decoration: BoxDecoration(
+            color: Colors.grey.shade100,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: _pressed ? 6 : 16,
+                offset: Offset(0, _pressed ? 3 : 8),
+              ),
+              const BoxShadow(
+                color: AppColors.innerHighlight,
+                blurRadius: 1.5,
+                offset: Offset(0, -1),
+              ),
+            ],
+          ),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+class _AvatarOption {
+  final Color color;
+  final IconData icon;
+  const _AvatarOption({required this.color, required this.icon});
+}
+
+class _ConfigGroup {
+  final String title;
+  final IconData icon;
+  final Color color;
+  final List<String> keys;
+  const _ConfigGroup({
+    required this.title,
+    required this.icon,
+    required this.color,
+    required this.keys,
+  });
+}

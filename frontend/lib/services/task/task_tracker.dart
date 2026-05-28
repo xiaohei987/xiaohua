@@ -1,0 +1,141 @@
+import 'dart:async';
+
+import 'task_service.dart';
+
+/// 任务进度追踪器 — 全局单例
+///
+/// 各模块在完成学习动作后调用此类上报进度。
+/// 支持本地缓存，网络异常时暂存，下次联网批量上报。
+class TaskTracker {
+  TaskTracker._();
+  static final TaskTracker I = TaskTracker._();
+
+  final List<TaskProgressEvent> _pendingEvents = [];
+
+  /// 学习闯关完成
+  void onChallengeComplete(
+    String lessonId,
+    int correctCount,
+    int totalQuestions,
+    double accuracy,
+  ) {
+    final pct = _toPercent(accuracy);
+    _report(TaskProgressEvent(
+      eventType: 'challenge_complete',
+      refType: 'lesson_id',
+      refId: lessonId,
+      value: 1,
+      isCorrect: correctCount == totalQuestions,
+      accuracy: pct,
+    ));
+    // 同时上报答题数
+    _report(TaskProgressEvent(
+      eventType: 'question_answer',
+      value: correctCount,
+      isCorrect: true,
+    ));
+  }
+
+  /// 针对练习完成（古诗默写/数学计算）
+  void onPracticeComplete(
+    String practiceType,
+    int correctCount,
+    int totalQuestions,
+    double accuracy,
+  ) {
+    final pct = _toPercent(accuracy);
+    _report(TaskProgressEvent(
+      eventType: 'practice_complete',
+      refType: 'practice_type',
+      refId: practiceType,
+      value: 1,
+      accuracy: pct,
+    ));
+    _report(TaskProgressEvent(
+      eventType: 'question_answer',
+      value: correctCount,
+      isCorrect: true,
+    ));
+  }
+
+  /// 考试完成
+  void onExamComplete(
+    String resultId,
+    String subjectId,
+    int correctCount,
+    int totalQuestions,
+  ) {
+    _report(TaskProgressEvent(
+      eventType: 'exam_complete',
+      refType: 'exam_result_id',
+      refId: resultId,
+      value: 1,
+    ));
+  }
+
+  /// AI老师提问
+  void onAiChat() {
+    _report(TaskProgressEvent(
+      eventType: 'ai_chat',
+      value: 1,
+    ));
+  }
+
+  /// 随机古诗完成（type = 'recite' | 'dictation'）
+  void onPoemRandom(String type, double accuracy) {
+    _report(TaskProgressEvent(
+      eventType: 'poem_random',
+      refId: type,
+      value: 1,
+      accuracy: _toPercent(accuracy),
+    ));
+  }
+
+  /// 随机知识点复习完成（type = 'recite' | 'dictation'）
+  void onKnowledgeRandomComplete(String type, double accuracy) {
+    _report(TaskProgressEvent(
+      eventType: 'knowledge_random',
+      refId: type,
+      value: 1,
+      accuracy: _toPercent(accuracy),
+    ));
+  }
+
+  /// 错题训练完成
+  void onWrongQuestionTrainingComplete() {
+    _report(TaskProgressEvent(
+      eventType: 'wrong_question_training_complete',
+      value: 1,
+    ));
+  }
+
+  /// 学习时长
+  void onStudyTime(int seconds) {
+    if (seconds < 10) return;
+    _report(TaskProgressEvent(
+      eventType: 'study_time',
+      value: seconds,
+    ));
+  }
+
+  double _toPercent(double ratio) => (ratio * 100).clamp(0.0, 100.0);
+
+  void _report(TaskProgressEvent event) {
+    TaskService.I.reportEvent(event).catchError((e) {
+      _pendingEvents.add(event);
+    });
+  }
+
+  /// 批量重试上报积压事件
+  Future<void> flushPending() async {
+    while (_pendingEvents.isNotEmpty) {
+      final event = _pendingEvents.removeAt(0);
+      try {
+        await TaskService.I.reportEvent(event);
+      } catch (e) {
+        _pendingEvents.insert(0, event);
+        break;
+      }
+    }
+  }
+}
