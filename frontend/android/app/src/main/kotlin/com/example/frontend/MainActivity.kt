@@ -9,6 +9,7 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -19,6 +20,7 @@ class MainActivity : FlutterActivity() {
     private val CHANNEL = "com.example.frontend/update"
     private var downloadReceiver: BroadcastReceiver? = null
     private var pendingDownloadId: Long = -1
+    private var pendingFileName: String = "xiaohua.apk"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -33,6 +35,7 @@ class MainActivity : FlutterActivity() {
                     "enqueueDownload" -> {
                         val url = call.argument<String>("url") ?: ""
                         val fileName = call.argument<String>("fileName") ?: "xiaohua.apk"
+                        pendingFileName = fileName
                         val id = enqueueDownload(url, fileName)
                         if (id != -1L) {
                             result.success(id)
@@ -41,7 +44,7 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                     "getDownloadStatus" -> {
-                        val id = call.argument<Long>("downloadId") ?: -1L
+                        val id = call.argument<Int>("downloadId")?.toLong() ?: -1L
                         val status = getDownloadStatus(id)
                         result.success(status)
                     }
@@ -52,12 +55,11 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        downloadReceiver?.let { unregisterReceiver(it) }
+        downloadReceiver?.let {
+            try { unregisterReceiver(it) } catch (_: Exception) {}
+        }
     }
 
-    /**
-     * 使用系统 DownloadManager 在后台下载 APK
-     */
     private fun enqueueDownload(url: String, fileName: String): Long {
         val request = DownloadManager.Request(Uri.parse(url)).apply {
             setTitle("小桦补习班 更新")
@@ -66,9 +68,8 @@ class MainActivity : FlutterActivity() {
                 DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
             )
             setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
-            // 允许明文 HTTP
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                // Android 10+ 不需要 WRITE_EXTERNAL_STORAGE，但需要设置这段
+                // Android 10+ 不需要 WRITE_EXTERNAL_STORAGE
             }
         }
 
@@ -76,27 +77,25 @@ class MainActivity : FlutterActivity() {
         val downloadId = dm.enqueue(request)
         pendingDownloadId = downloadId
 
-        // 注册下载完成广播
-        registerDownloadCompleteReceiver(dm, fileName)
+        registerDownloadCompleteReceiver()
 
         return downloadId
     }
 
-    /**
-     * 注册下载完成广播，下载完成后自动弹出安装
-     */
-    private fun registerDownloadCompleteReceiver(dm: DownloadManager, fileName: String) {
-        downloadReceiver?.let { unregisterReceiver(it) }
+    private fun registerDownloadCompleteReceiver() {
+        downloadReceiver?.let {
+            try { unregisterReceiver(it) } catch (_: Exception) {}
+        }
 
         downloadReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1)
                 if (id != pendingDownloadId) return
 
-                val filePath = "${Environment.getExternalStoragePublicDirectory(
-                    Environment.DIRECTORY_DOWNLOADS
-                ).absolutePath}/$fileName"
-                installApk(filePath)
+                val filePath = getDownloadedFilePath(id)
+                if (filePath != null) {
+                    installApk(filePath)
+                }
             }
         }
 
@@ -108,9 +107,67 @@ class MainActivity : FlutterActivity() {
     }
 
     /**
-     * 查询下载进度，返回 Map: {status, progress, filePath}
-     * status: "running" | "paused" | "success" | "failed"
+     * 通过 DownloadManager 查询下载完成的文件真实路径
      */
+    private fun getDownloadedFilePath(downloadId: Long): String? {
+        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        val query = DownloadManager.Query().setFilterById(downloadId)
+        val cursor: Cursor = dm.query(query)
+
+        if (!cursor.moveToFirst()) {
+            cursor.close()
+            // fallback 到默认路径
+            return "${Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).absolutePath}/$pendingFileName"
+        }
+
+        val statusIndex = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+        val status = cursor.getInt(statusIndex)
+        if (status != DownloadManager.STATUS_SUCCESSFUL) {
+            cursor.close()
+            return null
+        }
+
+        // 优先用 COLUMN_LOCAL_URI
+        val localUriIndex = cursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI)
+        var filePath: String? = null
+        if (localUriIndex >= 0) {
+            val localUri = cursor.getString(localUriIndex)
+            if (localUri != null) {
+                filePath = if (localUri.startsWith("file://")) {
+                    Uri.parse(localUri).path
+                } else if (localUri.startsWith("content://")) {
+                    // content:// URI，尝试解析
+                    resolveContentPath(localUri)
+                } else {
+                    localUri
+                }
+            }
+        }
+
+        cursor.close()
+
+        // fallback
+        if (filePath == null) {
+            filePath = "${Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).absolutePath}/$pendingFileName"
+        }
+
+        return filePath
+    }
+
+    private fun resolveContentPath(contentUri: String): String? {
+        return try {
+            val projection = arrayOf(MediaStore.Downloads.DATA)
+            contentResolver.query(Uri.parse(contentUri), projection, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val dataIndex = cursor.getColumnIndexOrThrow(MediaStore.Downloads.DATA)
+                    cursor.getString(dataIndex)
+                } else null
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     private fun getDownloadStatus(downloadId: Long): Map<String, Any> {
         val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         val query = DownloadManager.Query().setFilterById(downloadId)
@@ -123,23 +180,30 @@ class MainActivity : FlutterActivity() {
 
         val statusIndex = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
         val bytesDownloadedIndex = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
-        val bytesTotalIndex = cursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI)
 
         val status = cursor.getInt(statusIndex)
         val bytesDownloaded = cursor.getLong(bytesDownloadedIndex)
-        val localUri = if (bytesTotalIndex >= 0) cursor.getString(bytesTotalIndex) else ""
 
-        cursor.close()
+        // 获取文件路径
+        val localUriIndex = cursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI)
+        var filePath = ""
+        if (localUriIndex >= 0) {
+            val localUri = cursor.getString(localUriIndex)
+            if (localUri != null) {
+                filePath = if (localUri.startsWith("file://")) {
+                    Uri.parse(localUri).path ?: ""
+                } else {
+                    localUri
+                }
+            }
+        }
 
         // 查询总大小
-        val totalQuery = DownloadManager.Query().setFilterById(downloadId)
-        val totalCursor = dm.query(totalQuery)
+        val totalIndex = cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
         var bytesTotal = 0L
-        if (totalCursor.moveToFirst()) {
-            val totalIndex = totalCursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
-            if (totalIndex >= 0) bytesTotal = totalCursor.getLong(totalIndex)
-        }
-        totalCursor.close()
+        if (totalIndex >= 0) bytesTotal = cursor.getLong(totalIndex)
+
+        cursor.close()
 
         val progress = if (bytesTotal > 0) bytesDownloaded.toDouble() / bytesTotal.toDouble() else 0.0
 
@@ -156,14 +220,24 @@ class MainActivity : FlutterActivity() {
             "progress" to progress,
             "bytesDownloaded" to bytesDownloaded,
             "bytesTotal" to bytesTotal,
-            "filePath" to (localUri ?: "")
+            "filePath" to filePath
         )
     }
 
     private fun installApk(filePath: String) {
         val file = File(filePath)
-        if (!file.exists()) return
+        if (!file.exists()) {
+            // 尝试 fallback 路径
+            val fallback = File("${Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).absolutePath}/$pendingFileName")
+            if (fallback.exists()) {
+                triggerInstall(fallback)
+            }
+            return
+        }
+        triggerInstall(file)
+    }
 
+    private fun triggerInstall(file: File) {
         val intent = Intent(Intent.ACTION_VIEW)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
