@@ -74,7 +74,14 @@ class Question {
         final filtered = raw.where((o) => o.trim().isNotEmpty).toList();
         return filtered.isEmpty ? null : filtered;
       }(),
-      correctAnswer: json['correctAnswer'] as String,
+      correctAnswer: () {
+        String answer = json['correctAnswer'] as String;
+        if (qType == QuestionType.trueFalse) {
+          final match = RegExp(r'^[A-Za-z][.．]').firstMatch(answer);
+          if (match != null) answer = answer.substring(match.end);
+        }
+        return answer;
+      }(),
       hint: json['hint'] as String?,
       score: json['score'] as int? ?? 10,
       explanation: json['explanation'] as String?,
