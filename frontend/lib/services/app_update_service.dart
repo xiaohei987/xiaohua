@@ -34,12 +34,10 @@ class AppUpdateService {
   final Dio _dio = Dio();
   static const _channel = MethodChannel('com.example.frontend/update');
 
-  /// 是否已有更新弹窗正在显示
   bool _dialogShowing = false;
   bool get dialogShowing => _dialogShowing;
   set dialogShowing(bool v) => _dialogShowing = v;
 
-  /// 获取当前 APP 版本号
   Future<int> getCurrentVersionCode() async {
     final info = await PackageInfo.fromPlatform();
     final buildNumber = int.tryParse(info.buildNumber);
@@ -47,7 +45,7 @@ class AppUpdateService {
     return 1;
   }
 
-  /// 从 GitHub Release 检查更新
+  /// 从 GitHub Release 检查更新，但下载地址替换为 Gitee 镜像
   Future<AppUpdateInfo?> checkUpdate() async {
     try {
       final response = await _dio.get(
@@ -61,7 +59,6 @@ class AppUpdateService {
       final data = response.data;
       if (data is! Map) return null;
 
-      // Parse version from tag: "v1.0.28+29" -> versionName "1.0.28", versionCode 29
       final tag = (data['tag_name'] ?? '') as String;
       if (!tag.startsWith('v')) return null;
       final tagBody = tag.substring(1);
@@ -72,26 +69,25 @@ class AppUpdateService {
 
       final currentCode = await getCurrentVersionCode();
       if (versionCode > currentCode) {
-        // Find APK asset download URL
         final assets = data['assets'] as List? ?? [];
-        String downloadUrl = '';
+        String apkName = '';
         for (final asset in assets) {
           final name = (asset['name'] ?? '') as String;
           if (name.endsWith('.apk')) {
-            // 优先使用 url（API endpoint），次选 browser_download_url
-            downloadUrl = (asset['url'] ?? '') as String;
-            if (downloadUrl.isEmpty) {
-              downloadUrl = (asset['browser_download_url'] ?? '') as String;
-            }
+            apkName = name;
             break;
           }
         }
-        if (downloadUrl.isEmpty) return null;
+        if (apkName.isEmpty) return null;
+
+        // 优先使用 Gitee 镜像下载
+        final giteeUrl =
+            'https://gitee.com/${AppConfig.giteeRepo}/releases/download/$tag/$apkName';
 
         return AppUpdateInfo(
           versionCode: versionCode,
           versionName: versionName,
-          downloadUrl: downloadUrl,
+          downloadUrl: giteeUrl,
           changelog: data['body'] ?? '',
           forceUpdate: true,
         );
@@ -102,80 +98,28 @@ class AppUpdateService {
     return null;
   }
 
-  /// 下载 APK，优先走代理加速，失败则回退直连
+  /// 下载 APK，优先 Gitee 镜像，失败回退 GitHub CDN
   Future<String> downloadApk(
     String url, {
     void Function(double progress)? onProgress,
   }) async {
-    // 构建代理 URL
-    final proxiedUrl = '${AppConfig.githubProxy}/$url';
-
-    // 尝试通过代理下载
+    // Gitee 直链下载
     if (Platform.isAndroid) {
       try {
         final id = await _channel.invokeMethod<int>('enqueueDownload', {
-          'url': proxiedUrl,
+          'url': url,
           'fileName': 'xiaohua.apk',
         });
         if (id != null && id > 0) return id.toString();
       } catch (e) {
-        debugPrint('AppUpdateService: 代理下载失败，回退直连 - $e');
+        debugPrint('AppUpdateService: 系统下载失败，尝试 Dio - $e');
       }
     }
 
-    // 降级：解析 CDN 直链下载
-    String? cdnUrl;
-    for (int i = 0; i < 3; i++) {
-      cdnUrl = await _resolveCdnUrl(url);
-      if (cdnUrl != null) break;
-      debugPrint('AppUpdateService: CDN 解析第 ${i + 1} 次失败，重试');
-    }
-
-    if (Platform.isAndroid && cdnUrl != null) {
-      final id = await _channel.invokeMethod<int>('enqueueDownload', {
-        'url': cdnUrl,
-        'fileName': 'xiaohua.apk',
-      });
-      if (id != null && id > 0) return id.toString();
-    }
-
-    // 最终降级：Dio 前台下载
-    return _foregroundDownload(cdnUrl ?? url, onProgress: onProgress);
+    // Dio 前台下载
+    return _foregroundDownload(url, onProgress: onProgress);
   }
 
-  /// 解析 GitHub asset URL 为 CDN 签名直链（无需认证）
-  Future<String?> _resolveCdnUrl(String assetUrl) async {
-    if (assetUrl.contains('objects.githubusercontent.com') ||
-        assetUrl.contains('github-releases.githubusercontent.com') ||
-        assetUrl.contains('productionfilesossa')) {
-      return assetUrl;
-    }
-
-    HttpClient? client;
-    try {
-      client = HttpClient();
-      client.connectionTimeout = const Duration(seconds: 10);
-      final request = await client.getUrl(Uri.parse(assetUrl));
-      request.followRedirects = false;
-      request.headers.set('Authorization', 'Bearer ${AppConfig.githubToken}');
-      request.headers.set('Accept', 'application/octet-stream');
-      final response = await request.close();
-      await response.drain();
-      final location = response.headers.value('location');
-      if ((response.statusCode == 301 || response.statusCode == 302) &&
-          location != null &&
-          location.isNotEmpty) {
-        return location;
-      }
-    } catch (e) {
-      debugPrint('AppUpdateService: resolveCdnUrl 失败 - $e');
-    } finally {
-      client?.close();
-    }
-    return null;
-  }
-
-  /// Dio 前台下载（降级方案）
   Future<String> _foregroundDownload(
     String url, {
     void Function(double progress)? onProgress,
@@ -207,7 +151,6 @@ class AppUpdateService {
     return filePath;
   }
 
-  /// 打开 APK 文件，触发系统安装
   Future<void> installApk(String filePath) async {
     await OpenFilex.open(
       filePath,

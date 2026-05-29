@@ -15,8 +15,8 @@ class AppConfig {
   static const String githubToken =
       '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';
 
-  /// GitHub 下载代理（国内加速）
-  static const String githubProxy = 'https://ghfast.top';
+  /// Gitee 镜像仓库（国内 APK 分发加速）
+  static const String giteeRepo = 'xiaoheiyaya/xiaohua';
 
   /// SharedPreferences 键
   static const String kToken = 'auth.token';
