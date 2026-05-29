@@ -369,8 +369,8 @@ public class TaskServiceImpl implements TaskService {
                 break;
             case "random_module":
                 if ("ai_chat".equals(eventType)
-                        || ("challenge_complete".equals(eventType) && isPassing(task.getTaskType(), event))
-                        || ("practice_complete".equals(eventType) && isPassing(task.getTaskType(), event))) {
+                        || "challenge_complete".equals(eventType)
+                        || "practice_complete".equals(eventType)) {
                     task.setCurrentValue(1);
                     progressed = true;
                 }

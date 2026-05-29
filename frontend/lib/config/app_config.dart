@@ -10,6 +10,11 @@ class AppConfig {
   /// 本地浏览器调试：`http://localhost:8080/api`
   static const String apiBase = 'http://134.175.173.109/api';
 
+  /// GitHub Release 配置（私有仓库 APK 分发）
+  static const String githubRepo = 'xiaohei987/xiaohua';
+  static const String githubToken =
+      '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';
+
   /// SharedPreferences 键
   static const String kToken = 'auth.token';
   static const String kRemember = 'auth.remember';
