@@ -1,8 +1,12 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../config/app_colors.dart';
+import '../../config/app_config.dart';
 import '../../models/task/task.dart';
+import '../../services/api_client.dart';
 import '../../services/chat_service.dart';
 import '../../services/task/task_service.dart';
 import '../../services/task/task_tracker.dart';
@@ -22,6 +26,12 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
   List<Task> _weeklyTasks = [];
   bool _loading = true;
   String? _error;
+
+  // 打卡状态
+  bool _checkinCheckedIn = false;
+  String? _checkinScreenshotUrl;
+  int _checkinRewardCoins = 3;
+  bool _checkinUploading = false;
 
   @override
   void initState() {
@@ -44,11 +54,82 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
         _loading = false;
         _error = null;
       });
+      _loadCheckin();
     } catch (e) {
       setState(() {
         _loading = false;
         _error = '加载失败: $e';
       });
+    }
+  }
+
+  Future<void> _loadCheckin() async {
+    try {
+      final response = await ApiClient.I.dio.get('/tasks/checkin/today');
+      final data = response.data['data'] as Map<String, dynamic>;
+      if (mounted) {
+        setState(() {
+          _checkinCheckedIn = data['checkedIn'] as bool? ?? false;
+          _checkinScreenshotUrl = data['screenshotUrl'] as String?;
+          _checkinRewardCoins = (data['rewardCoins'] as num?)?.toInt() ?? 3;
+        });
+      }
+    } catch (_) {
+      // 打卡状态加载失败不影响主页面
+    }
+  }
+
+  Future<void> _doScreenshotCheckin() async {
+    if (_checkinCheckedIn || _checkinUploading) return;
+
+    try {
+      final picker = ImagePicker();
+      final image = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 80,
+      );
+      if (image == null) return;
+
+      setState(() => _checkinUploading = true);
+
+      final bytes = await image.readAsBytes();
+      final formData = FormData.fromMap({
+        'file': MultipartFile.fromBytes(bytes, filename: image.name),
+      });
+
+      final response = await ApiClient.I.dio.post(
+        '/tasks/checkin/screenshot',
+        data: formData,
+        options: Options(
+          receiveTimeout: const Duration(seconds: 30),
+          sendTimeout: const Duration(seconds: 30),
+        ),
+      );
+      final data = response.data['data'] as Map<String, dynamic>;
+
+      if (mounted) {
+        setState(() {
+          _checkinCheckedIn = true;
+          _checkinScreenshotUrl = data['screenshotUrl'] as String?;
+          _checkinRewardCoins = (data['rewardCoins'] as num?)?.toInt() ?? _checkinRewardCoins;
+          _checkinUploading = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('打卡成功！获得 ${data['rewardCoins']} 金币'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _checkinUploading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('打卡失败: $e')),
+        );
+      }
     }
   }
 
@@ -138,6 +219,8 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _buildProgressHeader(),
+                        const SizedBox(height: 16),
+                        _buildCheckinCard(),
                         const SizedBox(height: 24),
                         _buildDailySection(),
                         const SizedBox(height: 24),
@@ -209,6 +292,181 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildCheckinCard() {
+    final isDone = _checkinCheckedIn;
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: isDone
+            ? const LinearGradient(
+                colors: [AppColors.success, Color(0xFF34D399)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              )
+            : const LinearGradient(
+                colors: [Color(0xFF8B5CF6), Color(0xFFA78BFA)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: (isDone ? AppColors.success : const Color(0xFF8B5CF6))
+                .withOpacity(0.3),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          // 左侧图标
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              isDone ? Icons.check_circle_rounded : Icons.camera_alt_rounded,
+              color: Colors.white,
+              size: 26,
+            ),
+          ),
+          const SizedBox(width: 14),
+          // 中间内容
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isDone ? '今日已打卡' : '每日截图打卡',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.monetization_on_rounded,
+                      size: 14,
+                      color: Colors.amber.shade200,
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      '+$_checkinRewardCoins 金币',
+                      style: TextStyle(
+                        color: Colors.amber.shade200,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (!isDone) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        '上传截图即可完成',
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.75),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+          // 右侧按钮
+          if (isDone && _checkinScreenshotUrl != null)
+            GestureDetector(
+              onTap: () => _showCheckinPreview(),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(12),
+                  image: DecorationImage(
+                    image: NetworkImage(
+                      AppConfig.apiBase + _checkinScreenshotUrl!,
+                    ),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+            )
+          else if (!isDone)
+            GestureDetector(
+              onTap: _doScreenshotCheckin,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.25),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: _checkinUploading
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text(
+                        '去打卡',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _showCheckinPreview() {
+    if (_checkinScreenshotUrl == null) return;
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.network(
+                AppConfig.apiBase + _checkinScreenshotUrl!,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => Container(
+                  width: 200,
+                  height: 200,
+                  color: Colors.grey.shade200,
+                  child: const Icon(Icons.broken_image, size: 48),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('关闭', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -60,6 +60,7 @@ class _SettingsPageState extends State<SettingsPage>
     'practice_daily_limit': '练习每日金币上限',
     'task_daily_reward': '每日任务完成奖励',
     'task_weekly_reward': '每周任务完成奖励',
+    'checkin_screenshot_reward': '每日截图打卡奖励金币',
     'exam_reward': '考试试炼达标奖励',
     'exam_accuracy_threshold': '考试达标正确率阈值(%)',
     'practice_accuracy_threshold': '知识点默写达标正确率阈值(%)',
@@ -98,7 +99,7 @@ class _SettingsPageState extends State<SettingsPage>
       title: '任务奖励',
       icon: Icons.task_alt_rounded,
       color: AppColors.subjectEnglish,
-      keys: ['task_daily_reward', 'task_weekly_reward'],
+      keys: ['task_daily_reward', 'task_weekly_reward', 'checkin_screenshot_reward'],
     ),
     _ConfigGroup(
       title: '考试试炼',
@@ -531,7 +532,12 @@ class _SettingsPageState extends State<SettingsPage>
   Future<void> _pickCustomAvatar() async {
     try {
       final picker = ImagePicker();
-      final image = await picker.pickImage(source: ImageSource.gallery);
+      final image = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 85,
+      );
       if (image == null) return;
 
       setState(() => _updatingAvatar = true);
@@ -541,7 +547,14 @@ class _SettingsPageState extends State<SettingsPage>
         'file': MultipartFile.fromBytes(bytes, filename: image.name),
       });
 
-      final response = await ApiClient.I.dio.post('/file/upload', data: formData);
+      final response = await ApiClient.I.dio.post(
+        '/file/upload',
+        data: formData,
+        options: Options(
+          receiveTimeout: const Duration(seconds: 30),
+          sendTimeout: const Duration(seconds: 30),
+        ),
+      );
       final url = response.data['data'] as String;
 
       await _updateAvatar(url);
