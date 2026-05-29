@@ -360,11 +360,16 @@ public class TaskServiceImpl implements TaskService {
                 }
                 break;
             case "accuracy":
-                if (("challenge_complete".equals(eventType) || "practice_complete".equals(eventType))
-                        && event.getAccuracy() != null
-                        && event.getAccuracy().compareTo(BigDecimal.valueOf(task.getTargetValue())) >= 0) {
-                    task.setCurrentValue(task.getTargetValue());
-                    progressed = true;
+                if (event.getAccuracy() != null
+                        && ("challenge_complete".equals(eventType)
+                            || "practice_complete".equals(eventType)
+                            || "poem_random".equals(eventType)
+                            || "knowledge_random".equals(eventType))) {
+                    int accValue = event.getAccuracy().intValue();
+                    if (accValue > task.getCurrentValue()) {
+                        task.setCurrentValue(accValue);
+                        progressed = true;
+                    }
                 }
                 break;
             case "random_module":

@@ -10,6 +10,7 @@ import '../../models/user.dart';
 import '../../services/auth_service.dart';
 import '../../services/coin_service.dart';
 import '../../services/poem/poem_storage.dart';
+import '../../services/progress_sync_service.dart';
 import '../../services/speech_service.dart';
 import '../../services/store_service.dart';
 import '../../services/task/task_tracker.dart';
@@ -51,6 +52,11 @@ class _PoemRecitePageState extends State<PoemRecitePage>
   String? _hintText;
   DictationResult? _reciteResult;
 
+  // 倒计时自动隐藏
+  int _displaySeconds = 60;
+  int _remainingSeconds = 0;
+  Timer? _countdownTimer;
+
   late AnimationController _pulseController;
 
   bool get _isAdmin => _user?.role == 'admin';
@@ -65,6 +71,8 @@ class _PoemRecitePageState extends State<PoemRecitePage>
     )..repeat(reverse: true);
     _initSpeech();
     _loadUser();
+    _loadDisplayConfig();
+    _startCountdown();
     // Web 上浏览器可能自动停止识别，定期同步状态并自动续听
     _listenStateTimer = Timer.periodic(const Duration(seconds: 1), (_) async {
       if (!mounted) return;
@@ -97,6 +105,33 @@ class _PoemRecitePageState extends State<PoemRecitePage>
     } catch (_) {
       // ignore
     }
+  }
+
+  void _loadDisplayConfig() {
+    CoinService.I.fetchThresholds().then((t) {
+      if (mounted) setState(() => _displaySeconds = t['poem_recite_display_seconds'] ?? 60);
+    }).catchError((_) {});
+  }
+
+  void _startCountdown() {
+    _countdownTimer?.cancel();
+    if (_displaySeconds <= 0) return;
+    setState(() {
+      _contentVisible = true;
+      _remainingSeconds = _displaySeconds;
+    });
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      if (_remainingSeconds <= 1) {
+        _countdownTimer?.cancel();
+        setState(() {
+          _remainingSeconds = 0;
+          _contentVisible = false;
+        });
+      } else {
+        setState(() => _remainingSeconds--);
+      }
+    });
   }
 
   Future<void> _toggleListening() async {
@@ -155,6 +190,7 @@ class _PoemRecitePageState extends State<PoemRecitePage>
 
     // 保存结果以触发解锁
     PoemStorage.I.saveResult(_poem.id, 'recite', accuracy);
+    ProgressSyncService.I.savePoemProgress(_poem.id, 'recite', accuracy);
 
     // 上报任务进度
     TaskTracker.I.onPracticeComplete(
@@ -201,6 +237,7 @@ class _PoemRecitePageState extends State<PoemRecitePage>
   }
 
   void _retry() {
+    _countdownTimer?.cancel();
     setState(() {
       _recognizedText = '';
       _mode = 'recite';
@@ -210,6 +247,7 @@ class _PoemRecitePageState extends State<PoemRecitePage>
       _reciteResult = null;
       _hintText = null;
     });
+    _startCountdown();
   }
 
   Future<void> _useHintCard() async {
@@ -222,6 +260,7 @@ class _PoemRecitePageState extends State<PoemRecitePage>
         return clean.isNotEmpty ? '${clean[0]}...' : '';
       }).join('\n');
       setState(() => _hintText = hint);
+      _startCountdown();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('使用1张提示卡，已显示每句首字提示'),
@@ -244,6 +283,7 @@ class _PoemRecitePageState extends State<PoemRecitePage>
   void dispose() {
     _pulseController.dispose();
     _listenStateTimer?.cancel();
+    _countdownTimer?.cancel();
     if (_isListening) {
       _speechService.stopListening();
     }
@@ -429,24 +469,55 @@ class _PoemRecitePageState extends State<PoemRecitePage>
                   ),
                 ),
               ),
-              GestureDetector(
-                onTap: () => setState(() => _contentVisible = !_contentVisible),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              // 倒计时徽章（displaySeconds=0 时显示手动切换）
+              if (_displaySeconds > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
+                    color: _remainingSeconds <= 10
+                        ? AppColors.error.withOpacity(0.12)
+                        : AppColors.primary.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(
-                    _contentVisible ? '隐藏' : '显示',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w600,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _contentVisible ? Icons.timer : Icons.visibility_off,
+                        size: 16,
+                        color: _remainingSeconds <= 10 ? AppColors.error : AppColors.primary,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        _contentVisible ? '${_remainingSeconds}s' : '已隐藏',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: _remainingSeconds <= 10 ? AppColors.error : AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                GestureDetector(
+                  onTap: () => setState(() => _contentVisible = !_contentVisible),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      _contentVisible ? '隐藏' : '显示',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -460,7 +531,7 @@ class _PoemRecitePageState extends State<PoemRecitePage>
                   Icon(Icons.visibility_off, color: Colors.grey.shade400, size: 32),
                   const SizedBox(height: 8),
                   Text(
-                    '内容已隐藏，请先背诵',
+                    '内容已隐藏，请凭记忆背诵',
                     style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
                   ),
                 ],

@@ -87,7 +87,7 @@ class Task {
         final targetMinutes = targetValue ~/ 60;
         return '$minutes/$targetMinutes 分钟';
       case 'accuracy':
-        return '$currentValue/$targetValue%';
+        return '最高 $currentValue%';
       default:
         return '$currentValue/$targetValue';
     }

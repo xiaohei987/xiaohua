@@ -7,6 +7,7 @@ import '../../config/app_colors.dart';
 import '../../models/knowledge/knowledge_point.dart';
 import '../../services/coin_service.dart';
 import '../../services/knowledge/knowledge_progress_storage.dart';
+import '../../services/knowledge/knowledge_recite_service.dart';
 import '../../services/knowledge/knowledge_repository.dart';
 import '../../services/store_service.dart';
 import '../../services/task/task_tracker.dart';
@@ -303,6 +304,14 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
     if (_result != null) {
       // 保存结果以触发解锁
       KnowledgeProgressStorage.I.saveResult(_point!.pointId, 'dictation', _result!.charAccuracy);
+      KnowledgeReciteService.I.submitRecite(
+        pointId: widget.pointId,
+        mode: 'dictation',
+        userSpeech: fullInput.trim(),
+        matchedChars: _result!.charMatchCount,
+        totalChars: _result!.charTotalCount,
+        accuracy: _result!.charAccuracy,
+      ).catchError((_) => <String, dynamic>{});
 
       TaskTracker.I.onPracticeComplete(
         'knowledge_dictation',
