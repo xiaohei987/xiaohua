@@ -25,6 +25,8 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             upgradeExamUserAnswers();
             upgradeUserLessonCompletions();
             createPoemProgressTable();
+            createDailyCheckinsTable();
+            seedCheckinRewardSetting();
         } catch (Exception e) {
             log.error("数据库自动升级失败", e);
         }
@@ -80,6 +82,35 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                 )
                 """);
             log.info("数据库升级：创建 poem_progress 表");
+        }
+    }
+
+    private void createDailyCheckinsTable() {
+        if (!tableExists("daily_checkins")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE daily_checkins (
+                  id INT AUTO_INCREMENT PRIMARY KEY,
+                  user_id INT NOT NULL,
+                  screenshot_url VARCHAR(500) NOT NULL,
+                  checkin_date DATE NOT NULL,
+                  reward_coins INT DEFAULT 0,
+                  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                  UNIQUE KEY uk_user_date (user_id, checkin_date)
+                )
+                """);
+            log.info("数据库升级：创建 daily_checkins 表");
+        }
+    }
+
+    private void seedCheckinRewardSetting() {
+        try {
+            String sql = "SELECT 1 FROM coin_settings WHERE setting_key = 'checkin_screenshot_reward'";
+            jdbcTemplate.queryForObject(sql, Integer.class);
+        } catch (EmptyResultDataAccessException e) {
+            jdbcTemplate.execute(
+                "INSERT INTO coin_settings (setting_key, setting_value, description, updated_at) " +
+                "VALUES ('checkin_screenshot_reward', 3, '每日截图打卡奖励金币', NOW())");
+            log.info("数据库升级：插入 checkin_screenshot_reward 默认配置（3 金币）");
         }
     }
 
