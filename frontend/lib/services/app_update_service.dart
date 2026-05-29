@@ -102,32 +102,33 @@ class AppUpdateService {
     return null;
   }
 
-  /// 下载 APK，Android 优先使用系统 DownloadManager 后台下载
+  /// 下载 APK，统一使用系统 DownloadManager 后台下载 GitHub CDN 直链
   Future<String> downloadApk(
     String url, {
     void Function(double progress)? onProgress,
   }) async {
-    if (Platform.isAndroid) {
-      // 尝试解析可直接下载的 CDN URL
-      final cdnUrl = await _resolveCdnUrl(url);
-      if (cdnUrl != null) {
-        try {
-          final id = await _channel.invokeMethod<int>('enqueueDownload', {
-            'url': cdnUrl,
-            'fileName': 'xiaohua.apk',
-          });
-          if (id != null && id > 0) return id.toString();
-        } catch (e) {
-          debugPrint('AppUpdateService: 后台下载失败，降级前台 - $e');
-        }
-      }
+    // 解析 CDN 直链（重试最多 3 次）
+    String? cdnUrl;
+    for (int i = 0; i < 3; i++) {
+      cdnUrl = await _resolveCdnUrl(url);
+      if (cdnUrl != null) break;
+      debugPrint('AppUpdateService: CDN 解析第 ${i + 1} 次失败，重试');
     }
-    return _githubDownload(url, onProgress: onProgress);
+
+    if (Platform.isAndroid && cdnUrl != null) {
+      final id = await _channel.invokeMethod<int>('enqueueDownload', {
+        'url': cdnUrl,
+        'fileName': 'xiaohua.apk',
+      });
+      if (id != null && id > 0) return id.toString();
+    }
+
+    // 降级：Dio 前台下载
+    return _foregroundDownload(cdnUrl ?? url, onProgress: onProgress);
   }
 
-  /// 解析 GitHub asset URL 为 CDN 签名 URL（302 重定向地址）
+  /// 解析 GitHub asset URL 为 CDN 签名直链（无需认证）
   Future<String?> _resolveCdnUrl(String assetUrl) async {
-    // 如果已经是 CDN URL，直接返回
     if (assetUrl.contains('objects.githubusercontent.com') ||
         assetUrl.contains('github-releases.githubusercontent.com') ||
         assetUrl.contains('productionfilesossa')) {
@@ -137,18 +138,18 @@ class AppUpdateService {
     HttpClient? client;
     try {
       client = HttpClient();
+      client.connectionTimeout = const Duration(seconds: 10);
       final request = await client.getUrl(Uri.parse(assetUrl));
       request.followRedirects = false;
       request.headers.set('Authorization', 'Bearer ${AppConfig.githubToken}');
       request.headers.set('Accept', 'application/octet-stream');
       final response = await request.close();
       await response.drain();
-      if (response.statusCode == 302) {
-        return response.headers.value('location');
-      }
-      // 某些情况下可能是 301
-      if (response.statusCode == 301) {
-        return response.headers.value('location');
+      final location = response.headers.value('location');
+      if ((response.statusCode == 301 || response.statusCode == 302) &&
+          location != null &&
+          location.isNotEmpty) {
+        return location;
       }
     } catch (e) {
       debugPrint('AppUpdateService: resolveCdnUrl 失败 - $e');
@@ -158,22 +159,25 @@ class AppUpdateService {
     return null;
   }
 
-  /// GitHub Release 需要带 Authorization header 下载
-  Future<String> _githubDownload(
-    String assetUrl, {
+  /// Dio 前台下载（降级方案）
+  Future<String> _foregroundDownload(
+    String url, {
     void Function(double progress)? onProgress,
   }) async {
     final dir = await getTemporaryDirectory();
     final filePath = '${dir.path}/xiaohua.apk';
 
+    final headers = <String, String>{};
+    if (url.contains('api.github.com')) {
+      headers['Authorization'] = 'Bearer ${AppConfig.githubToken}';
+      headers['Accept'] = 'application/octet-stream';
+    }
+
     await _dio.download(
-      assetUrl,
+      url,
       filePath,
       options: Options(
-        headers: {
-          'Authorization': 'Bearer ${AppConfig.githubToken}',
-          'Accept': 'application/octet-stream',
-        },
+        headers: headers,
         receiveTimeout: const Duration(minutes: 30),
         sendTimeout: const Duration(minutes: 5),
       ),
