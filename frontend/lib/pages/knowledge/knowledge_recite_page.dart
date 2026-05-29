@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/app_colors.dart';
+import '../../services/coin_service.dart';
 import '../../models/knowledge/knowledge_point.dart';
 import '../../models/user.dart';
 import '../../services/auth_service.dart';
@@ -60,6 +61,11 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
   bool _usingHint = false;
   String? _hintText;
 
+  // 倒计时自动隐藏
+  int _displaySeconds = 60;
+  int _remainingSeconds = 0;
+  Timer? _countdownTimer;
+
   bool get _hasSubItems => _subItems.length > 1;
   bool get _isLastSubItem => _currentIndex >= _subItems.length - 1;
   bool get _isFirstSubItem => _currentIndex == 0;
@@ -78,6 +84,7 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
     _initSpeech();
     _loadUser();
     _loadPoint();
+    _loadDisplayConfig();
     _listenStateTimer = Timer.periodic(const Duration(seconds: 1), (_) async {
       if (!mounted) return;
       final serviceListening = _speechService.isListening;
@@ -125,6 +132,7 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
           _pageMode = 'recite';
           _loading = false;
         });
+        _startCountdown();
       }
     } catch (e) {
       if (mounted) {
@@ -134,6 +142,33 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
         });
       }
     }
+  }
+
+  void _loadDisplayConfig() {
+    CoinService.I.fetchThresholds().then((t) {
+      if (mounted) setState(() => _displaySeconds = t['knowledge_recite_display_seconds'] ?? 60);
+    }).catchError((_) {});
+  }
+
+  void _startCountdown() {
+    _countdownTimer?.cancel();
+    if (_displaySeconds <= 0) return;
+    setState(() {
+      _contentVisible = true;
+      _remainingSeconds = _displaySeconds;
+    });
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      if (_remainingSeconds <= 1) {
+        _countdownTimer?.cancel();
+        setState(() {
+          _remainingSeconds = 0;
+          _contentVisible = false;
+        });
+      } else {
+        setState(() => _remainingSeconds--);
+      }
+    });
   }
 
   Future<void> _toggleListening() async {
@@ -252,6 +287,7 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
   }
 
   void _retry() {
+    _countdownTimer?.cancel();
     setState(() {
       _recognizedText = '';
       _accumulatedTexts = List.filled(_subItems.length, '');
@@ -264,6 +300,7 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
       _earnedCoins = null;
       _hintText = null;
     });
+    _startCountdown();
   }
 
   Future<void> _useHintCard() async {
@@ -274,6 +311,7 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
       final line = _subItems[_currentIndex];
       final clean = line.replaceAll(RegExp(r'[，。、！？：；""''（）《》\s,.!?:;\'"()<>]'), '');
       setState(() => _hintText = clean.isNotEmpty ? '首字提示：${clean[0]}${clean.length > 1 ? clean[1] : ''}...' : '');
+      _startCountdown();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('使用1张提示卡'),
@@ -299,6 +337,7 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
       _currentIndex--;
       _recognizedText = _accumulatedTexts[_currentIndex];
     });
+    _startCountdown();
   }
 
   void _goToNext() {
@@ -308,12 +347,14 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
       _currentIndex++;
       _recognizedText = _accumulatedTexts[_currentIndex];
     });
+    _startCountdown();
   }
 
   @override
   void dispose() {
     _pulseController.dispose();
     _listenStateTimer?.cancel();
+    _countdownTimer?.cancel();
     if (_isListening) {
       _speechService.stopListening();
     }
@@ -567,24 +608,55 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
                   ),
                 ),
               ),
-              GestureDetector(
-                onTap: () => setState(() => _contentVisible = !_contentVisible),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              // 倒计时徽章（displaySeconds=0 时显示手动切换）
+              if (_displaySeconds > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: _subjectColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
+                    color: _remainingSeconds <= 10
+                        ? AppColors.error.withOpacity(0.12)
+                        : _subjectColor.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(
-                    _contentVisible ? '隐藏' : '显示',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: _subjectColor,
-                      fontWeight: FontWeight.w600,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _contentVisible ? Icons.timer : Icons.visibility_off,
+                        size: 16,
+                        color: _remainingSeconds <= 10 ? AppColors.error : _subjectColor,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        _contentVisible ? '${_remainingSeconds}s' : '已隐藏',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: _remainingSeconds <= 10 ? AppColors.error : _subjectColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                GestureDetector(
+                  onTap: () => setState(() => _contentVisible = !_contentVisible),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: _subjectColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      _contentVisible ? '隐藏' : '显示',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: _subjectColor,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -598,7 +670,7 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
                   Icon(Icons.visibility_off, color: Colors.grey.shade400, size: 32),
                   const SizedBox(height: 8),
                   Text(
-                    '内容已隐藏，请先背诵',
+                    '内容已隐藏，请凭记忆背诵',
                     style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
                   ),
                 ],
@@ -736,24 +808,55 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
                   ),
                 ),
               ),
-              GestureDetector(
-                onTap: () => setState(() => _contentVisible = !_contentVisible),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              // 倒计时徽章（displaySeconds=0 时显示手动切换）
+              if (_displaySeconds > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: _subjectColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
+                    color: _remainingSeconds <= 10
+                        ? AppColors.error.withOpacity(0.12)
+                        : _subjectColor.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(
-                    _contentVisible ? '隐藏' : '显示',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: _subjectColor,
-                      fontWeight: FontWeight.w600,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _contentVisible ? Icons.timer : Icons.visibility_off,
+                        size: 16,
+                        color: _remainingSeconds <= 10 ? AppColors.error : _subjectColor,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        _contentVisible ? '${_remainingSeconds}s' : '已隐藏',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: _remainingSeconds <= 10 ? AppColors.error : _subjectColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                GestureDetector(
+                  onTap: () => setState(() => _contentVisible = !_contentVisible),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: _subjectColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      _contentVisible ? '隐藏' : '显示',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: _subjectColor,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -778,7 +881,7 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
                   Icon(Icons.visibility_off, color: Colors.grey.shade400, size: 32),
                   const SizedBox(height: 8),
                   Text(
-                    '内容已隐藏，请先背诵',
+                    '内容已隐藏，请凭记忆背诵',
                     style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
                   ),
                 ],

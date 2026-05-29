@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -54,6 +56,7 @@ import 'pages/wrong_questions/wrong_question_training_page.dart';
 import 'config/app_colors.dart';
 import 'services/api_client.dart';
 import 'services/app_update_service.dart';
+import 'services/task/task_tracker.dart';
 import 'services/token_storage.dart';
 import 'widgets/app_update_dialog.dart';
 
@@ -79,11 +82,58 @@ class XiaohuaApp extends StatefulWidget {
   State<XiaohuaApp> createState() => _XiaohuaAppState();
 }
 
-class _XiaohuaAppState extends State<XiaohuaApp> {
+class _XiaohuaAppState extends State<XiaohuaApp> with WidgetsBindingObserver {
+  DateTime? _lastTrackTime;
+  Timer? _reportTimer;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _startStudyTimeTracking();
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdate());
+  }
+
+  @override
+  void dispose() {
+    _stopStudyTimeTracking();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      _pauseStudyTimeTracking();
+    } else if (state == AppLifecycleState.resumed) {
+      _startStudyTimeTracking();
+    }
+  }
+
+  void _startStudyTimeTracking() {
+    _lastTrackTime = DateTime.now();
+    _reportTimer?.cancel();
+    _reportTimer = Timer.periodic(const Duration(seconds: 60), (_) => _reportStudyTime());
+  }
+
+  void _pauseStudyTimeTracking() {
+    _reportStudyTime();
+    _reportTimer?.cancel();
+    _reportTimer = null;
+  }
+
+  void _stopStudyTimeTracking() {
+    _reportStudyTime();
+    _reportTimer?.cancel();
+    _reportTimer = null;
+  }
+
+  void _reportStudyTime() {
+    if (_lastTrackTime == null) return;
+    final seconds = DateTime.now().difference(_lastTrackTime!).inSeconds;
+    _lastTrackTime = DateTime.now();
+    if (seconds < 10) return;
+    TaskTracker.I.onStudyTime(seconds);
   }
 
   Future<void> _checkUpdate() async {

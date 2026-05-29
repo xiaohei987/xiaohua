@@ -23,6 +23,8 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
     public void run(String... args) {
         try {
             upgradeExamUserAnswers();
+            upgradeUserLessonCompletions();
+            createPoemProgressTable();
         } catch (Exception e) {
             log.error("数据库自动升级失败", e);
         }
@@ -51,6 +53,40 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         try {
             String sql = "SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?";
             jdbcTemplate.queryForObject(sql, Integer.class, tableName, columnName);
+            return true;
+        } catch (EmptyResultDataAccessException e) {
+            return false;
+        }
+    }
+
+    private void upgradeUserLessonCompletions() {
+        if (!columnExists("user_lesson_completions", "accuracy")) {
+            jdbcTemplate.execute("ALTER TABLE user_lesson_completions ADD COLUMN accuracy DOUBLE DEFAULT 0");
+            log.info("数据库升级：user_lesson_completions 表新增 accuracy 字段");
+        }
+    }
+
+    private void createPoemProgressTable() {
+        if (!tableExists("poem_progress")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE poem_progress (
+                  id INT AUTO_INCREMENT PRIMARY KEY,
+                  user_id INT NOT NULL,
+                  poem_id VARCHAR(64) NOT NULL,
+                  type VARCHAR(16) NOT NULL COMMENT 'recite 或 dictation',
+                  accuracy DOUBLE DEFAULT 0,
+                  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                  UNIQUE KEY uk_user_poem_type (user_id, poem_id, type)
+                )
+                """);
+            log.info("数据库升级：创建 poem_progress 表");
+        }
+    }
+
+    private boolean tableExists(String tableName) {
+        try {
+            String sql = "SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?";
+            jdbcTemplate.queryForObject(sql, Integer.class, tableName);
             return true;
         } catch (EmptyResultDataAccessException e) {
             return false;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -6,6 +8,7 @@ import '../../models/poem.dart';
 import '../../config/app_colors.dart';
 import '../../services/coin_service.dart';
 import '../../services/poem/poem_storage.dart';
+import '../../services/progress_sync_service.dart';
 import '../../services/store_service.dart';
 import '../../services/task/task_tracker.dart';
 import '../../services/wrong_question_service.dart';
@@ -29,11 +32,24 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
   String? _hintText;
   bool _usingHint = false;
 
+  // 倒计时自动隐藏
+  int _displaySeconds = 60;
+  int _remainingSeconds = 0;
+  bool _sentenceVisible = true;
+  Timer? _countdownTimer;
+
   @override
   void initState() {
     super.initState();
     _poem = PoemData.I.getPoemById(widget.poemId)!;
     _controller.addListener(_onTextChanged);
+    _loadDisplayConfig();
+  }
+
+  void _loadDisplayConfig() {
+    CoinService.I.fetchThresholds().then((t) {
+      if (mounted) setState(() => _displaySeconds = t['poem_dictation_display_seconds'] ?? 60);
+    }).catchError((_) {});
   }
 
   void _onTextChanged() {
@@ -42,9 +58,31 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
 
   @override
   void dispose() {
+    _countdownTimer?.cancel();
     _controller.removeListener(_onTextChanged);
     _controller.dispose();
     super.dispose();
+  }
+
+  void _startCountdown() {
+    _countdownTimer?.cancel();
+    if (_displaySeconds <= 0) return;
+    setState(() {
+      _sentenceVisible = true;
+      _remainingSeconds = _displaySeconds;
+    });
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      if (_remainingSeconds <= 1) {
+        _countdownTimer?.cancel();
+        setState(() {
+          _remainingSeconds = 0;
+          _sentenceVisible = false;
+        });
+      } else {
+        setState(() => _remainingSeconds--);
+      }
+    });
   }
 
   void _submit() {
@@ -58,6 +96,7 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
 
     // 保存结果以触发解锁
     PoemStorage.I.saveResult(_poem.id, 'dictation', _result!.charAccuracy);
+    ProgressSyncService.I.savePoemProgress(_poem.id, 'dictation', _result!.charAccuracy);
 
     // 上报任务进度
     if (_result != null) {
@@ -114,9 +153,11 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
 
   void _startDictation() {
     setState(() => _mode = 'writing');
+    _startCountdown();
   }
 
   void _retry() {
+    _countdownTimer?.cancel();
     setState(() {
       _controller.clear();
       _mode = 'preview';
@@ -136,6 +177,7 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
         return clean.isNotEmpty ? '${clean[0]}...' : '';
       }).join('\n');
       setState(() => _hintText = hint);
+      _startCountdown();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('使用1张提示卡，已显示每句首字提示'),
@@ -338,6 +380,158 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
   // ========================================
   // 默写视图
   // ========================================
+
+  Widget _buildSentenceCard() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.92),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withOpacity(0.7)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.secondary.withOpacity(0.06),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(Icons.menu_book, color: AppColors.primary, size: 18),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  '古诗内容',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.secondary,
+                  ),
+                ),
+              ),
+              // 倒计时徽章
+              if (_displaySeconds > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: _remainingSeconds <= 10
+                        ? AppColors.error.withOpacity(0.12)
+                        : AppColors.primary.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _sentenceVisible ? Icons.timer : Icons.visibility_off,
+                        size: 16,
+                        color: _remainingSeconds <= 10 ? AppColors.error : AppColors.primary,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        _sentenceVisible ? '${_remainingSeconds}s' : '已隐藏',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: _remainingSeconds <= 10 ? AppColors.error : AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          if (_sentenceVisible || _displaySeconds <= 0)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.scaffoldBg,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: _poem.lines.asMap().entries.map((entry) {
+                  final index = entry.key + 1;
+                  final line = entry.value;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 24,
+                          height: 24,
+                          margin: const EdgeInsets.only(right: 10, top: 2),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            '$index',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            line,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              height: 1.8,
+                              color: AppColors.textDark,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            )
+          else
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Column(
+                children: [
+                  Icon(Icons.visibility_off, size: 36, color: Colors.grey.shade400),
+                  const SizedBox(height: 8),
+                  Text(
+                    '内容已隐藏，请凭记忆默写',
+                    style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildWritingView() {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
@@ -347,6 +541,8 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildPoemInfoCard(),
+            const SizedBox(height: 20),
+            _buildSentenceCard(),
             const SizedBox(height: 20),
             _buildInputArea(),
             if (_hintText != null) ...[

@@ -7,7 +7,7 @@ import '../widgets/gradient_background.dart';
 import '../models/user.dart';
 import '../services/api_client.dart';
 import '../services/coin_service.dart';
-import '../services/task/task_tracker.dart';
+import '../services/progress_sync_service.dart';
 import '../services/token_storage.dart';
 import '../widgets/app_bottom_nav_bar.dart';
 import '../widgets/coin_display.dart';
@@ -20,19 +20,16 @@ class HomePlaceholderPage extends StatefulWidget {
   State<HomePlaceholderPage> createState() => _HomePlaceholderPageState();
 }
 
-class _HomePlaceholderPageState extends State<HomePlaceholderPage>
-    with WidgetsBindingObserver {
+class _HomePlaceholderPageState extends State<HomePlaceholderPage> {
   User? _user;
   int _coins = 0;
-  DateTime? _pageEnterTime;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _pageEnterTime = DateTime.now();
     _loadUser();
     _loadCoins();
+    ProgressSyncService.I.syncFromServer();
   }
 
   Future<void> _loadCoins() async {
@@ -44,26 +41,7 @@ class _HomePlaceholderPageState extends State<HomePlaceholderPage>
 
   @override
   void dispose() {
-    _reportStudyTime();
-    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused) {
-      _reportStudyTime();
-    } else if (state == AppLifecycleState.resumed) {
-      _pageEnterTime = DateTime.now();
-    }
-  }
-
-  void _reportStudyTime() {
-    if (_pageEnterTime != null) {
-      final seconds = DateTime.now().difference(_pageEnterTime!).inSeconds;
-      TaskTracker.I.onStudyTime(seconds);
-      _pageEnterTime = DateTime.now();
-    }
   }
 
   Future<void> _loadUser() async {

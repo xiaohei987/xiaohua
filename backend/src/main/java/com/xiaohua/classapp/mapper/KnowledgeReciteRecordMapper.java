@@ -6,6 +6,8 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
+import java.util.List;
+
 @Mapper
 public interface KnowledgeReciteRecordMapper extends BaseMapper<KnowledgeReciteRecord> {
 
@@ -14,4 +16,7 @@ public interface KnowledgeReciteRecordMapper extends BaseMapper<KnowledgeReciteR
 
     @Select("SELECT COUNT(DISTINCT point_id) FROM knowledge_recite_records WHERE user_id = #{userId}")
     int countDistinctByUser(@Param("userId") Integer userId);
+
+    @Select("SELECT * FROM knowledge_recite_records WHERE user_id = #{userId}")
+    List<KnowledgeReciteRecord> selectByUserId(@Param("userId") Integer userId);
 }

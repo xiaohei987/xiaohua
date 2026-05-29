@@ -14,5 +14,6 @@ public class UserLessonCompletion {
     private Integer id;
     private Integer userId;
     private String lessonId;
+    private Double accuracy;
     private LocalDateTime completedAt;
 }

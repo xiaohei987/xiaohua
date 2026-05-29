@@ -42,6 +42,7 @@ public class ChallengeCoinServiceImpl implements ChallengeCoinService {
         UserLessonCompletion completion = new UserLessonCompletion();
         completion.setUserId(userId);
         completion.setLessonId(lessonId);
+        completion.setAccuracy(accuracy);
         userLessonCompletionMapper.insert(completion);
 
         int reward = coinSettingService.getValue("challenge_first_reward", 5);
