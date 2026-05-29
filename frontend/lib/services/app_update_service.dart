@@ -102,12 +102,28 @@ class AppUpdateService {
     return null;
   }
 
-  /// 下载 APK，统一使用系统 DownloadManager 后台下载 GitHub CDN 直链
+  /// 下载 APK，优先走代理加速，失败则回退直连
   Future<String> downloadApk(
     String url, {
     void Function(double progress)? onProgress,
   }) async {
-    // 解析 CDN 直链（重试最多 3 次）
+    // 构建代理 URL
+    final proxiedUrl = '${AppConfig.githubProxy}/$url';
+
+    // 尝试通过代理下载
+    if (Platform.isAndroid) {
+      try {
+        final id = await _channel.invokeMethod<int>('enqueueDownload', {
+          'url': proxiedUrl,
+          'fileName': 'xiaohua.apk',
+        });
+        if (id != null && id > 0) return id.toString();
+      } catch (e) {
+        debugPrint('AppUpdateService: 代理下载失败，回退直连 - $e');
+      }
+    }
+
+    // 降级：解析 CDN 直链下载
     String? cdnUrl;
     for (int i = 0; i < 3; i++) {
       cdnUrl = await _resolveCdnUrl(url);
@@ -123,7 +139,7 @@ class AppUpdateService {
       if (id != null && id > 0) return id.toString();
     }
 
-    // 降级：Dio 前台下载
+    // 最终降级：Dio 前台下载
     return _foregroundDownload(cdnUrl ?? url, onProgress: onProgress);
   }
 
