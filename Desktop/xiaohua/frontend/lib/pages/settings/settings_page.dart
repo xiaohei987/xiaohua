@@ -55,6 +55,14 @@ class _SettingsPageState extends State<SettingsPage>
   // 企业微信通知人配置
   bool _loadingNotifierConfig = false;
   List<Map<String, dynamic>> _notifierStudents = [];
+  // 行内编辑
+  int? _editingStudentId;
+  final _editNotifierCtrl = TextEditingController();
+  int? _savingStudentId;
+  // 批量设置
+  final _batchNotifierCtrl = TextEditingController();
+  final Set<int> _batchSelectedIds = {};
+  bool _showBatchSection = false;
 
   late AnimationController _animCtl;
   late Animation<double> _fadeAnim;
@@ -168,6 +176,8 @@ class _SettingsPageState extends State<SettingsPage>
     for (final c in _controllers.values) {
       c.dispose();
     }
+    _editNotifierCtrl.dispose();
+    _batchNotifierCtrl.dispose();
     super.dispose();
   }
 
@@ -468,6 +478,112 @@ class _SettingsPageState extends State<SettingsPage>
   List<String> _notifierList(String? notifier) {
     if (notifier == null || notifier.trim().isEmpty) return [];
     return notifier.split('|').where((n) => n.trim().isNotEmpty).toList();
+  }
+
+  // ── 行内编辑 ──────────────────────────────────────
+
+  /// 保存单个学生的通知人
+  Future<void> _saveSingleNotifier(int userId, String notifier) async {
+    if (notifier.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('请输入企业微信 UserID'), backgroundColor: AppColors.error),
+      );
+      return;
+    }
+    setState(() => _savingStudentId = userId);
+    try {
+      await ApiClient.I.dio.put(
+        '/admin/users/wecom/$userId/notifier',
+        data: {'wecomNotifier': notifier.trim()},
+      );
+      await _loadNotifierConfig();
+      setState(() => _editingStudentId = null);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('✅ 通知人设置成功'), backgroundColor: AppColors.success),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('保存失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingStudentId = null);
+    }
+  }
+
+  /// 清除单个学生的通知人
+  Future<void> _clearSingleNotifier(int userId) async {
+    setState(() => _savingStudentId = userId);
+    try {
+      await ApiClient.I.dio.delete('/admin/users/wecom/$userId/notifier');
+      await _loadNotifierConfig();
+      setState(() => _editingStudentId = null);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('✅ 已清除通知人'), backgroundColor: AppColors.success),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('清除失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingStudentId = null);
+    }
+  }
+
+  // ── 批量设置 ──────────────────────────────────────
+
+  /// 批量设置通知人
+  Future<void> _batchSetNotifier() async {
+    final notifier = _batchNotifierCtrl.text.trim();
+    if (notifier.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('请输入企业微信 UserID'), backgroundColor: AppColors.error),
+      );
+      return;
+    }
+    if (_batchSelectedIds.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('请至少选择一个学生'), backgroundColor: AppColors.error),
+      );
+      return;
+    }
+
+    setState(() => _savingStudentId = -1); // -1 表示批量保存中
+    try {
+      for (final userId in _batchSelectedIds) {
+        await ApiClient.I.dio.put(
+          '/admin/users/wecom/$userId/notifier',
+          data: {'wecomNotifier': notifier},
+        );
+      }
+      await _loadNotifierConfig();
+      _batchNotifierCtrl.clear();
+      _batchSelectedIds.clear();
+      setState(() => _showBatchSection = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('✅ 已为 ${_batchSelectedIds.length} 名学生设置通知人'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('批量设置失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingStudentId = null);
+    }
   }
 
 
@@ -1827,6 +1943,16 @@ class _SettingsPageState extends State<SettingsPage>
             _buildNotifierStatsRow(wecomColor),
             const SizedBox(height: 12),
           ],
+          // 批量设置切换按钮
+          if (!_loadingNotifierConfig && _notifierStudents.isNotEmpty) ...[
+            _buildBatchToggle(wecomColor),
+            const SizedBox(height: 8),
+          ],
+          // 批量设置区域
+          if (_showBatchSection) ...[
+            _buildBatchSection(wecomColor),
+            const SizedBox(height: 12),
+          ],
           // 加载中
           if (_loadingNotifierConfig)
             const Center(
@@ -1863,6 +1989,119 @@ class _SettingsPageState extends State<SettingsPage>
     );
   }
 
+  /// 批量设置切换按钮
+  Widget _buildBatchToggle(Color wecomColor) {
+    return GestureDetector(
+      onTap: () => setState(() {
+        _showBatchSection = !_showBatchSection;
+        if (!_showBatchSection) {
+          _batchSelectedIds.clear();
+          _editingStudentId = null;
+        }
+      }),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: wecomColor.withOpacity(_showBatchSection ? 0.12 : 0.06),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: wecomColor.withOpacity(_showBatchSection ? 0.3 : 0.08), width: 1),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              _showBatchSection ? Icons.expand_less : Icons.dashboard_customize_rounded,
+              size: 16, color: wecomColor,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              _showBatchSection ? '收起批量设置' : '批量设置通知人',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: wecomColor),
+            ),
+            const Spacer(),
+            Text(
+              _batchSelectedIds.isNotEmpty ? '已选 ${_batchSelectedIds.length} 人' : '',
+              style: TextStyle(fontSize: 11, color: wecomColor.withOpacity(0.7)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 批量设置区域
+  Widget _buildBatchSection(Color wecomColor) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: wecomColor.withOpacity(0.04),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: wecomColor.withOpacity(0.12), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('统一设置通知人给所选学生',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _batchNotifierCtrl,
+            decoration: InputDecoration(
+              hintText: '输入企业微信 UserID',
+              prefixIcon: const Icon(Icons.person_outline, size: 20),
+              filled: true,
+              fillColor: AppColors.secondarySoftBg,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide.none,
+              ),
+              contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: 10),
+          // 学生勾选列表（滚动）
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 140),
+            child: SingleChildScrollView(
+              child: Column(
+                children: _notifierStudents.map((s) {
+                  final uid = s['userId'] as int;
+                  final sName = (s['realName'] as String?) ?? (s['username'] as String?) ?? '未知';
+                  final selected = _batchSelectedIds.contains(uid);
+                  return CheckboxListTile(
+                    dense: true,
+                    visualDensity: VisualDensity.compact,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(sName, style: const TextStyle(fontSize: 13)),
+                    value: selected,
+                    activeColor: wecomColor,
+                    onChanged: (v) {
+                      setState(() {
+                        if (v == true) {
+                          _batchSelectedIds.add(uid);
+                        } else {
+                          _batchSelectedIds.remove(uid);
+                        }
+                      });
+                    },
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _AdminPrimaryButton(
+            label: '批量设置（${_batchSelectedIds.length} 人）',
+            loading: _savingStudentId == -1,
+            backgroundColor: wecomColor,
+            onPressed: _batchSetNotifier,
+          ),
+        ],
+      ),
+    );
+  }
+
   /// 统计信息行：已设置人数 / 总人数
   Widget _buildNotifierStatsRow(Color wecomColor) {
     final total = _notifierStudents.length;
@@ -1889,23 +2128,55 @@ class _SettingsPageState extends State<SettingsPage>
     );
   }
 
-  /// 单个学生通知人行
+  /// 单个学生通知人行（含行内编辑 + 批量勾选）
   Widget _buildNotifierRow(int userId, String name, String? notifier, int count,
       List<String> notifierList, bool hasNotifier, Color wecomColor, int index) {
+    final isEditing = _editingStudentId == userId;
+    final isSaving = _savingStudentId == userId;
+    final isBatchMode = _showBatchSection;
+    final isSelected = _batchSelectedIds.contains(userId);
+
     return Container(
       margin: EdgeInsets.only(top: index > 0 ? 8 : 0),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: wecomColor.withOpacity(0.03),
+        color: isBatchMode && isSelected
+            ? wecomColor.withOpacity(0.08)
+            : wecomColor.withOpacity(0.03),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: wecomColor.withOpacity(0.08), width: 1),
+        border: Border.all(
+          color: isBatchMode && isSelected
+              ? wecomColor.withOpacity(0.3)
+              : wecomColor.withOpacity(0.08),
+          width: isBatchMode && isSelected ? 1.5 : 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 第一行：学生名 + 通知人数 badge
+          // 第一行：勾选框 + 学生名 + 通知人数 badge + 操作按钮
           Row(
             children: [
+              // 批量模式显示勾选框
+              if (isBatchMode) ...[
+                SizedBox(
+                  width: 24, height: 24,
+                  child: Checkbox(
+                    value: isSelected,
+                    activeColor: wecomColor,
+                    onChanged: (v) {
+                      setState(() {
+                        if (v == true) {
+                          _batchSelectedIds.add(userId);
+                        } else {
+                          _batchSelectedIds.remove(userId);
+                        }
+                      });
+                    },
+                  ),
+                ),
+                const SizedBox(width: 4),
+              ],
               Container(
                 width: 28, height: 28,
                 decoration: BoxDecoration(
@@ -1922,37 +2193,68 @@ class _SettingsPageState extends State<SettingsPage>
               Expanded(
                 child: Text(
                   name,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textDark),
+                  style: const TextStyle(
+                    fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textDark,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (hasNotifier)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: wecomColor.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(12),
+              if (!isBatchMode) ...[
+                if (hasNotifier)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: wecomColor.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '🔔 $count 位',
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: wecomColor),
+                    ),
+                  )
+                else
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.textGrey.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Text(
+                      '未设置',
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textGrey),
+                    ),
                   ),
-                  child: Text(
-                    '🔔 $count 位',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: wecomColor),
-                  ),
-                )
-              else
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppColors.textGrey.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Text(
-                    '未设置',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textGrey),
-                  ),
+                const SizedBox(width: 6),
+                // 设置按钮
+                _SmallActionButton(
+                  icon: Icons.edit_rounded,
+                  label: '设置',
+                  color: wecomColor,
+                  isLoading: isSaving && isEditing,
+                  onTap: () {
+                    if (isEditing) {
+                      setState(() => _editingStudentId = null);
+                    } else {
+                      _editNotifierCtrl.text = notifier ?? '';
+                      setState(() => _editingStudentId = userId);
+                    }
+                  },
                 ),
+                const SizedBox(width: 4),
+                // 清除按钮（仅已有通知人时显示）
+                if (hasNotifier)
+                  _SmallActionButton(
+                    icon: Icons.clear_rounded,
+                    label: '清除',
+                    color: AppColors.textGrey,
+                    isLoading: isSaving && !isEditing,
+                    onTap: () => _clearSingleNotifier(userId),
+                  ),
+              ],
             ],
           ),
           // 通知人详情列表
-          if (hasNotifier && notifierList.isNotEmpty) ...[
+          if (!isBatchMode && hasNotifier && notifierList.isNotEmpty) ...[
             const SizedBox(height: 8),
             ...notifierList.map((n) => Padding(
               padding: const EdgeInsets.only(left: 38, bottom: 3),
@@ -1974,6 +2276,46 @@ class _SettingsPageState extends State<SettingsPage>
                 ],
               ),
             )),
+          ],
+          // 行内编辑输入框
+          if (isEditing) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _editNotifierCtrl,
+                    decoration: InputDecoration(
+                      hintText: '输入 UserID，多个用 | 分隔',
+                      filled: true,
+                      fillColor: AppColors.secondarySoftBg,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                      isDense: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _SmallActionButton(
+                  icon: Icons.check_rounded,
+                  label: '保存',
+                  color: AppColors.success,
+                  isLoading: isSaving,
+                  onTap: () => _saveSingleNotifier(userId, _editNotifierCtrl.text),
+                ),
+                const SizedBox(width: 4),
+                _SmallActionButton(
+                  icon: Icons.close_rounded,
+                  label: '取消',
+                  color: AppColors.textGrey,
+                  isLoading: false,
+                  onTap: () => setState(() => _editingStudentId = null),
+                ),
+              ],
+            ),
           ],
         ],
       ),
@@ -2423,4 +2765,68 @@ class _ConfigGroup {
     required this.color,
     required this.keys,
   });
+}
+
+/// 小型操作按钮（用于通知人行的设置/清除/保存/取消）
+class _SmallActionButton extends StatefulWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final bool isLoading;
+  final VoidCallback onTap;
+
+  const _SmallActionButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    this.isLoading = false,
+    required this.onTap,
+  });
+
+  @override
+  State<_SmallActionButton> createState() => _SmallActionButtonState();
+}
+
+class _SmallActionButtonState extends State<_SmallActionButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: widget.isLoading ? null : (_) => setState(() => _pressed = true),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTapUp: widget.isLoading ? null : (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: widget.color.withOpacity(_pressed ? 0.2 : 0.1),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: widget.isLoading
+            ? const SizedBox(
+                width: 14, height: 14,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(widget.icon, size: 14, color: widget.color),
+                  const SizedBox(width: 2),
+                  Text(
+                    widget.label,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: widget.color,
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
 }
