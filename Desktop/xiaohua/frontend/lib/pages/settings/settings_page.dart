@@ -61,6 +61,9 @@ class _SettingsPageState extends State<SettingsPage>
   bool _loadingNotifierConfig = false;
   List<Map<String, dynamic>> _notifierStudents = [];
   bool _sendingTestMessage = false;
+  int? _testMessageUserId;
+  bool _loadingTestUsers = false;
+  List<Map<String, dynamic>> _testUsers = [];
   // 行内编辑
   int? _editingStudentId;
   final _editNotifierCtrl = TextEditingController();
@@ -216,6 +219,7 @@ class _SettingsPageState extends State<SettingsPage>
         _loadTaskUsers();
         _loadNotifierConfig();
         _loadAvailableNotifiers();
+        _loadTestUsers();
       } else {
         _loadMyNotifier();
       }
@@ -481,11 +485,33 @@ class _SettingsPageState extends State<SettingsPage>
     }
   }
 
+  /// 加载测试用户列表
+  Future<void> _loadTestUsers() async {
+    setState(() => _loadingTestUsers = true);
+    try {
+      final response = await ApiClient.I.dio.get('/admin/coin-settings/users');
+      final list = (response.data['data'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ?? [];
+      setState(() {
+        _testUsers = list;
+        _loadingTestUsers = false;
+        if (_testUsers.isNotEmpty && _testMessageUserId == null) {
+          _testMessageUserId = _testUsers[0]['id'] as int;
+        }
+      });
+    } catch (e) {
+      if (mounted) setState(() => _loadingTestUsers = false);
+    }
+  }
+
   /// 发送测试消息到企业微信
   Future<void> _sendTestMessage() async {
     setState(() => _sendingTestMessage = true);
     try {
-      await ApiClient.I.dio.post('/admin/users/wecom/test');
+      if (_testMessageUserId != null) {
+        await ApiClient.I.dio.get('/admin/users/wecom/test/$_testMessageUserId');
+      } else {
+        await ApiClient.I.dio.post('/admin/users/wecom/test');
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -2217,38 +2243,75 @@ class _SettingsPageState extends State<SettingsPage>
     );
   }
 
-  /// 发送测试消息按钮
+  /// 发送测试消息按钮（含用户选择器）
   Widget _buildTestMessageButton(Color wecomColor) {
-    return GestureDetector(
-      onTap: _sendingTestMessage ? null : _sendTestMessage,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: wecomColor.withOpacity(0.08),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: wecomColor.withOpacity(0.2), width: 1),
-        ),
-        child: Row(
-          children: [
-            _sendingTestMessage
-                ? SizedBox(
-                    width: 16, height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: wecomColor),
-                  )
-                : Icon(Icons.send_rounded, size: 16, color: wecomColor),
-            const SizedBox(width: 8),
-            Text(
-              _sendingTestMessage ? '发送中...' : '📨 发送测试消息',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: wecomColor,
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: wecomColor.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: wecomColor.withOpacity(0.15), width: 1),
+      ),
+      child: Column(
+        children: [
+          // 用户选择器
+          Row(
+            children: [
+              Icon(Icons.person_search_outlined, size: 16, color: wecomColor),
+              const SizedBox(width: 6),
+              const Text('选择测试用户：', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              const Spacer(),
+              SizedBox(
+                width: 160,
+                child: _loadingTestUsers
+                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                    : DropdownButtonFormField<int>(
+                        value: _testMessageUserId,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
+                          isDense: true,
+                        ),
+                        items: _testUsers.map((u) => DropdownMenuItem(
+                          value: u['id'] as int,
+                          child: Text('${u['realName'] ?? u['username']}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        )).toList(),
+                        onChanged: (v) => setState(() => _testMessageUserId = v),
+                      ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          // 发送按钮
+          GestureDetector(
+            onTap: _sendingTestMessage ? null : _sendTestMessage,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                color: wecomColor.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _sendingTestMessage
+                      ? SizedBox(width: 16, height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: wecomColor),
+                        )
+                      : Icon(Icons.send_rounded, size: 16, color: wecomColor),
+                  const SizedBox(width: 8),
+                  Text(
+                    _sendingTestMessage ? '发送中...' : '📨 发送测试消息',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: wecomColor),
+                  ),
+                ],
               ),
             ),
-            const Spacer(),
-            Icon(Icons.chevron_right_rounded, size: 16, color: wecomColor.withOpacity(0.5)),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
