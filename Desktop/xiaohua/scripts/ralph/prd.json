@@ -79,7 +79,7 @@
       "id": "US-004",
       "title": "截图打卡后自动推送图片到指定账号",
       "priority": "P1",
-      "passes": false,
+      "passes": true,
       "description": "在用户完成截图打卡（screenshotCheckin）后，先用 sendTextToUser 发送文字通知『📸 {real_name}同学完成了{打卡类型}打卡』，再发送截图图片（sendImageToUser）。图片从文件系统读取，计算 base64 和 md5 后发送。图片不能超过 2MB，超过则只发文字通知并提示「图片超过大小限制，请在 APP 内查看」。文件读取失败时只发文字通知。发送目标为 wecom_accounts.json 中配置的 touser 列表。异步发送不阻塞主流程。",
       "acceptance": [
         "在 TaskController.screenshotCheckin() 成功插入打卡记录后调用 WeComAppService",
@@ -99,7 +99,7 @@
       "id": "US-005",
       "title": "创建 wecom_config.json — 企业微信凭证配置",
       "priority": "P0",
-      "passes": false,
+      "passes": true,
       "description": "在 backend 的 resources 目录（或 config 目录）创建 wecom_config.json 文件，管理企业微信自建应用的认证信息。文件路径通过 application.yml 中 xiaohua.wecom.config-path 指定（默认为 config/wecom_config.json）。创建 WeComConfigLoader 工具类，使用 Jackson 将 JSON 反序列化为 WeComConfig POJO。配置结构：{\"corpId\": \"企业ID\", \"agentId\": 1000003, \"secret\": \"应用Secret\"}。secret 支持从环境变量覆盖（如 ${WECOM_SECRET}），防止敏感信息硬编码在 JSON 文件中。JSON 不存在或格式错误时 log.error 提示但系统正常启动，所有通知功能静默关闭。",
       "acceptance": [
         "创建 backend/config/wecom_config.json 文件",
@@ -122,7 +122,7 @@
       "id": "US-006",
       "title": "创建 wecom_accounts.json — 接收通知账号管理",
       "priority": "P0",
-      "passes": false,
+      "passes": true,
       "description": "在 backend 的 config 目录创建 wecom_accounts.json 文件，管理哪些企业微信账号接收通知。文件路径通过 application.yml 中 xiaohua.wecom.accounts-path 指定（默认为 config/wecom_accounts.json）。支持添加多个 UserID，用 | 分隔发送。配置结构：{\"touser\": \"LiHaoYuan|ZhangSan|WangWu\"}。支持单独设置每个账号是否接收特定类型通知（可选结构：{\"touser\": \"LiHaoYuan\", \"notifications\": {\"completion\": true, \"checkin\": true}}），也支持简单的统一配置结构。JSON 文件更新后不需要重启服务即可生效（WeComConfigLoader 提供 reload() 方法或每次读取不缓存）。",
       "acceptance": [
         "创建 backend/config/wecom_accounts.json 文件",
