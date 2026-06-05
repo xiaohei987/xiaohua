@@ -59,7 +59,7 @@ class _SettingsPageState extends State<SettingsPage>
 
   // 企业微信通知人配置
   bool _loadingNotifierConfig = false;
-  List<Map<String, dynamic>> _notifierStudents = [];
+  List<Map<String, dynamic>> _notifierUsers = [];
   bool _sendingTestMessage = false;
   int? _testMessageUserId;
   bool _loadingTestUsers = false;
@@ -464,10 +464,8 @@ class _SettingsPageState extends State<SettingsPage>
       final response = await ApiClient.I.dio.get('/admin/users/wecom/notifier');
       final list = (response.data['data'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ?? [];
       setState(() {
-        // 只显示学生，按通知人数降序排列（有通知人的排在前面）
-        _notifierStudents = list
-            .where((u) => u['role'] == 'student')
-            .toList()
+        // 显示所有用户（含学生/管理员/老师），按通知人数降序排列（有通知人的排在前面）
+        _notifierUsers = list.toList()
           ..sort((a, b) {
             final aCount = _notifierCount(a['wecomNotifier'] as String?);
             final bCount = _notifierCount(b['wecomNotifier'] as String?);
@@ -562,6 +560,25 @@ class _SettingsPageState extends State<SettingsPage>
     return notifier.split('|').where((n) => n.trim().isNotEmpty).toList();
   }
 
+  /// 角色标签 badge
+  Widget _buildRoleBadge(String role) {
+    final isAdmin = role == 'admin';
+    final isTeacher = role == 'teacher';
+    final label = isAdmin ? '管理员' : (isTeacher ? '老师' : '学生');
+    final color = isAdmin ? AppColors.error : (isTeacher ? AppColors.subjectEnglish : AppColors.primary);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: color),
+      ),
+    );
+  }
+
   // 学生端 — 我的通知人
   Future<void> _loadMyNotifier() async {
     setState(() => _loadingMyNotifier = true);
@@ -653,7 +670,7 @@ class _SettingsPageState extends State<SettingsPage>
     }
     if (_batchSelectedIds.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('请至少选择一个学生'), backgroundColor: AppColors.error),
+        const SnackBar(content: Text('请至少选择一个用户'), backgroundColor: AppColors.error),
       );
       return;
     }
@@ -2040,7 +2057,7 @@ class _SettingsPageState extends State<SettingsPage>
               ),
               const SizedBox(width: 12),
               const Expanded(
-                child: Text('为学生指定企业微信通知人\n通知完成报告将发送给对应的通知人',
+                child: Text('为企业微信用户指定通知人\n通知完成报告将发送给对应的通知人',
                   style: TextStyle(fontSize: 12, color: AppColors.textGrey),
                 ),
               ),
@@ -2048,7 +2065,7 @@ class _SettingsPageState extends State<SettingsPage>
           ),
           const SizedBox(height: 16),
           // 统计信息
-          if (!_loadingNotifierConfig && _notifierStudents.isNotEmpty) ...[
+          if (!_loadingNotifierConfig && _notifierUsers.isNotEmpty) ...[
             _buildNotifierStatsRow(wecomColor),
             const SizedBox(height: 12),
           ],
@@ -2056,7 +2073,7 @@ class _SettingsPageState extends State<SettingsPage>
           _buildTestMessageButton(wecomColor),
           const SizedBox(height: 12),
           // 批量设置切换按钮
-          if (!_loadingNotifierConfig && _notifierStudents.isNotEmpty) ...[
+          if (!_loadingNotifierConfig && _notifierUsers.isNotEmpty) ...[
             _buildBatchToggle(wecomColor),
             const SizedBox(height: 8),
           ],
@@ -2076,25 +2093,26 @@ class _SettingsPageState extends State<SettingsPage>
                 ),
               ),
             )
-          else if (_notifierStudents.isEmpty)
+          else if (_notifierUsers.isEmpty)
             const Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
-                child: Text('暂无学生数据', style: TextStyle(color: AppColors.textGrey)),
+                child: Text('暂无用户数据', style: TextStyle(color: AppColors.textGrey)),
               ),
             )
           else
             // 通知人概览列表
-            ...List.generate(_notifierStudents.length, (index) {
-              final student = _notifierStudents[index];
-              final userId = student['userId'] as int;
-              final name = (student['realName'] as String?) ?? (student['username'] as String?) ?? '未知';
-              final notifier = student['wecomNotifier'] as String?;
+            ...List.generate(_notifierUsers.length, (index) {
+              final user = _notifierUsers[index];
+              final userId = user['userId'] as int;
+              final name = (user['realName'] as String?) ?? (user['username'] as String?) ?? '未知';
+              final role = user['role'] as String? ?? '';
+              final notifier = user['wecomNotifier'] as String?;
               final count = _notifierCount(notifier);
               final list = _notifierList(notifier);
               final hasNotifier = count > 0;
 
-              return _buildNotifierRow(userId, name, notifier, count, list, hasNotifier, wecomColor, index);
+              return _buildNotifierRow(userId, name, role, notifier, count, list, hasNotifier, wecomColor, index);
             }),
         ],
       ),
@@ -2152,7 +2170,7 @@ class _SettingsPageState extends State<SettingsPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('统一设置通知人给所选学生',
+          const Text('统一设置通知人给所选用户',
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark),
           ),
           const SizedBox(height: 10),
@@ -2175,20 +2193,29 @@ class _SettingsPageState extends State<SettingsPage>
           // 可用通知人列表（含管理员/老师）
           _buildAvailableNotifierList(wecomColor),
           const SizedBox(height: 10),
-          // 学生勾选列表（滚动）
+          // 用户勾选列表（滚动）
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 140),
             child: SingleChildScrollView(
               child: Column(
-                children: _notifierStudents.map((s) {
-                  final uid = s['userId'] as int;
-                  final sName = (s['realName'] as String?) ?? (s['username'] as String?) ?? '未知';
+                children: _notifierUsers.map((u) {
+                  final uid = u['userId'] as int;
+                  final uName = (u['realName'] as String?) ?? (u['username'] as String?) ?? '未知';
+                  final uRole = u['role'] as String? ?? '';
                   final selected = _batchSelectedIds.contains(uid);
                   return CheckboxListTile(
                     dense: true,
                     visualDensity: VisualDensity.compact,
                     contentPadding: EdgeInsets.zero,
-                    title: Text(sName, style: const TextStyle(fontSize: 13)),
+                    title: Row(
+                      children: [
+                        Flexible(child: Text(uName, style: const TextStyle(fontSize: 13))),
+                        if (uRole.isNotEmpty) ...[
+                          const SizedBox(width: 6),
+                          _buildRoleBadge(uRole),
+                        ],
+                      ],
+                    ),
                     value: selected,
                     activeColor: wecomColor,
                     onChanged: (v) {
@@ -2219,8 +2246,8 @@ class _SettingsPageState extends State<SettingsPage>
 
   /// 统计信息行：已设置人数 / 总人数
   Widget _buildNotifierStatsRow(Color wecomColor) {
-    final total = _notifierStudents.length;
-    final setCount = _notifierStudents.where((s) {
+    final total = _notifierUsers.length;
+    final setCount = _notifierUsers.where((s) {
       final n = s['wecomNotifier'] as String?;
       return n != null && n.trim().isNotEmpty;
     }).length;
@@ -2235,7 +2262,7 @@ class _SettingsPageState extends State<SettingsPage>
           Icon(Icons.info_outline, size: 14, color: wecomColor.withOpacity(0.7)),
           const SizedBox(width: 6),
           Text(
-            '已设置 $setCount / $total 名学生',
+            '已设置 $setCount / $total 名用户',
             style: TextStyle(fontSize: 12, color: wecomColor.withOpacity(0.8), fontWeight: FontWeight.w600),
           ),
         ],
@@ -2385,8 +2412,8 @@ class _SettingsPageState extends State<SettingsPage>
     );
   }
 
-  /// 单个学生通知人行（含行内编辑 + 批量勾选）
-  Widget _buildNotifierRow(int userId, String name, String? notifier, int count,
+  /// 单个用户通知人行（含行内编辑 + 批量勾选）
+  Widget _buildNotifierRow(int userId, String name, String role, String? notifier, int count,
       List<String> notifierList, bool hasNotifier, Color wecomColor, int index) {
     final isEditing = _editingStudentId == userId;
     final isSaving = _savingStudentId == userId;
@@ -2448,12 +2475,22 @@ class _SettingsPageState extends State<SettingsPage>
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  name,
-                  style: const TextStyle(
-                    fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textDark,
-                  ),
-                  overflow: TextOverflow.ellipsis,
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        name,
+                        style: const TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textDark,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (role.isNotEmpty) ...[
+                      const SizedBox(width: 6),
+                      _buildRoleBadge(role),
+                    ],
+                  ],
                 ),
               ),
               if (!isBatchMode) ...[
