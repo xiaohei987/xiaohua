@@ -36,6 +36,31 @@ public class UserWeComController {
         return ApiResponse.ok(result);
     }
 
+    /** 查看自己的通知人信息 */
+    @GetMapping("/notifier")
+    public ApiResponse<Map<String, Object>> getMyNotifier() {
+        Integer userId = getCurrentUserId();
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BusinessException(404, "用户不存在");
+        }
+        String wecomNotifier = user.getWecomNotifier();
+        int notifierCount = 0;
+        java.util.List<String> notifierList = new java.util.ArrayList<>();
+        if (wecomNotifier != null && !wecomNotifier.isBlank()) {
+            String[] parts = wecomNotifier.split("\\|");
+            notifierCount = parts.length;
+            for (String part : parts) {
+                notifierList.add(part.trim());
+            }
+        }
+        Map<String, Object> result = new java.util.LinkedHashMap<>();
+        result.put("wecomNotifier", wecomNotifier);
+        result.put("notifierCount", notifierCount);
+        result.put("notifierList", notifierList);
+        return ApiResponse.ok(result);
+    }
+
     /** 绑定自己的 wecom_userid */
     @PutMapping
     public ApiResponse<Void> bindMyWeCom(@RequestBody Map<String, String> body) {
