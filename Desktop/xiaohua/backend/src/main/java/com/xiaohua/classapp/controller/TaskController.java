@@ -193,11 +193,13 @@ public class TaskController {
 
         log.info("用户 {} 完成每日{}截图打卡，奖励 {} 金币", userId, label, rewardAmount);
 
-        // 异步推送打卡通知到企业微信
+        // 异步推送打卡通知到企业微信（仅学生触发，管理员跳过）
         try {
             User userInfo = userMapper.selectById(userId);
-            String userName = (userInfo != null && userInfo.getRealName() != null)
-                ? userInfo.getRealName() : ("用户" + userId);
+            boolean isStudent = userInfo != null && !"admin".equals(userInfo.getRole());
+            if (isStudent) {
+                String userName = (userInfo.getRealName() != null)
+                    ? userInfo.getRealName() : ("用户" + userId);
 
             // 先发文字通知
             weComAppService.sendTextToAccountsAsync(
@@ -222,6 +224,7 @@ public class TaskController {
                     "📸 " + userName + " 完成了" + label + "打卡"
                 );
             }
+            } // end if(isStudent)
         } catch (Exception notifyEx) {
             log.warn("发送打卡通知失败: {}", notifyEx.getMessage());
         }
