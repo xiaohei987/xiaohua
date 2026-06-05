@@ -281,3 +281,15 @@ Started: Wed Jun  3 03:23:29     2026
   - 修改 TaskController 截图打卡通知时，注意有三处 sendTextToAccountsAsync 调用（正常/图片超限/文件读取失败），都需要加上 adminNotifiers
   - Maven wrapper 在 backend/mvnw，需要 chmod +x 后使用全路径
 ---
+
+## [2026-06-06] - US-005
+- 实现了测试消息发送功能：管理员可发送包含任务状态的测试消息到企业微信
+- Files changed:
+  - `backend/.../controller/AdminWeComController.java` (MODIFIED) — 增强测试端点，新增 doSendTest() 方法 + /test/{userId} 端点
+  - `frontend/lib/pages/settings/settings_page.dart` (MODIFIED) — 新增「📨 发送测试消息」按钮 + _sendTestMessage() 方法
+- **后续迭代的经验教训：**
+  - 测试消息文案应包含：日期、用户姓名角色、每日/每周任务完成数、截图打卡状态，方便管理员一眼看出配置是否正确
+  - 测试消息发送到 touser + adminNotifiers（使用 sendTextToAll()），验证两路通知通道
+  - LambdaQueryWrapper 需要用 import 导入完整类名，不能用全限定名+泛型（Java 泛型推断问题）
+  - flutter analyze 的 info 级别提示（如 prefer_const_constructors）不影响编译，可以忽略
+---

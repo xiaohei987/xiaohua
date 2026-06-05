@@ -60,6 +60,7 @@ class _SettingsPageState extends State<SettingsPage>
   // 企业微信通知人配置
   bool _loadingNotifierConfig = false;
   List<Map<String, dynamic>> _notifierStudents = [];
+  bool _sendingTestMessage = false;
   // 行内编辑
   int? _editingStudentId;
   final _editNotifierCtrl = TextEditingController();
@@ -472,6 +473,30 @@ class _SettingsPageState extends State<SettingsPage>
           SnackBar(content: Text('加载通知人配置失败: $e'), backgroundColor: AppColors.error),
         );
       }
+    }
+  }
+
+  /// 发送测试消息到企业微信
+  Future<void> _sendTestMessage() async {
+    setState(() => _sendingTestMessage = true);
+    try {
+      await ApiClient.I.dio.post('/admin/users/wecom/test');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('✅ 测试消息已发送，请查看企业微信'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('发送失败: $e'), backgroundColor: AppColors.error),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sendingTestMessage = false);
     }
   }
 
@@ -1977,6 +2002,9 @@ class _SettingsPageState extends State<SettingsPage>
             _buildNotifierStatsRow(wecomColor),
             const SizedBox(height: 12),
           ],
+          // 测试消息发送按钮
+          _buildTestMessageButton(wecomColor),
+          const SizedBox(height: 12),
           // 批量设置切换按钮
           if (!_loadingNotifierConfig && _notifierStudents.isNotEmpty) ...[
             _buildBatchToggle(wecomColor),
@@ -2158,6 +2186,42 @@ class _SettingsPageState extends State<SettingsPage>
             style: TextStyle(fontSize: 12, color: wecomColor.withOpacity(0.8), fontWeight: FontWeight.w600),
           ),
         ],
+      ),
+    );
+  }
+
+  /// 发送测试消息按钮
+  Widget _buildTestMessageButton(Color wecomColor) {
+    return GestureDetector(
+      onTap: _sendingTestMessage ? null : _sendTestMessage,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: wecomColor.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: wecomColor.withOpacity(0.2), width: 1),
+        ),
+        child: Row(
+          children: [
+            _sendingTestMessage
+                ? SizedBox(
+                    width: 16, height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: wecomColor),
+                  )
+                : Icon(Icons.send_rounded, size: 16, color: wecomColor),
+            const SizedBox(width: 8),
+            Text(
+              _sendingTestMessage ? '发送中...' : '📨 发送测试消息',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: wecomColor,
+              ),
+            ),
+            const Spacer(),
+            Icon(Icons.chevron_right_rounded, size: 16, color: wecomColor.withOpacity(0.5)),
+          ],
+        ),
       ),
     );
   }
