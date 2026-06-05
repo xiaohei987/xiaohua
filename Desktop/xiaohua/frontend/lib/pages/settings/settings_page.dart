@@ -70,6 +70,11 @@ class _SettingsPageState extends State<SettingsPage>
   final Set<int> _batchSelectedIds = {};
   bool _showBatchSection = false;
 
+  // 管理员通知接收配置
+  bool _loadingAdminNotifiers = false;
+  List<Map<String, dynamic>> _adminNotifierUsers = [];
+  bool _savingAdminNotifier = false;
+
   late AnimationController _animCtl;
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
@@ -211,6 +216,7 @@ class _SettingsPageState extends State<SettingsPage>
         _loadUsers();
         _loadTaskUsers();
         _loadNotifierConfig();
+        _loadAdminNotifiers();
       } else {
         _loadMyNotifier();
       }
@@ -497,6 +503,68 @@ class _SettingsPageState extends State<SettingsPage>
       }
     } finally {
       if (mounted) setState(() => _sendingTestMessage = false);
+    }
+  }
+
+  /// 加载管理员通知接收人配置
+  Future<void> _loadAdminNotifiers() async {
+    setState(() => _loadingAdminNotifiers = true);
+    try {
+      final response = await ApiClient.I.dio.get('/admin/users/wecom/admin-notifiers');
+      final data = response.data['data'] as Map<String, dynamic>;
+      if (mounted) {
+        setState(() {
+          _adminNotifierUsers = (data['adminUsers'] as List<dynamic>?)
+              ?.cast<Map<String, dynamic>>() ?? [];
+          _loadingAdminNotifiers = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loadingAdminNotifiers = false);
+      }
+    }
+  }
+
+  /// 切换管理员的「接收所有通知」状态
+  Future<void> _toggleAdminNotifier(int userId, bool enabled) async {
+    setState(() => _savingAdminNotifier = true);
+    try {
+      // 找到当前所有启用的管理员 wecom_userid
+      final currentEnabled = _adminNotifierUsers
+          .where((u) => u['userId'] != userId && u['enabled'] == true)
+          .map((u) => u['wecomUserid'] as String)
+          .toList();
+      // 如果要启用，加上当前用户
+      if (enabled) {
+        final user = _adminNotifierUsers.firstWhere((u) => u['userId'] == userId);
+        final wecomUserid = user['wecomUserid'] as String;
+        if (!currentEnabled.contains(wecomUserid)) {
+          currentEnabled.add(wecomUserid);
+        }
+      }
+      final notifiersStr = currentEnabled.join('|');
+
+      await ApiClient.I.dio.put('/admin/users/wecom/admin-notifiers',
+        data: {'adminNotifiers': notifiersStr},
+      );
+      await _loadAdminNotifiers();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(enabled ? '✅ 已开启通知接收' : '✅ 已关闭通知接收'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('操作失败: $e'), backgroundColor: AppColors.error),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingAdminNotifier = false);
     }
   }
 
@@ -2005,6 +2073,9 @@ class _SettingsPageState extends State<SettingsPage>
           // 测试消息发送按钮
           _buildTestMessageButton(wecomColor),
           const SizedBox(height: 12),
+          // 管理员通知接收人配置
+          _buildAdminNotifierSection(wecomColor),
+          const SizedBox(height: 12),
           // 批量设置切换按钮
           if (!_loadingNotifierConfig && _notifierStudents.isNotEmpty) ...[
             _buildBatchToggle(wecomColor),
@@ -2222,6 +2293,123 @@ class _SettingsPageState extends State<SettingsPage>
             Icon(Icons.chevron_right_rounded, size: 16, color: wecomColor.withOpacity(0.5)),
           ],
         ),
+      ),
+    );
+  }
+
+  /// 管理员通知接收人配置区域
+  Widget _buildAdminNotifierSection(Color wecomColor) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: wecomColor.withOpacity(0.04),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: wecomColor.withOpacity(0.12), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.admin_panel_settings_outlined, size: 16, color: wecomColor),
+              const SizedBox(width: 6),
+              const Text(
+                '管理员通知接收',
+                style: TextStyle(
+                  fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textDark,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '接收所有学生通知',
+                style: TextStyle(fontSize: 11, color: AppColors.textGrey),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (_loadingAdminNotifiers)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+              ),
+            )
+          else if (_adminNotifierUsers.isEmpty)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              alignment: Alignment.center,
+              child: Column(
+                children: [
+                  Icon(Icons.info_outline, size: 24, color: Colors.grey.shade300),
+                  const SizedBox(height: 4),
+                  const Text(
+                    '暂无有企业微信的管理员/老师',
+                    style: TextStyle(fontSize: 12, color: AppColors.textGrey),
+                  ),
+                ],
+              ),
+            )
+          else
+            ...List.generate(_adminNotifierUsers.length, (index) {
+              final user = _adminNotifierUsers[index];
+              final userId = user['userId'] as int;
+              final name = (user['realName'] as String?) ?? '未知';
+              final role = user['role'] as String?;
+              final wecomUserid = user['wecomUserid'] as String? ?? '';
+              final enabled = user['enabled'] == true;
+              final roleLabel = role == 'admin' ? '管理员' : '老师';
+
+              return Container(
+                margin: EdgeInsets.only(top: index > 0 ? 6 : 0),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: wecomColor.withOpacity(enabled ? 0.1 : 0.03),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 24, height: 24,
+                      decoration: BoxDecoration(
+                        color: wecomColor.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        name.isNotEmpty ? name[0] : '?',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: wecomColor),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            style: const TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark,
+                            ),
+                          ),
+                          Text(
+                            '$roleLabel · $wecomUserid',
+                            style: TextStyle(fontSize: 10, color: AppColors.textGrey),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Switch(
+                      value: enabled,
+                      activeColor: wecomColor,
+                      onChanged: _savingAdminNotifier
+                          ? null
+                          : (v) => _toggleAdminNotifier(userId, v),
+                    ),
+                  ],
+                ),
+              );
+            }),
+        ],
       ),
     );
   }
