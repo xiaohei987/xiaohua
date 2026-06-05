@@ -386,13 +386,25 @@ class _SettingsPageState extends State<SettingsPage>
           _selectedTaskUserId = _taskUsers[0]['id'] as int;
         }
       });
-    } catch (_) {
-      setState(() => _loadingTaskUsers = false);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loadingTaskUsers = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('加载用户列表失败: $e'), backgroundColor: AppColors.error),
+        );
+      }
     }
   }
 
   Future<void> _refreshUserTasks() async {
-    if (_selectedTaskUserId == null) return;
+    if (_selectedTaskUserId == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('请先选择用户'), backgroundColor: AppColors.error),
+        );
+      }
+      return;
+    }
     setState(() => _refreshingTasks = true);
     try {
       await ApiClient.I.dio.post('/admin/tasks/refresh/$_selectedTaskUserId');
