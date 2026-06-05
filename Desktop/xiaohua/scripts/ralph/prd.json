@@ -87,6 +87,21 @@
       "priority": 5,
       "passes": true,
       "notes": ""
+    },
+    {
+      "id": "US-006",
+      "title": "批量设置通知人支持管理员/老师账号",
+      "description": "管理员在批量设置通知人时只能看到学生列表，无法为管理员或老师账号设置通知人。将概览列表从仅显示学生改为显示所有用户（含管理员/老师），方便测试和管理。",
+      "acceptanceCriteria": [
+        "概览列表不再过滤 role == 'student'，显示所有用户",
+        "每行显示角色标签 badge（管理员/老师/学生）",
+        "批量设置勾选列表也显示角色标签",
+        "UI 文案从「学生」更新为「用户」",
+        "Typecheck passes"
+      ],
+      "priority": 6,
+      "passes": true,
+      "notes": ""
     }
   ]
 }

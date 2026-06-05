@@ -293,3 +293,17 @@ Started: Wed Jun  3 03:23:29     2026
   - LambdaQueryWrapper 需要用 import 导入完整类名，不能用全限定名+泛型（Java 泛型推断问题）
   - flutter analyze 的 info 级别提示（如 prefer_const_constructors）不影响编译，可以忽略
 ---
+## [2026-06-06] - US-006
+- 批量设置通知人支持管理员/老师账号：概览列表不再过滤非学生用户
+- 移除 `_loadNotifierConfig()` 中的 `.where((u) => u['role'] == 'student')` 过滤条件
+- `_notifierStudents` 重命名为 `_notifierUsers`
+- 新增 `_buildRoleBadge()` 辅助方法，在概览列表和批量勾选列表中显示角色标签
+- UI 文案更新：学生→用户（标题、统计行、批量区、空状态、验证提示）
+- Files changed:
+  - `frontend/lib/pages/settings/settings_page.dart` (MODIFIED) — 核心变更
+  - `scripts/ralph/prd.json` (MODIFIED) — 新增 US-006
+- **后续迭代的经验教训：**
+  - 后端 `/admin/users/wecom/notifier` 本身返回所有角色用户，前端过滤是唯一限制点
+  - 角色标签用不同颜色区分：管理员=红色、老师=蓝色、学生=紫色，方便快速识别
+  - `_buildRoleBadge` 可复用于其他需要显示用户角色的管理页面
+---
