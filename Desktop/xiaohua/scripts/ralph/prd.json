@@ -32,7 +32,7 @@
       "id": "US-002",
       "title": "学生完成任务后自动推送通知到指定账号",
       "priority": "P0",
-      "passes": false,
+      "passes": true,
       "description": "在 task 上报进度（handleProgressEvent）完成后，检查该学生是否全部完成当天任务。**关键规则：只检查该学生当天实际拥有的任务类型。** 没有每周任务（未解锁考试）或没有截图打卡任务的学生，不计入检查，通知文案也不显示不存在的分类。判断逻辑：从 user_tasks 表查询当天该学生的所有任务（只查 daily 和 weekly），从 daily_checkins 表查询当天打卡记录。全部 status=2 且 checkedIn=true 时才算完成。通知内容自适应：『🎉 xxx 同学已完成了今天的全部任务！\n📅 日期：2026-06-05\n✅ 每日任务：3/3\n（如果有每周任务）✅ 每周任务：1/1\n（如果有打卡）✅ 截图打卡：2/2\n💪 继续加油！』。只在用户从「未完成」状态变为「全部完成」时发送一次（用 task_notifications 表记录防止重复）。管理员（role=admin）完成不触发通知。wecom_accounts.json 里配置为空或不配置时不发送。",
       "acceptance": [
         "在 TaskServiceImpl.handleProgressEvent() 末尾（进度更新后）添加完成检查逻辑",
