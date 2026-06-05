@@ -201,4 +201,18 @@ Started: Wed Jun  3 03:23:29     2026
   - JSON 配置文件放在 backend/config/ 目录，支持 ${ENV_VAR} 语法引用环境变量（敏感信息不硬编码）
   - @Scheduled cron 表达式在 git commit message 中会与 bash 冲突，需用引号包裹或 -m 多段提交
   - 通知功能必须保证不影响主业务流程：所有异常内捕 + log.warn + 异步发送
+  - **企业微信应用消息的图片发送**：必须先通过 media/upload 上传获取 media_id，再用 media_id 调用 message/send 发送，不能用 base64/md5（那是群机器人 webhook 的方式）
+---
+
+## [2026-06-05] - 测试验证 + Bug 修复
+- 完整端到端测试通过：任务上报→完成检测→WeCom 文字+图片通知
+- 修复了管理员的截图打卡也会推送通知的问题（TaskController 增加角色检查）
+- 测试验证了：access_token 获取、media/upload 图片上传、media_id 发图 全部通过
+- 数据库补充：users 表增加 wecom_userid 字段，新建 task_notifications 表
+- **后续迭代经验教训：**
+  - WeComAppService 的 getConfig/getAccounts 每次都调用 loaded 检查，但 loaded 未在 init() 末尾设为 true，导致每次请求都重新加载配置（需修复）
+  - 打卡通知的发送需判断用户角色，仅学生触发，管理员打卡不发通知
+  - 应用消息发图必须走 media/upload → media_id 流程，不能用 base64
+  - IP 白名单需要加到企业微信后台自建应用的「企业可信IP」中
+  - JWT token 在多端口实例间不共享（JWT_SECRET 需统一）
 ---
