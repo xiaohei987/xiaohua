@@ -2937,11 +2937,11 @@ class _SmallActionButtonState extends State<_SmallActionButton> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      onTap: widget.isLoading ? null : widget.onTap,
       onTapDown: widget.isLoading ? null : (_) => setState(() => _pressed = true),
       onTapCancel: () => setState(() => _pressed = false),
       onTapUp: widget.isLoading ? null : (_) {
         setState(() => _pressed = false);
-        widget.onTap();
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
