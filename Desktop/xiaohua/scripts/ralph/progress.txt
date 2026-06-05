@@ -1,0 +1,204 @@
+# Ralph Progress Log
+Started: Wed Jun  3 03:23:29     2026
+---
+
+## Codebase Patterns
+- Flutter 路径: `/c/Users/xiaohei/flutter/bin/flutter`（非全局 PATH）
+- `flutter analyze` 退出码 1 可能仅为 info 级别提示（如 biology_knowledge.dart 的 unnecessary_string_escapes），不代表实际错误
+- AppColors 在 `lib/config/app_colors.dart` 中统一管理，新 widget 应使用 AppColors 而非硬编码颜色
+- 现有 widget 模式：StatefulWidget + 私有 State，构造函数用 `super.key`，中文注释
+- TextField 样式统一：圆角 14px，fillColor 为 AppColors.scaffoldBg，focusedBorder 用 AppColors.primary
+- **自定义键盘接入必做**：所有使用 XiaohuaKeyboard 的页面，必须在 FocusNode 上手动添加 addListener，在 hasFocus 时调用 `_keyboardController.attach(controller, focusNode)`。即使 XiaohuaKeyboard 的 auto-bind（传 textEditingController+focusNode 参数）理论上可行，也必须手动添加监听器作为保底措施（US-018、US-022 两轮修复确认）
+- **企业微信通知服务模式**：WeComAppService 单例封装 access_token 缓存/刷新 + 消息发送，所有异常内捕不抛出，调用方无需关心通知失败；通过 @Async 异步发送非关键通知
+- **JSON 配置热重载**：WeComConfigLoader 支持从 JSON 文件加载配置，支持 ${ENV_VAR} 语法引用环境变量，提供 reload() 方法支持热重载，JSON 不存在时功能静默关闭
+- **User 的 Long id 转 Integer**：系统中 userId 普遍用 Integer，但 User 实体中 id 是 Long，在 service/controller 中需要 `user.getId().intValue()` 转换
+
+## [2026-06-03] - US-001
+- 实现了自定义输入法基础设施：XiaohuaKeyboardController、XiaohuaKeyboard Widget、XiaohuaKeyboardScope
+- Files changed:
+  - `frontend/lib/widgets/keyboard/keyboard_controller.dart` (NEW) — 状态控制器，管理键盘显隐、活跃 TextField、文本插入/删除
+  - `frontend/lib/widgets/keyboard/xiaohua_keyboard.dart` (NEW) — 键盘面板 Widget，300ms Curves.easeOut 动画，自动滚动保持输入框可见；附带 XiaohuaKeyboardTextField 便捷组件
+  - `frontend/lib/widgets/keyboard/keyboard_scope.dart` (NEW) — InheritedWidget 页面级控制，enabled/disabled 切换系统/自定义键盘
+- **Learnings for future iterations:**
+  - XiaohuaKeyboard 接受可选的 `textEditingController` + `focusNode` 实现自动单输入框绑定；也接受 `builder` 插入自定义键盘内容（拼音/手写/数字）
+  - XiaohuaKeyboardTextField 自动根据 XiaohuaKeyboardScope.enabled 切换 readOnly 状态，scope 关闭时恢复系统键盘
+  - 键盘面板放在 Column 底部，用 AnimatedBuilder 控制高度动画，Expanded 内容区自动缩小
+  - 后续 US-007~012 接入页面时，模式：页面包 XiaohuaKeyboardScope → 用 XiaohuaKeyboardTextField 替换 TextField → Column 底部放 XiaohuaKeyboard
+  - flutter analyze 需用完整路径 `/c/Users/xiaohei/flutter/bin/flutter`
+---
+
+## [2026-06-03] - US-002
+- 实现了拼音输入模式：QWERTY 键盘布局、拼音引擎、候选词栏
+- Files changed:
+  - `frontend/lib/widgets/keyboard/pinyin/pinyin_keyboard.dart` (NEW) — QWERTY 全键盘布局，圆角 8px 按键，底部功能键（空格/确认）
+  - `frontend/lib/widgets/keyboard/pinyin/pinyin_engine.dart` (NEW) — 拼音引擎，加载 JSON 字典，支持音节拆分、词组匹配、前缀匹配
+  - `frontend/lib/widgets/keyboard/pinyin/candidate_bar.dart` (NEW) — 候选词栏，横向滚动，显示拼音输入和候选字词
+  - `frontend/assets/pinyin_dict.json` (NEW) — 拼音字典（406 音节、4525 字、626 词组）
+  - `scripts/gen_pinyin_dict.py` (NEW) — 字典生成脚本
+  - `frontend/pubspec.yaml` (MODIFIED) — 注册 pinyin_dict.json 资产
+- **Learnings for future iterations:**
+  - PinyinEngine 是单例（static final），整个 app 共享一个实例，首次 load() 后不再重复加载
+  - 拼音拆分使用递归+贪心，限制 4 种拆分结果避免性能问题
+  - 消费拼音用 `engine.consumePinyin(input, selectedText)` 按字数贪心消耗音节
+  - 字典当前 43KB，覆盖 4525 字/626 词组。生产环境需扩展至 6763 字/50000+ 词组（可用更大的数据源替换 JSON）
+  - 候选词栏内删除按钮仅删除拼音串，不删除文本框内容；无拼音时才删除文本框字符
+---
+
+## [2026-06-03] - US-003
+- 实现了拼音键盘功能键与模式切换
+- Files changed:
+  - `frontend/lib/widgets/keyboard/pinyin/pinyin_keyboard.dart` (MODIFIED) — 添加删除键（长按清空拼音）、Shift 键、123/ABC 模式切换、中英切换、手写切换按钮、数字标点键盘布局
+- **Learnings for future iterations:**
+  - 三种键盘模式：`_KeyboardMode.pinyin` / `english` / `numberPunctuation`，通过 `_switchMode()` 切换
+  - 删除键在拼音模式先删拼音串，拼音为空才删文本框；长按清空整个拼音串
+  - 功能键通过 `_buildFunctionKey()` 统一构建，支持 icon/label、颜色、isActive 状态
+  - `onSwitchToHandwriting` 回调提供给外部切换到手写键盘（US-004 实现手写后接入）
+  - 英文模式下 Shift 控制大小写，直接插入字母而非走拼音引擎
+---
+
+## [2026-06-03] - US-004
+- 实现了手写输入模式画板：Canvas 绘制、多笔画、超时识别、清除/撤销
+- Files changed:
+  - `frontend/lib/widgets/keyboard/handwriting/writing_canvas.dart` (NEW) — 手写画板，贝塞尔曲线平滑笔迹，笔画超时回调，暴露 getStrokeData() 归一化坐标
+  - `frontend/lib/widgets/keyboard/handwriting/handwriting_keyboard.dart` (NEW) — 手写键盘，画板占 70%、右侧操作按钮、候选字区域、占位识别逻辑
+- **Learnings for future iterations:**
+  - WritingCanvasState 暴露 clear()/undo()/getStrokeData() 供外部调用
+  - getStrokeData() 返回归一化到 [0,1] 的坐标，供识别引擎使用
+  - 笔画间隔 800ms 自动触发 onStrokeComplete → 调用识别引擎 → 更新候选字
+  - 选字后自动清空画板和候选字，准备下一个字
+  - US-005 需实现 recognizer.dart 替换 _placeholderRecognize()
+---
+
+## [2026-06-03] - US-005
+- 实现了本地汉字识别引擎：方向特征匹配算法，覆盖 300+ 常用汉字模板
+- Files changed:
+  - `frontend/lib/widgets/keyboard/handwriting/recognizer.dart` (NEW) — 笔画方向特征提取（8方向编码）、LCS 相似度匹配、300+ 字模板
+  - `frontend/lib/widgets/keyboard/handwriting/handwriting_keyboard.dart` (MODIFIED) — 接入 recognizer 替代占位逻辑
+- **Learnings for future iterations:**
+  - 识别算法：笔画坐标 → 归一化 → 8方向编码序列 → LCS 匹配模板 → 笔画数加权评分
+  - recognizer.dart 的模板数据分为两层：_buildTemplates()（主模板）和 _addStrokeCountTemplates()（扩展），后者不能有与前者重复的 key（flutter analyze 会报 equal_keys_in_map）
+  - recognizer 是 static final 单例，load() 只执行一次
+  - 当前覆盖 300+ 常用字，满足核心需求。若要达到 3000+ 字覆盖，需扩展模板或替换为 TFLite 模型
+---
+
+## [2026-06-03] - US-006
+- 实现了数字键盘模式：0-9、小数点、负号、分数线、百分号、确认
+- Files changed:
+  - `frontend/lib/widgets/keyboard/numeric/numeric_keyboard.dart` (NEW) — 紧凑 4 行布局，运算符用不同颜色区分，数学场景默认弹出此键盘
+- **Learnings for future iterations:**
+  - NumericKeyboard 是 StatelessWidget（无状态），直接通过 controller.insertText() 插入字符
+  - 运算符键（/ % - . ±）用浅棕色背景 + AppColors.primary 文字区分
+  - 0 键占两格宽（flex: 2），底部行有 ± 和确认键
+  - US-011 接入数学计算页面时，XiaohuaKeyboard 的 builder 改为返回 NumericKeyboard
+---
+
+## [2026-06-03] - US-007
+- 接入古诗默写页面：TextField 使用自定义输入法，系统键盘不弹出
+- Files changed:
+  - `frontend/lib/pages/poem/poem_dictation_page.dart` (MODIFIED)
+- **Learnings for future iterations:**
+  - 接入模式（适用于所有 P3/P4 页面）：
+    1. 添加 `_focusNode = FocusNode()` 和 `_keyboardController = XiaohuaKeyboardController()`
+    2. 在 dispose() 中释放它们
+    3. build() 中用 XiaohuaKeyboardScope(enabled: true, controller: _keyboardController, child: Scaffold(...))
+    4. _buildWritingView 改为 Column([Expanded(SingleChildScrollView(...)), XiaohuaKeyboard(...)])
+    5. TextField 添加 `focusNode: _focusNode, readOnly: true, showCursor: true`
+    6. XiaohuaKeyboard 通过 `textEditingController` + `focusNode` 自动绑定
+  - 注意：修改 _buildWritingView 时，原版 return SingleChildScrollView(...) 的闭合括号结构不同，新版的 Column 需要 Expanded 包裹 ScrollView，容易产生多余的 `}`（我犯了这个错）
+---
+
+## [2026-06-03] - US-012
+- 接入错题训练页面：TextField 使用自定义输入法，系统键盘不弹出
+- Files changed:
+  - `frontend/lib/pages/wrong_questions/wrong_question_training_page.dart` (MODIFIED) — 添加 XiaohuaKeyboardScope/XiaohuaKeyboard/FocusNode/controller、TextField readOnly+showCursor、底部键盘面板
+- **Learnings for future iterations:**
+  - 接入自定义键盘时，原版 TextField 无外部 controller（使用内部 controller），ValueKey 变更会自动清空文本。新版本用外部 controller 后文本跨问题保留，必须在 `_nextQuestion()` 中手动 `_answerController.clear()`
+  - 使用外部 controller 时不应依赖 `onChanged` 保存答案（闭包捕获的 questionOrder 可能过时），改为在 `_submitAnswer()` 中直接读 `_answerController.text.trim()` 并保存到 `_answers` map
+  - 这个 "controller.clear() + submitAnswer 直接读 text" 模式适用于所有使用外部 controller 接入自定义键盘的页面
+---
+
+## [2026-06-03] - US-013
+- 实现输入法设置与偏好：默认输入模式、手写灵敏度、按键振动反馈
+- Files changed:
+  - `frontend/lib/services/keyboard_settings.dart` (NEW) — 输入法设置服务，SharedPreferences 持久化，单例模式
+  - `frontend/lib/main.dart` (MODIFIED) — 启动时调用 `KeyboardSettings.I.init()`
+  - `frontend/lib/pages/settings/settings_page.dart` (MODIFIED) — 添加「输入法设置」卡片，对所有用户可见
+  - `frontend/lib/widgets/keyboard/handwriting/handwriting_keyboard.dart` (MODIFIED) — strokeTimeout 改为读取 KeyboardSettings.I.strokeTimeout
+- **Learnings for future iterations:**
+  - KeyboardSettings 是单例 `KeyboardSettings.I`，在 main() 中 init() 加载 SharedPreferences
+  - Sensitivity 枚举映射到超时毫秒：fast=500ms, medium=800ms, slow=1200ms
+  - 手写键盘现在从 KeyboardSettings.I.strokeTimeout 读取超时设置，而非硬编码 800
+  - 设置卡片使用紫色主题（Color(0xFF6366F1)），用分段选择器（SegmentedChip）展示模式/灵敏度选项
+  - 设置页面的「输入法设置」section 放在「个人设置」和「系统管理」之间，对所有用户可见
+  - 后续如需在拼音键盘添加振动反馈，可通过 `KeyboardSettings.I.vibration` 读取
+---
+
+## [2026-06-03] - US-018
+- 修复了学习闯关答题页面（quiz_page.dart）自定义输入法无法弹出的 Bug
+- 根因：`_initTextControllers()` 创建 FocusNode 时未添加焦点监听器，导致 TextField 获得焦点时无法通知 XiaohuaKeyboardController 弹出键盘
+- Files changed:
+  - `frontend/lib/pages/challenge/quiz_page.dart` (MODIFIED) — FocusNode 添加 addListener 回调调用 `_keyboardController.attach()`；切换题目时先 collapse() 防止键盘残留
+- **Learnings for future iterations:**
+  - **关键模式**：多 TextField 页面接入自定义键盘时，必须在每个 FocusNode 上添加 `addListener`，在 `fn.hasFocus` 时调用 `_keyboardController.attach(ctrl, fn)`。仅设置 `readOnly: true` 和 `showCursor: true` 不够，还需要手动将焦点变化通知键盘控制器
+  - 单 TextField 页面（如古诗默写）可直接传 `textEditingController` + `focusNode` 给 XiaohuaKeyboard 自动绑定；但多 TextField 页面（如闯关答题）需要通过 FocusNode listener 手动管理
+  - 切换题目/重新创建 controller 前应先 `_keyboardController.collapse()`，避免旧 FocusNode dispose 后键盘面板残留
+  - GestureDetector(HitTestBehavior.translucent) 包裹内容区域时，点击 TextField 不会触发外层 GestureDetector.onTap（GestureArena 中 TextField 的 TapRecognizer 优先级更高），所以焦点→attach 和 空白→collapse 互不干扰
+---
+
+## [2026-06-03] - US-021
+- 实现了智能预测与联想输入：用户选字后候选词栏自动显示基于该字的常用搭配
+- Files changed:
+  - `frontend/lib/widgets/keyboard/pinyin/pinyin_engine.dart` (MODIFIED) — 新增 `_associationMap` 联想索引，`_buildAssociationIndex()` 从词组数据构建「首字→后续字」映射，`getAssociationCandidates()` 方法返回最多 6 个联想字
+  - `frontend/lib/widgets/keyboard/pinyin/pinyin_keyboard.dart` (MODIFIED) — 新增 `_associationCandidates` 和 `_lastInsertedChar` 状态；选字后自动显示联想；输入拼音时联想被拼音候选替代；`_onSelectAssociationCandidate` 处理联想选字并更新联想链
+  - `frontend/lib/widgets/keyboard/t9/t9_keyboard.dart` (MODIFIED) — 与 26 键拼音相同的联想逻辑，适配 T9 数字键输入流程
+- **Learnings for future iterations:**
+  - 联想索引从 `_wordMap` 词组数据构建，遍历词组中每个字的后续字，按共现频率排序。当前 597 词组条目覆盖 411 个首字的联想
+  - 联想显示逻辑：`displayCandidates = _candidates.isNotEmpty ? _candidates : _associationCandidates`，拼音候选优先，无拼音时降级为联想
+  - `isAssociation` 标志用于区分当前显示的是拼音候选还是联想候选，决定 `onSelected` 回调走哪个方法
+  - 选联想字 → 更新 `_lastInsertedChar` → 刷新联想（形成联想链，可连续选字）；输入拼音 → 清除联想；删除文本框内容 → 清除联想和 `_lastInsertedChar`
+  - `singleCharOnly` 模式下联想只显示单字；`wordInput` 模式下也显示单字（后续可扩展为词组联想）
+  - PinyinEngine 是 static final 单例，联想索引在 `load()` 时一次性构建，后续无额外性能开销
+---
+
+## [2026-06-03] - US-022
+- 修复了错题训练页面（wrong_question_training_page.dart）自定义输入法无法弹出的 Bug
+- 根因：FocusNode 未手动添加 listener 通知 XiaohuaKeyboardController，与 US-018（quiz_page.dart）同类问题。虽然 XiaohuaKeyboard 有 auto-bind 机制（传 textEditingController+focusNode 参数），但实际测试中不可靠，需要手动监听作为保底
+- Files changed:
+  - `frontend/lib/pages/wrong_questions/wrong_question_training_page.dart` (MODIFIED) — initState 添加 FocusNode listener + _onFocusChange 方法；dispose 添加 removeListener；_nextQuestion 添加 collapse() 调用
+- **Learnings for future iterations:**
+  - **所有接入自定义键盘的页面都必须手动添加 FocusNode listener**，不能仅依赖 XiaohuaKeyboard 的 auto-bind。模式：`_focusNode.addListener(() { if (_focusNode.hasFocus) _keyboardController.attach(ctrl, fn); })`
+  - dispose 中必须先 `removeListener` 再 dispose FocusNode，否则可能触发已释放的回调
+  - 切换题目/重置状态前应先 `_keyboardController.collapse()` 收起键盘，避免旧 FocusNode dispose 后键盘面板残留
+  - 此问题已两次出现（US-018 quiz_page、US-022 wrong_question_training_page），属于自定义键盘接入的必做清单项
+---
+
+## [2026-06-03] - US-023
+- 修复了错题训练页面选择题无法提交答案的 Bug
+- 根因：`_submitAnswer()` 统一从 `_answerController.text.trim()` 读取答案，但选择题的答案存储在 `_answers[questionOrder]`（由选项卡片 onTap 写入），文本控制器在选择题场景下始终为空。因此 `userAnswer.isEmpty` 始终为 true，总是显示"请先填写答案"
+- Files changed:
+  - `frontend/lib/pages/wrong_questions/wrong_question_training_page.dart` (MODIFIED) — `_submitAnswer()` 方法新增题型判断：选择题从 `_answers` map 读取选项字母，填空题/简答题从 `_answerController.text` 读取
+- **Learnings for future iterations:**
+  - **混合题型页面的答案读取逻辑**：当页面同时支持选择题（答案存在 map 中）和填空题/简答题（答案存在 TextEditingController 中）时，`_submitAnswer()` 必须根据题型分别读取答案来源，不能统一从一个来源读
+  - GestureDetector(HitTestBehavior.translucent) 不会拦截子元素的 onTap：_OptionCard 内部的 GestureDetector 能正常响应点击，外层 translucent 只是在子元素处理完后额外接收事件（用于收起键盘），两者互不冲突
+  - 选择题选项的 onTap 只设置 `_answers[questionOrder] = letter`，不写入 `_answerController`，这是正确的设计——选择题不需要文本输入
+---
+
+## [2026-06-05] - US-001 ~ US-008 企业微信应用消息推送
+- 实现了完整的企业微信自建应用消息推送功能
+- **US-001**: WeComAppService（access_token 获取/缓存/刷新 + Text/Image 消息发送），AppConfig（RestTemplate + @EnableAsync + @EnableScheduling）
+- **US-002**: TaskServiceImpl.checkAndNotifyCompletion() 实时检查任务完成并推送通知到 touser，只检查实际拥有的任务类型
+- **US-003**: WeComReminderService 每天 00:00 凌晨检查前一天任务，完成→通知 touser，未完成→私信本人
+- **US-004**: TaskController 截图打卡后异步推送文字+图片到 touser（图片超 2MB 自动降级）
+- **US-005/US-006**: wecom_config.json / wecom_accounts.json 配置文件 + 模板文件
+- **US-007**: AdminWeComController + UserWeComController，管理/绑定 wecom_userid
+- **US-008**: AdminTaskTestController，刷新用户任务 / 更换单个任务
+- Files changed: 17 个文件（Java controller/service/config/entity/mapper + JSON 配置 + application.yml）
+- **Learnings for future iterations:**
+  - 企业微信应用消息推送需要三个核心参数：corpId + agentId + secret，通过 gettoken 获取 access_token（2h 过期），缓存在内存中提前 5min 刷新
+  - 图片消息发送需要 base64 编码 + md5 值（对原始二进制计算），不能传 URL
+  - 应用消息推送通过 `touser` 参数指定接收人，多个用 `|` 分隔，支持私信个人
+  - User 实体使用 Long id，但系统中 userId 普遍用 Integer，跨层传递时需 `intValue()` 转换
+  - JSON 配置文件放在 backend/config/ 目录，支持 ${ENV_VAR} 语法引用环境变量（敏感信息不硬编码）
+  - @Scheduled cron 表达式在 git commit message 中会与 bash 冲突，需用引号包裹或 -m 多段提交
+  - 通知功能必须保证不影响主业务流程：所有异常内捕 + log.warn + 异步发送
+---
