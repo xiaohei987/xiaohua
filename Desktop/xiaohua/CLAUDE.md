@@ -4,7 +4,7 @@
 
 ## 你的任务
 
-1. 读取 `tasks/prd.md` 中的 PRD（Markdown 格式，位于项目根目录的 tasks/ 文件夹下）
+1. 读取 `tasks/` 目录下的 PRD 文件（Markdown 格式，命名如 `xxx-PRD.md`）
 2. 读取 `scripts/ralph/progress.txt` 中的进度日志（先看 Codebase Patterns 章节）
 3. 确认当前分支与 PRD 中 `branchName` 一致，不一致则从 main 创建
 4. 挑选 `passes: false` 中**优先级最高**的用户故事
@@ -98,7 +98,7 @@
 
 ## 注意事项
 
-- **PRD 文件位置**：PRD 必须放在项目根目录的 `tasks/prd.md`（Markdown 格式），不是 `scripts/ralph/prd.json`
+- **PRD 文件位置**：PRD 放在 `tasks/` 目录下，用描述性命名如 `功能名-PRD.md`（Markdown 格式），不是 `scripts/ralph/prd.json`
 - **进度日志位置**：进度日志在 `scripts/ralph/progress.txt`
 - **JSON 配置文件**：企业微信等外部服务的 JSON 配置放在 `backend/config/` 目录下
 
