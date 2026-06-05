@@ -1,0 +1,188 @@
+{
+  "branchName": "ralph/wecom-bot-notification",
+  "title": "企业微信应用消息推送 — 每日任务完成/逾期私信提醒 + 打卡截图推送",
+  "version": "1.0",
+  "createdAt": "2026-06-05",
+  "overview": "为小桦补习班 APP 接入企业微信自建应用消息推送 API，实现通知场景：(1) 学生完成所有每日任务和打卡任务后，实时推送完成通知到指定账号；(2) 每天凌晨 00:00 定时任务检查前一天任务完成情况：完成的学生推送🎉完成通知，未完成的学生私信提醒本人；(3) 学生完成截图打卡后，推送打卡截图到指定账号。所有配置通过两个 JSON 文件管理：wecom_config.json（企业ID/AgentID/Secret）和 wecom_accounts.json（接收通知的账号列表）。另提供管理员任务测试工具（刷新用户任务/更换单个任务），方便测试验证通知流程。",
+  "stories": [
+    {
+      "id": "US-001",
+      "title": "创建 WeComAppService — 企业微信应用消息推送基础服务",
+      "priority": "P0",
+      "passes": true,
+      "description": "在 backend 创建 WeComAppService，封装企业微信自建应用消息推送的完整流程：(1) 从 wecom_config.json 读取 CorpID、AgentID、Secret；(2) 调用 /cgi-bin/gettoken 获取 access_token 并缓存（有效期2小时，提前5分钟刷新）；(3) 调用 /cgi-bin/message/send 发送消息。支持 Text 和 Image 两种消息类型。发送目标通过 touser 参数指定（可传单个 UserID 或多个 UserID，用 | 分隔）。提供同步和异步两种发送方式。异常处理：捕获所有网络异常并 log.warn（不抛出到上层），防止通知异常影响主业务流程。access_token 获取失败时自动重试一次。",
+      "acceptance": [
+        "创建 backend/src/main/java/com/xiaohua/classapp/service/WeComAppService.java",
+        "提供 sendTextToUser(String content, String touser) 方法 — 发送文本消息给指定用户",
+        "提供 sendTextToUser(String content, String touser, boolean mentionAll) 重载",
+        "提供 sendImageToUser(byte[] imageBytes, String touser) 方法 — 发送图片消息给指定用户，内部计算 base64 和 md5",
+        "access_token 自动获取并缓存，过期前 5 分钟自动刷新",
+        "access_token 失效时收到返回码 40014/42001 自动重试一次",
+        "所有异常被捕获并用 log.warn 记录，不中断调用方业务流程",
+        "使用 @Async 异步发送方法 sendTextAsync / sendImageAsync",
+        "单元测试或手动测试验证可成功发送消息到 LiHaoYuan"
+      ],
+      "files": [
+        "backend/src/main/java/com/xiaohua/classapp/service/WeComAppService.java",
+        "backend/src/main/java/com/xiaohua/classapp/config/AsyncConfig.java",
+        "backend/src/main/java/com/xiaohua/classapp/config/WeComConfigLoader.java"
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "学生完成任务后自动推送通知到指定账号",
+      "priority": "P0",
+      "passes": false,
+      "description": "在 task 上报进度（handleProgressEvent）完成后，检查该学生是否全部完成当天任务。**关键规则：只检查该学生当天实际拥有的任务类型。** 没有每周任务（未解锁考试）或没有截图打卡任务的学生，不计入检查，通知文案也不显示不存在的分类。判断逻辑：从 user_tasks 表查询当天该学生的所有任务（只查 daily 和 weekly），从 daily_checkins 表查询当天打卡记录。全部 status=2 且 checkedIn=true 时才算完成。通知内容自适应：『🎉 xxx 同学已完成了今天的全部任务！\n📅 日期：2026-06-05\n✅ 每日任务：3/3\n（如果有每周任务）✅ 每周任务：1/1\n（如果有打卡）✅ 截图打卡：2/2\n💪 继续加油！』。只在用户从「未完成」状态变为「全部完成」时发送一次（用 task_notifications 表记录防止重复）。管理员（role=admin）完成不触发通知。wecom_accounts.json 里配置为空或不配置时不发送。",
+      "acceptance": [
+        "在 TaskServiceImpl.handleProgressEvent() 末尾（进度更新后）添加完成检查逻辑",
+        "查询该学生当天实际拥有的 user_tasks（过滤掉不存在的分类），只检查存在的任务是否全部 status=2",
+        "截图打卡只检查该学生当天是否完成了已配置的打卡类型（duolingo/beiwords），没有上传入口的类型不算",
+        "通知文案动态组装：只显示该学生实际拥有的分类（不显示 0/0）",
+        "通知发送到 wecom_accounts.json 中 touser 配置的所有账号",
+        "用 task_notifications 表（type='completion'）防止重复发送",
+        "管理员（role=admin）完成不触发",
+        "没有配置接收账号或发送失败时不中断主流程",
+        "单元测试覆盖：全部完成触发、部分完成不触发、管理员跳过"
+      ],
+      "files": [
+        "backend/src/main/java/com/xiaohua/classapp/service/impl/TaskServiceImpl.java",
+        "backend/src/main/java/com/xiaohua/classapp/entity/TaskNotification.java",
+        "backend/src/main/java/com/xiaohua/classapp/mapper/TaskNotificationMapper.java"
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "定时任务：每天凌晨检查前一天任务完成情况并私信提醒",
+      "priority": "P0",
+      "passes": false,
+      "description": "创建 Spring Scheduled 定时任务，每天凌晨 00:00（@Scheduled(cron = \"0 0 0 * * ?\")）执行，检查所有学生**前一天**的任务完成情况。查询所有注册学生（role='student' AND status=1），对每个学生查询前一天（LocalDate.now().minusDays(1)）的任务完成情况。**只检查该学生前一天实际拥有的任务类型**（没有每周任务或截图打卡的不计入）。\n\n有两个动作：(1) **全部完成的学生** → 发送🎉完成通知到 wecom_accounts.json 配置的账号；(2) **有未完成任务的学生** → 调用 WeComAppService.sendTextToUser() **私信提醒该学生本人**（不公开点名）。\n\n完成通知格式：『🎉 昨日任务完成报告 — 2026-01-01\n\nxxx同学完成了昨天的全部任务！\n✅ 每日任务：3/3\n（如果有）✅ 每周任务：1/1\n（如果有）✅ 截图打卡：2/2』\n\n未完成私信格式：『⚠️ 昨日任务提醒\n\n{real_name}同学，你昨天还有任务没完成哦：\n❌ 每日任务：1/3 未完成\n（如果有）❌ 截图打卡：0/1 未完成\n\n今天加油补上吧！📚』\n\n当天已发送过的学生不再重复发送（用 task_notifications 表记录 notification_type='daily_report' 和当天日期）。学生需要在 users 表中有 wecom_userid 字段才能收到私信，没有绑定的学生跳过并 log.info 提示。跳过管理员（role=admin）。",
+      "acceptance": [
+        "创建 Scheduled 任务，@Scheduled(cron = \"0 0 0 * * ?\") 每天凌晨 00:00 执行",
+        "查询所有 role='student' AND status=1 的用户（用于完成通知发送到 touser）",
+        "对每个学生查询**前一天**（minusDays(1)）的 user_tasks 和 daily_checkins",
+        "全部完成的学生：发送🎉通知到 wecom_accounts.json 配置的 touser",
+        "有未完成任务且绑定了 wecom_userid 的学生：私信提醒该学生本人",
+        "消息内容只显示该学生前一天实际拥有的任务分类（没有的不显示）",
+        "用 task_notifications 表（type='daily_report'+日期）防止重复发送",
+        "没有绑定 wecom_userid 的学生跳过私信提醒并记录日志",
+        "跳过管理员",
+        "在 Spring Boot 主类或配置类启用 @EnableScheduling"
+      ],
+      "files": [
+        "backend/src/main/java/com/xiaohua/classapp/config/SchedulingConfig.java",
+        "backend/src/main/java/com/xiaohua/classapp/service/WeComReminderService.java",
+        "backend/src/main/java/com/xiaohua/classapp/entity/User.java"
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "截图打卡后自动推送图片到指定账号",
+      "priority": "P1",
+      "passes": false,
+      "description": "在用户完成截图打卡（screenshotCheckin）后，先用 sendTextToUser 发送文字通知『📸 {real_name}同学完成了{打卡类型}打卡』，再发送截图图片（sendImageToUser）。图片从文件系统读取，计算 base64 和 md5 后发送。图片不能超过 2MB，超过则只发文字通知并提示「图片超过大小限制，请在 APP 内查看」。文件读取失败时只发文字通知。发送目标为 wecom_accounts.json 中配置的 touser 列表。异步发送不阻塞主流程。",
+      "acceptance": [
+        "在 TaskController.screenshotCheckin() 成功插入打卡记录后调用 WeComAppService",
+        "先发文字通知『📸 xxx同学完成了多邻国打卡』",
+        "再从文件系统读取图片，使用 sendImageToUser 发送",
+        "图片超过 2MB 时只发文字通知并提示",
+        "文件读取失败时只发文字通知",
+        "发送目标 = wecom_accounts.json 中的 touser 列表",
+        "异步发送不阻塞截图打卡主流程"
+      ],
+      "files": [
+        "backend/src/main/java/com/xiaohua/classapp/controller/TaskController.java",
+        "backend/src/main/java/com/xiaohua/classapp/service/WeComAppService.java"
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "创建 wecom_config.json — 企业微信凭证配置",
+      "priority": "P0",
+      "passes": false,
+      "description": "在 backend 的 resources 目录（或 config 目录）创建 wecom_config.json 文件，管理企业微信自建应用的认证信息。文件路径通过 application.yml 中 xiaohua.wecom.config-path 指定（默认为 config/wecom_config.json）。创建 WeComConfigLoader 工具类，使用 Jackson 将 JSON 反序列化为 WeComConfig POJO。配置结构：{\"corpId\": \"企业ID\", \"agentId\": 1000003, \"secret\": \"应用Secret\"}。secret 支持从环境变量覆盖（如 ${WECOM_SECRET}），防止敏感信息硬编码在 JSON 文件中。JSON 不存在或格式错误时 log.error 提示但系统正常启动，所有通知功能静默关闭。",
+      "acceptance": [
+        "创建 backend/config/wecom_config.json 文件",
+        "JSON 结构：{\"corpId\": \"...\", \"agentId\": 1000003, \"secret\": \"...\"}",
+        "创建 WeComConfig POJO 类",
+        "创建 WeComConfigLoader 加载 JSON 并缓存",
+        "支持 JSON 中通过 ${WECOM_SECRET} 语法引用环境变量覆盖 secret",
+        "JSON 文件不存在或解析失败时 log.error 提示，系统照常启动",
+        "应用关闭时 WeComAppService 应优雅降级（不抛异常）",
+        "添加 wecom_config.json.example 模板文件到版本控制（不包含真实 secret）"
+      ],
+      "files": [
+        "backend/config/wecom_config.json",
+        "backend/config/wecom_config.json.example",
+        "backend/src/main/java/com/xiaohua/classapp/config/WeComConfigLoader.java",
+        "backend/src/main/java/com/xiaohua/classapp/config/WeComConfig.java"
+      ]
+    },
+    {
+      "id": "US-006",
+      "title": "创建 wecom_accounts.json — 接收通知账号管理",
+      "priority": "P0",
+      "passes": false,
+      "description": "在 backend 的 config 目录创建 wecom_accounts.json 文件，管理哪些企业微信账号接收通知。文件路径通过 application.yml 中 xiaohua.wecom.accounts-path 指定（默认为 config/wecom_accounts.json）。支持添加多个 UserID，用 | 分隔发送。配置结构：{\"touser\": \"LiHaoYuan|ZhangSan|WangWu\"}。支持单独设置每个账号是否接收特定类型通知（可选结构：{\"touser\": \"LiHaoYuan\", \"notifications\": {\"completion\": true, \"checkin\": true}}），也支持简单的统一配置结构。JSON 文件更新后不需要重启服务即可生效（WeComConfigLoader 提供 reload() 方法或每次读取不缓存）。",
+      "acceptance": [
+        "创建 backend/config/wecom_accounts.json 文件",
+        "JSON 结构至少包含 touser 字段（多个 UserID 用 | 分隔）",
+        "支持逐账号精细配置（可选字段 notifications 控制各类型通知开关）",
+        "提供简化版本：所有通知发送到 touser 列表中的所有账号",
+        "JSON 文件不存在时 log.warn 提示，通知功能静默关闭",
+        "文件支持热重载（reload() 方法），修改 JSON 后无需重启后端",
+        "添加 wecom_accounts.json.example 模板文件到版本控制"
+      ],
+      "files": [
+        "backend/config/wecom_accounts.json",
+        "backend/config/wecom_accounts.json.example",
+        "backend/src/main/java/com/xiaohua/classapp/config/WeComConfigLoader.java",
+        "backend/src/main/java/com/xiaohua/classapp/config/WeComAccounts.java"
+      ]
+    },
+    {
+      "id": "US-007",
+      "title": "用户表增加 wecom_userid 字段 + 管理员绑定接口",
+      "priority": "P1",
+      "passes": false,
+      "description": "在 users 表增加 wecom_userid 字段（varchar(64)，可为空），用于存储学生绑定的企业微信账号。提供管理端 API：管理员可查看所有用户的 wecom_userid 绑定状态、为指定用户绑定/解绑 wecom_userid。提供学生端 API（可选）：学生本人可查看和绑定自己的 wecom_userid。绑定接口支持校验：调用企业微信 API 验证该 UserID 是否存在。此字段是 US-003（定时私信提醒）的前置条件——没有 wecom_userid 的学生无法收到私信提醒。",
+      "acceptance": [
+        "users 表增加 wecom_userid 字段（varchar(64)，unique，nullable）",
+        "User 实体类增加 wecomUserid 属性",
+        "管理员 API：GET /api/admin/users/wecom — 查看所有用户的 wecom_userid 绑定状态",
+        "管理员 API：PUT /api/admin/users/{userId}/wecom — 设置/修改用户的 wecom_userid",
+        "管理员 API：DELETE /api/admin/users/{userId}/wecom — 解绑用户的 wecom_userid",
+        "绑定接口调用企业微信 API 验证 UserID 是否存在（可选，防填错）",
+        "学生端 API：GET /api/user/wecom — 查看自己的 wecom_userid",
+        "学生端 API：PUT /api/user/wecom — 绑定自己的 wecom_userid"
+      ],
+      "files": [
+        "backend/src/main/java/com/xiaohua/classapp/controller/AdminWeComController.java",
+        "backend/src/main/java/com/xiaohua/classapp/controller/UserWeComController.java",
+        "backend/src/main/java/com/xiaohua/classapp/entity/User.java",
+        "backend/src/main/java/com/xiaohua/classapp/mapper/UserMapper.java"
+      ]
+    },
+    {
+      "id": "US-008",
+      "title": "管理员任务测试工具：刷新用户任务 + 更换单个任务",
+      "priority": "P1",
+      "passes": false,
+      "description": "在管理端添加两个任务测试接口，方便管理员验证通知流程：(1)**刷新指定用户的任务** — 删除该用户当天所有 user_tasks（每日+每周），调用 ensureDailyTasks/ensureWeeklyTask 重新生成一批新任务，方便测试不同的任务组合。管理员也可以刷新自己的任务。(2)**更换单个任务** — 指定某个 taskId，删除该任务实例，从任务池（task_definitions）中随机选一个不同类型的新任务替换上去（排除与当天已有任务重复的类型），供用户完成。\n\n接口设计：\n- POST /api/admin/tasks/refresh/{userId} — 刷新指定用户的当天所有任务，返回新的任务列表\n- POST /api/admin/tasks/{taskId}/swap — 更换指定任务为另一个随机任务，返回新的任务\n\n这两个接口仅管理员（role=admin）可调用。刷新后之前已完成的任务状态重置，需重新完成。刷新操作用 task_notifications 表记录（type='task_refresh'）以便审计。",
+      "acceptance": [
+        "API POST /api/admin/tasks/refresh/{userId}：删除该用户当天所有 user_tasks（每日+每周），重新生成并返回新列表",
+        "API POST /api/admin/tasks/{taskId}/swap：删除指定的任务实例，从 task_definitions 随机选一个不同类型的新任务生成，返回新任务",
+        "swap 时排除与该用户当天已有任务重复的类型，确保多样性",
+        "仅 role=admin 的管理员可调用（通过 SecurityContext 校验）",
+        "管理员可刷新自己的任务（userId 传自己的 ID）",
+        "刷新后旧的进度记录清空，需重新完成任务",
+        "刷新操作记录到 task_notifications 表（type='task_refresh'）",
+        "接口返回完整的任务列表或新任务 JSON，方便前端展示"
+      ],
+      "files": [
+        "backend/src/main/java/com/xiaohua/classapp/controller/AdminTaskTestController.java",
+        "backend/src/main/java/com/xiaohua/classapp/service/impl/TaskServiceImpl.java"
+      ]
+    }
+  ]
+}
