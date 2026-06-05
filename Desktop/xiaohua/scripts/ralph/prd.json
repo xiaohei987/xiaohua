@@ -45,7 +45,7 @@
       "id": "US-003",
       "title": "学生端查看自己的通知人信息",
       "priority": "P1",
-      "passes": false,
+      "passes": true,
       "description": "学生只能绑定自己的 wecom_userid（用于接收私信），但看不到谁是自己的通知人。在学生端的「企业微信」设置区域增加「我的通知人」信息，显示当前有几个通知人、分别是谁。未设通知人时显示「暂未设置通知人」。需新增后端 API：GET /api/user/wecom/notifier 返回当前学生的通知人信息，包括 wecomNotifier、notifierCount（按 | 拆分计数）、notifierList（拆分后的 UserID 列表）。",
       "acceptance": [
         "新增 GET /api/user/wecom/notifier 接口返回当前学生的通知人信息",
