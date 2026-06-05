@@ -52,6 +52,10 @@ class _SettingsPageState extends State<SettingsPage>
   bool _vibration = false;
   bool _wordInput = false;
 
+  // 企业微信通知人配置
+  bool _loadingNotifierConfig = false;
+  List<Map<String, dynamic>> _notifierStudents = [];
+
   late AnimationController _animCtl;
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
@@ -190,6 +194,7 @@ class _SettingsPageState extends State<SettingsPage>
         _loadStoreSettings();
         _loadUsers();
         _loadTaskUsers();
+        _loadNotifierConfig();
       }
       _animCtl.forward();
     } else {
@@ -423,6 +428,48 @@ class _SettingsPageState extends State<SettingsPage>
       if (mounted) setState(() => _refreshingTasks = false);
     }
   }
+
+  // ── 企业微信通知人配置 ────────────────────────────
+
+  Future<void> _loadNotifierConfig() async {
+    setState(() => _loadingNotifierConfig = true);
+    try {
+      final response = await ApiClient.I.dio.get('/admin/users/wecom/notifier');
+      final list = (response.data['data'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ?? [];
+      setState(() {
+        // 只显示学生，按通知人数降序排列（有通知人的排在前面）
+        _notifierStudents = list
+            .where((u) => u['role'] == 'student')
+            .toList()
+          ..sort((a, b) {
+            final aCount = _notifierCount(a['wecomNotifier'] as String?);
+            final bCount = _notifierCount(b['wecomNotifier'] as String?);
+            return bCount.compareTo(aCount);
+          });
+        _loadingNotifierConfig = false;
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loadingNotifierConfig = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('加载通知人配置失败: $e'), backgroundColor: AppColors.error),
+        );
+      }
+    }
+  }
+
+  /// 计算通知人数量（按 | 拆分）
+  int _notifierCount(String? notifier) {
+    if (notifier == null || notifier.trim().isEmpty) return 0;
+    return notifier.split('|').length;
+  }
+
+  /// 获取通知人列表（拆分 | 分隔的字符串）
+  List<String> _notifierList(String? notifier) {
+    if (notifier == null || notifier.trim().isEmpty) return [];
+    return notifier.split('|').where((n) => n.trim().isNotEmpty).toList();
+  }
+
 
   Future<void> _saveSettings() async {
     setState(() => _saving = true);
@@ -916,6 +963,10 @@ class _SettingsPageState extends State<SettingsPage>
                                 _buildSectionTitle('任务测试工具', '刷新或更换任务，方便测试通知'),
                                 const SizedBox(height: 12),
                                 _buildTaskTestCard(),
+                                const SizedBox(height: 24),
+                                _buildSectionTitle('企业微信通知', '为学生指定通知人，接收任务完成报告'),
+                                const SizedBox(height: 12),
+                                _buildNotifierConfigCard(),
                                 const SizedBox(height: 24),
                               ],
                               _buildSectionTitle('账号', '退出当前登录'),
@@ -1691,7 +1742,7 @@ class _SettingsPageState extends State<SettingsPage>
               ),
               const SizedBox(width: 12),
               const Expanded(
-                child: Text('点击按钮刷新选中用户今天的全部任务\n（将重新随机生成，已完成状态会重置）',
+                child: Text('点击按钮刷新选中用户今天的全部任务\n（任务将重新随机生成，打卡记录和通知记录一并重置）',
                   style: TextStyle(fontSize: 12, color: AppColors.textGrey),
                 ),
               ),
@@ -1737,6 +1788,193 @@ class _SettingsPageState extends State<SettingsPage>
             backgroundColor: AppColors.primary,
             onPressed: _refreshUserTasks,
           ),
+        ],
+      ),
+    );
+  }
+
+  // ── 企业微信通知人配置 ─────────────────────────────
+  Widget _buildNotifierConfigCard() {
+    const wecomColor = Color(0xFF2D8CF0);
+    return _ClayCard(
+      shadowColor: wecomColor.withOpacity(0.12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 标题行
+          Row(
+            children: [
+              Container(
+                width: 36, height: 36,
+                decoration: BoxDecoration(
+                  color: wecomColor.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(Icons.contacts_rounded, size: 20, color: wecomColor),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text('为学生指定企业微信通知人\n通知完成报告将发送给对应的通知人',
+                  style: TextStyle(fontSize: 12, color: AppColors.textGrey),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          // 统计信息
+          if (!_loadingNotifierConfig && _notifierStudents.isNotEmpty) ...[
+            _buildNotifierStatsRow(wecomColor),
+            const SizedBox(height: 12),
+          ],
+          // 加载中
+          if (_loadingNotifierConfig)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: SizedBox(
+                  width: 20, height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                ),
+              ),
+            )
+          else if (_notifierStudents.isEmpty)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Text('暂无学生数据', style: TextStyle(color: AppColors.textGrey)),
+              ),
+            )
+          else
+            // 通知人概览列表
+            ...List.generate(_notifierStudents.length, (index) {
+              final student = _notifierStudents[index];
+              final userId = student['userId'] as int;
+              final name = (student['realName'] as String?) ?? (student['username'] as String?) ?? '未知';
+              final notifier = student['wecomNotifier'] as String?;
+              final count = _notifierCount(notifier);
+              final list = _notifierList(notifier);
+              final hasNotifier = count > 0;
+
+              return _buildNotifierRow(userId, name, notifier, count, list, hasNotifier, wecomColor, index);
+            }),
+        ],
+      ),
+    );
+  }
+
+  /// 统计信息行：已设置人数 / 总人数
+  Widget _buildNotifierStatsRow(Color wecomColor) {
+    final total = _notifierStudents.length;
+    final setCount = _notifierStudents.where((s) {
+      final n = s['wecomNotifier'] as String?;
+      return n != null && n.trim().isNotEmpty;
+    }).length;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: wecomColor.withOpacity(0.06),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline, size: 14, color: wecomColor.withOpacity(0.7)),
+          const SizedBox(width: 6),
+          Text(
+            '已设置 $setCount / $total 名学生',
+            style: TextStyle(fontSize: 12, color: wecomColor.withOpacity(0.8), fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 单个学生通知人行
+  Widget _buildNotifierRow(int userId, String name, String? notifier, int count,
+      List<String> notifierList, bool hasNotifier, Color wecomColor, int index) {
+    return Container(
+      margin: EdgeInsets.only(top: index > 0 ? 8 : 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: wecomColor.withOpacity(0.03),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: wecomColor.withOpacity(0.08), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 第一行：学生名 + 通知人数 badge
+          Row(
+            children: [
+              Container(
+                width: 28, height: 28,
+                decoration: BoxDecoration(
+                  color: wecomColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  name.isNotEmpty ? name[0] : '?',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: wecomColor),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  name,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textDark),
+                ),
+              ),
+              if (hasNotifier)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: wecomColor.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '🔔 $count 位',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: wecomColor),
+                  ),
+                )
+              else
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.textGrey.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    '未设置',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textGrey),
+                  ),
+                ),
+            ],
+          ),
+          // 通知人详情列表
+          if (hasNotifier && notifierList.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            ...notifierList.map((n) => Padding(
+              padding: const EdgeInsets.only(left: 38, bottom: 3),
+              child: Row(
+                children: [
+                  Icon(Icons.subdirectory_arrow_right_rounded, size: 14, color: wecomColor.withOpacity(0.4)),
+                  const SizedBox(width: 4),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: wecomColor.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      n.trim(),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: wecomColor),
+                    ),
+                  ),
+                ],
+              ),
+            )),
+          ],
         ],
       ),
     );
