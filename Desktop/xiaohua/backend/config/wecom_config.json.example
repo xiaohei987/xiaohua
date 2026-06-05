@@ -1,5 +1,0 @@
-{
-  "corpId": "your_corp_id",
-  "agentId": 1000003,
-  "secret": "${WECOM_SECRET}"
-}

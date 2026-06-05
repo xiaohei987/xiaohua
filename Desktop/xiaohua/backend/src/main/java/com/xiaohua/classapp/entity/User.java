@@ -31,6 +31,9 @@ public class User {
     /** 企业微信 UserID（用于私信提醒） */
     private String wecomUserid;
 
+    /** 通知人企业微信 UserID（NULL 则使用全局 touser） */
+    private String wecomNotifier;
+
     private String avatar;
 
     private String grade;

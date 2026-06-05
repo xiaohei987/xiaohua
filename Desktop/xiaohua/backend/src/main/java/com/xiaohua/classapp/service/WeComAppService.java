@@ -1,8 +1,7 @@
 package com.xiaohua.classapp.service;
 
-import com.xiaohua.classapp.config.WeComAccounts;
 import com.xiaohua.classapp.config.WeComConfig;
-import com.xiaohua.classapp.config.WeComConfigLoader;
+import com.xiaohua.classapp.config.WeComConfigProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
@@ -34,15 +33,15 @@ public class WeComAppService {
     private static final String UPLOAD_URL = "https://qyapi.weixin.qq.com/cgi-bin/media/upload?access_token=%s&type=image";
 
     private final RestTemplate restTemplate;
-    private final WeComConfigLoader configLoader;
+    private final WeComConfigProvider configProvider;
 
     /** access_token 缓存 */
     private volatile String cachedToken;
     private volatile long tokenExpireAt; // epoch seconds
 
-    public WeComAppService(RestTemplate restTemplate, WeComConfigLoader configLoader) {
+    public WeComAppService(RestTemplate restTemplate, WeComConfigProvider configProvider) {
         this.restTemplate = restTemplate;
-        this.configLoader = configLoader;
+        this.configProvider = configProvider;
     }
 
     // ============================================================
@@ -67,7 +66,7 @@ public class WeComAppService {
             Map<String, Object> body = new ConcurrentHashMap<>();
             body.put("touser", touser);
             body.put("msgtype", "text");
-            body.put("agentid", configLoader.getConfig().getAgentId());
+            body.put("agentid", configProvider.getConfig().getAgentId());
             body.put("text", textBody);
             if (mentionAll) {
                 body.put("safe", 0);
@@ -109,7 +108,7 @@ public class WeComAppService {
             Map<String, Object> body = new ConcurrentHashMap<>();
             body.put("touser", touser);
             body.put("msgtype", "image");
-            body.put("agentid", configLoader.getConfig().getAgentId());
+            body.put("agentid", configProvider.getConfig().getAgentId());
             body.put("image", imageBody);
 
             postAndHandle(token, body);
@@ -160,42 +159,42 @@ public class WeComAppService {
 
     /** 发送文本消息给 touser 配置中的所有账号 */
     public void sendTextToAccounts(String content) {
-        WeComAccounts accounts = configLoader.getAccounts();
-        if (accounts == null || !accounts.hasTouser()) {
+        String touser = configProvider.getTouser();
+        if (touser == null || touser.isEmpty()) {
             log.debug("未配置 touser，跳过通知");
             return;
         }
-        sendTextToUser(content, accounts.getTouser());
+        sendTextToUser(content, touser);
     }
 
     /** 发送文本消息给 touser 配置中的所有账号（可 @所有人） */
     public void sendTextToAccounts(String content, boolean mentionAll) {
-        WeComAccounts accounts = configLoader.getAccounts();
-        if (accounts == null || !accounts.hasTouser()) {
+        String touser = configProvider.getTouser();
+        if (touser == null || touser.isEmpty()) {
             log.debug("未配置 touser，跳过通知");
             return;
         }
-        sendTextToUser(content, accounts.getTouser(), mentionAll);
+        sendTextToUser(content, touser, mentionAll);
     }
 
     /** 发送图片给 touser 配置中的所有账号 */
     public void sendImageToAccounts(byte[] imageBytes) {
-        WeComAccounts accounts = configLoader.getAccounts();
-        if (accounts == null || !accounts.hasTouser()) {
+        String touser = configProvider.getTouser();
+        if (touser == null || touser.isEmpty()) {
             log.debug("未配置 touser，跳过通知");
             return;
         }
-        sendImageToUser(imageBytes, accounts.getTouser());
+        sendImageToUser(imageBytes, touser);
     }
 
     /** 发送文本消息给 adminNotifiers 配置中的所有管理员账号 */
     public void sendTextToAdminNotifiers(String content) {
-        WeComAccounts accounts = configLoader.getAccounts();
-        if (accounts == null || !accounts.hasAdminNotifiers()) {
+        String notifiers = configProvider.getAdminNotifiers();
+        if (notifiers == null || notifiers.isEmpty()) {
             log.debug("未配置 adminNotifiers，跳过管理员通知");
             return;
         }
-        sendTextToUser(content, accounts.getAdminNotifiers());
+        sendTextToUser(content, notifiers);
     }
 
     /** 发送文本消息给 touser + adminNotifiers（叠加发送） */
@@ -244,21 +243,16 @@ public class WeComAppService {
 
     /** 检查企业微信是否已正确配置（外部可通过此方法判断） */
     public boolean isAvailable() {
-        if (!configLoader.isAvailable()) {
-            return false;
-        }
-        return true;
+        return configProvider.isAvailable();
     }
 
-    /** 检查是否配置了至少一个通知接收人（touser 或 adminNotifiers） */
+    /** 检查是否配置了至少一个全局通知接收人（touser 或 adminNotifiers） */
     public boolean hasAnyRecipients() {
-        WeComAccounts accounts = configLoader.getAccounts();
-        if (accounts == null) return false;
-        return accounts.hasTouser() || accounts.hasAdminNotifiers();
+        return configProvider.hasAnyGlobalRecipients();
     }
 
     private boolean checkAvailable() {
-        if (!configLoader.isAvailable()) {
+        if (!configProvider.isAvailable()) {
             log.debug("企业微信未配置，跳过消息发送");
             return false;
         }
@@ -279,7 +273,7 @@ public class WeComAppService {
                 return cachedToken;
             }
 
-            WeComConfig cfg = configLoader.getConfig();
+            WeComConfig cfg = configProvider.getConfig();
             if (cfg == null) return null;
 
             String url = String.format(TOKEN_URL, cfg.getCorpId(), cfg.getSecret());

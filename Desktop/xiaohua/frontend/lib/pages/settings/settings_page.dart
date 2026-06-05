@@ -77,6 +77,15 @@ class _SettingsPageState extends State<SettingsPage>
   bool _loadingAvailableNotifiers = false;
   List<Map<String, dynamic>> _availableNotifiers = [];
 
+  // 企业微信全局配置
+  bool _loadingWeComSettings = false;
+  bool _savingWeComSettings = false;
+  final _weComCorpIdCtrl = TextEditingController();
+  final _weComAgentIdCtrl = TextEditingController();
+  final _weComSecretCtrl = TextEditingController();
+  final _weComTouserCtrl = TextEditingController();
+  final _weComAdminNotifiersCtrl = TextEditingController();
+
   late AnimationController _animCtl;
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
@@ -191,6 +200,11 @@ class _SettingsPageState extends State<SettingsPage>
     }
     _editNotifierCtrl.dispose();
     _batchNotifierCtrl.dispose();
+    _weComCorpIdCtrl.dispose();
+    _weComAgentIdCtrl.dispose();
+    _weComSecretCtrl.dispose();
+    _weComTouserCtrl.dispose();
+    _weComAdminNotifiersCtrl.dispose();
     super.dispose();
   }
 
@@ -220,6 +234,7 @@ class _SettingsPageState extends State<SettingsPage>
         _loadNotifierConfig();
         _loadAvailableNotifiers();
         _loadTestUsers();
+        _loadWeComSettings();
       } else {
         _loadMyNotifier();
       }
@@ -526,6 +541,58 @@ class _SettingsPageState extends State<SettingsPage>
       }
     } finally {
       if (mounted) setState(() => _sendingTestMessage = false);
+    }
+  }
+
+  // ── 企业微信全局配置 ────────────────────────────
+
+  /// 加载企业微信全局配置
+  Future<void> _loadWeComSettings() async {
+    setState(() => _loadingWeComSettings = true);
+    try {
+      final response = await ApiClient.I.dio.get('/admin/wecom/settings');
+      final data = response.data['data'] as Map<String, dynamic>?;
+      if (data != null && mounted) {
+        _weComCorpIdCtrl.text = data['corp_id'] ?? '';
+        _weComAgentIdCtrl.text = data['agent_id'] ?? '';
+        _weComSecretCtrl.text = data['secret'] ?? '';
+        _weComTouserCtrl.text = data['touser'] ?? '';
+        _weComAdminNotifiersCtrl.text = data['admin_notifiers'] ?? '';
+      }
+    } catch (e) {
+      // 静默失败，非关键功能
+    } finally {
+      if (mounted) setState(() => _loadingWeComSettings = false);
+    }
+  }
+
+  /// 保存企业微信全局配置
+  Future<void> _saveWeComSettings() async {
+    setState(() => _savingWeComSettings = true);
+    try {
+      await ApiClient.I.dio.put('/admin/wecom/settings', data: {
+        'corp_id': _weComCorpIdCtrl.text.trim(),
+        'agent_id': _weComAgentIdCtrl.text.trim(),
+        'secret': _weComSecretCtrl.text.trim(),
+        'touser': _weComTouserCtrl.text.trim(),
+        'admin_notifiers': _weComAdminNotifiersCtrl.text.trim(),
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('✅ 企业微信配置保存成功'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('保存失败: $e'), backgroundColor: AppColors.error),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingWeComSettings = false);
     }
   }
 
@@ -1205,6 +1272,10 @@ class _SettingsPageState extends State<SettingsPage>
                                 _buildSectionTitle('任务测试工具', '刷新或更换任务，方便测试通知'),
                                 const SizedBox(height: 12),
                                 _buildTaskTestCard(),
+                                const SizedBox(height: 24),
+                                _buildSectionTitle('企业微信应用配置', '配置企业微信自建应用的凭证和全局接收人'),
+                                const SizedBox(height: 12),
+                                _buildWeComConfigCard(),
                                 const SizedBox(height: 24),
                                 _buildSectionTitle('企业微信通知', '为学生指定通知人，接收任务完成报告'),
                                 const SizedBox(height: 12),
@@ -2036,6 +2107,87 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   // ── 企业微信通知人配置 ─────────────────────────────
+  // ── 企业微信应用配置卡片 ─────────────────────────
+  Widget _buildWeComConfigCard() {
+    const wecomColor = Color(0xFF2D8CF0);
+    return _ClayCard(
+      shadowColor: wecomColor.withOpacity(0.12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36, height: 36,
+                decoration: BoxDecoration(
+                  color: wecomColor.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(Icons.settings_applications_rounded, size: 20, color: wecomColor),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text('配置企业微信自建应用的 corpId、agentId、secret\n以及全局消息接收人',
+                  style: TextStyle(fontSize: 12, color: AppColors.textGrey),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (_loadingWeComSettings)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5)),
+              ),
+            )
+          else ...[
+            _buildWeComTextField('Corp ID', _weComCorpIdCtrl, wecomColor),
+            const SizedBox(height: 10),
+            _buildWeComTextField('Agent ID', _weComAgentIdCtrl, wecomColor, isNumber: true),
+            const SizedBox(height: 10),
+            _buildWeComTextField('Secret', _weComSecretCtrl, wecomColor, isSecret: true),
+            const SizedBox(height: 10),
+            _buildWeComTextField('全局 Touser（兜底接收人）', _weComTouserCtrl, wecomColor,
+              hint: 'UserID，多个用 | 分隔'),
+            const SizedBox(height: 10),
+            _buildWeComTextField('管理员通知人（CC 抄送）', _weComAdminNotifiersCtrl, wecomColor,
+              hint: 'UserID，多个用 | 分隔'),
+            const SizedBox(height: 16),
+            _AdminPrimaryButton(
+              label: '保存企业微信配置',
+              loading: _savingWeComSettings,
+              backgroundColor: wecomColor,
+              onPressed: _saveWeComSettings,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWeComTextField(String label, TextEditingController controller, Color color, {bool isNumber = false, bool isSecret = false, String? hint}) {
+    return TextField(
+      controller: controller,
+      keyboardType: isNumber ? TextInputType.number : TextInputType.text,
+      obscureText: isSecret,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        labelStyle: TextStyle(fontSize: 12, color: color.withOpacity(0.7)),
+        filled: true,
+        fillColor: AppColors.secondarySoftBg,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide.none,
+        ),
+        contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+        isDense: true,
+      ),
+    );
+  }
+
   Widget _buildNotifierConfigCard() {
     const wecomColor = Color(0xFF2D8CF0);
     return _ClayCard(
