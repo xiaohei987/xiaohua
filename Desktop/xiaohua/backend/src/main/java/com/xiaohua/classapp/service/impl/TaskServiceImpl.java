@@ -182,11 +182,6 @@ public class TaskServiceImpl implements TaskService {
             // 获取用户名
             User user = userMapper.selectById(userId);
             String userName = (user != null && user.getRealName() != null) ? user.getRealName() : ("用户" + userId);
-            String role = user != null ? user.getRole() : "";
-            if ("admin".equals(role)) {
-                log.debug("管理员 {} 完成任务，跳过通知", userName);
-                return;
-            }
 
             // 组装通知文案（动态：只显示实际存在的分类）
             StringBuilder sb = new StringBuilder();
@@ -205,7 +200,7 @@ public class TaskServiceImpl implements TaskService {
             }
             sb.append("💪 继续加油！");
 
-            weComAppService.sendTextToAccounts(sb.toString());
+            weComAppService.sendTextToAll(sb.toString());
 
             // 记录已发送
             TaskNotification tn = new TaskNotification();
@@ -240,8 +235,8 @@ public class TaskServiceImpl implements TaskService {
                 .stream().map(UserTask::getTaskType).toList();
         log.info("ensureDailyTasks yesterdayTypes={}", yesterdayTypes);
 
-        // 使用日期+用户ID作为种子，保证同用户同一天任务固定
-        Random random = new Random(date.toEpochDay() + userId);
+        // 使用日期+用户ID+纳秒作为种子，保证同用户同一天每次刷新任务不同
+        Random random = new Random(date.toEpochDay() + userId + System.nanoTime());
         Collections.shuffle(pool, random);
 
         Set<String> selectedTypes = new HashSet<>();
@@ -366,7 +361,7 @@ public class TaskServiceImpl implements TaskService {
         List<String> unlockedSubjects = examUserResultMapper.selectSubjectsByUserId(userId);
         log.info("ensureWeeklyTask userId={}, unlockedSubjects={}", userId, unlockedSubjects);
         if (unlockedSubjects != null && !unlockedSubjects.isEmpty()) {
-            Random random = new Random(weekStart.toEpochDay() + userId);
+            Random random = new Random(weekStart.toEpochDay() + userId + System.nanoTime());
             Collections.shuffle(unlockedSubjects, random);
             subjectId = unlockedSubjects.get(0);
         } else {
@@ -682,6 +677,16 @@ public class TaskServiceImpl implements TaskService {
             .eq(UserTask::getUserId, userId)
             .eq(UserTask::getTaskWeekStart, weekStart)
             .eq(UserTask::getCategory, 2));
+
+        // 删除当天截图打卡记录（方便重新测试打卡流程）
+        dailyCheckinMapper.delete(new LambdaQueryWrapper<DailyCheckin>()
+            .eq(DailyCheckin::getUserId, userId)
+            .eq(DailyCheckin::getCheckinDate, today));
+
+        // 删除当天任务通知记录（防止重复发送限制干扰测试）
+        taskNotificationMapper.delete(new LambdaQueryWrapper<TaskNotification>()
+            .eq(TaskNotification::getUserId, userId)
+            .eq(TaskNotification::getNotificationDate, today));
 
         // 重新生成并返回
         return getTodayTasks(userId);

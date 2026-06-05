@@ -7,11 +7,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
-import java.security.MessageDigest;
 import java.time.Instant;
-import java.util.Base64;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -27,6 +31,7 @@ public class WeComAppService {
     private static final Logger log = LoggerFactory.getLogger(WeComAppService.class);
     private static final String TOKEN_URL = "https://qyapi.weixin.qq.com/cgi-bin/gettoken?corpid=%s&corpsecret=%s";
     private static final String SEND_URL = "https://qyapi.weixin.qq.com/cgi-bin/message/send?access_token=%s";
+    private static final String UPLOAD_URL = "https://qyapi.weixin.qq.com/cgi-bin/media/upload?access_token=%s&type=image";
 
     private final RestTemplate restTemplate;
     private final WeComConfigLoader configLoader;
@@ -90,12 +95,16 @@ public class WeComAppService {
             String token = getAccessToken();
             if (token == null) return;
 
-            String base64 = Base64.getEncoder().encodeToString(imageBytes);
-            String md5 = md5Hex(imageBytes);
+            // 1. 上传图片获取 media_id
+            String mediaId = uploadImage(token, imageBytes);
+            if (mediaId == null) {
+                log.warn("图片上传失败，跳过发送");
+                return;
+            }
 
+            // 2. 发送图片消息（使用 media_id）
             Map<String, Object> imageBody = new ConcurrentHashMap<>();
-            imageBody.put("base64", base64);
-            imageBody.put("md5", md5);
+            imageBody.put("media_id", mediaId);
 
             Map<String, Object> body = new ConcurrentHashMap<>();
             body.put("touser", touser);
@@ -107,6 +116,46 @@ public class WeComAppService {
         } catch (Exception e) {
             log.warn("发送企业微信图片消息失败: {}", e.getMessage());
         }
+    }
+
+    /**
+     * 上传图片到企业微信素材库，获取 media_id。
+     * 应用消息的图片只能通过 media/upload 上传后发送。
+     */
+    @SuppressWarnings("unchecked")
+    private String uploadImage(String token, byte[] imageBytes) {
+        try {
+            String url = String.format(UPLOAD_URL, token);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+            MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+            ByteArrayResource resource = new ByteArrayResource(imageBytes) {
+                @Override
+                public String getFilename() {
+                    return "checkin.png";
+                }
+            };
+            body.add("media", resource);
+
+            HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
+            Map<String, Object> resp = restTemplate.postForObject(url, requestEntity, Map.class);
+
+            if (resp != null) {
+                Number errCode = (Number) resp.get("errcode");
+                if (errCode != null && errCode.intValue() == 0) {
+                    String mediaId = (String) resp.get("media_id");
+                    log.debug("图片上传成功，media_id={}", mediaId);
+                    return mediaId;
+                } else {
+                    log.warn("图片上传失败: errcode={}, errmsg={}", errCode, resp.get("errmsg"));
+                }
+            }
+        } catch (Exception e) {
+            log.warn("图片上传异常: {}", e.getMessage());
+        }
+        return null;
     }
 
     /** 发送文本消息给 touser 配置中的所有账号 */
@@ -139,6 +188,22 @@ public class WeComAppService {
         sendImageToUser(imageBytes, accounts.getTouser());
     }
 
+    /** 发送文本消息给 adminNotifiers 配置中的所有管理员账号 */
+    public void sendTextToAdminNotifiers(String content) {
+        WeComAccounts accounts = configLoader.getAccounts();
+        if (accounts == null || !accounts.hasAdminNotifiers()) {
+            log.debug("未配置 adminNotifiers，跳过管理员通知");
+            return;
+        }
+        sendTextToUser(content, accounts.getAdminNotifiers());
+    }
+
+    /** 发送文本消息给 touser + adminNotifiers（叠加发送） */
+    public void sendTextToAll(String content) {
+        sendTextToAccounts(content);
+        sendTextToAdminNotifiers(content);
+    }
+
     // ============================================================
     // 异步发送（非关键通知使用）
     // ============================================================
@@ -151,6 +216,16 @@ public class WeComAppService {
     @Async
     public void sendTextToAccountsAsync(String content) {
         sendTextToAccounts(content);
+    }
+
+    @Async
+    public void sendTextToAdminNotifiersAsync(String content) {
+        sendTextToAdminNotifiers(content);
+    }
+
+    @Async
+    public void sendTextToAllAsync(String content) {
+        sendTextToAll(content);
     }
 
     @Async
@@ -261,19 +336,4 @@ public class WeComAppService {
         }
     }
 
-    /** 计算 MD5 十六进制字符串 */
-    private String md5Hex(byte[] data) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("MD5");
-            byte[] digest = md.digest(data);
-            StringBuilder sb = new StringBuilder();
-            for (byte b : digest) {
-                sb.append(String.format("%02x", b & 0xff));
-            }
-            return sb.toString();
-        } catch (Exception e) {
-            log.warn("MD5 计算失败", e);
-            return "";
-        }
-    }
 }

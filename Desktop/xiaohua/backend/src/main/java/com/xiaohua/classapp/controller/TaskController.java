@@ -193,16 +193,17 @@ public class TaskController {
 
         log.info("用户 {} 完成每日{}截图打卡，奖励 {} 金币", userId, label, rewardAmount);
 
-        // 异步推送打卡通知到企业微信（仅学生触发，管理员跳过）
+        // 异步推送打卡通知到企业微信（管理员也发送）
         try {
             User userInfo = userMapper.selectById(userId);
-            boolean isStudent = userInfo != null && !"admin".equals(userInfo.getRole());
-            if (isStudent) {
-                String userName = (userInfo.getRealName() != null)
-                    ? userInfo.getRealName() : ("用户" + userId);
+            String userName = (userInfo != null && userInfo.getRealName() != null)
+                ? userInfo.getRealName() : ("用户" + userId);
 
             // 先发文字通知
             weComAppService.sendTextToAccountsAsync(
+                "📸 " + userName + " 同学完成了" + label + "打卡"
+            );
+            weComAppService.sendTextToAdminNotifiersAsync(
                 "📸 " + userName + " 同学完成了" + label + "打卡"
             );
 
@@ -217,14 +218,19 @@ public class TaskController {
                     weComAppService.sendTextToAccountsAsync(
                         "📸 " + userName + " 完成了" + label + "打卡（图片超过大小限制，请在 APP 内查看）"
                     );
+                    weComAppService.sendTextToAdminNotifiersAsync(
+                        "📸 " + userName + " 完成了" + label + "打卡（图片超过大小限制，请在 APP 内查看）"
+                    );
                 }
             } catch (Exception imgEx) {
                 log.warn("读取打卡图片失败，仅发送文字通知: {}", imgEx.getMessage());
                 weComAppService.sendTextToAccountsAsync(
                     "📸 " + userName + " 完成了" + label + "打卡"
                 );
+                weComAppService.sendTextToAdminNotifiersAsync(
+                    "📸 " + userName + " 完成了" + label + "打卡"
+                );
             }
-            } // end if(isStudent)
         } catch (Exception notifyEx) {
             log.warn("发送打卡通知失败: {}", notifyEx.getMessage());
         }

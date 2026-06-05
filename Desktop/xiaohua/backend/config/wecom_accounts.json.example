@@ -1,3 +1,4 @@
 {
-  "touser": "UserID1|UserID2"
+  "touser": "UserID1|UserID2",
+  "adminNotifiers": "AdminUserID1|AdminUserID2"
 }

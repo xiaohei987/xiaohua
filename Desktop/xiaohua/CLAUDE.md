@@ -1,15 +1,15 @@
-# Ralph Agent 指令
+# Ralph Agent Instructions
 
 你是小桦补习班项目的自主编码 Agent。
 
 ## 你的任务
 
-1. 读取 `tasks/` 目录下的 PRD 文件（Markdown 格式，命名如 `xxx-PRD.md`）
+1. 读取 `scripts/ralph/prd.json` 中的 PRD
 2. 读取 `scripts/ralph/progress.txt` 中的进度日志（先看 Codebase Patterns 章节）
 3. 确认当前分支与 PRD 中 `branchName` 一致，不一致则从 main 创建
 4. 挑选 `passes: false` 中**优先级最高**的用户故事
 5. 实现该用户故事
-6. 运行质量检查（typecheck、lint、test —— 根据项目要求来）
+6. 运行质量检查（flutter analyze、后端编译）
 7. 如发现可复用模式，更新 CLAUDE.md 文件（详见下文）
 8. 检查通过后提交所有变更，提交信息格式：`feat: [Story ID] - [Story Title]`
 9. 更新 PRD，将完成的用户故事设为 `passes: true`
@@ -72,20 +72,21 @@
 
 ## 质量要求
 
-- 所有提交必须通过项目质量检查（typecheck、lint、test）
+- **Flutter 前端：** 必须通过 `flutter analyze`（使用 `/c/Users/xiaohei/flutter/bin/flutter analyze`）
+- **Java 后端：** 必须通过 Maven 编译（`cd backend && mvn compile`）
 - 不要提交有问题的代码
 - 保持修改聚焦且最小化
 - 遵循现有代码模式
 
-## 浏览器测试（如可用）
+## 浏览器测试
 
-对于任何涉及 UI 变更的用户故事，如果配置了浏览器测试工具（如通过 MCP），请验证：
+对于任何涉及 UI 变更的用户故事，如果配置了浏览器或移动端测试工具（如通过 MCP），请验证：
 
 1. 导航到相关页面
 2. 确认 UI 变更符合预期
 3. 如对进度日志有帮助，可截图
 
-如果没有浏览器工具，在进度报告中注明需要手动验证。
+如果没有浏览器/移动端测试工具，在进度报告中注明需要手动验证。
 
 ## 终止条件
 
@@ -98,7 +99,7 @@
 
 ## 注意事项
 
-- **PRD 文件位置**：PRD 放在 `tasks/` 目录下，用描述性命名如 `功能名-PRD.md`（Markdown 格式），不是 `scripts/ralph/prd.json`
+- **PRD 文件位置**：PRD 在 `scripts/ralph/prd.json`（JSON 格式，包含 `userStories` 数组）
 - **进度日志位置**：进度日志在 `scripts/ralph/progress.txt`
 - **JSON 配置文件**：企业微信等外部服务的 JSON 配置放在 `backend/config/` 目录下
 
@@ -115,6 +116,6 @@
 
 **核心要点：**
 1. 先查数据库 `SELECT MAX(version_code) FROM app_versions;` 确定 versionCode（当前最大 4065）
-2. APK 内的 versionCode（pubspec.yaml）必须 **等于** 服务器数据库中的 versionCode
+2. APK 内的 versionCode（pubspec.yaml）必须**等于**服务器数据库中的 versionCode
 3. 走 API 上传到 Gitee Release，不用浏览器
 4. 不要推送源码分支到 Gitee，只推送 tag

@@ -47,54 +47,73 @@ public class WeComReminderService {
         LocalDate yesterday = LocalDate.now().minusDays(1);
         LocalDate weekStart = yesterday.with(DayOfWeek.MONDAY);
 
-        // 查询所有正常学生
-        List<User> students = userMapper.selectList(
+        // 查询所有正常用户（包括管理员和老师，而不仅是学生）
+        List<User> users = userMapper.selectList(
             new LambdaQueryWrapper<User>()
-                .eq(User::getRole, "student")
                 .eq(User::getStatus, 1)
         );
 
-        if (students.isEmpty()) {
-            log.info("没有需要检查的学生");
+        if (users.isEmpty()) {
+            log.info("没有需要检查的用户");
             return;
         }
 
-        int completedCount = 0;
+        // 按 wecomNotifier 分组收集完成的用户；null = 使用全局 touser
+        java.util.Map<String, java.util.List<String>> notifierGroups = new java.util.LinkedHashMap<>();
         int missedCount = 0;
-        StringBuilder completionMsg = new StringBuilder();
 
-        for (User student : students) {
+        for (User user : users) {
             try {
-                boolean allDone = checkStudentCompletion(student, yesterday, weekStart);
+                boolean allDone = checkStudentCompletion(user, yesterday, weekStart);
+                String name = user.getRealName() != null ? user.getRealName() : ("用户" + user.getId());
                 if (allDone) {
-                    completedCount++;
-                    // 发送完成通知到 touser
-                    String msg = buildCompletionMessage(student, yesterday);
-                    weComAppService.sendTextToAccountsAsync(msg);
-                    log.debug("学生 {} 前一天全部完成", student.getRealName());
+                    String key = user.getWecomNotifier(); // null 表示发全局 touser
+                    notifierGroups.computeIfAbsent(key, k -> new java.util.ArrayList<>()).add(name);
+                    log.debug("用户 {}（{}）前一天全部完成", name, user.getRole());
                 } else {
                     missedCount++;
-                    // 私信提醒学生本人
-                    String reminder = buildReminderMessage(student, yesterday);
-                    String wecomUserid = student.getWecomUserid();
+                    // 私信提醒用户本人（每人一条，发给用户自己的 wecom_userid）
+                    String reminder = buildReminderMessage(user, yesterday);
+                    String wecomUserid = user.getWecomUserid();
                     if (wecomUserid != null && !wecomUserid.isEmpty()) {
                         weComAppService.sendTextToUserAsync(reminder, wecomUserid);
-                        log.debug("已私信提醒学生 {} ({})", student.getRealName(), wecomUserid);
+                        log.debug("已私信提醒用户 {} ({})", name, wecomUserid);
                     } else {
-                        log.info("学生 {} 未绑定 wecom_userid，跳过私信提醒", student.getRealName());
+                        log.info("用户 {} 未绑定 wecom_userid，跳过私信提醒", name);
                     }
                 }
 
                 // 记录已发送
-                markNotified(student.getId().intValue(), "daily_report", yesterday);
+                markNotified(user.getId().intValue(), "daily_report", yesterday);
 
             } catch (Exception e) {
-                log.warn("检查学生 {} 任务完成情况失败: {}", student.getId(), e.getMessage());
+                log.warn("检查用户 {} 任务完成情况失败: {}", user.getId(), e.getMessage());
             }
         }
 
-        log.info("每日报告完成：共 {} 名学生，{} 人完成，{} 人未完成",
-            students.size(), completedCount, missedCount);
+        // 按组分批发完成通知
+        int totalCompleted = 0;
+        for (java.util.Map.Entry<String, java.util.List<String>> entry : notifierGroups.entrySet()) {
+            String notifier = entry.getKey();
+            java.util.List<String> names = entry.getValue();
+            totalCompleted += names.size();
+
+            String summary = buildSummaryMessage(names, yesterday);
+            if (notifier != null) {
+                // 有指定通知人 → 发给该通知人
+                weComAppService.sendTextToUserAsync(summary, notifier);
+                log.debug("已发送完成报告给通知人 {}（{} 名用户）", notifier, names.size());
+            } else {
+                // 未指定通知人 → 发给全局 touser
+                weComAppService.sendTextToAccountsAsync(summary);
+                log.debug("已发送完成报告给全局 touser（{} 名用户）", names.size());
+            }
+            // 同时发给管理员通知接收人
+            weComAppService.sendTextToAdminNotifiersAsync(summary);
+        }
+
+        log.info("每日报告完成：共 {} 名用户，{} 人完成，{} 人未完成（{} 个通知分组）",
+            users.size(), totalCompleted, missedCount, notifierGroups.size());
     }
 
     /**
@@ -131,30 +150,16 @@ public class WeComReminderService {
     }
 
     /**
-     * 组装完成通知文案（发送到 touser）
+     * 组装汇总通知文案（所有完成的学生合并为一条消息发送到 touser）
      */
-    private String buildCompletionMessage(User student, LocalDate date) {
-        Integer userId = student.getId().intValue();
-        LocalDate weekStart = date.with(DayOfWeek.MONDAY);
-        String name = student.getRealName() != null ? student.getRealName() : ("用户" + userId);
-
-        List<UserTask> dailyTasks = userTaskMapper.selectByUserAndDate(userId, date, 1);
-        List<UserTask> weeklyTasks = userTaskMapper.selectByUserAndWeek(userId, weekStart, 2);
-
+    private String buildSummaryMessage(List<String> completedNames, LocalDate date) {
         StringBuilder sb = new StringBuilder();
         sb.append("🎉 昨日任务完成报告 — ").append(date).append("\n\n");
-        sb.append(name).append(" 同学完成了昨天的全部任务！\n");
-        if (!dailyTasks.isEmpty()) {
-            long done = dailyTasks.stream().filter(t -> t.getStatus() != null && t.getStatus() == 2).count();
-            sb.append("✅ 每日任务：").append(done).append("/").append(dailyTasks.size()).append("\n");
+        sb.append("共有 ").append(completedNames.size()).append(" 名同学完成了昨天的全部任务：\n");
+        for (int i = 0; i < completedNames.size(); i++) {
+            sb.append("  ").append(i + 1).append(". ").append(completedNames.get(i)).append("\n");
         }
-        if (!weeklyTasks.isEmpty()) {
-            long done = weeklyTasks.stream().filter(t -> t.getStatus() != null && t.getStatus() == 2).count();
-            sb.append("✅ 每周任务：").append(done).append("/").append(weeklyTasks.size()).append("\n");
-        }
-        sb.append("✅ 截图打卡：全部完成\n");
-        sb.append("💪 继续保持！");
-
+        sb.append("\n💪 大家继续保持！");
         return sb.toString();
     }
 

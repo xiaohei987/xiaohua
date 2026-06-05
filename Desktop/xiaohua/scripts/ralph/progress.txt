@@ -216,3 +216,68 @@ Started: Wed Jun  3 03:23:29     2026
   - IP 白名单需要加到企业微信后台自建应用的「企业可信IP」中
   - JWT token 在多端口实例间不共享（JWT_SECRET 需统一）
 ---
+## [2026-06-06] - US-001 通知人管理可视化
+- 实现了管理员通知人概览列表：将「下拉选学生 → 设通知人」模式替换为所有学生的一览列表
+- 每行展示学生姓名、通知人数量 badge、通知人详情 tag 列表
+- 未设置通知人的学生显示「未设置」，去掉全局 touser 概念
+- 列表按通知人数降序排列，顶部显示已设置/总人数统计
+- Files changed:
+  - `frontend/lib/pages/settings/settings_page.dart` (MODIFIED) — 重写 _buildNotifierConfigCard 和相关方法
+  - `tasks/通知人管理可视化-prd.json` (NEW) — 新建 PRD（RALPH 格式）
+  - `tasks/通知人管理可视化-PRD.md` (NEW) — 新建 PRD（Markdown 格式）
+- **后续迭代的经验教训：**
+  - 概览列表模式比下拉选择模式更适合管理场景，一眼能看出哪些学生还没设通知人
+  - `wecom_notifier` 用 `|` 分隔多个 UserID，前端拆分展示即可，后端无需改动
+  - 统计行（已设置 X / 总人数 Y）让管理员快速掌握整体情况
+  - 去掉「全局 touser」概念后 UI 更简洁，学生只有「有通知人」和「未设置」两种状态
+---
+## [2026-06-06] - US-002 通知人批量管理
+- 在通知人概览列表中添加了行内编辑和批量设置功能
+- 每行右侧有「设置」按钮点击展开输入框，支持多个 UserID（| 分隔）
+- 已有通知人的行显示「清除」按钮，一键清除
+- 批量模式切换：打开后每行显示勾选框，输入 UserID + 勾选 → 一键批量设置
+- 新增 `_SmallActionButton` 小型操作按钮组件
+- Files changed:
+  - `frontend/lib/pages/settings/settings_page.dart` (MODIFIED) — `_buildNotifierConfigCard` 添加批量区域、`_buildNotifierRow` 添加操作按钮和行内编辑
+  - `scripts/ralph/prd.json` (MODIFIED) — US-002 标记为 passes: true
+- **后续迭代的经验教训：**
+  - 行内编辑模式比弹窗 Dialog 更流畅：点击「设置」直接在行下方展开输入框，保存/取消按钮紧跟在旁边
+  - 批量模式和普通模式用 `_showBatchSection` 切换，两种模式下操作按钮不同（普通模式显示设置/清除，批量模式显示勾选框）
+  - `_SmallActionButton` 组件小巧通用（14px icon + 11px text），适合列表行内操作，可复用
+  - 批量保存用 for 循环逐个调 API，没有批量 API 的情况下最简单的实现方式
+---
+## [2026-06-06] - US-003 学生端查看自己的通知人信息
+- 新增后端 `GET /api/user/wecom/notifier` 接口返回学生通知人信息
+- 学生端设置页在「输入法设置」和「账号」之间增加「企业微信 — 我的通知人」卡片
+- 未设通知人时显示「暂未设置通知人」，有通知人时显示数量和 UserID 列表
+- 前端 API 路径注意：baseUrl 已有 `/api` 前缀，路径从 `/user/...` 开始
+- Files changed:
+  - `backend/src/main/java/com/xiaohua/classapp/controller/UserWeComController.java` (MODIFIED) — 新增 `/notifier` 端点
+  - `frontend/lib/pages/settings/settings_page.dart` (MODIFIED) — 新增 `_loadMyNotifier()` + `_buildMyNotifierCard()`
+  - `scripts/ralph/prd.json` (MODIFIED) — US-003 标记为 passes: true
+- **后续迭代的经验教训：**
+  - 学生端和管端共享 settings_page.dart，通过 `_isAdmin` 条件显示不同内容，无需拆分文件
+  - API 返回的 `notifierList` 在前端已拆分好，前端只需渲染即可，无需重复 split 逻辑
+  - 非关键 UI 数据加载失败时用静默失败（不弹 SnackBar），提升用户体验
+---
+
+## [2026-06-06] - US-004
+- 实现了管理员通知接收功能：adminNotifiers 配置字段 + 发送逻辑
+- Files changed:
+  - `backend/config/wecom_accounts.json` (MODIFIED) — 新增 adminNotifiers 字段
+  - `backend/config/wecom_accounts.json.example` (MODIFIED) — 更新模板
+  - `backend/.../config/WeComAccounts.java` (MODIFIED) — 新增 adminNotifiers 字段 + hasAdminNotifiers() getter
+  - `backend/.../service/WeComAppService.java` (MODIFIED) — 新增 sendTextToAdminNotifiers() + sendTextToAll() 同步/异步方法
+  - `backend/.../service/WeComReminderService.java` (MODIFIED) — 凌晨日报同时发给 adminNotifiers
+  - `backend/.../service/impl/TaskServiceImpl.java` (MODIFIED) — 实时完成通知用 sendTextToAll() 发给 adminNotifiers
+  - `backend/.../controller/TaskController.java` (MODIFIED) — 截图打卡通知同时发给 adminNotifiers
+  - `CLAUDE.md` (MODIFIED) — 对齐官方 ralph 框架格式
+  - `scripts/ralph/CLAUDE.md` (MODIFIED) — 对齐官方 ralph 框架格式
+  - `scripts/ralph/prd.json` (MODIFIED) — 转换为官方 ralph 格式，新增 US-004/US-005
+- **后续迭代的经验教训：**
+  - adminNotifiers 与 touser 是叠加关系：通知同时发给 touser + adminNotifiers + 学生个人 notifier
+  - adminNotifiers 不配置时 hasAdminNotifiers() 返回 false，sendTextToAdminNotifiers() 静默跳过，完全向后兼容
+  - WeComAppService 新增 sendTextToAll() 便捷方法同时发给 touser + adminNotifiers，简化调用方代码
+  - 修改 TaskController 截图打卡通知时，注意有三处 sendTextToAccountsAsync 调用（正常/图片超限/文件读取失败），都需要加上 adminNotifiers
+  - Maven wrapper 在 backend/mvnw，需要 chmod +x 后使用全路径
+---
