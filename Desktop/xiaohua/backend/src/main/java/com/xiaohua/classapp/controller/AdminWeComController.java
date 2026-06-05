@@ -167,6 +167,14 @@ public class AdminWeComController {
      * 查询用户今天的任务状态，组装测试消息并发送到 touser + adminNotifiers
      */
     private ApiResponse<Map<String, Object>> doSendTest(User user) {
+        // 前置校验：企业微信必须已配置且有接收人
+        if (!weComAppService.isAvailable()) {
+            throw new BusinessException(400, "企业微信未配置，请先在 backend/config/ 目录下配置 wecom_config.json，并设置环境变量 WECOM_SECRET");
+        }
+        if (!weComAppService.hasAnyRecipients()) {
+            throw new BusinessException(400, "未设置企业微信通知接收人，请先在 backend/config/wecom_accounts.json 中配置 touser 或 adminNotifiers");
+        }
+
         LocalDate today = LocalDate.now();
         LocalDate weekStart = today.with(DayOfWeek.MONDAY);
         Integer userId = user.getId().intValue();

@@ -242,6 +242,21 @@ public class WeComAppService {
     // 内部方法
     // ============================================================
 
+    /** 检查企业微信是否已正确配置（外部可通过此方法判断） */
+    public boolean isAvailable() {
+        if (!configLoader.isAvailable()) {
+            return false;
+        }
+        return true;
+    }
+
+    /** 检查是否配置了至少一个通知接收人（touser 或 adminNotifiers） */
+    public boolean hasAnyRecipients() {
+        WeComAccounts accounts = configLoader.getAccounts();
+        if (accounts == null) return false;
+        return accounts.hasTouser() || accounts.hasAdminNotifiers();
+    }
+
     private boolean checkAvailable() {
         if (!configLoader.isAvailable()) {
             log.debug("企业微信未配置，跳过消息发送");
