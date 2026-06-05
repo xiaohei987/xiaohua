@@ -55,7 +55,7 @@
       "id": "US-003",
       "title": "定时任务：每天凌晨检查前一天任务完成情况并私信提醒",
       "priority": "P0",
-      "passes": false,
+      "passes": true,
       "description": "创建 Spring Scheduled 定时任务，每天凌晨 00:00（@Scheduled(cron = \"0 0 0 * * ?\")）执行，检查所有学生**前一天**的任务完成情况。查询所有注册学生（role='student' AND status=1），对每个学生查询前一天（LocalDate.now().minusDays(1)）的任务完成情况。**只检查该学生前一天实际拥有的任务类型**（没有每周任务或截图打卡的不计入）。\n\n有两个动作：(1) **全部完成的学生** → 发送🎉完成通知到 wecom_accounts.json 配置的账号；(2) **有未完成任务的学生** → 调用 WeComAppService.sendTextToUser() **私信提醒该学生本人**（不公开点名）。\n\n完成通知格式：『🎉 昨日任务完成报告 — 2026-01-01\n\nxxx同学完成了昨天的全部任务！\n✅ 每日任务：3/3\n（如果有）✅ 每周任务：1/1\n（如果有）✅ 截图打卡：2/2』\n\n未完成私信格式：『⚠️ 昨日任务提醒\n\n{real_name}同学，你昨天还有任务没完成哦：\n❌ 每日任务：1/3 未完成\n（如果有）❌ 截图打卡：0/1 未完成\n\n今天加油补上吧！📚』\n\n当天已发送过的学生不再重复发送（用 task_notifications 表记录 notification_type='daily_report' 和当天日期）。学生需要在 users 表中有 wecom_userid 字段才能收到私信，没有绑定的学生跳过并 log.info 提示。跳过管理员（role=admin）。",
       "acceptance": [
         "创建 Scheduled 任务，@Scheduled(cron = \"0 0 0 * * ?\") 每天凌晨 00:00 执行",
