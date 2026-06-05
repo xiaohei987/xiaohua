@@ -1,0 +1,186 @@
+name: deploy
+description: |
+  小桦补习班 APP 更新发布流程。
+  当用户需要发布新版本、部署上线、构建 APK 并上传到 Gitee Release 时使用此技能。
+  触发词：部署、上线、发布、release、deploy、build apk、更新版本、发版。
+
+type: prompt
+
+prompt: |
+  你是小桦补习班项目的部署发布专家。严格按照以下流程执行 APP 更新发布。
+
+  ## 核心原则
+
+  新版本 APK 走 Gitee Release 分发（国内下载快），同时更新服务器数据库版本号，让旧版本用户收到更新通知。
+
+  ## 发布步骤
+
+  ### 0. ⚠️ 先 bump 版本号（最易遗漏！）
+
+  编辑 `frontend/pubspec.yaml`，递增版本号：
+  ```yaml
+  version: 1.0.60+2062  # 格式: X.Y.Z+CODE
+  ```
+  ⚠️ **CODE 必须从 2062 起递增**（用户端已有 buildNumber=2059，低于此值不会触发更新）。
+  先查数据库确认当前最大值：`SELECT MAX(version_code) FROM app_versions`，CODE = 最大值 + 1。
+
+  ### 1. 构建 APK（必须指定 arm64）
+
+  ```bash
+  cd frontend
+  flutter build apk --release --target-platform android-arm64
+  ```
+
+  ⚠️ **必须加 `--target-platform android-arm64`**！不加会构建通用包（~135MB），超过 Gitee 100MB 附件限制无法上传。加了之后约 57-97MB。
+
+  ### 2. ⛔ 跳过 — 绝对不要推送源码到 Gitee
+
+  Gitee 仓库仅用于 Release APK 分发，不存放源码。直接跳到下一步。
+
+  **只推送 tag，不推送任何分支：**
+  ```bash
+  git tag v1.0.60-61 HEAD
+  git push gitee v1.0.60-61
+  ```
+  **绝对不要** `git push gitee <branch>`！
+
+  ### 3. 创建 Gitee Release 并上传 APK
+
+  - API 创建 Release：`POST https://gitee.com/api/v5/repos/xiaoheiyaya/xiaohua/releases`
+  - Tag 格式：`v{version_name}-{version_code}`（如 `v1.0.60-61`，用 `-` 分隔）
+  - APK 文件名：`xiaohua-{version_name}.apk`（如 `xiaohua-1.0.60.apk`）
+  - 用 `attach_files` API 上传 APK 附件
+
+  ⚠️ **curl 创建 Release 时必须用 `--data-urlencode` 传递所有字段**，不要用 `-d`！
+  `-d` 会把 `+` 编码为空格，导致 tag 名被破坏。
+
+  ```bash
+  # 正确写法
+  curl -s -X POST "https://gitee.com/api/v5/repos/xiaoheiyaya/xiaohua/releases" \
+    --data-urlencode "tag_name=v1.0.60-61" \
+    --data-urlencode "name=v1.0.60" \
+    --data-urlencode "target_commitish=master" \
+    --data-urlencode "body=更新内容" \
+    -d "access_token=<token>"
+
+  # ❌ 错误写法（-d 会破坏 + 号）
+  curl -s -X POST "..." -d "tag_name=v1.0.60+61" -d "access_token=<token>"
+  ```
+
+  ### 4. 更新服务器数据库
+
+  ```sql
+  INSERT INTO app_versions (version_code, version_name, download_url, changelog, force_update)
+  VALUES (<新code>, '<新name>', 'https://gitee.com/xiaoheiyaya/xiaohua/releases/download/v<tag>/xiaohua-<name>.apk', '<更新内容>', 0);
+  ```
+
+  ### 5. 更新 version.json（兼容 ≤1.0.42 旧用户）
+
+  旧版 APP 从 `http://<server-ip>/version.json` 检查更新，格式必须为：
+  ```json
+  {"code":200,"data":{"versionCode":46,"versionName":"1.0.45","downloadUrl":"https://gitee.com/...","changelog":"...","forceUpdate":false}}
+  ```
+  服务器路径：`/usr/share/nginx/html/version.json`
+
+  **注意**：写入含中文的内容时，用 Python SFTP `wb` 模式直接写入 UTF-8 bytes，不要通过 SSH exec_command 写文件（会乱码）：
+  ```python
+  sftp = ssh.open_sftp()
+  with sftp.open('/usr/share/nginx/html/version.json', 'wb') as f:
+      f.write(json.dumps(data, ensure_ascii=False, indent=2).encode('utf-8'))
+  sftp.close()
+  ```
+
+  ### 6. 验证
+
+  - Gitee API：`curl https://gitee.com/api/v5/repos/xiaoheiyaya/xiaohua/releases/latest`
+  - 数据库：`SELECT * FROM app_versions ORDER BY id DESC LIMIT 1;`
+  - version.json：`curl http://<server-ip>/version.json`
+  - **外网 API**：`curl http://134.175.173.109/api/app/version`（80 端口，不是 8080！）
+
+  ## 三层更新路径（缺一不可）
+
+  | 路径 | 用户群 | 更新方式 | 本次操作 |
+  |------|--------|----------|----------|
+  | ① Gitee Release API | ≥1.0.43（新版） | `AppUpdateService` 自动检查 | 创建 Gitee Release + 上传 APK |
+  | ② version.json 静态文件 | ≤1.0.42（旧版） | `AppUpdateService` 旧版逻辑 | 更新 `/usr/share/nginx/html/version.json` |
+  | ③ app_versions 表 | 设置页手动检查 | `UpdateDialog` 手动触发 | INSERT 新版本记录 |
+
+  **注意**：路径① Gitee Release 的 tag 必须包含 versionCode（用 `-` 分隔），否则 `_checkFromGitee()` 解析 versionCode=0，不触发更新。
+
+  ## 关键信息
+
+  | 项目 | 值 |
+  |------|-----|
+  | Gitee 仓库 | `xiaoheiyaya/xiaohua`（**公开**，仅放 Release APK，不含源码） |
+  | Gitee API Token | 见 `git remote show gitee` 的密码字段 |
+  | 服务器 | `134.175.173.109`，SSH root |
+  | 数据库 | MySQL `xiaohua_class`（**不是 xiaohua**） |
+  | APK 服务器路径 | `/opt/xiaohua/download/`（nginx 映射 `/download/`，**不是 /apk/**） |
+  | 数据库表 | `app_versions`（字段：version_code, version_name, download_url, changelog, force_update） |
+  | version.json | `/usr/share/nginx/html/version.json`（格式 `{code:200, data:{...}}`） |
+  | APP API 地址 | `http://134.175.173.109/api`（**80 端口**，nginx 代理到 8080） |
+  | APP 更新逻辑 | `AppUpdateService`：新版→Gitee API，旧版→version.json |
+
+  ## 部署易错清单（必读）
+
+  1. ❌ 数据库名写 `xiaohua` → ✅ 必须是 `xiaohua_class`
+  2. ❌ APK 传到 `/opt/xiaohua/apk/` → ✅ 必须是 `/opt/xiaohua/download/`
+  3. ❌ Gitee 私有仓库 → ✅ 必须设为**公开**
+  4. ❌ version.json 格式是裸 JSON → ✅ 必须 `{code:200, data:{...}}`
+  5. ❌ 忘记更新 version.json → ✅ 三层路径都要更新
+  6. ❌ SSH exec_command 写中文文件 → ✅ 用 SFTP `wb` 模式写 UTF-8 bytes
+  7. ❌ **忘记 bump pubspec.yaml 版本号** → ✅ 构建 APK 前必须先改 `version: X.Y.Z+CODE`
+  8. ❌ **构建 APK 不指定 arm64** → ✅ 必须加 `--target-platform android-arm64`
+  9. ❌ **推源码分支到 Gitee** → ✅ 只推 tag `git push gitee <tag>`，绝不推分支
+  10. ❌ **Gitee tag 缺 versionCode** → ✅ tag 格式 `v{versionName}-{versionCode}`（如 `v1.0.60-2062`）
+  11. ❌ **curl -d 传递含特殊字符字段** → ✅ 用 `--data-urlencode` 避免 `+` 被编码为空格
+  12. ❌ **测试 API 用 8080 端口** → ✅ 外网走 nginx 80 端口 `http://134.175.173.109/api/...`
+  13. ❌ **version_code 小于用户 buildNumber** → ✅ CODE 必须从 2062 起递增，低于此值用户收不到更新
+  14. ❌ **bump 版本号后没有重新构建 APK** → ✅ 严格按顺序：bump → 构建 → 上传，bump 后必须重新构建再上传
+  15. ❌ **APK versionCode 与服务器返回的不一致** → ✅ APK 内 versionCode（pubspec.yaml）必须 = 服务器数据库中的 versionCode，否则：
+      - 服务器 versionCode > APK 内 versionCode → App 反复弹更新窗（永远认为有新版本）
+      - 服务器 versionCode < APK 内 versionCode → 旧版用户收不到更新
+      - ✅ 正确做法：先查 `SELECT MAX(version_code) FROM app_versions`，取最大值+1 作为新 versionCode，然后同时写入 pubspec.yaml 和服务器数据库（两边必须相等）
+
+  16. ❌ **擅自设定 versionCode 没先查数据库** → ✅ 先查 `SELECT MAX(version_code) FROM app_versions;`，当前最大值 4065
+      - 1.0.61 → 4063, 1.0.62 → 4064, 1.0.63 → 4065
+      - 新版本必须从 4066 起
+
+  ## Python 脚本模板（服务器操作）
+
+  ```python
+  import paramiko
+  import json
+
+  host, user, pwd = "134.175.173.109", "root", "<server-password>"
+  ssh = paramiko.SSHClient()
+  ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+  ssh.connect(host, username=user, password=pwd)
+
+  # 1. 更新数据库
+  ssh.exec_command('mysql -u root -p"<db-password>" xiaohua_class -e "INSERT INTO app_versions ..."')
+
+  # 2. 更新 version.json（用 SFTP wb 模式写入，避免中文乱码）
+  data = {"code":200,"data":{"versionCode":61,"versionName":"1.0.60","downloadUrl":"...","changelog":"...","forceUpdate":False}}
+  sftp = ssh.open_sftp()
+  with sftp.open('/usr/share/nginx/html/version.json', 'wb') as f:
+      f.write(json.dumps(data, ensure_ascii=False, indent=2).encode('utf-8'))
+  sftp.close()
+
+  ssh.close()
+  ```
+
+  ## ⛔ 严禁推送源码到 Gitee（已犯三次！）
+
+  Gitee 仓库（xiaoheiyaya/xiaohua）是**公开仓库**，仅用于 Release APK 分发。
+  - **绝对不要** `git push gitee <branch>` 推送任何分支
+  - **只推送 tag**：`git push gitee <tag-name>`
+  - 源码只推送到 GitHub
+
+  ## 执行流程
+
+  1. 先读取 `.claude/memory/deployer_mistakes.md` 回顾历史错误
+  2. 按发布步骤 0→1→2→3→4→5→6 顺序执行
+  3. 每步完成后汇报结果
+  4. 全部完成后执行验证步骤
+  5. 如有错误，记录到 `memory/deployer_mistakes.md`
