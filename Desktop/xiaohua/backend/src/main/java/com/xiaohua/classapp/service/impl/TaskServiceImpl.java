@@ -659,4 +659,103 @@ public class TaskServiceImpl implements TaskService {
             return false;
         }
     }
+
+    // ============================================================
+    // 管理员测试工具
+    // ============================================================
+
+    @Override
+    @Transactional
+    public Map<String, Object> refreshTodayTasks(Integer userId) {
+        LocalDate today = LocalDate.now();
+        LocalDate weekStart = today.with(DayOfWeek.MONDAY);
+        log.info("管理员刷新用户 {} 的今日任务", userId);
+
+        // 删除当天所有每日任务
+        userTaskMapper.delete(new LambdaQueryWrapper<UserTask>()
+            .eq(UserTask::getUserId, userId)
+            .eq(UserTask::getTaskDate, today)
+            .eq(UserTask::getCategory, 1));
+
+        // 删除当周所有每周任务
+        userTaskMapper.delete(new LambdaQueryWrapper<UserTask>()
+            .eq(UserTask::getUserId, userId)
+            .eq(UserTask::getTaskWeekStart, weekStart)
+            .eq(UserTask::getCategory, 2));
+
+        // 重新生成并返回
+        return getTodayTasks(userId);
+    }
+
+    @Override
+    @Transactional
+    public Map<String, Object> swapTask(Integer userId, String taskId) {
+        LocalDate today = LocalDate.now();
+        log.info("管理员更换用户 {} 的任务 {}", userId, taskId);
+
+        // 查找旧任务
+        UserTask oldTask = userTaskMapper.selectOne(
+            new LambdaQueryWrapper<UserTask>()
+                .eq(UserTask::getTaskId, taskId)
+                .eq(UserTask::getUserId, userId)
+        );
+        if (oldTask == null) {
+            log.warn("任务 {} 不存在，跳过更换", taskId);
+            return getTodayTasks(userId);
+        }
+
+        String oldType = oldTask.getTaskType();
+
+        // 删除旧任务
+        userTaskMapper.deleteById(oldTask.getId());
+
+        // 已完成的每周任务的 targetValue 固定为 1，不需要补充
+        // 已完成的 count 类任务也不需要补充（不影响整体完成状态）
+
+        // 从任务池中选一个不同类型的新任务
+        List<TaskDefinition> pool = taskDefinitionMapper.selectByCategory(oldTask.getCategory());
+
+        // 获取用户现有的任务类型，排除旧类型
+        final List<String> existingTypes;
+        if (oldTask.getCategory() == 2) {
+            existingTypes = userTaskMapper.selectByUserAndWeek(userId, today.with(DayOfWeek.MONDAY), 2)
+                .stream().map(UserTask::getTaskType).toList();
+        } else {
+            existingTypes = userTaskMapper.selectByUserAndDate(userId, today, 1)
+                .stream().map(UserTask::getTaskType).toList();
+        }
+
+        // 找不同类型的新任务
+        TaskDefinition newDef = pool.stream()
+            .filter(d -> !d.getTaskType().equals(oldType))
+            .filter(d -> !existingTypes.contains(d.getTaskType()))
+            .filter(d -> d.getIsActive() != null && d.getIsActive() == 1)
+            .findFirst()
+            .orElse(null);
+
+        if (newDef == null) {
+            log.warn("没有可用的替代任务类型，跳过更换");
+            return getTodayTasks(userId);
+        }
+
+        // 创建新任务
+        UserTask newTask = new UserTask();
+        newTask.setTaskId("ut-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12));
+        newTask.setUserId(userId);
+        newTask.setTaskType(newDef.getTaskType());
+        newTask.setTaskName(newDef.getTaskName());
+        newTask.setCategory(oldTask.getCategory());
+        newTask.setTaskDate(oldTask.getCategory() == 1 ? today : today.with(DayOfWeek.MONDAY));
+        newTask.setTaskWeekStart(oldTask.getCategory() == 2 ? today.with(DayOfWeek.MONDAY) : null);
+        newTask.setStatus(0);
+        newTask.setCurrentValue(0);
+        newTask.setTargetValue(1);
+        newTask.setDescription(newDef.getDescription());
+        newTask.setCreatedAt(LocalDateTime.now());
+
+        userTaskMapper.insert(newTask);
+        log.info("任务更换成功: {} -> {}", oldType, newDef.getTaskType());
+
+        return getTodayTasks(userId);
+    }
 }

@@ -144,7 +144,7 @@
       "id": "US-007",
       "title": "用户表增加 wecom_userid 字段 + 管理员绑定接口",
       "priority": "P1",
-      "passes": false,
+      "passes": true,
       "description": "在 users 表增加 wecom_userid 字段（varchar(64)，可为空），用于存储学生绑定的企业微信账号。提供管理端 API：管理员可查看所有用户的 wecom_userid 绑定状态、为指定用户绑定/解绑 wecom_userid。提供学生端 API（可选）：学生本人可查看和绑定自己的 wecom_userid。绑定接口支持校验：调用企业微信 API 验证该 UserID 是否存在。此字段是 US-003（定时私信提醒）的前置条件——没有 wecom_userid 的学生无法收到私信提醒。",
       "acceptance": [
         "users 表增加 wecom_userid 字段（varchar(64)，unique，nullable）",
@@ -167,7 +167,7 @@
       "id": "US-008",
       "title": "管理员任务测试工具：刷新用户任务 + 更换单个任务",
       "priority": "P1",
-      "passes": false,
+      "passes": true,
       "description": "在管理端添加两个任务测试接口，方便管理员验证通知流程：(1)**刷新指定用户的任务** — 删除该用户当天所有 user_tasks（每日+每周），调用 ensureDailyTasks/ensureWeeklyTask 重新生成一批新任务，方便测试不同的任务组合。管理员也可以刷新自己的任务。(2)**更换单个任务** — 指定某个 taskId，删除该任务实例，从任务池（task_definitions）中随机选一个不同类型的新任务替换上去（排除与当天已有任务重复的类型），供用户完成。\n\n接口设计：\n- POST /api/admin/tasks/refresh/{userId} — 刷新指定用户的当天所有任务，返回新的任务列表\n- POST /api/admin/tasks/{taskId}/swap — 更换指定任务为另一个随机任务，返回新的任务\n\n这两个接口仅管理员（role=admin）可调用。刷新后之前已完成的任务状态重置，需重新完成。刷新操作用 task_notifications 表记录（type='task_refresh'）以便审计。",
       "acceptance": [
         "API POST /api/admin/tasks/refresh/{userId}：删除该用户当天所有 user_tasks（每日+每周），重新生成并返回新列表",
