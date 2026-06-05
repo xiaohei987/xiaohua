@@ -3,8 +3,6 @@ package com.xiaohua.classapp.controller;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.xiaohua.classapp.common.ApiResponse;
 import com.xiaohua.classapp.common.BusinessException;
-import com.xiaohua.classapp.config.WeComAccounts;
-import com.xiaohua.classapp.config.WeComConfigLoader;
 import com.xiaohua.classapp.entity.DailyCheckin;
 import com.xiaohua.classapp.entity.User;
 import com.xiaohua.classapp.entity.UserTask;
@@ -12,13 +10,10 @@ import com.xiaohua.classapp.mapper.DailyCheckinMapper;
 import com.xiaohua.classapp.mapper.UserMapper;
 import com.xiaohua.classapp.mapper.UserTaskMapper;
 import com.xiaohua.classapp.service.WeComAppService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.File;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -41,10 +36,6 @@ public class AdminWeComController {
     private final UserTaskMapper userTaskMapper;
     private final DailyCheckinMapper dailyCheckinMapper;
     private final WeComAppService weComAppService;
-    private final WeComConfigLoader configLoader;
-
-    @Value("${xiaohua.wecom.accounts-path:config/wecom_accounts.json}")
-    private String accountsPath;
 
     /** 可配置的截图打卡类型 */
     private static final Set<String> CHECKIN_TYPES = Set.of("duolingo", "beiwords");
@@ -256,66 +247,23 @@ public class AdminWeComController {
         return ApiResponse.ok(result);
     }
 
-    // ── adminNotifiers 管理 ────────────────────────────────
+    // ── 可用通知人列表（含管理员/老师） ────────────────────────
 
-    /** 获取当前 adminNotifiers 配置 + 有 wecom_userid 的管理员/老师列表 */
-    @GetMapping("/admin-notifiers")
-    public ApiResponse<Map<String, Object>> getAdminNotifiers() {
+    /** 获取所有有 wecom_userid 的用户列表（供前端选择通知人） */
+    @GetMapping("/available-notifiers")
+    public ApiResponse<List<Map<String, Object>>> getAvailableNotifiers() {
         checkAdmin();
-        WeComAccounts accounts = configLoader.getAccounts();
-        String current = (accounts != null && accounts.hasAdminNotifiers())
-            ? accounts.getAdminNotifiers() : "";
-
-        // 查找所有有 wecom_userid 的管理员和老师
-        List<Map<String, Object>> adminUsers = userMapper.selectList(null).stream()
-            .filter(u -> ("admin".equals(u.getRole()) || "teacher".equals(u.getRole()))
-                && u.getWecomUserid() != null && !u.getWecomUserid().isEmpty())
+        List<Map<String, Object>> result = userMapper.selectList(null).stream()
+            .filter(u -> u.getWecomUserid() != null && !u.getWecomUserid().isEmpty())
             .map(u -> {
                 Map<String, Object> item = new LinkedHashMap<>();
                 item.put("userId", u.getId());
                 item.put("realName", u.getRealName());
                 item.put("role", u.getRole());
                 item.put("wecomUserid", u.getWecomUserid());
-                // 判断该用户是否已启用（在 adminNotifiers 列表中）
-                boolean enabled = current.contains(u.getWecomUserid());
-                item.put("enabled", enabled);
                 return item;
             }).collect(Collectors.toList());
-
-        Map<String, Object> result = new LinkedHashMap<>();
-        result.put("adminNotifiers", current);
-        result.put("adminUsers", adminUsers);
         return ApiResponse.ok(result);
-    }
-
-    /** 更新 adminNotifiers 配置 */
-    @PutMapping("/admin-notifiers")
-    public ApiResponse<Void> setAdminNotifiers(@RequestBody Map<String, String> body) {
-        checkAdmin();
-        String notifiers = body.get("adminNotifiers");
-        if (notifiers == null) {
-            notifiers = "";
-        }
-        try {
-            // 读取当前 wecom_accounts.json
-            File file = new File(new File(System.getProperty("user.dir")), accountsPath);
-            ObjectMapper mapper = new ObjectMapper();
-            @SuppressWarnings("unchecked")
-            Map<String, Object> config = mapper.readValue(file, Map.class);
-            if (notifiers.isEmpty()) {
-                config.remove("adminNotifiers");
-            } else {
-                config.put("adminNotifiers", notifiers.trim());
-            }
-            mapper.writerWithDefaultPrettyPrinter().writeValue(file, config);
-            // 热重载配置
-            configLoader.reload();
-            log.info("管理员更新了 adminNotifiers = {}", notifiers);
-        } catch (Exception e) {
-            log.warn("更新 adminNotifiers 失败: {}", e.getMessage());
-            throw new BusinessException(500, "更新配置失败: " + e.getMessage());
-        }
-        return ApiResponse.ok(null);
     }
 
     private void checkAdmin() {

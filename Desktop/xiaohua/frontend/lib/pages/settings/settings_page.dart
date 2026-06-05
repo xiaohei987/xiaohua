@@ -70,10 +70,9 @@ class _SettingsPageState extends State<SettingsPage>
   final Set<int> _batchSelectedIds = {};
   bool _showBatchSection = false;
 
-  // 管理员通知接收配置
-  bool _loadingAdminNotifiers = false;
-  List<Map<String, dynamic>> _adminNotifierUsers = [];
-  bool _savingAdminNotifier = false;
+  // 可用通知人列表（含管理员/老师）
+  bool _loadingAvailableNotifiers = false;
+  List<Map<String, dynamic>> _availableNotifiers = [];
 
   late AnimationController _animCtl;
   late Animation<double> _fadeAnim;
@@ -216,7 +215,7 @@ class _SettingsPageState extends State<SettingsPage>
         _loadUsers();
         _loadTaskUsers();
         _loadNotifierConfig();
-        _loadAdminNotifiers();
+        _loadAvailableNotifiers();
       } else {
         _loadMyNotifier();
       }
@@ -506,65 +505,22 @@ class _SettingsPageState extends State<SettingsPage>
     }
   }
 
-  /// 加载管理员通知接收人配置
-  Future<void> _loadAdminNotifiers() async {
-    setState(() => _loadingAdminNotifiers = true);
+  /// 加载所有有 wecom_userid 的用户（含管理员/老师）
+  Future<void> _loadAvailableNotifiers() async {
+    setState(() => _loadingAvailableNotifiers = true);
     try {
-      final response = await ApiClient.I.dio.get('/admin/users/wecom/admin-notifiers');
-      final data = response.data['data'] as Map<String, dynamic>;
+      final response = await ApiClient.I.dio.get('/admin/users/wecom/available-notifiers');
+      final list = (response.data['data'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ?? [];
       if (mounted) {
         setState(() {
-          _adminNotifierUsers = (data['adminUsers'] as List<dynamic>?)
-              ?.cast<Map<String, dynamic>>() ?? [];
-          _loadingAdminNotifiers = false;
+          _availableNotifiers = list;
+          _loadingAvailableNotifiers = false;
         });
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _loadingAdminNotifiers = false);
+        setState(() => _loadingAvailableNotifiers = false);
       }
-    }
-  }
-
-  /// 切换管理员的「接收所有通知」状态
-  Future<void> _toggleAdminNotifier(int userId, bool enabled) async {
-    setState(() => _savingAdminNotifier = true);
-    try {
-      // 找到当前所有启用的管理员 wecom_userid
-      final currentEnabled = _adminNotifierUsers
-          .where((u) => u['userId'] != userId && u['enabled'] == true)
-          .map((u) => u['wecomUserid'] as String)
-          .toList();
-      // 如果要启用，加上当前用户
-      if (enabled) {
-        final user = _adminNotifierUsers.firstWhere((u) => u['userId'] == userId);
-        final wecomUserid = user['wecomUserid'] as String;
-        if (!currentEnabled.contains(wecomUserid)) {
-          currentEnabled.add(wecomUserid);
-        }
-      }
-      final notifiersStr = currentEnabled.join('|');
-
-      await ApiClient.I.dio.put('/admin/users/wecom/admin-notifiers',
-        data: {'adminNotifiers': notifiersStr},
-      );
-      await _loadAdminNotifiers();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(enabled ? '✅ 已开启通知接收' : '✅ 已关闭通知接收'),
-            backgroundColor: AppColors.success,
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('操作失败: $e'), backgroundColor: AppColors.error),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _savingAdminNotifier = false);
     }
   }
 
@@ -2073,9 +2029,6 @@ class _SettingsPageState extends State<SettingsPage>
           // 测试消息发送按钮
           _buildTestMessageButton(wecomColor),
           const SizedBox(height: 12),
-          // 管理员通知接收人配置
-          _buildAdminNotifierSection(wecomColor),
-          const SizedBox(height: 12),
           // 批量设置切换按钮
           if (!_loadingNotifierConfig && _notifierStudents.isNotEmpty) ...[
             _buildBatchToggle(wecomColor),
@@ -2192,6 +2145,9 @@ class _SettingsPageState extends State<SettingsPage>
               isDense: true,
             ),
           ),
+          const SizedBox(height: 8),
+          // 可用通知人列表（含管理员/老师）
+          _buildAvailableNotifierList(wecomColor),
           const SizedBox(height: 10),
           // 学生勾选列表（滚动）
           ConstrainedBox(
@@ -2297,118 +2253,70 @@ class _SettingsPageState extends State<SettingsPage>
     );
   }
 
-  /// 管理员通知接收人配置区域
-  Widget _buildAdminNotifierSection(Color wecomColor) {
+  /// 可用通知人列表（点击复制到输入框）
+  Widget _buildAvailableNotifierList(Color wecomColor) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: wecomColor.withOpacity(0.04),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: wecomColor.withOpacity(0.12), width: 1),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: wecomColor.withOpacity(0.1), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.admin_panel_settings_outlined, size: 16, color: wecomColor),
-              const SizedBox(width: 6),
-              const Text(
-                '管理员通知接收',
-                style: TextStyle(
-                  fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textDark,
-                ),
-              ),
+              Icon(Icons.people_outline, size: 14, color: wecomColor),
               const SizedBox(width: 6),
               Text(
-                '接收所有学生通知',
-                style: TextStyle(fontSize: 11, color: AppColors.textGrey),
+                '可用通知人（点击即复制）',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: wecomColor),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          if (_loadingAdminNotifiers)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-              ),
-            )
-          else if (_adminNotifierUsers.isEmpty)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              alignment: Alignment.center,
-              child: Column(
-                children: [
-                  Icon(Icons.info_outline, size: 24, color: Colors.grey.shade300),
-                  const SizedBox(height: 4),
-                  const Text(
-                    '暂无有企业微信的管理员/老师',
-                    style: TextStyle(fontSize: 12, color: AppColors.textGrey),
-                  ),
-                ],
-              ),
-            )
+          const SizedBox(height: 8),
+          if (_loadingAvailableNotifiers)
+            const Center(child: Padding(
+              padding: EdgeInsets.all(8),
+              child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+            ))
+          else if (_availableNotifiers.isEmpty)
+            Text('暂无用户绑定企业微信', style: TextStyle(fontSize: 11, color: AppColors.textGrey))
           else
-            ...List.generate(_adminNotifierUsers.length, (index) {
-              final user = _adminNotifierUsers[index];
-              final userId = user['userId'] as int;
-              final name = (user['realName'] as String?) ?? '未知';
-              final role = user['role'] as String?;
-              final wecomUserid = user['wecomUserid'] as String? ?? '';
-              final enabled = user['enabled'] == true;
-              final roleLabel = role == 'admin' ? '管理员' : '老师';
-
-              return Container(
-                margin: EdgeInsets.only(top: index > 0 ? 6 : 0),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: wecomColor.withOpacity(enabled ? 0.1 : 0.03),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 24, height: 24,
-                      decoration: BoxDecoration(
-                        color: wecomColor.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: _availableNotifiers.map((u) {
+                final name = (u['realName'] as String?) ?? '未知';
+                final role = u['role'] as String? ?? '';
+                final wecomUserid = u['wecomUserid'] as String? ?? '';
+                final roleLabel = role == 'admin' ? '管理员' : (role == 'teacher' ? '老师' : '学生');
+                return GestureDetector(
+                  onTap: () {
+                    _batchNotifierCtrl.text = wecomUserid;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('已填入: $wecomUserid'),
+                        backgroundColor: AppColors.success,
+                        duration: Duration(seconds: 1),
                       ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        name.isNotEmpty ? name[0] : '?',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: wecomColor),
-                      ),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: wecomColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(6),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            name,
-                            style: const TextStyle(
-                              fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark,
-                            ),
-                          ),
-                          Text(
-                            '$roleLabel · $wecomUserid',
-                            style: TextStyle(fontSize: 10, color: AppColors.textGrey),
-                          ),
-                        ],
-                      ),
+                    child: Text(
+                      '$name($roleLabel)',
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: wecomColor),
                     ),
-                    Switch(
-                      value: enabled,
-                      activeColor: wecomColor,
-                      onChanged: _savingAdminNotifier
-                          ? null
-                          : (v) => _toggleAdminNotifier(userId, v),
-                    ),
-                  ],
-                ),
-              );
-            }),
+                  ),
+                );
+              }).toList(),
+            ),
         ],
       ),
     );
