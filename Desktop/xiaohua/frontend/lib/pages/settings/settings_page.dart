@@ -765,6 +765,48 @@ class _SettingsPageState extends State<SettingsPage>
     }
   }
 
+  /// 批量清除通知人
+  Future<void> _batchClearNotifier() async {
+    if (_batchSelectedIds.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('请至少选择一个用户'), backgroundColor: AppColors.error),
+      );
+      return;
+    }
+
+    setState(() => _savingStudentId = -2); // -2 表示批量清除中
+    int successCount = 0;
+    try {
+      for (final userId in _batchSelectedIds) {
+        try {
+          await ApiClient.I.dio.delete('/admin/users/wecom/$userId/notifier');
+          successCount++;
+        } catch (e) {
+          // 单个失败不中断
+        }
+      }
+      await _loadNotifierConfig();
+      _batchSelectedIds.clear();
+      setState(() => _showBatchSection = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('✅ 已清除 $successCount 名用户的通知人'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('批量清除失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingStudentId = null);
+    }
+  }
+
 
   Future<void> _saveSettings() async {
     setState(() => _saving = true);
@@ -2377,6 +2419,13 @@ class _SettingsPageState extends State<SettingsPage>
             loading: _savingStudentId == -1,
             backgroundColor: wecomColor,
             onPressed: _batchSetNotifier,
+          ),
+          const SizedBox(height: 8),
+          _AdminPrimaryButton(
+            label: '批量清除（${_batchSelectedIds.length} 人）',
+            loading: _savingStudentId == -2,
+            backgroundColor: AppColors.error,
+            onPressed: _batchClearNotifier,
           ),
         ],
       ),

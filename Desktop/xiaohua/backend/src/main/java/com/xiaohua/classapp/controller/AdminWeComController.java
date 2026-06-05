@@ -127,7 +127,7 @@ public class AdminWeComController {
         return ApiResponse.ok(null);
     }
 
-    /** 清除用户的 wecom_notifier（恢复为使用全局 touser） */
+    /** 清除用户的 wecom_notifier */
     @DeleteMapping("/{userId}/notifier")
     public ApiResponse<Void> removeWecomNotifier(@PathVariable Long userId) {
         checkAdmin();
@@ -135,9 +135,12 @@ public class AdminWeComController {
         if (user == null) {
             throw new BusinessException(404, "用户不存在");
         }
-        user.setWecomNotifier(null);
-        userMapper.updateById(user);
-        log.info("管理员清除了用户 {} 的 wecom_notifier（将使用全局 touser）", userId);
+        // 用 LambdaUpdateWrapper 强制置 NULL（MyBatis-Plus updateById 默认忽略 null 字段）
+        com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<User> wrapper =
+            new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<>();
+        wrapper.eq(User::getId, userId).set(User::getWecomNotifier, null);
+        userMapper.update(null, wrapper);
+        log.info("管理员清除了用户 {} 的 wecom_notifier", userId);
         return ApiResponse.ok(null);
     }
 
