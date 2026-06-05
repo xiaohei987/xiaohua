@@ -1,9 +1,9 @@
 {
   "branchName": "ralph/wecom-bot-notification",
-  "title": "企业微信应用消息推送 — 每日任务完成/逾期私信提醒 + 打卡截图推送",
-  "version": "1.0",
-  "createdAt": "2026-06-05",
-  "overview": "为小桦补习班 APP 接入企业微信自建应用消息推送 API，实现通知场景：(1) 学生完成所有每日任务和打卡任务后，实时推送完成通知到指定账号；(2) 每天凌晨 00:00 定时任务检查前一天任务完成情况：完成的学生推送🎉完成通知，未完成的学生私信提醒本人；(3) 学生完成截图打卡后，推送打卡截图到指定账号。所有配置通过两个 JSON 文件管理：wecom_config.json（企业ID/AgentID/Secret）和 wecom_accounts.json（接收通知的账号列表）。另提供管理员任务测试工具（刷新用户任务/更换单个任务），方便测试验证通知流程。",
+  "title": "企业微信应用消息推送 + 通知人管理可视化 — 每日任务通知 & 通知人管理",
+  "version": "1.1",
+  "createdAt": "2026-06-06",
+  "overview": "为小桦补习班 APP 接入企业微信自建应用消息推送 API + 通知人管理可视化。消息推送覆盖：完成任务实时通知、凌晨日报、截图打卡推送。通知人管理覆盖：管理员概览列表、行内编辑/批量设置通知人、学生端查看通知人。所有配置通过 JSON 文件管理。",
   "stories": [
     {
       "id": "US-001",
@@ -182,6 +182,59 @@
       "files": [
         "backend/src/main/java/com/xiaohua/classapp/controller/AdminTaskTestController.java",
         "backend/src/main/java/com/xiaohua/classapp/service/impl/TaskServiceImpl.java"
+      ]
+    },
+    {
+      "id": "US-009",
+      "title": "管理员通知人概览列表 — 显示全部学生的通知人数和详情",
+      "priority": "P0",
+      "passes": true,
+      "description": "管理员只能在设置页下拉选中一个学生，才能看到该学生的通知人是谁。将当前的「选择学生 → 看通知人」替换为通知人概览列表。列表中包含所有学生，每行展示学生姓名、通知人数量（按 | 拆分计数）、通知人详情（tag 列表）。未设置通知人的学生显示「未设置」。列表按通知人数降序排列，通知人数量用数字 badge 展示，展开可查看具体通知人 UserID 列表。顶部统计已设置/总人数。",
+      "acceptance": [
+        "替换下拉选学生模式为所有学生的通知人概览列表",
+        "每行显示学生姓名、通知人数量（| 拆分计数）、通知人详情（tag 列表）",
+        "未设置通知人的学生显示「未设置」，不显示全局 touser 概念",
+        "列表按通知人数降序排列，有通知人的排在前面",
+        "通知人数量用数字 badge 展示",
+        "展开可查看具体通知人 UserID 列表"
+      ],
+      "files": [
+        "frontend/lib/pages/settings/settings_page.dart（重写 _buildNotifierConfigCard）"
+      ]
+    },
+    {
+      "id": "US-010",
+      "title": "管理员通知人批量管理 — 在列表中直接设置/修改/清除通知人",
+      "priority": "P0",
+      "passes": false,
+      "description": "管理员要设置通知人必须先选学生 → 填 UserID → 保存，操作繁琐。在通知人概览列表中支持行内编辑：每行右侧有「设置」按钮，点击展开输入框；输入框支持输入多个 UserID（用 | 分隔）；保存后刷新列表；已有通知人的行显示「清除」按钮。支持批量设置：列表顶部有一键批量操作区；输入一个通知人 UserID + 勾选多个学生 → 批量设置。",
+      "acceptance": [
+        "概览列表每行右侧有「设置」按钮，点击展开输入框",
+        "输入框支持输入单个或多个 UserID（用 | 分隔）",
+        "保存后刷新列表，更新通知人信息",
+        "已有通知人的行显示「清除」按钮，点击清除该学生的通知人",
+        "列表顶部有批量设置区：输入一个 UserID + 勾选多个学生 → 批量设置"
+      ],
+      "files": [
+        "frontend/lib/pages/settings/settings_page.dart"
+      ]
+    },
+    {
+      "id": "US-011",
+      "title": "学生端查看自己的通知人信息",
+      "priority": "P1",
+      "passes": false,
+      "description": "学生只能绑定自己的 wecom_userid（用于接收私信），但看不到谁是自己的通知人。在学生端设置区域增加「我的通知人」信息，显示当前有几个通知人、分别是谁。未设通知人时显示「暂未设置通知人」。新增后端 API：GET /api/user/wecom/notifier 返回当前学生的通知人信息。",
+      "acceptance": [
+        "新增 GET /api/user/wecom/notifier 接口返回当前学生的通知人信息",
+        "返回格式包含 wecomNotifier、notifierCount、notifierList",
+        "学生端的「企业微信」设置区域增加「我的通知人」信息",
+        "显示当前有几个通知人、分别是谁",
+        "未设通知人时显示「暂未设置通知人」"
+      ],
+      "files": [
+        "backend/src/main/java/com/xiaohua/classapp/controller/UserWeComController.java（新增端点）",
+        "frontend/lib/pages/settings/settings_page.dart"
       ]
     }
   ]
