@@ -58,18 +58,24 @@ public class WeComReminderService {
             return;
         }
 
-        // 按 wecomNotifier 分组收集完成的用户；null = 使用全局 touser
+        // 按 wecomNotifier 分组收集完成的用户
         java.util.Map<String, java.util.List<String>> notifierGroups = new java.util.LinkedHashMap<>();
         int missedCount = 0;
+        int skippedNoNotifier = 0;
 
         for (User user : users) {
             try {
                 boolean allDone = checkStudentCompletion(user, yesterday, weekStart);
                 String name = user.getRealName() != null ? user.getRealName() : ("用户" + user.getId());
                 if (allDone) {
-                    String key = user.getWecomNotifier(); // null 表示发全局 touser
-                    notifierGroups.computeIfAbsent(key, k -> new java.util.ArrayList<>()).add(name);
-                    log.debug("用户 {}（{}）前一天全部完成", name, user.getRole());
+                    String notifier = user.getWecomNotifier();
+                    if (notifier != null && !notifier.isBlank()) {
+                        notifierGroups.computeIfAbsent(notifier, k -> new java.util.ArrayList<>()).add(name);
+                        log.debug("用户 {}（{}）前一天全部完成", name, user.getRole());
+                    } else {
+                        skippedNoNotifier++;
+                        log.info("用户 {} 未设置通知人，跳过完成报告", name);
+                    }
                 } else {
                     missedCount++;
                     // 私信提醒用户本人（每人一条，发给用户自己的 wecom_userid）
@@ -99,21 +105,12 @@ public class WeComReminderService {
             totalCompleted += names.size();
 
             String summary = buildSummaryMessage(names, yesterday);
-            if (notifier != null) {
-                // 有指定通知人 → 发给该通知人
-                weComAppService.sendTextToUserAsync(summary, notifier);
-                log.debug("已发送完成报告给通知人 {}（{} 名用户）", notifier, names.size());
-            } else {
-                // 未指定通知人 → 发给全局 touser
-                weComAppService.sendTextToAccountsAsync(summary);
-                log.debug("已发送完成报告给全局 touser（{} 名用户）", names.size());
-            }
-            // 同时发给管理员通知接收人
-            weComAppService.sendTextToAdminNotifiersAsync(summary);
+            weComAppService.sendTextToUserAsync(summary, notifier);
+            log.debug("已发送完成报告给通知人 {}（{} 名用户）", notifier, names.size());
         }
 
-        log.info("每日报告完成：共 {} 名用户，{} 人完成，{} 人未完成（{} 个通知分组）",
-            users.size(), totalCompleted, missedCount, notifierGroups.size());
+        log.info("每日报告完成：共 {} 名用户，{} 人完成，{} 人未完成，{} 人无通知人跳过（{} 个通知分组）",
+            users.size(), totalCompleted, missedCount, skippedNoNotifier, notifierGroups.size());
     }
 
     /**

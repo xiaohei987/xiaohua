@@ -164,23 +164,20 @@ public class AdminWeComController {
     }
 
     /**
-     * 查询用户今天的任务状态，组装测试消息并发送。
-     * 优先发送到用户的个人 wecomNotifier，未设置则使用全局 touser。
-     * 同时始终发送到 adminNotifiers。
-     * 此逻辑与 WeComReminderService.dailyReport() 保持一致。
+     * 查询用户今天的任务状态，组装测试消息并发送到该用户的个人 wecomNotifier。
      */
     private ApiResponse<Map<String, Object>> doSendTest(User user) {
         // 前置校验：企业微信必须已配置
         if (!weComAppService.isAvailable()) {
-            throw new BusinessException(400, "企业微信未配置，请先在 backend/config/ 目录下配置 wecom_config.json，并设置环境变量 WECOM_SECRET");
+            throw new BusinessException(400, "企业微信未配置，请在 App 设置页中填写 corpId、agentId、secret");
         }
 
         String userWecomNotifier = user.getWecomNotifier();
         boolean hasUserNotifier = userWecomNotifier != null && !userWecomNotifier.isBlank();
 
-        // 校验：至少要有接收人（个人通知人、全局touser、或adminNotifiers）
-        if (!hasUserNotifier && !weComAppService.hasAnyRecipients()) {
-            throw new BusinessException(400, "该用户未设置个人通知人，且 wecom_accounts.json 中也未配置 touser 或 adminNotifiers，无接收人可发");
+        // 必须有个人通知人
+        if (!hasUserNotifier) {
+            throw new BusinessException(400, "该用户未设置通知人，请先在「企业微信通知」中为该用户设置 UserID");
         }
 
         LocalDate today = LocalDate.now();
@@ -246,24 +243,12 @@ public class AdminWeComController {
             }
         }
 
-        // 发送消息（与 WeComReminderService 策略一致：优先个人 notifier，兜底全局 touser）
+        // 发送到用户个人 notifier
         String content = sb.toString();
-        String recipientInfo;
-
-        if (hasUserNotifier) {
-            weComAppService.sendTextToUser(content, userWecomNotifier);
-            recipientInfo = "个人通知人: " + userWecomNotifier;
-            log.info("管理员发送了企业微信测试消息（用户 {} - {}）→ 个人通知人 {}", userId, name, userWecomNotifier);
-        } else {
-            weComAppService.sendTextToAccounts(content);
-            recipientInfo = "全局 touser";
-            log.info("管理员发送了企业微信测试消息（用户 {} - {}）→ 全局 touser", userId, name);
-        }
-        // 始终抄送 adminNotifiers
-        weComAppService.sendTextToAdminNotifiers(content);
-
-        sb.append("\n🔔 通知发送至：").append(recipientInfo).append(" + adminNotifiers\n");
+        weComAppService.sendTextToUser(content, userWecomNotifier);
+        sb.append("\n🔔 通知发送至：").append(userWecomNotifier).append("\n");
         sb.append("✅ 测试通过 — ").append(LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")));
+        log.info("管理员发送了企业微信测试消息（用户 {} - {}）→ {}", userId, name, userWecomNotifier);
 
         // 返回测试消息内容
         Map<String, Object> result = new LinkedHashMap<>();

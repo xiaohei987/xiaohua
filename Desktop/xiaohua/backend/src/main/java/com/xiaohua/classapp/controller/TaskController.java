@@ -193,43 +193,36 @@ public class TaskController {
 
         log.info("用户 {} 完成每日{}截图打卡，奖励 {} 金币", userId, label, rewardAmount);
 
-        // 异步推送打卡通知到企业微信（管理员也发送）
+        // 异步推送打卡通知到企业微信（发给用户个人通知人）
         try {
             User userInfo = userMapper.selectById(userId);
             String userName = (userInfo != null && userInfo.getRealName() != null)
                 ? userInfo.getRealName() : ("用户" + userId);
+            String notifier = (userInfo != null) ? userInfo.getWecomNotifier() : null;
 
-            // 先发文字通知
-            weComAppService.sendTextToAccountsAsync(
-                "📸 " + userName + " 同学完成了" + label + "打卡"
-            );
-            weComAppService.sendTextToAdminNotifiersAsync(
-                "📸 " + userName + " 同学完成了" + label + "打卡"
-            );
+            if (notifier != null && !notifier.isBlank()) {
+                String text = "📸 " + userName + " 同学完成了" + label + "打卡";
+                weComAppService.sendTextToUserAsync(text, notifier);
 
-            // 再发图片（异步）
-            try {
-                Path imagePath = Paths.get(uploadDir, filename).toAbsolutePath().normalize();
-                if (Files.exists(imagePath) && Files.size(imagePath) <= 2 * 1024 * 1024) {
-                    byte[] imageBytes = Files.readAllBytes(imagePath);
-                    weComAppService.sendImageToAccountsAsync(imageBytes);
-                } else if (Files.exists(imagePath)) {
-                    log.warn("打卡图片超过 2MB，仅发送文字通知");
-                    weComAppService.sendTextToAccountsAsync(
-                        "📸 " + userName + " 完成了" + label + "打卡（图片超过大小限制，请在 APP 内查看）"
-                    );
-                    weComAppService.sendTextToAdminNotifiersAsync(
-                        "📸 " + userName + " 完成了" + label + "打卡（图片超过大小限制，请在 APP 内查看）"
-                    );
+                // 再发图片（异步）
+                try {
+                    Path imagePath = Paths.get(uploadDir, filename).toAbsolutePath().normalize();
+                    if (Files.exists(imagePath) && Files.size(imagePath) <= 2 * 1024 * 1024) {
+                        byte[] imageBytes = Files.readAllBytes(imagePath);
+                        weComAppService.sendImageToUserAsync(imageBytes, notifier);
+                    } else if (Files.exists(imagePath)) {
+                        log.warn("打卡图片超过 2MB，仅发送文字通知");
+                        weComAppService.sendTextToUserAsync(
+                            "📸 " + userName + " 完成了" + label + "打卡（图片超过大小限制，请在 APP 内查看）",
+                            notifier
+                        );
+                    }
+                } catch (Exception imgEx) {
+                    log.warn("读取打卡图片失败，仅发送文字通知: {}", imgEx.getMessage());
+                    weComAppService.sendTextToUserAsync(text, notifier);
                 }
-            } catch (Exception imgEx) {
-                log.warn("读取打卡图片失败，仅发送文字通知: {}", imgEx.getMessage());
-                weComAppService.sendTextToAccountsAsync(
-                    "📸 " + userName + " 完成了" + label + "打卡"
-                );
-                weComAppService.sendTextToAdminNotifiersAsync(
-                    "📸 " + userName + " 完成了" + label + "打卡"
-                );
+            } else {
+                log.info("用户 {} 未设置通知人，跳过打卡通知", userId);
             }
         } catch (Exception notifyEx) {
             log.warn("发送打卡通知失败: {}", notifyEx.getMessage());

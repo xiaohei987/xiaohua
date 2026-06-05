@@ -200,7 +200,13 @@ public class TaskServiceImpl implements TaskService {
             }
             sb.append("💪 继续加油！");
 
-            weComAppService.sendTextToAll(sb.toString());
+            // 发送到用户的个人通知人
+            String notifier = user.getWecomNotifier();
+            if (notifier != null && !notifier.isBlank()) {
+                weComAppService.sendTextToUser(sb.toString(), notifier);
+            } else {
+                log.info("用户 {} 未设置通知人，跳过完成通知", userId);
+            }
 
             // 记录已发送
             TaskNotification tn = new TaskNotification();

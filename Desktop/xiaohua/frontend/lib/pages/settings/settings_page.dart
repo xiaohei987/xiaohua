@@ -83,8 +83,6 @@ class _SettingsPageState extends State<SettingsPage>
   final _weComCorpIdCtrl = TextEditingController();
   final _weComAgentIdCtrl = TextEditingController();
   final _weComSecretCtrl = TextEditingController();
-  final _weComTouserCtrl = TextEditingController();
-  final _weComAdminNotifiersCtrl = TextEditingController();
 
   late AnimationController _animCtl;
   late Animation<double> _fadeAnim;
@@ -203,8 +201,6 @@ class _SettingsPageState extends State<SettingsPage>
     _weComCorpIdCtrl.dispose();
     _weComAgentIdCtrl.dispose();
     _weComSecretCtrl.dispose();
-    _weComTouserCtrl.dispose();
-    _weComAdminNotifiersCtrl.dispose();
     super.dispose();
   }
 
@@ -556,8 +552,6 @@ class _SettingsPageState extends State<SettingsPage>
         _weComCorpIdCtrl.text = data['corp_id'] ?? '';
         _weComAgentIdCtrl.text = data['agent_id'] ?? '';
         _weComSecretCtrl.text = data['secret'] ?? '';
-        _weComTouserCtrl.text = data['touser'] ?? '';
-        _weComAdminNotifiersCtrl.text = data['admin_notifiers'] ?? '';
       }
     } catch (e) {
       // 静默失败，非关键功能
@@ -574,8 +568,6 @@ class _SettingsPageState extends State<SettingsPage>
         'corp_id': _weComCorpIdCtrl.text.trim(),
         'agent_id': _weComAgentIdCtrl.text.trim(),
         'secret': _weComSecretCtrl.text.trim(),
-        'touser': _weComTouserCtrl.text.trim(),
-        'admin_notifiers': _weComAdminNotifiersCtrl.text.trim(),
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -2128,7 +2120,7 @@ class _SettingsPageState extends State<SettingsPage>
               ),
               const SizedBox(width: 12),
               const Expanded(
-                child: Text('配置企业微信自建应用的 corpId、agentId、secret\n以及全局消息接收人',
+                child: Text('配置企业微信自建应用的 corpId、agentId、secret',
                   style: TextStyle(fontSize: 12, color: AppColors.textGrey),
                 ),
               ),
@@ -2149,11 +2141,6 @@ class _SettingsPageState extends State<SettingsPage>
             const SizedBox(height: 10),
             _buildWeComTextField('Secret', _weComSecretCtrl, wecomColor, isSecret: true),
             const SizedBox(height: 10),
-            _buildWeComTextField('全局 Touser（兜底接收人）', _weComTouserCtrl, wecomColor,
-              hint: 'UserID，多个用 | 分隔'),
-            const SizedBox(height: 10),
-            _buildWeComTextField('管理员通知人（CC 抄送）', _weComAdminNotifiersCtrl, wecomColor,
-              hint: 'UserID，多个用 | 分隔'),
             const SizedBox(height: 16),
             _AdminPrimaryButton(
               label: '保存企业微信配置',

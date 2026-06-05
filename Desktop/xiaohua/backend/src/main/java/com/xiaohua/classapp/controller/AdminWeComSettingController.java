@@ -57,9 +57,7 @@ public class AdminWeComSettingController {
     private boolean isValidKey(String key) {
         return "corp_id".equals(key)
             || "agent_id".equals(key)
-            || "secret".equals(key)
-            || "touser".equals(key)
-            || "admin_notifiers".equals(key);
+            || "secret".equals(key);
     }
 
     private void checkAdmin() {
