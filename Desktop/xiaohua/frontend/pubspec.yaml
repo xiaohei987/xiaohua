@@ -1,7 +1,7 @@
 name: xiaohua_class
 description: 小桦补习班 — 移动端
 publish_to: 'none'
-version: 1.0.77+4079
+version: 1.0.78+4080
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -36,5 +36,6 @@ flutter:
   assets:
     - assets/logo.png
     - assets/pinyin_dict.json
+    - assets/mmah.json
     - assets/textbook_pages/
     - assets/textbook_pages/7a/
