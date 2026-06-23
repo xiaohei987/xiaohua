@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config/app_colors.dart';
+import '../config/app_config.dart';
 
 class UpdateDialog extends StatefulWidget {
   final String versionName;
@@ -24,7 +25,7 @@ class UpdateDialog extends StatefulWidget {
   static Future<void> checkAndShow(BuildContext context) async {
     try {
       final dio = Dio(BaseOptions(connectTimeout: const Duration(seconds: 5)));
-      final response = await dio.get('http://your-server-ip:9100/api/app/version');
+      final response = await dio.get(AppConfig.versionCheckUrl);
       final data = response.data['data'];
       if (data == null) return;
 
