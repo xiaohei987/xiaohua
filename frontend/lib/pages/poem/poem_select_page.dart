@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/poems/poem_data.dart';
 import '../../models/poem.dart';
 import '../../config/app_colors.dart';
+import '../../services/poem/poem_storage.dart';
 import '../../services/unlock_service.dart';
 import '../../widgets/gradient_background.dart';
 
@@ -25,6 +26,7 @@ class PoemSelectPage extends StatefulWidget {
 
 class _PoemSelectPageState extends State<PoemSelectPage> {
   Set<String> _unlockedIds = {};
+  Set<String> _passedIds = {};
   bool _isAdmin = false;
   bool _loading = true;
 
@@ -37,10 +39,12 @@ class _PoemSelectPageState extends State<PoemSelectPage> {
   Future<void> _loadUnlockState() async {
     final isAdmin = await UnlockService.I.isAdmin();
     final unlocked = await UnlockService.I.getUnlockedPoemIds(widget.semester, widget.practiceType);
+    final passed = await PoemStorage.I.getPassedPoemIds(widget.practiceType);
     if (mounted) {
       setState(() {
         _isAdmin = isAdmin;
         _unlockedIds = unlocked;
+        _passedIds = passed;
         _loading = false;
       });
     }
@@ -115,9 +119,10 @@ class _PoemSelectPageState extends State<PoemSelectPage> {
 
   Widget _buildPoemCard(BuildContext context, Poem poem) {
     final isUnlocked = _isAdmin || _unlockedIds.contains(poem.id);
+    final isPassed = _passedIds.contains(poem.id);
 
     return GestureDetector(
-      onTap: () {
+      onTap: () async {
         if (!isUnlocked) {
           showDialog(
             context: context,
@@ -135,10 +140,12 @@ class _PoemSelectPageState extends State<PoemSelectPage> {
           return;
         }
         if (widget.practiceType == 'recite') {
-          context.push('/poem/recite/${poem.id}');
+          await context.push('/poem/recite/${poem.id}');
         } else {
-          context.push('/poem/dictation/${poem.id}');
+          await context.push('/poem/dictation/${poem.id}');
         }
+        // 从练习页返回后刷新解锁/完成状态，避免已完成的古诗没有打勾
+        _loadUnlockState();
       },
       child: Container(
         padding: const EdgeInsets.all(18),
@@ -240,9 +247,11 @@ class _PoemSelectPageState extends State<PoemSelectPage> {
               ),
             ),
             Icon(
-              isUnlocked ? Icons.chevron_right : Icons.lock_outline,
-              color: Colors.grey.shade400,
-              size: isUnlocked ? 22 : 18,
+              isPassed
+                  ? Icons.check_circle
+                  : (isUnlocked ? Icons.chevron_right : Icons.lock_outline),
+              color: isPassed ? AppColors.success : Colors.grey.shade400,
+              size: isUnlocked || isPassed ? 22 : 18,
             ),
           ],
         ),
