@@ -29,6 +29,12 @@ public class UserBankAccount {
     /** 定期余额最后更新时间（用于利息计算） */
     private LocalDateTime fixedUpdatedAt;
 
+    /** 下一次活期结息时间 */
+    private LocalDateTime nextCurrentInterestAt;
+
+    /** 下一次定期结息时间 */
+    private LocalDateTime nextFixedInterestAt;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

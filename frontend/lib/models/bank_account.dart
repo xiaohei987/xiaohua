@@ -6,6 +6,8 @@ class BankAccount {
   final double totalAssets;
   final String currentUpdatedAt;
   final String fixedUpdatedAt;
+  final DateTime? nextCurrentInterestAt;
+  final DateTime? nextFixedInterestAt;
 
   BankAccount({
     this.currentBalance = 0,
@@ -15,9 +17,20 @@ class BankAccount {
     this.totalAssets = 0,
     this.currentUpdatedAt = '',
     this.fixedUpdatedAt = '',
+    this.nextCurrentInterestAt,
+    this.nextFixedInterestAt,
   });
 
   factory BankAccount.fromJson(Map<String, dynamic> json) {
+    DateTime? parseDate(String? value) {
+      if (value == null || value.isEmpty) return null;
+      try {
+        return DateTime.parse(value);
+      } catch (_) {
+        return null;
+      }
+    }
+
     return BankAccount(
       currentBalance: (json['currentBalance'] as num?)?.toDouble() ?? 0,
       fixedBalance: (json['fixedBalance'] as num?)?.toDouble() ?? 0,
@@ -26,6 +39,20 @@ class BankAccount {
       totalAssets: (json['totalAssets'] as num?)?.toDouble() ?? 0,
       currentUpdatedAt: json['currentUpdatedAt'] as String? ?? '',
       fixedUpdatedAt: json['fixedUpdatedAt'] as String? ?? '',
+      nextCurrentInterestAt: parseDate(json['nextCurrentInterestAt'] as String?),
+      nextFixedInterestAt: parseDate(json['nextFixedInterestAt'] as String?),
     );
   }
+
+  /// 距离更近的下次结息时间
+  DateTime? get nextInterestAt {
+    if (nextCurrentInterestAt == null) return nextFixedInterestAt;
+    if (nextFixedInterestAt == null) return nextCurrentInterestAt;
+    return nextCurrentInterestAt!.isBefore(nextFixedInterestAt!)
+        ? nextCurrentInterestAt
+        : nextFixedInterestAt;
+  }
+
+  /// 预计下次总利息
+  double get expectedTotalInterest => currentInterest + fixedInterest;
 }

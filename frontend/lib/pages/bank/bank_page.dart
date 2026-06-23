@@ -391,6 +391,8 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
             ],
           ),
           const SizedBox(height: 16),
+          _buildNextInterestCard(),
+          const SizedBox(height: 16),
           _buildInfoCard(),
         ],
       ),
@@ -484,7 +486,7 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.textDark),
           ),
           const SizedBox(height: 4),
-          Text('累计利息 +${interest.toStringAsFixed(2)}', style: TextStyle(fontSize: 11, color: Colors.green.shade600)),
+          Text('预计下次利息 +${interest.toStringAsFixed(2)}', style: TextStyle(fontSize: 11, color: Colors.green.shade600)),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -493,6 +495,92 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text('周利率 $rate', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNextInterestCard() {
+    final nextAt = _account.nextInterestAt;
+    final expectedInterest = _account.expectedTotalInterest;
+    final hasPayout = nextAt != null && expectedInterest > 0;
+
+    String dateText;
+    if (nextAt != null) {
+      dateText = '${nextAt.month}月${nextAt.day}日';
+    } else {
+      dateText = '暂未设置';
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF8E44AD), Color(0xFF9B59B6)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF8E44AD).withOpacity(0.3),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.calendar_today_rounded, size: 18, color: Colors.white),
+              const SizedBox(width: 8),
+              const Text(
+                '下次结息',
+                style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    dateText,
+                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    hasPayout ? '每周日自动发放到金币账户' : '暂无可发放利息',
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                ],
+              ),
+              if (expectedInterest > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.monetization_on_rounded, size: 16, color: Colors.white),
+                      const SizedBox(width: 4),
+                      Text(
+                        '+${expectedInterest.toStringAsFixed(2)}',
+                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -520,7 +608,7 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
           const SizedBox(height: 8),
           _infoRow('活期存款', '周利率 0.1%，转出免手续费'),
           _infoRow('定期存款', '周利率 1%，转出收取 20% 手续费'),
-          _infoRow('利息结算', '每次操作时自动结算累计利息'),
+          _infoRow('利息发放', '每周日自动发放到金币账户，利息不滚入银行'),
         ],
       ),
     );

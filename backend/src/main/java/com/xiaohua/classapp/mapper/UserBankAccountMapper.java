@@ -18,6 +18,9 @@ public interface UserBankAccountMapper extends BaseMapper<UserBankAccount> {
     @Update("UPDATE user_bank_accounts SET current_balance = #{newBalance}, current_updated_at = NOW(), updated_at = NOW() WHERE user_id = #{userId} AND current_balance = #{oldBalance}")
     int casUpdateCurrentBalance(@Param("userId") Integer userId, @Param("oldBalance") java.math.BigDecimal oldBalance, @Param("newBalance") java.math.BigDecimal newBalance);
 
-    @Update("UPDATE user_bank_accounts SET fixed_balance = #{newBalance}, fixed_updated_at = NOW(), updated_at = NOW() WHERE user_id = #{userId} AND fixed_balance = #{oldBalance}")
-    int casUpdateFixedBalance(@Param("userId") Integer userId, @Param("oldBalance") java.math.BigDecimal oldBalance, @Param("newBalance") java.math.BigDecimal newBalance);
+    @Update("UPDATE user_bank_accounts SET next_current_interest_at = #{nextAt}, updated_at = NOW() WHERE user_id = #{userId}")
+    int updateNextCurrentInterestAt(@Param("userId") Integer userId, @Param("nextAt") java.time.LocalDateTime nextAt);
+
+    @Update("UPDATE user_bank_accounts SET next_fixed_interest_at = #{nextAt}, updated_at = NOW() WHERE user_id = #{userId}")
+    int updateNextFixedInterestAt(@Param("userId") Integer userId, @Param("nextAt") java.time.LocalDateTime nextAt);
 }

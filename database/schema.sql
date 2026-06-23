@@ -429,6 +429,8 @@ CREATE TABLE IF NOT EXISTS user_bank_accounts (
     fixed_balance   DECIMAL(18,4) NOT NULL DEFAULT 0.0000  COMMENT '定期存款本金',
     current_updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '活期余额最后更新时间（用于利息计算）',
     fixed_updated_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '定期余额最后更新时间（用于利息计算）',
+    next_current_interest_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '下一次活期结息时间',
+    next_fixed_interest_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '下一次定期结息时间',
     created_at      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_user (user_id)
@@ -664,3 +666,8 @@ INSERT INTO app_settings (setting_key, setting_value, description) VALUES
 ('store_hint_pack_price', '20', '提示道具包价格（金币）'),
 ('store_hint_pack_quantity', '5', '提示道具包每次购买数量')
 ON DUPLICATE KEY UPDATE setting_value = setting_value;
+
+-- 2026-06-24 银行利息发放改造：增加下次结息时间字段
+ALTER TABLE user_bank_accounts
+    ADD COLUMN IF NOT EXISTS next_current_interest_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '下一次活期结息时间',
+    ADD COLUMN IF NOT EXISTS next_fixed_interest_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '下一次定期结息时间';

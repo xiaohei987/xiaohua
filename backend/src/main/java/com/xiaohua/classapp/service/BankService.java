@@ -21,4 +21,7 @@ public interface BankService {
 
     /** 获取交易记录 */
     Map<String, Object> getTransactions(Integer userId, int page, int size);
+
+    /** 每周结息：将利息发放到用户金币账户 */
+    void payWeeklyInterest();
 }
