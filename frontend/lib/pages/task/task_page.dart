@@ -175,46 +175,48 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
     }
   }
 
-  void _onTaskTap(Task task) {
+  Future<void> _onTaskTap(Task task) async {
     if (task.isCompleted) return;
 
     switch (task.taskType) {
       case 'challenge':
       case 'random_module':
-        context.push('/challenge/grade');
+        await context.push('/challenge/grade');
         break;
       case 'poem_dictation':
       case 'poem_recite':
       case 'poem_random_recite':
       case 'poem_random_dictation':
-        context.push('/poem/grade');
+        await context.push('/poem/grade');
         break;
       case 'math_calc':
-        context.push('/math-calc/grade');
+        await context.push('/math-calc/grade');
         break;
       case 'knowledge_recite':
       case 'knowledge_dictation':
       case 'knowledge_random_recite':
       case 'knowledge_random_dictation':
-        context.push('/knowledge/subjects');
+        await context.push('/knowledge/subjects');
         break;
       case 'ai_chat':
-        _startAiChat();
+        await _startAiChat();
         break;
       case 'weekly_exam':
-        context.push('/exam');
+        await context.push('/exam');
         break;
       case 'wrong_question':
-        context.push('/wrong-questions');
+        await context.push('/wrong-questions');
         break;
       case 'duration':
       case 'accuracy':
       case 'correct_count':
       default:
         // 这类任务需要在任意学习模块中完成，默认跳转到学习闯关
-        context.push('/challenge/grade');
+        await context.push('/challenge/grade');
         break;
     }
+    // 从任务执行页返回后刷新任务列表，避免已完成任务没有打勾
+    _loadTasks();
   }
 
   Future<void> _startAiChat() async {
