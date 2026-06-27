@@ -5,6 +5,7 @@ import com.xiaohua.classapp.entity.UserTask;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -36,4 +37,11 @@ public interface UserTaskMapper extends BaseMapper<UserTask> {
     List<UserTask> selectActiveTasks(@Param("userId") Integer userId,
                                      @Param("date") LocalDate date,
                                      @Param("weekStart") LocalDate weekStart);
+
+    /**
+     * 条件更新：仅当任务未完成（status != 2）时标记为已完成。
+     * 返回受影响行数：1 表示本次成功抢占完成标记（可发奖），0 表示已被并发完成（不应发奖）。
+     */
+    @Update("UPDATE user_tasks SET status = 2, completed_at = NOW(), updated_at = NOW() WHERE id = #{id} AND status != 2")
+    int markCompleted(@Param("id") Integer id);
 }

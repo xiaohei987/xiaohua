@@ -1,6 +1,8 @@
 package com.xiaohua.classapp.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xiaohua.classapp.dto.TaskProgressEventDTO;
 import com.xiaohua.classapp.entity.DailyCheckin;
 import com.xiaohua.classapp.entity.TaskDefinition;
@@ -36,6 +38,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 @Service
@@ -59,6 +62,14 @@ public class TaskServiceImpl implements TaskService {
     private final WeComAppService weComAppService;
     private final TaskNotificationMapper taskNotificationMapper;
     private final DailyCheckinMapper dailyCheckinMapper;
+    private final ObjectMapper objectMapper;
+
+    /** 每用户任务生成锁，避免并发请求重复生成任务（单实例方案；多实例需改 Redis 锁） */
+    private static final ConcurrentHashMap<Integer, Object> USER_LOCKS = new ConcurrentHashMap<>();
+
+    private Object userLock(Integer userId) {
+        return USER_LOCKS.computeIfAbsent(userId, k -> new Object());
+    }
 
     /** 可配置的截图打卡类型 */
     private static final java.util.Set<String> CHECKIN_TYPES = java.util.Set.of("duolingo", "beiwords");
@@ -71,10 +82,13 @@ public class TaskServiceImpl implements TaskService {
         log.info("getTodayTasks userId={}, today={}", userId, today);
 
         try {
-            // 1. 确保每日任务已生成
-            ensureDailyTasks(userId, today);
-            // 2. 确保每周任务已生成
-            ensureWeeklyTask(userId, weekStart);
+            // 任务生成加 per-userId 锁，避免并发请求重复生成任务
+            synchronized (userLock(userId)) {
+                // 1. 确保每日任务已生成
+                ensureDailyTasks(userId, today);
+                // 2. 确保每周任务已生成
+                ensureWeeklyTask(userId, weekStart);
+            }
         } catch (Exception e) {
             log.error("任务生成失败", e);
         }
@@ -101,15 +115,51 @@ public class TaskServiceImpl implements TaskService {
         int dailyCompleted = (int) dailyTasks.stream().filter(t -> t.getStatus() != null && t.getStatus() == 2).count();
         int weeklyCompleted = (int) weeklyTasks.stream().filter(t -> t.getStatus() != null && t.getStatus() == 2).count();
 
+        int dailyReward = coinSettingService.getValue("task_daily_reward", 4);
+        int weeklyReward = coinSettingService.getValue("task_weekly_reward", 10);
+
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("daily", dailyTasks);
-        result.put("weekly", weeklyTasks);
+        result.put("daily", dailyTasks.stream().map(t -> taskToMap(t, dailyReward)).toList());
+        result.put("weekly", weeklyTasks.stream().map(t -> taskToMap(t, weeklyReward)).toList());
         result.put("limited", limitedTasks);
         result.put("dailyProgress", Map.of("completed", dailyCompleted, "total", dailyTasks.size()));
         result.put("weeklyProgress", Map.of("completed", weeklyCompleted, "total", weeklyTasks.size()));
         result.put("lastRefresh", LocalDateTime.now().toString());
 
         return result;
+    }
+
+    /** 把 UserTask 转为前端友好的 Map，并附带可配置的金币奖励数 */
+    private Map<String, Object> taskToMap(UserTask t, int rewardCoins) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", t.getId());
+        m.put("taskId", t.getTaskId());
+        m.put("taskType", t.getTaskType());
+        m.put("taskName", t.getTaskName());
+        m.put("description", t.getDescription());
+        m.put("category", t.getCategory());
+        m.put("paramsJson", t.getParamsJson());
+        m.put("currentValue", t.getCurrentValue());
+        m.put("targetValue", t.getTargetValue());
+        m.put("status", t.getStatus());
+        m.put("taskDate", t.getTaskDate());
+        m.put("taskWeekStart", t.getTaskWeekStart());
+        m.put("completedAt", t.getCompletedAt());
+        m.put("rewardCoins", rewardCoins);
+        return m;
+    }
+
+    /** 从任务 paramsJson 中解析 subjectId，解析失败或无值返回 null */
+    private String extractSubjectId(String paramsJson) {
+        if (paramsJson == null || paramsJson.isBlank()) return null;
+        try {
+            Map<String, Object> params = objectMapper.readValue(paramsJson, new TypeReference<Map<String, Object>>() {});
+            Object v = params.get("subjectId");
+            return v != null ? v.toString() : null;
+        } catch (Exception e) {
+            log.warn("解析任务 paramsJson 失败: {}", e.getMessage());
+            return null;
+        }
     }
 
     @Override
@@ -241,8 +291,8 @@ public class TaskServiceImpl implements TaskService {
                 .stream().map(UserTask::getTaskType).toList();
         log.info("ensureDailyTasks yesterdayTypes={}", yesterdayTypes);
 
-        // 使用日期+用户ID+纳秒作为种子，保证同用户同一天每次刷新任务不同
-        Random random = new Random(date.toEpochDay() + userId + System.nanoTime());
+        // 使用日期+用户ID作为种子，保证同用户同一天任务固定确定（不同天才变化）
+        Random random = new Random(date.toEpochDay() + userId);
         Collections.shuffle(pool, random);
 
         Set<String> selectedTypes = new HashSet<>();
@@ -367,7 +417,7 @@ public class TaskServiceImpl implements TaskService {
         List<String> unlockedSubjects = examUserResultMapper.selectSubjectsByUserId(userId);
         log.info("ensureWeeklyTask userId={}, unlockedSubjects={}", userId, unlockedSubjects);
         if (unlockedSubjects != null && !unlockedSubjects.isEmpty()) {
-            Random random = new Random(weekStart.toEpochDay() + userId + System.nanoTime());
+            Random random = new Random(weekStart.toEpochDay() + userId);
             Collections.shuffle(unlockedSubjects, random);
             subjectId = unlockedSubjects.get(0);
         } else {
@@ -481,7 +531,9 @@ public class TaskServiceImpl implements TaskService {
                 if ("question_answer".equals(eventType)
                         && event.getIsCorrect() != null
                         && event.getIsCorrect() == 1) {
-                    task.setCurrentValue(task.getCurrentValue() + 1);
+                    // value 为本次答对题数（前端 question_answer 事件携带），累加而非固定 +1
+                    int delta = event.getValue() != null ? event.getValue() : 1;
+                    task.setCurrentValue(task.getCurrentValue() + delta);
                     progressed = true;
                 }
                 break;
@@ -499,8 +551,12 @@ public class TaskServiceImpl implements TaskService {
                 break;
             case "weekly_exam":
                 if ("exam_complete".equals(eventType)) {
-                    task.setCurrentValue(1);
-                    progressed = true;
+                    // 任务指定了科目时，必须与本次考试科目一致才算完成
+                    String taskSubject = extractSubjectId(task.getParamsJson());
+                    if (taskSubject == null || taskSubject.equals(event.getSubjectId())) {
+                        task.setCurrentValue(1);
+                        progressed = true;
+                    }
                 }
                 break;
             case "poem_recite":
@@ -549,17 +605,21 @@ public class TaskServiceImpl implements TaskService {
 
         if (progressed) {
             if (task.getCurrentValue() >= task.getTargetValue()) {
+                // 条件抢占完成标记：仅当本次成功把 status 从非2置为2时才发奖，防止并发重复发奖
+                int affected = userTaskMapper.markCompleted(task.getId());
                 task.setStatus(2); // 已完成
                 task.setCompletedAt(LocalDateTime.now());
-                // 发放任务奖励金币
-                int rewardAmount = task.getCategory() == 2
-                        ? coinSettingService.getValue("task_weekly_reward", 10)
-                        : coinSettingService.getValue("task_daily_reward", 4);
-                String taskCategoryName = task.getCategory() == 2 ? "每周任务" : "每日任务";
-                coinService.addCoins(task.getUserId(), rewardAmount,
-                        task.getCategory() == 2 ? "task_weekly" : "task_daily",
-                        task.getTaskId(),
-                        taskCategoryName + "「" + task.getTaskName() + "」完成奖励");
+                if (affected == 1) {
+                    // 发放任务奖励金币
+                    int rewardAmount = task.getCategory() == 2
+                            ? coinSettingService.getValue("task_weekly_reward", 10)
+                            : coinSettingService.getValue("task_daily_reward", 4);
+                    String taskCategoryName = task.getCategory() == 2 ? "每周任务" : "每日任务";
+                    coinService.addCoins(task.getUserId(), rewardAmount,
+                            task.getCategory() == 2 ? "task_weekly" : "task_daily",
+                            task.getTaskId(),
+                            taskCategoryName + "「" + task.getTaskName() + "」完成奖励");
+                }
             } else if (task.getStatus() != null && task.getStatus() == 0) {
                 task.setStatus(1); // 进行中
             }

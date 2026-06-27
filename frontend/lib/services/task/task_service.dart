@@ -26,6 +26,7 @@ class TaskProgressEvent {
   final int value;
   final String? refType;
   final String? refId;
+  final String? subjectId;
   final bool? isCorrect;
   final double? accuracy;
 
@@ -34,6 +35,7 @@ class TaskProgressEvent {
     this.value = 1,
     this.refType,
     this.refId,
+    this.subjectId,
     this.isCorrect,
     this.accuracy,
   });
@@ -45,6 +47,7 @@ class TaskProgressEvent {
       'value': value,
       if (refType != null) 'refType': refType,
       if (refId != null) 'refId': refId,
+      if (subjectId != null) 'subjectId': subjectId,
       if (isCorrect != null) 'isCorrect': isCorrect ? 1 : 0,
       if (accuracy != null) 'accuracy': accuracy,
     };

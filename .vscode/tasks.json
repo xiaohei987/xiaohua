@@ -1,0 +1,84 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "frontend: 安装依赖",
+      "type": "shell",
+      "command": "flutter pub get",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "group": "build"
+    },
+    {
+      "label": "frontend: 静态分析",
+      "type": "shell",
+      "command": "flutter analyze",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "group": "test"
+    },
+    {
+      "label": "frontend: 运行测试",
+      "type": "shell",
+      "command": "flutter test",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "group": "test"
+    },
+    {
+      "label": "backend: 编译",
+      "type": "shell",
+      "command": "mvn compile",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "group": "build"
+    },
+    {
+      "label": "backend: 运行测试",
+      "type": "shell",
+      "command": "mvn test",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "group": "test"
+    },
+    {
+      "label": "backend: 启动服务",
+      "type": "shell",
+      "windows": {
+        "command": "powershell -ExecutionPolicy Bypass -File ${workspaceFolder}/scripts/start-backend.ps1"
+      },
+      "linux": {
+        "command": "bash ${workspaceFolder}/scripts/start-backend.sh"
+      },
+      "osx": {
+        "command": "bash ${workspaceFolder}/scripts/start-backend.sh"
+      },
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "group": "build",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "spring-boot",
+        "pattern": { "regexp": "^\\[ERROR\\]\\s+(.*)$", "message": 1 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^.*Building.*",
+          "endsPattern": "^.*Started XiaohuaClassApplication.*"
+        }
+      }
+    },
+    {
+      "label": "backend: 停止服务",
+      "type": "shell",
+      "windows": {
+        "command": "powershell -ExecutionPolicy Bypass -File ${workspaceFolder}/scripts/stop-backend.ps1"
+      },
+      "linux": {
+        "command": "bash ${workspaceFolder}/scripts/stop-backend.sh"
+      },
+      "osx": {
+        "command": "bash ${workspaceFolder}/scripts/stop-backend.sh"
+      },
+      "group": "build",
+      "presentation": {
+        "reveal": "silent",
+        "close": true,
+        "panel": "shared"
+      }
+    }
+  ]
+}

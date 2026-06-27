@@ -4,15 +4,18 @@ class AppConfig {
 
   /// 后端 API 根地址
   ///
-  /// 部署时请替换为实际服务器地址，例如：
+  /// 本地测试（Android 模拟器）：`http://10.0.2.2:8080/api`
+  /// 本地测试（Windows/Web）：`http://localhost:8080/api`
+  /// 真机测试（同一局域网）：`http://你电脑IP:8080/api`
   /// 生产服务器：`http://your-server-ip/api`
   /// 域名（DNS 配置后）：`https://www.xiaohuabuxiban.cloud/api`
-  /// Android 模拟器访问宿主机：`http://10.0.2.2:8080/api`
-  /// 本地浏览器调试：`http://localhost:8080/api`
-  static const String apiBase = 'http://***REMOVED***/api';
+  static const String apiBase = 'http://10.0.2.2:8080/api';
 
-  /// 版本检查接口地址（部署时替换为实际地址）
-  static const String versionCheckUrl = 'http://***REMOVED***/api/app/version';
+  /// 版本检查接口地址
+  /// 本地测试（Android 模拟器）：`http://10.0.2.2:8080/api/app/version`
+  /// 本地测试（Windows/Web）：`http://localhost:8080/api/app/version`
+  /// 生产服务器：`http://your-server-ip/api/app/version`
+  static const String versionCheckUrl = 'http://10.0.2.2:8080/api/app/version';
 
   /// SharedPreferences 键
   static const String kToken = 'auth.token';

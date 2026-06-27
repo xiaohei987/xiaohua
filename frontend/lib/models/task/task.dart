@@ -12,6 +12,7 @@ class Task {
   final TaskCategory category;
   final int currentValue;
   final int targetValue;
+  final int rewardCoins;
   final TaskStatus status;
   final DateTime? completedAt;
   final Map<String, dynamic>? params;
@@ -24,6 +25,7 @@ class Task {
     required this.category,
     this.currentValue = 0,
     required this.targetValue,
+    this.rewardCoins = 4,
     this.status = TaskStatus.pending,
     this.completedAt,
     this.params,
@@ -67,6 +69,8 @@ class Task {
       category: cat,
       currentValue: (json['currentValue'] as num?)?.toInt() ?? 0,
       targetValue: (json['targetValue'] as num?)?.toInt() ?? 1,
+      rewardCoins: (json['rewardCoins'] as num?)?.toInt() ??
+          (categoryInt == 2 ? 10 : 4),
       status: st,
       completedAt: json['completedAt'] != null
           ? DateTime.tryParse(json['completedAt'] as String)

@@ -1,0 +1,46 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Flutter: 运行 App",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "cwd": "frontend",
+      "args": [],
+      "preLaunchTask": "backend: 启动服务",
+      "postDebugTask": "backend: 停止服务"
+    },
+    {
+      "name": "Flutter: 运行测试",
+      "type": "dart",
+      "request": "launch",
+      "program": "test/",
+      "cwd": "frontend",
+      "noDebug": true
+    },
+    {
+      "name": "Backend: 运行 Spring Boot",
+      "type": "java",
+      "request": "launch",
+      "mainClass": "com.xiaohua.classapp.XiaohuaClassApplication",
+      "projectName": "xiaohua-class-backend",
+      "cwd": "${workspaceFolder}/backend",
+      "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "DB_PASSWORD": "${env:DB_PASSWORD}",
+        "JWT_SECRET": "${env:JWT_SECRET}"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "同时启动前后端",
+      "configurations": [
+        "Backend: 运行 Spring Boot",
+        "Flutter: 运行 App"
+      ],
+      "stopAll": true
+    }
+  ]
+}

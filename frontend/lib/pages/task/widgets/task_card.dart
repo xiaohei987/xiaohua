@@ -97,7 +97,7 @@ class TaskCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 2),
                       Text(
-                        '${task.category == TaskCategory.weekly ? 10 : 4} 金币',
+                        '${task.rewardCoins} 金币',
                         style: const TextStyle(
                           fontSize: 11,
                           color: AppColors.warning,

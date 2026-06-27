@@ -35,9 +35,8 @@ frontend/android/key.properties
 *.keystore
 
 # IDE
-.idea/
-.vscode/
-*.iml
+.env
+.env.local
 
 # Tools (large binaries)
 .tools/

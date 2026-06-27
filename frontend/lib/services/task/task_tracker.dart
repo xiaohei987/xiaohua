@@ -70,6 +70,7 @@ class TaskTracker {
       refType: 'exam_result_id',
       refId: resultId,
       value: 1,
+      subjectId: subjectId,
     ));
   }
 

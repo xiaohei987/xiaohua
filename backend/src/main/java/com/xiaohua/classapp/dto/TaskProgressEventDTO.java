@@ -22,6 +22,9 @@ public class TaskProgressEventDTO {
     /** 关联ID */
     private String refId;
 
+    /** 考试科目标识（如 chinese/math，用于 weekly_exam 任务校验科目） */
+    private String subjectId;
+
     /** 0-错误 1-正确 */
     private Integer isCorrect;
 
