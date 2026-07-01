@@ -47,9 +47,6 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
 
   bool _finished = false;
 
-  // 从后端配置读取的达标阈值（0-100 整数，如 60 表示 60%）
-  int _mathCalcThreshold = 60;
-
   @override
   void initState() {
     super.initState();
@@ -84,18 +81,6 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
       final shuffled = List<MathCalcProblem>.from(problems)..shuffle(Random());
       final selected = shuffled.take(10).toList();
 
-      // 并行加载后端配置的正确率阈值（失败不阻塞答题）
-      try {
-        final thresholds = await CoinService.I.fetchThresholds();
-        if (thresholds.containsKey('math_calc_accuracy_threshold')) {
-          _mathCalcThreshold = thresholds['math_calc_accuracy_threshold']!;
-        } else {
-          _mathCalcThreshold = thresholds['practice_accuracy_threshold'] ?? 60;
-        }
-      } catch (_) {
-        // 网络异常使用默认值 60
-      }
-
       if (mounted) {
         setState(() {
           _problems = selected;
@@ -116,8 +101,6 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
       _problems.isNotEmpty && _currentIndex < _problems.length
           ? _problems[_currentIndex]
           : null;
-
-  bool get _isLastProblem => _currentIndex >= _problems.length - 1;
 
   void _submitAnswer() {
     final problem = _currentProblem;
@@ -150,48 +133,45 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
     });
   }
 
-  void _nextProblem() {
-    if (_isLastProblem) {
-      setState(() => _finished = true);
-      final accuracy = _records.isNotEmpty ? _correctCount / _records.length : 0.0;
-      TaskTracker.I.onPracticeComplete(
-        'math_calc',
-        _correctCount,
-        _records.length,
-        accuracy,
-      );
-      // 始终调用后端，由后端根据 math_calc_accuracy_threshold 判定是否发金币
-      CoinService.I.rewardPractice('math_calc', accuracy).then((earned) {
-        if (earned > 0 && mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('恭喜获得 $earned 金币！'),
-              backgroundColor: AppColors.secondary,
-              duration: const Duration(seconds: 2),
-            ),
-          );
-        }
-      });
-
-      for (final record in _records) {
-        if (!record.correct) {
-          WrongQuestionService.I.addWrongQuestion({
-            'subjectId': 'math',
-            'sourceType': 'math_calc',
-            'sourceId': record.problem.problemId,
-            'questionContent': record.problem.content,
-            'correctAnswer': record.problem.correctAnswer,
-            'userAnswer': record.userAnswer,
-          }).catchError((e) {
-            debugPrint('数学错题上报失败: $e');
-          });
-        }
+  /// 结算本次练习：上报任务进度、发放达标金币、收集错题。
+  ///
+  /// 必须在切到结果页（_finished = true）之前调用，否则数学计算的
+  /// 每日任务进度、达标金币、错题收集都不会生效。
+  void _reportResult() {
+    if (_records.isEmpty) return;
+    final accuracy = _correctCount / _records.length;
+    TaskTracker.I.onPracticeComplete(
+      'math_calc',
+      _correctCount,
+      _records.length,
+      accuracy,
+    );
+    // 始终调用后端，由后端根据 math_calc_accuracy_threshold 判定是否发金币
+    CoinService.I.rewardPractice('math_calc', accuracy).then((earned) {
+      if (earned > 0 && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('恭喜获得 $earned 金币！'),
+            backgroundColor: AppColors.secondary,
+            duration: const Duration(seconds: 2),
+          ),
+        );
       }
-    } else {
-      setState(() {
-        _currentIndex++;
-      });
-      _restoreCurrentAnswer();
+    });
+
+    for (final record in _records) {
+      if (!record.correct) {
+        WrongQuestionService.I.addWrongQuestion({
+          'subjectId': 'math',
+          'sourceType': 'math_calc',
+          'sourceId': record.problem.problemId,
+          'questionContent': record.problem.content,
+          'correctAnswer': record.problem.correctAnswer,
+          'userAnswer': record.userAnswer,
+        }).catchError((e) {
+          debugPrint('数学错题上报失败: $e');
+        });
+      }
     }
   }
 
@@ -239,8 +219,6 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
 
     final userNeg = user.startsWith('-') ? user.substring(1) : '-$user';
     if (userNeg == correct) return true;
-
-    if (correct.contains(user) && correct.length > user.length + 2) return true;
 
     return false;
   }
@@ -753,7 +731,10 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
             else
               _buildNavButton(
                 label: '查看结果',
-                onTap: () => setState(() => _finished = true),
+                onTap: () {
+                  _reportResult();
+                  setState(() => _finished = true);
+                },
                 isPrimary: true,
               ),
           ],
