@@ -29,6 +29,10 @@ spring:
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: Asia/Shanghai
+    serialization:
+      # LocalDateTime 等 JSR-310 类型输出 ISO 字符串（如 2026-07-05T00:00:00），
+      # 否则默认会序列化成数组 [2026,7,5,0,0,0]，前端无法解析
+      write-dates-as-timestamps: false
 
 mybatis-plus:
   configuration:

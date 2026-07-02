@@ -80,6 +80,20 @@ public class BankServiceImpl implements BankService {
             account.setNextCurrentInterestAt(nextPayout);
             account.setNextFixedInterestAt(nextPayout);
             accountMapper.insert(account);
+            return account;
+        }
+
+        // 回填历史遗留的 NULL 结息时间字段（迁移前的老账户），否则 NULL 字段既不显示下次结息时间，也不会被结息
+        LocalDateTime nextPayout = getNextInterestPayoutTime();
+        if (account.getNextCurrentInterestAt() == null || account.getNextFixedInterestAt() == null) {
+            if (account.getNextCurrentInterestAt() == null) {
+                account.setNextCurrentInterestAt(nextPayout);
+            }
+            if (account.getNextFixedInterestAt() == null) {
+                account.setNextFixedInterestAt(nextPayout);
+            }
+            accountMapper.updateNextCurrentInterestAt(userId, account.getNextCurrentInterestAt());
+            accountMapper.updateNextFixedInterestAt(userId, account.getNextFixedInterestAt());
         }
         return account;
     }
@@ -194,6 +208,8 @@ public class BankServiceImpl implements BankService {
     @Override
     public Map<String, Object> getAccountDetail(Integer userId) {
         UserBankAccount account = getOrCreateAccount(userId);
+        // 懒加载结息：若到期未结息（例如每周日 00:00 的定时任务被错过），打开页面时立即补发
+        account = settleDueInterest(account);
 
         Map<String, Object> detail = new LinkedHashMap<>();
         detail.put("currentBalance", account.getCurrentBalance().setScale(2, RoundingMode.HALF_UP));
@@ -238,6 +254,44 @@ public class BankServiceImpl implements BankService {
     }
 
     /**
+     * 懒加载结息：检查账户是否已到结息时间但尚未结息（例如周日 00:00 的定时任务因服务未运行而被错过），
+     * 若是则立即补发到期利息并推进到下一个结息日。返回内存字段已同步的账户对象。
+     *
+     * 这保证即使用户从不在中国时区的周日 00:00 在线（定时任务可能错过），打开银行页面时也能正确补发利息。
+     */
+    private UserBankAccount settleDueInterest(UserBankAccount account) {
+        LocalDateTime now = LocalDateTime.now();
+        boolean currentDue = account.getNextCurrentInterestAt() == null
+                || !account.getNextCurrentInterestAt().isAfter(now);
+        boolean fixedDue = account.getNextFixedInterestAt() == null
+                || !account.getNextFixedInterestAt().isAfter(now);
+        if (!currentDue && !fixedDue) {
+            return account;
+        }
+
+        TransactionStatus status = transactionManager.getTransaction(new DefaultTransactionDefinition());
+        try {
+            LocalDateTime nextPayout = getNextInterestPayoutTime();
+            boolean paid = payAccountInterest(account, getCurrentWeeklyRate(), getFixedWeeklyRate(), nextPayout);
+            transactionManager.commit(status);
+            if (paid) {
+                log.info("懒加载银行结息完成: userId={}", account.getUserId());
+            }
+            // payAccountInterest 已将 nextPayout 写回数据库，这里同步内存对象，保证返回前端的下次结息时间是未来时刻
+            if (currentDue) {
+                account.setNextCurrentInterestAt(nextPayout);
+            }
+            if (fixedDue) {
+                account.setNextFixedInterestAt(nextPayout);
+            }
+        } catch (Exception e) {
+            transactionManager.rollback(status);
+            log.warn("懒加载银行结息失败: userId={}, error={}", account.getUserId(), e.getMessage());
+        }
+        return account;
+    }
+
+    /**
      * 每周日 00:00 执行结息：将利息发放到用户金币账户，不滚入银行存款。
      */
     @Override
@@ -247,11 +301,13 @@ public class BankServiceImpl implements BankService {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime nextPayout = getNextInterestPayoutTime();
 
+        // NULL 字段也视为需要处理（在 payAccountInterest 内部回填），避免历史 NULL 账户永远不被结息
         List<UserBankAccount> accounts = accountMapper.selectList(
                 new LambdaQueryWrapper<UserBankAccount>()
-                        .le(UserBankAccount::getNextCurrentInterestAt, now)
-                        .or()
-                        .le(UserBankAccount::getNextFixedInterestAt, now)
+                        .isNull(UserBankAccount::getNextCurrentInterestAt)
+                        .or().le(UserBankAccount::getNextCurrentInterestAt, now)
+                        .or().isNull(UserBankAccount::getNextFixedInterestAt)
+                        .or().le(UserBankAccount::getNextFixedInterestAt, now)
         );
 
         if (accounts == null || accounts.isEmpty()) {
@@ -289,8 +345,11 @@ public class BankServiceImpl implements BankService {
         Integer userId = account.getUserId();
 
         // 活期结息
-        if (account.getNextCurrentInterestAt() != null
-                && !account.getNextCurrentInterestAt().isAfter(LocalDateTime.now())) {
+        LocalDateTime currentAt = account.getNextCurrentInterestAt();
+        if (currentAt == null) {
+            // 历史遗留 NULL：回填到下一个结息日，从下次开始正常结息
+            accountMapper.updateNextCurrentInterestAt(userId, nextPayout);
+        } else if (!currentAt.isAfter(LocalDateTime.now())) {
             BigDecimal interest = account.getCurrentBalance()
                     .multiply(currentRate)
                     .setScale(2, RoundingMode.HALF_UP);
@@ -317,8 +376,11 @@ public class BankServiceImpl implements BankService {
         }
 
         // 定期结息
-        if (account.getNextFixedInterestAt() != null
-                && !account.getNextFixedInterestAt().isAfter(LocalDateTime.now())) {
+        LocalDateTime fixedAt = account.getNextFixedInterestAt();
+        if (fixedAt == null) {
+            // 历史遗留 NULL：回填到下一个结息日，从下次开始正常结息
+            accountMapper.updateNextFixedInterestAt(userId, nextPayout);
+        } else if (!fixedAt.isAfter(LocalDateTime.now())) {
             BigDecimal interest = account.getFixedBalance()
                     .multiply(fixedRate)
                     .setScale(2, RoundingMode.HALF_UP);
