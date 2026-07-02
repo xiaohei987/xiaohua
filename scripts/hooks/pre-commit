@@ -17,10 +17,10 @@ else
     against=$(git hash-object -t tree /dev/null)
 fi
 
-# 已知曾泄露的真实服务器 IP | 企业微信 corp_id
+# 已知曾泄露的真实服务器 IP | 企业微信 corp_id 格式（ww+16位hex，按格式检测而非写死具体值）
 # URL 内嵌凭证 scheme://user:PASSWORD@（≥16 位凭证段）
 # 常见第三方 token 前缀
-joined='134\.175\.173\.109|***REMOVED***|[a-zA-Z][a-zA-Z0-9+.-]*://[^/:@ ]+:[^/@ ]{16,}@|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}'
+joined='134\.175\.173\.109|ww[0-9a-f]{16}|[a-zA-Z][a-zA-Z0-9+.-]*://[^/:@ ]+:[^/@ ]{16,}@|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}'
 
 hits=$(git diff --cached --diff-filter=AM -U0 "$against" -- . ':(exclude)scripts/hooks' | grep -E '^\+' | grep -nE "$joined")
 
