@@ -29,6 +29,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             upgradeDailyCheckinsAddType();
             seedCheckinRewardSetting();
             createWeComSettingsTable();
+            upgradeUserBankAccounts();
         } catch (Exception e) {
             log.error("数据库自动升级失败", e);
         }
@@ -60,6 +61,17 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             return true;
         } catch (EmptyResultDataAccessException e) {
             return false;
+        }
+    }
+
+    private void upgradeUserBankAccounts() {
+        if (!columnExists("user_bank_accounts", "next_current_interest_at")) {
+            jdbcTemplate.execute("ALTER TABLE user_bank_accounts ADD COLUMN next_current_interest_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '下一次活期结息时间'");
+            log.info("数据库升级：user_bank_accounts 表新增 next_current_interest_at 字段");
+        }
+        if (!columnExists("user_bank_accounts", "next_fixed_interest_at")) {
+            jdbcTemplate.execute("ALTER TABLE user_bank_accounts ADD COLUMN next_fixed_interest_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '下一次定期结息时间'");
+            log.info("数据库升级：user_bank_accounts 表新增 next_fixed_interest_at 字段");
         }
     }
 
