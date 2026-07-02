@@ -197,18 +197,18 @@ class _T9KeyboardState extends State<T9Keyboard> {
               : _onSelectCandidate,
           onDeletePinyin: _onDelete,
         ),
-        // T9 键盘布局
+        // T9 键盘布局：4 行均分高度，自适应可用空间，
+        // 避免固定键高导致最后一行被裁剪（显示不全）。
         Expanded(
           child: Container(
             color: const Color(0xFFE8E0D8),
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _buildKeyRow(['1', '2', '3']),
-                _buildKeyRow(['4', '5', '6']),
-                _buildKeyRow(['7', '8', '9']),
-                _buildKeyRow(['*', '0', '⌫']),
+                Expanded(child: _buildKeyRow(['1', '2', '3'])),
+                Expanded(child: _buildKeyRow(['4', '5', '6'])),
+                Expanded(child: _buildKeyRow(['7', '8', '9'])),
+                Expanded(child: _buildKeyRow(['*', '0', '⌫'])),
               ],
             ),
           ),
@@ -218,8 +218,9 @@ class _T9KeyboardState extends State<T9Keyboard> {
   }
 
   Widget _buildKeyRow(List<String> keys) {
+    // crossAxisAlignment.stretch 让键纵向填满行高（行高由外层 Expanded 均分）
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: keys.map((key) => _buildT9Key(key)).toList(),
     );
   }
@@ -239,7 +240,8 @@ class _T9KeyboardState extends State<T9Keyboard> {
       child: GestureDetector(
         onTap: () => _onDigitPress(key),
         child: Container(
-          height: 46,
+          // 不设固定高度：由外层 Expanded 均分行高 + Row stretch 撑满，
+          // 自适应可用空间，杜绝固定高度导致的溢出裁剪。
           margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
           decoration: BoxDecoration(
             color: isSpecial ? const Color(0xFFD5CDC4) : Colors.white,
@@ -254,7 +256,7 @@ class _T9KeyboardState extends State<T9Keyboard> {
           ),
           alignment: Alignment.center,
           child: isDelete
-              ? Icon(Icons.backspace_outlined,
+              ? const Icon(Icons.backspace_outlined,
                   size: 22, color: AppColors.error)
               : key == '*'
                   ? Text('清除',
