@@ -4,6 +4,7 @@ import '../../services/keyboard_settings.dart';
 import 'handwriting/handwriting_keyboard.dart';
 import 'keyboard_controller.dart';
 import 'keyboard_scope.dart';
+import 'math/math_keyboard.dart';
 import 'numeric/numeric_keyboard.dart';
 import 'pinyin/pinyin_keyboard.dart';
 import 't9/t9_keyboard.dart';
@@ -11,7 +12,7 @@ import 't9/t9_keyboard.dart';
 /// 自定义输入法面板 Widget。
 ///
 /// 替代系统键盘，在底部显示自定义输入法面板。
-/// 内置模式切换栏，支持 26键拼音/9键拼音/手写/英文/数字 五种模式。
+/// 内置模式切换栏，支持 26键拼音/9键拼音/手写/英文/数字/数学 六种模式。
 ///
 /// 退出行为：
 /// - 点击键盘面板上的收起按钮（↓）可关闭键盘
@@ -299,9 +300,9 @@ class _XiaohuaKeyboardState extends State<XiaohuaKeyboard>
   // 模式切换栏
   // ========================================
 
-  /// 顶部模式切换栏：手写 | 9键 | 26键 | 英文 | 数字
+  /// 顶部模式切换栏：手写 | 9键 | 26键 | 英文 | 数字 | 数学
   Widget _buildModeSwitcher() {
-    const modes = InputMode.values; // [pinyin, t9, handwriting, english, numeric]
+    const modes = InputMode.values; // [pinyin, t9, handwriting, english, numeric, math]
 
     return Container(
       height: 30,
@@ -367,6 +368,8 @@ class _XiaohuaKeyboardState extends State<XiaohuaKeyboard>
         );
       case InputMode.numeric:
         return NumericKeyboard(controller: widget.controller);
+      case InputMode.math:
+        return MathKeyboard(controller: widget.controller);
     }
   }
 

@@ -90,7 +90,8 @@ enum InputMode {
   t9,          // 9键拼音
   handwriting, // 手写
   english,     // 英文
-  numeric;     // 数字
+  numeric,     // 数字
+  math;        // 数学符号
 
   /// 中文标签（用于模式切换栏和设置页）。
   String get label => switch (this) {
@@ -99,6 +100,7 @@ enum InputMode {
     InputMode.handwriting => '手写',
     InputMode.english => '英文',
     InputMode.numeric => '数字',
+    InputMode.math => '数学',
   };
 
   /// 设置页显示的默认模式选项（仅拼音/9键/手写）。
@@ -115,6 +117,7 @@ enum InputMode {
     InputMode.handwriting => '手写',
     InputMode.english => '英文',
     InputMode.numeric => '数字',
+    InputMode.math => '数学符号',
   };
 }
 
