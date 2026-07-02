@@ -24,8 +24,11 @@ public class BankController {
     public ApiResponse<Map<String, Object>> deposit(@RequestBody Map<String, Object> request) {
         String accountType = (String) request.get("accountType");
         int amount = ((Number) request.get("amount")).intValue();
+        bankService.deposit(getCurrentUserId(), accountType, amount);
+        // 返回完整账户详情（含预计下次利息计算），保证前端存入后立即看到利息变化，
+        // 而不是要重新进入页面才刷新。直接返回实体会缺失 currentInterest/fixedInterest 等动态字段。
         return ApiResponse.ok(Map.of(
-                "account", bankService.deposit(getCurrentUserId(), accountType, amount),
+                "account", bankService.getAccountDetail(getCurrentUserId()),
                 "message", "存入成功"
         ));
     }
@@ -34,8 +37,9 @@ public class BankController {
     public ApiResponse<Map<String, Object>> withdraw(@RequestBody Map<String, Object> request) {
         String accountType = (String) request.get("accountType");
         int amount = ((Number) request.get("amount")).intValue();
+        bankService.withdraw(getCurrentUserId(), accountType, amount);
         return ApiResponse.ok(Map.of(
-                "account", bankService.withdraw(getCurrentUserId(), accountType, amount),
+                "account", bankService.getAccountDetail(getCurrentUserId()),
                 "message", "转出成功"
         ));
     }
