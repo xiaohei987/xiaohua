@@ -170,8 +170,10 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             log.info("数据库升级：创建 wecom_settings 表（企业微信配置）");
         }
 
-        seedWeComSetting("corp_id", "REDACTED_WECOM_CORP_ID");
-        seedWeComSetting("agent_id", "REDACTED_WECOM_AGENT_ID");
+        // 企业微信 corp_id / agent_id 由管理员在 App 设置页填写，勿硬编码真实值（会泄露到公开仓库）。
+        // seedWeComSetting 仅在 key 不存在时插入，改为空值不会覆盖生产库已配置的真实值。
+        seedWeComSetting("corp_id", "");
+        seedWeComSetting("agent_id", "");
         seedWeComSetting("secret", "");
     }
 

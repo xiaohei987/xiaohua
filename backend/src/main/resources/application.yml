@@ -48,7 +48,9 @@ xiaohua:
     # 生成方式：openssl rand -base64 48
     secret: ${JWT_SECRET}
     expire-days: 2
-  init-test-users: true
+  # 默认 false：避免在生产环境播种弱密码测试账号（admin/teacher1/student1，密码 REDACTED_TEST_PASSWORD）。
+  # 本地开发用环境变量 INIT_TEST_USERS=true 覆盖。
+  init-test-users: ${INIT_TEST_USERS:false}
   file:
     upload-dir: uploads
   web-search:
