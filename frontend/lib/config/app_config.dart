@@ -4,18 +4,22 @@ class AppConfig {
 
   /// 后端 API 根地址
   ///
-  /// 本地测试（Android 模拟器）：`http://10.0.2.2:8080/api`
-  /// 本地测试（Windows/Web）：`http://localhost:8080/api`
-  /// 真机测试（同一局域网）：`http://你电脑IP:8080/api`
-  /// 生产服务器：`http://your-server-ip/api`
+  /// ⚠️ 本地调试（含 Android 模拟器）一律保持 `http://localhost:8080/api`：
+  ///   - Android 模拟器内的 localhost 本来指向模拟器自己，但 F5 时由
+  ///     .vscode/tasks.json 的「adb: 端口转发」任务自动执行
+  ///     `adb reverse tcp:8080 tcp:8080`，把模拟器内 localhost:8080 桥接到本机 8080。
+  ///   - **不要改成 `10.0.2.2`**：本机 pixel6 模拟器的 10.0.2.2 虚拟路由已损坏
+  ///     （Network is unreachable）。
+  ///   - **不要改成云端地址做本地调试**：本机代码改动不会生效。
+  ///   - 真机测试（同一局域网）：`http://你电脑IP:8080/api`
+  /// 发布 APK 前才改回云端：`http://***REMOVED***/api`（见下方 versionCheckUrl）。
   /// 域名（DNS 配置后）：`https://www.xiaohuabuxiban.cloud/api`
-  static const String apiBase = 'http://10.0.2.2:8080/api';
+  static const String apiBase = 'http://localhost:8080/api';
 
-  /// 版本检查接口地址
-  /// 本地测试（Android 模拟器）：`http://10.0.2.2:8080/api/app/version`
-  /// 本地测试（Windows/Web）：`http://localhost:8080/api/app/version`
-  /// 生产服务器：`http://your-server-ip/api/app/version`
-  static const String versionCheckUrl = 'http://10.0.2.2:8080/api/app/version';
+  /// 版本检查接口地址（与 apiBase 同一后端：本地用 localhost，发布用云端）
+  /// 本地测试（含 Android 模拟器）：`http://localhost:8080/api/app/version`
+  /// 发布 APK 前：`http://***REMOVED***/api/app/version`
+  static const String versionCheckUrl = 'http://localhost:8080/api/app/version';
 
   /// SharedPreferences 键
   static const String kToken = 'auth.token';

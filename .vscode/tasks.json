@@ -62,6 +62,36 @@
       }
     },
     {
+      "label": "emulator: 启动模拟器",
+      "detail": "无设备时启动 pixel6 并等待 boot 完成（已有设备在线则跳过）",
+      "type": "shell",
+      "windows": {
+        "command": "powershell -ExecutionPolicy Bypass -File ${workspaceFolder}/scripts/start-emulator.ps1"
+      },
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "adb: 端口转发",
+      "detail": "模拟器内 localhost:8080 -> 本机 8080（pixel6 的 10.0.2.2 已坏，必须用这个）；依赖模拟器在线",
+      "type": "shell",
+      "windows": {
+        "command": "powershell -ExecutionPolicy Bypass -File ${workspaceFolder}/scripts/adb-reverse.ps1"
+      },
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build",
+      "dependsOn": ["emulator: 启动模拟器"],
+      "dependsOrder": "sequence",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
       "label": "backend: 停止服务",
       "type": "shell",
       "windows": {
@@ -79,6 +109,12 @@
         "close": true,
         "panel": "shared"
       }
+    },
+    {
+      "label": "pre: 启动模拟器+后端并建桥接",
+      "detail": "并行跑两条线：后端 / 模拟器->adb reverse（供 F5 preLaunchTask 使用）",
+      "dependsOn": ["backend: 启动服务", "adb: 端口转发"],
+      "dependsOrder": "parallel"
     }
   ]
 }

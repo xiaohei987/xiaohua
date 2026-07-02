@@ -8,7 +8,7 @@
       "program": "lib/main.dart",
       "cwd": "frontend",
       "args": [],
-      "preLaunchTask": "backend: 启动服务",
+      "preLaunchTask": "pre: 启动模拟器+后端并建桥接",
       "postDebugTask": "backend: 停止服务"
     },
     {
@@ -26,11 +26,7 @@
       "mainClass": "com.xiaohua.classapp.XiaohuaClassApplication",
       "projectName": "xiaohua-class-backend",
       "cwd": "${workspaceFolder}/backend",
-      "envFile": "${workspaceFolder}/.env",
-      "env": {
-        "DB_PASSWORD": "${env:DB_PASSWORD}",
-        "JWT_SECRET": "${env:JWT_SECRET}"
-      }
+      "envFile": "${workspaceFolder}/.env"
     }
   ],
   "compounds": [
