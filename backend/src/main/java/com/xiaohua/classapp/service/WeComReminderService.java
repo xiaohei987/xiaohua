@@ -47,10 +47,11 @@ public class WeComReminderService {
         LocalDate yesterday = LocalDate.now().minusDays(1);
         LocalDate weekStart = yesterday.with(DayOfWeek.MONDAY);
 
-        // 查询所有正常用户（包括管理员和老师，而不仅是学生）
+        // 只检查学生（role=student），排除管理员和老师，避免把非学生用户算进未完成名单
         List<User> users = userMapper.selectList(
             new LambdaQueryWrapper<User>()
                 .eq(User::getStatus, 1)
+                .eq(User::getRole, "student")
         );
 
         if (users.isEmpty()) {
