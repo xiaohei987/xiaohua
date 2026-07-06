@@ -22,4 +22,14 @@ public interface KnowledgeReciteRecordMapper extends BaseMapper<KnowledgeReciteR
 
     @Select("SELECT COUNT(DISTINCT point_id) FROM knowledge_recite_records WHERE user_id = #{userId} AND accuracy >= 0.5")
     int countPassedByUser(@Param("userId") Integer userId);
+
+    /**
+     * 按科目统计该用户已解锁（存在任意记录，不限 accuracy）的不同知识点数。
+     * 解锁口径与 isAllKnowledgeUnlocked 一致。point_id → book_id → subject_id。
+     */
+    @Select("SELECT COUNT(DISTINCT r.point_id) FROM knowledge_recite_records r " +
+            "JOIN knowledge_points p ON r.point_id = p.point_id " +
+            "JOIN knowledge_books b ON p.book_id = b.book_id " +
+            "WHERE r.user_id = #{userId} AND b.subject_id = #{subjectId}")
+    int countDistinctByUserAndSubject(@Param("userId") Integer userId, @Param("subjectId") String subjectId);
 }

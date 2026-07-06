@@ -74,6 +74,9 @@ public class TaskServiceImpl implements TaskService {
     /** 可配置的截图打卡类型 */
     private static final java.util.Set<String> CHECKIN_TYPES = java.util.Set.of("duolingo", "beiwords");
 
+    /** 知识点背诵/默写任务做科目均衡的科目集 */
+    private static final List<String> KNOWLEDGE_SUBJECTS = List.of("history", "geography", "biology", "politics");
+
     @Override
     @Transactional
     public Map<String, Object> getTodayTasks(Integer userId) {
@@ -387,20 +390,61 @@ public class TaskServiceImpl implements TaskService {
                 task.setDescription(def.getDescription().replace("{subject}", subject));
                 break;
             case "knowledge_recite":
-            case "knowledge_dictation":
+            case "knowledge_dictation": {
+                // 按各科目解锁进度软性均衡选科；四科全解锁满则回退均匀随机
+                String subjectId = pickBalancedKnowledgeSubject(userId, random);
+                if (subjectId == null) {
+                    subjectId = KNOWLEDGE_SUBJECTS.get(random.nextInt(KNOWLEDGE_SUBJECTS.size()));
+                }
+                task.setTargetValue(1);
+                task.setDescription(def.getDescription().replace("{subject}", getSubjectName(subjectId)));
+                task.setParamsJson("{\"subjectId\":\"" + subjectId + "\"}");
+                break;
+            }
             case "knowledge_random_recite":
-            case "knowledge_random_dictation":
+            case "knowledge_random_dictation": {
+                // 随机知识点任务保持跨已解锁知识点随机，科目仅作描述文案、不约束行为
                 List<String> knowledgeSubjects = Arrays.asList("历史", "地理", "生物", "政治");
                 String kSubject = knowledgeSubjects.get(random.nextInt(knowledgeSubjects.size()));
                 task.setTargetValue(1);
                 task.setDescription(def.getDescription().replace("{subject}", kSubject));
                 break;
+            }
             default:
                 task.setTargetValue(1);
                 task.setDescription(def.getDescription());
         }
 
         return task;
+    }
+
+    /**
+     * 知识点背诵/默写任务：按各科目已解锁知识点数软性加权随机选一个 subjectId。
+     * 权重 = 1/(已解锁+1)，解锁越少越容易被选中，长期趋向各科目解锁数 1:1:1:1。
+     * 某科目已全部解锁满则退出候选（权重 0）；四科全解锁满返回 null（调用方回退均匀随机）。
+     */
+    private String pickBalancedKnowledgeSubject(Integer userId, Random random) {
+        Map<String, Integer> total = new HashMap<>();
+        for (Map<String, Object> row : knowledgePointMapper.countBySubject()) {
+            total.put((String) row.get("subjectId"), ((Number) row.get("total")).intValue());
+        }
+        double[] weights = new double[KNOWLEDGE_SUBJECTS.size()];
+        double sum = 0;
+        for (int i = 0; i < KNOWLEDGE_SUBJECTS.size(); i++) {
+            String s = KNOWLEDGE_SUBJECTS.get(i);
+            int unlocked = knowledgeReciteRecordMapper.countDistinctByUserAndSubject(userId, s);
+            int t = total.getOrDefault(s, 0);
+            double w = (t > 0 && unlocked >= t) ? 0 : 1.0 / (unlocked + 1);
+            weights[i] = w;
+            sum += w;
+        }
+        if (sum <= 0) return null; // 四科全解锁满
+        double r = random.nextDouble() * sum, acc = 0;
+        for (int i = 0; i < weights.length; i++) {
+            acc += weights[i];
+            if (r <= acc) return KNOWLEDGE_SUBJECTS.get(i);
+        }
+        return KNOWLEDGE_SUBJECTS.get(weights.length - 1);
     }
 
     // ============================================================

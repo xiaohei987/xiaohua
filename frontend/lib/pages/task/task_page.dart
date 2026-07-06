@@ -193,7 +193,16 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
         await context.push('/math-calc/grade');
         break;
       case 'knowledge_recite':
-      case 'knowledge_dictation':
+      case 'knowledge_dictation': {
+        // 任务按科目均衡派送，携带 subjectId 时直接进入对应科目（驱动该科目解锁）
+        final subjectId = task.params?['subjectId'] as String?;
+        if (subjectId != null && subjectId.isNotEmpty) {
+          await context.push('/knowledge/grade', extra: {'subjectId': subjectId});
+        } else {
+          await context.push('/knowledge/subjects');
+        }
+        break;
+      }
       case 'knowledge_random_recite':
       case 'knowledge_random_dictation':
         await context.push('/knowledge/subjects');
