@@ -34,6 +34,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -94,6 +95,9 @@ public class TaskServiceImpl implements TaskService {
             }
         } catch (Exception e) {
             log.error("任务生成失败", e);
+        } finally {
+            // 清理锁对象，防止 USER_LOCKS 内存泄漏
+            USER_LOCKS.remove(userId);
         }
 
         // 3. 查询任务
@@ -150,6 +154,71 @@ public class TaskServiceImpl implements TaskService {
         m.put("completedAt", t.getCompletedAt());
         m.put("rewardCoins", rewardCoins);
         return m;
+    }
+
+    /**
+     * 根据任务类型设置 targetValue、description 和 paramsJson。
+     * 与 createDailyTask 逻辑一致，供 swapTask 等场景复用。
+     */
+    private void applyTaskDefaults(UserTask task, TaskDefinition def, Integer userId, LocalDate date) {
+        Random random = new Random(date.toEpochDay() + userId + def.getTaskType().hashCode());
+
+        switch (def.getTaskType()) {
+            case "duration":
+                int minutes = 5 + random.nextInt(6);
+                task.setTargetValue(minutes * 60);
+                task.setDescription(def.getDescription().replace("{target}", String.valueOf(minutes)));
+                return;
+            case "accuracy":
+                int[] accuracyTargets = {60, 70, 80};
+                int accuracy = accuracyTargets[random.nextInt(accuracyTargets.length)];
+                task.setTargetValue(accuracy);
+                task.setDescription(def.getDescription().replace("{target}", String.valueOf(accuracy)));
+                return;
+            case "correct_count":
+                int[] counts = {3, 5, 8};
+                int count = counts[random.nextInt(counts.length)];
+                task.setTargetValue(count);
+                task.setDescription(def.getDescription().replace("{target}", String.valueOf(count)));
+                return;
+            case "challenge":
+                List<String> subjects = Arrays.asList("语文", "数学", "历史", "地理", "政治", "生物");
+                String subject = subjects.get(random.nextInt(subjects.size()));
+                task.setTargetValue(1);
+                task.setDescription(def.getDescription().replace("{subject}", subject));
+                return;
+            case "knowledge_recite":
+            case "knowledge_dictation": {
+                String subjectId = pickBalancedKnowledgeSubject(userId, random);
+                if (subjectId == null) {
+                    subjectId = KNOWLEDGE_SUBJECTS.get(random.nextInt(KNOWLEDGE_SUBJECTS.size()));
+                }
+                task.setTargetValue(1);
+                task.setDescription(def.getDescription().replace("{subject}", getSubjectName(subjectId)));
+                task.setParamsJson("{\"subjectId\":\"" + subjectId + "\"}");
+                return;
+            }
+            case "knowledge_random_recite":
+            case "knowledge_random_dictation": {
+                List<String> kSubjects = Arrays.asList("历史", "地理", "生物", "政治");
+                String kSubject = kSubjects.get(random.nextInt(kSubjects.size()));
+                task.setTargetValue(1);
+                task.setDescription(def.getDescription().replace("{subject}", kSubject));
+                return;
+            }
+            case "poem_random_recite":
+            case "poem_random_dictation": {
+                // 随机古诗任务的 {subject} 占位改为随机科目名称
+                List<String> poemSubjects = Arrays.asList("语文", "历史", "地理");
+                String pSubject = poemSubjects.get(random.nextInt(poemSubjects.size()));
+                task.setTargetValue(1);
+                task.setDescription(def.getDescription().replace("{subject}", pSubject));
+                return;
+            }
+            default:
+                task.setTargetValue(1);
+                task.setDescription(def.getDescription());
+        }
     }
 
     /** 从任务 paramsJson 中解析 subjectId，解析失败或无值返回 null */
@@ -215,15 +284,24 @@ public class TaskServiceImpl implements TaskService {
             boolean weeklyDone = weeklyTasks.isEmpty() || weeklyTasks.stream().allMatch(t -> t.getStatus() != null && t.getStatus() == 2);
             if (!weeklyDone) return;
 
-            // 检查截图打卡是否全部完成（有打卡类型时必须全部打卡）
+            // 检查截图打卡：用户用过的打卡类型必须完成，没用过的不强制
             for (String type : CHECKIN_TYPES) {
-                long count = dailyCheckinMapper.selectCount(
+                // 先查今天是否已打卡
+                long todayCount = dailyCheckinMapper.selectCount(
                     new LambdaQueryWrapper<DailyCheckin>()
                         .eq(DailyCheckin::getUserId, userId)
                         .eq(DailyCheckin::getCheckinDate, today)
                         .eq(DailyCheckin::getCheckinType, type)
                 );
-                if (count == 0) return; // 有打卡类型但未完成
+                if (todayCount > 0) continue; // 已完成
+                // 查用户历史上是否用过此打卡类型
+                long totalCount = dailyCheckinMapper.selectCount(
+                    new LambdaQueryWrapper<DailyCheckin>()
+                        .eq(DailyCheckin::getUserId, userId)
+                        .eq(DailyCheckin::getCheckinType, type)
+                );
+                if (totalCount > 0) return; // 用过的类型今天还没打 → 不通知
+                // totalCount == 0: 从未用过此类型 → 跳过不要求
             }
 
             // 防止重复发送
@@ -410,6 +488,13 @@ public class TaskServiceImpl implements TaskService {
                 task.setDescription(def.getDescription().replace("{subject}", kSubject));
                 break;
             }
+            case "poem_random_recite":
+            case "poem_random_dictation": {
+                List<String> poemSubjects = Arrays.asList("语文", "历史", "地理");
+                task.setTargetValue(1);
+                task.setDescription(def.getDescription().replace("{subject}", poemSubjects.get(random.nextInt(poemSubjects.size()))));
+                break;
+            }
             default:
                 task.setTargetValue(1);
                 task.setDescription(def.getDescription());
@@ -556,7 +641,7 @@ public class TaskServiceImpl implements TaskService {
                             || "practice_complete".equals(eventType)
                             || "poem_random".equals(eventType)
                             || "knowledge_random".equals(eventType))) {
-                    int accValue = event.getAccuracy().intValue();
+                    int accValue = event.getAccuracy().setScale(0, RoundingMode.HALF_UP).intValue();
                     if (accValue > task.getCurrentValue()) {
                         task.setCurrentValue(accValue);
                         progressed = true;
@@ -821,13 +906,7 @@ public class TaskServiceImpl implements TaskService {
 
         String oldType = oldTask.getTaskType();
 
-        // 删除旧任务
-        userTaskMapper.deleteById(oldTask.getId());
-
-        // 已完成的每周任务的 targetValue 固定为 1，不需要补充
-        // 已完成的 count 类任务也不需要补充（不影响整体完成状态）
-
-        // 从任务池中选一个不同类型的新任务
+        // 从任务池中选一个不同类型的新任务（先找替代再删旧任务，避免无替代时数据丢失）
         List<TaskDefinition> pool = taskDefinitionMapper.selectByCategory(oldTask.getCategory());
 
         // 获取用户现有的任务类型，排除旧类型
@@ -853,7 +932,10 @@ public class TaskServiceImpl implements TaskService {
             return getTodayTasks(userId);
         }
 
-        // 创建新任务
+        // 确认有替代品后才删除旧任务
+        userTaskMapper.deleteById(oldTask.getId());
+
+        // 创建新任务（使用共享的 applyTaskDefaults 确保 targetValue/paramsJson 正确）
         UserTask newTask = new UserTask();
         newTask.setTaskId("ut-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12));
         newTask.setUserId(userId);
@@ -864,9 +946,9 @@ public class TaskServiceImpl implements TaskService {
         newTask.setTaskWeekStart(oldTask.getCategory() == 2 ? today.with(DayOfWeek.MONDAY) : null);
         newTask.setStatus(0);
         newTask.setCurrentValue(0);
-        newTask.setTargetValue(1);
-        newTask.setDescription(newDef.getDescription());
         newTask.setCreatedAt(LocalDateTime.now());
+
+        applyTaskDefaults(newTask, newDef, userId, today);
 
         userTaskMapper.insert(newTask);
         log.info("任务更换成功: {} -> {}", oldType, newDef.getTaskType());

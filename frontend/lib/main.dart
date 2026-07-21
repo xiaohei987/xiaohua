@@ -405,10 +405,16 @@ final appRouter = GoRouter(
         ),
         GoRoute(
           path: '/knowledge/dictation/:pointId',
-          pageBuilder: (context, state) => _buildPage(
-            KnowledgeDictationPage(pointId: state.pathParameters['pointId']!),
-            state,
-          ),
+          pageBuilder: (context, state) {
+            final extra = state.extra as Map<String, dynamic>? ?? {};
+            return _buildPage(
+              KnowledgeDictationPage(
+                pointId: state.pathParameters['pointId']!,
+                mode: extra['mode'] as String? ?? 'select',
+              ),
+              state,
+            );
+          },
         ),
         GoRoute(
           path: '/poem/grade',
@@ -437,17 +443,29 @@ final appRouter = GoRouter(
         ),
         GoRoute(
           path: '/poem/dictation/:poemId',
-          pageBuilder: (context, state) => _buildPage(
-            PoemDictationPage(poemId: state.pathParameters['poemId']!),
-            state,
-          ),
+          pageBuilder: (context, state) {
+            final extra = state.extra as Map<String, dynamic>? ?? {};
+            return _buildPage(
+              PoemDictationPage(
+                poemId: state.pathParameters['poemId']!,
+                mode: extra['mode'] as String? ?? 'select',
+              ),
+              state,
+            );
+          },
         ),
         GoRoute(
           path: '/poem/recite/:poemId',
-          pageBuilder: (context, state) => _buildPage(
-            PoemRecitePage(poemId: state.pathParameters['poemId']!),
-            state,
-          ),
+          pageBuilder: (context, state) {
+            final extra = state.extra as Map<String, dynamic>? ?? {};
+            return _buildPage(
+              PoemRecitePage(
+                poemId: state.pathParameters['poemId']!,
+                mode: extra['mode'] as String? ?? 'select',
+              ),
+              state,
+            );
+          },
         ),
         GoRoute(
           path: '/math-calc/grade',

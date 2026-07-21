@@ -237,7 +237,14 @@ public class TaskController {
     }
 
     private Integer getCurrentUserId() {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) {
+            throw new BusinessException(401, "未认证");
+        }
+        Object principal = auth.getPrincipal();
+        if (principal == null) {
+            throw new BusinessException(401, "未认证");
+        }
         return Integer.valueOf(principal.toString());
     }
 }

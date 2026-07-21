@@ -58,9 +58,11 @@ public class AdminTaskTestController {
     }
 
     private void checkAdmin() {
-        Integer userId = Integer.valueOf(
-            SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString()
-        );
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getPrincipal() == null) {
+            throw new BusinessException(401, "未认证");
+        }
+        Integer userId = Integer.valueOf(auth.getPrincipal().toString());
         User user = userMapper.selectById(userId);
         if (user == null || !"admin".equals(user.getRole())) {
             throw new BusinessException(403, "无权限访问");
