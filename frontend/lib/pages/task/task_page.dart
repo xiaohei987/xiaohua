@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -5,11 +7,14 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../config/app_colors.dart';
 import '../../config/app_config.dart';
+import '../../data/poems/poem_data.dart';
 import '../../models/task/task.dart';
 import '../../services/api_client.dart';
 import '../../services/chat_service.dart';
+import '../../services/knowledge/knowledge_repository.dart';
 import '../../services/task/task_service.dart';
 import '../../services/task/task_tracker.dart';
+import '../../services/unlock_service.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
 import '../../widgets/gradient_background.dart';
 import 'widgets/task_card.dart';
@@ -185,10 +190,14 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
         break;
       case 'poem_dictation':
       case 'poem_recite':
-      case 'poem_random_recite':
-      case 'poem_random_dictation':
         await context.push('/poem/grade');
         break;
+      case 'poem_random_recite':
+      case 'poem_random_dictation': {
+        final type = task.taskType.endsWith('_dictation') ? 'dictation' : 'recite';
+        await _startPoemRandom(type);
+        break;
+      }
       case 'math_calc':
         await context.push('/math-calc/grade');
         break;
@@ -204,9 +213,11 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
         break;
       }
       case 'knowledge_random_recite':
-      case 'knowledge_random_dictation':
-        await context.push('/knowledge/subjects');
+      case 'knowledge_random_dictation': {
+        final type = task.taskType.endsWith('_dictation') ? 'dictation' : 'recite';
+        await _startKnowledgeRandom(type);
         break;
+      }
       case 'ai_chat':
         await _startAiChat();
         break;
@@ -236,6 +247,62 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('创建对话失败: $e')),
+        );
+      }
+    }
+  }
+
+  /// 随机知识点任务：从已通过的知识点池随机抽 1 题，直进背诵/默写页（mode=random），
+  /// 使提交时必走 knowledge_random 事件上报通路完成任务。
+  Future<void> _startKnowledgeRandom(String type) async {
+    try {
+      final pointId = await KnowledgeRepository.I.getRandomPassedPointId(type);
+      if (!mounted) return;
+      if (pointId == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('还没有已通过的知识点，先去复习模式通过几个再来随机挑战吧～')),
+        );
+        return;
+      }
+      await context.push(
+        '/knowledge/${type == 'recite' ? 'recite' : 'dictation'}/$pointId',
+        extra: {'mode': 'random'},
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('抽题失败: $e')),
+        );
+      }
+    }
+  }
+
+  /// 随机古诗任务：从已解锁的古诗池随机抽 1 首，直进背诵/默写页（mode=random），
+  /// 使提交时必走 poem_random 事件上报通路完成任务。
+  Future<void> _startPoemRandom(String type) async {
+    try {
+      final isAdmin = await UnlockService.I.isAdmin();
+      final allPoems = PoemData.I.allPoems;
+      final unlockedIds = await UnlockService.I.getUnlockedPoemIds('all', type);
+      final pool = isAdmin
+          ? allPoems
+          : allPoems.where((p) => unlockedIds.contains(p.id)).toList();
+      if (!mounted) return;
+      if (pool.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('还没有已解锁的古诗，先去背诵解锁几首再来随机挑战吧～')),
+        );
+        return;
+      }
+      final poem = pool[Random().nextInt(pool.length)];
+      await context.push(
+        '/poem/${type == 'recite' ? 'recite' : 'dictation'}/${poem.id}',
+        extra: {'mode': 'random'},
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('抽题失败: $e')),
         );
       }
     }

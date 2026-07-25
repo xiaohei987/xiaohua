@@ -6,6 +6,7 @@ import com.xiaohua.classapp.entity.KnowledgePoint;
 import com.xiaohua.classapp.entity.KnowledgeSubject;
 import com.xiaohua.classapp.mapper.KnowledgeBookMapper;
 import com.xiaohua.classapp.mapper.KnowledgePointMapper;
+import com.xiaohua.classapp.mapper.KnowledgeReciteRecordMapper;
 import com.xiaohua.classapp.mapper.KnowledgeSubjectMapper;
 import com.xiaohua.classapp.service.KnowledgeService;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ public class KnowledgeServiceImpl implements KnowledgeService {
     private final KnowledgeSubjectMapper knowledgeSubjectMapper;
     private final KnowledgeBookMapper knowledgeBookMapper;
     private final KnowledgePointMapper knowledgePointMapper;
+    private final KnowledgeReciteRecordMapper knowledgeReciteRecordMapper;
 
     @Override
     public List<KnowledgeSubject> getSubjects() {
@@ -52,5 +54,10 @@ public class KnowledgeServiceImpl implements KnowledgeService {
         QueryWrapper<KnowledgePoint> wrapper = new QueryWrapper<>();
         wrapper.eq("point_id", pointId);
         return knowledgePointMapper.selectOne(wrapper);
+    }
+
+    @Override
+    public String getRandomPassedPointId(Integer userId, String mode) {
+        return knowledgeReciteRecordMapper.selectRandomPassedPointId(userId, mode);
     }
 }

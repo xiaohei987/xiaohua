@@ -32,4 +32,13 @@ public interface KnowledgeReciteRecordMapper extends BaseMapper<KnowledgeReciteR
             "JOIN knowledge_books b ON p.book_id = b.book_id " +
             "WHERE r.user_id = #{userId} AND b.subject_id = #{subjectId}")
     int countDistinctByUserAndSubject(@Param("userId") Integer userId, @Param("subjectId") String subjectId);
+
+    /**
+     * 随机抽 1 个该用户已通过（accuracy>=0.5）的知识点 point_id，按 mode（recite/dictation）过滤。
+     * 口径与 countPassedByUser 一致（同表、同 accuracy 阈值），保证"派送了就抽得到"。
+     */
+    @Select("SELECT point_id FROM knowledge_recite_records "
+            + "WHERE user_id = #{userId} AND mode = #{mode} AND accuracy >= 0.5 "
+            + "ORDER BY RAND() LIMIT 1")
+    String selectRandomPassedPointId(@Param("userId") Integer userId, @Param("mode") String mode);
 }

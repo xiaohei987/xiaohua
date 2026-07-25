@@ -800,8 +800,18 @@ public class TaskServiceImpl implements TaskService {
             case "poem_random_recite" -> poemProgressMapper.countPassedByUserAndType(userId, "recite") >= 10;
             case "poem_random_dictation" -> poemProgressMapper.countPassedByUserAndType(userId, "dictation") >= 10;
             case "knowledge_random_recite", "knowledge_random_dictation" -> knowledgeReciteRecordMapper.countPassedByUser(userId) >= 10;
-            default -> true; // random_module 始终可用
+            default -> hasAnyLearningActivity(userId); // random_module 需有学习行为
         };
+    }
+
+    /** 用户是否有过任意学习行为（闯关/练习/AI对话），用于 random_module 解锁门槛 */
+    private boolean hasAnyLearningActivity(Integer userId) {
+        try {
+            return taskEventMapper.countLearningActivities(userId) > 0;
+        } catch (Exception e) {
+            log.warn("检查用户学习行为失败: {}", e.getMessage());
+            return false;
+        }
     }
 
     private boolean hasKnowledgePractice(Integer userId) {
