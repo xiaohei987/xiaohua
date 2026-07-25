@@ -34,11 +34,13 @@ public interface KnowledgeReciteRecordMapper extends BaseMapper<KnowledgeReciteR
     int countDistinctByUserAndSubject(@Param("userId") Integer userId, @Param("subjectId") String subjectId);
 
     /**
-     * 随机抽 1 个该用户已通过（accuracy>=0.5）的知识点 point_id，按 mode（recite/dictation）过滤。
-     * 口径与 countPassedByUser 一致（同表、同 accuracy 阈值），保证"派送了就抽得到"。
+     * 随机抽 1 个该用户已通过（accuracy>=0.5）的知识点 point_id（不分 mode）。
+     * 口径与 countPassedByUser 完全一致（同表、同 accuracy 阈值、不分背/默），保证"派送了就抽得到"——
+     * 派送门槛按"背+默合计通过数"判定，抽题也必须按"背+默合计通过池"抽，否则会出现
+     * "默写通过≥10→派随机背诵任务→按 mode='recite' 抽题池空→误提示没通过"的口径不一致。
      */
-    @Select("SELECT point_id FROM knowledge_recite_records "
-            + "WHERE user_id = #{userId} AND mode = #{mode} AND accuracy >= 0.5 "
+    @Select("SELECT DISTINCT point_id FROM knowledge_recite_records "
+            + "WHERE user_id = #{userId} AND accuracy >= 0.5 "
             + "ORDER BY RAND() LIMIT 1")
-    String selectRandomPassedPointId(@Param("userId") Integer userId, @Param("mode") String mode);
+    String selectRandomPassedPointId(@Param("userId") Integer userId);
 }

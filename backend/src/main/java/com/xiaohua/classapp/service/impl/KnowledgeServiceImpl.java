@@ -57,7 +57,7 @@ public class KnowledgeServiceImpl implements KnowledgeService {
     }
 
     @Override
-    public String getRandomPassedPointId(Integer userId, String mode) {
-        return knowledgeReciteRecordMapper.selectRandomPassedPointId(userId, mode);
+    public String getRandomPassedPointId(Integer userId) {
+        return knowledgeReciteRecordMapper.selectRandomPassedPointId(userId);
     }
 }

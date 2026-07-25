@@ -256,7 +256,7 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
   /// 使提交时必走 knowledge_random 事件上报通路完成任务。
   Future<void> _startKnowledgeRandom(String type) async {
     try {
-      final pointId = await KnowledgeRepository.I.getRandomPassedPointId(type);
+      final pointId = await KnowledgeRepository.I.getRandomPassedPointId();
       if (!mounted) return;
       if (pointId == null) {
         ScaffoldMessenger.of(context).showSnackBar(
