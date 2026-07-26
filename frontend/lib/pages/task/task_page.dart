@@ -10,6 +10,7 @@ import '../../config/app_config.dart';
 import '../../data/poems/poem_data.dart';
 import '../../models/task/task.dart';
 import '../../services/api_client.dart';
+import '../../services/coin_service.dart';
 import '../../services/chat_service.dart';
 import '../../services/knowledge/knowledge_repository.dart';
 import '../../services/task/task_service.dart';
@@ -54,6 +55,8 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
     try {
       // 先发送积压事件
       await TaskTracker.I.flushPending();
+      // 重发此前网络异常时积压的闯关/练习上报，避免后端漏记录导致通关/解锁判定异常
+      await CoinService.I.flushBackfills();
       final data = await TaskService.I.getTodayTasks();
       setState(() {
         _dailyTasks = (data['daily'] as List)
