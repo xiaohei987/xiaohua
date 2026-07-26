@@ -542,10 +542,16 @@ public class TaskServiceImpl implements TaskService {
 
         String subjectId = null;
 
-        // 查询用户已解锁的考试科目（完成过考试的科目）
-        List<String> unlockedSubjects = examUserResultMapper.selectSubjectsByUserId(userId);
+        // 周任务解锁口径（满足任一即可）：① 通关某科目某年级某学期的所有闯关关卡；② 完成过该科目考试试炼。
+        // 历史背景：原仅认 ②，但用户主要靠闯关学习、极少做考试试炼，导致大量活跃闯关用户拿不到周任务，故新增 ①。
+        List<String> unlockedSubjects = new ArrayList<>();
+        List<String> completedSubjects = userLessonCompletionMapper.selectCompletedSubjectsByUserId(userId);
+        if (completedSubjects != null) unlockedSubjects.addAll(completedSubjects);
+        List<String> examSubjects = examUserResultMapper.selectSubjectsByUserId(userId);
+        if (examSubjects != null) unlockedSubjects.addAll(examSubjects);
+        unlockedSubjects = new ArrayList<>(new LinkedHashSet<>(unlockedSubjects));
         log.info("ensureWeeklyTask userId={}, unlockedSubjects={}", userId, unlockedSubjects);
-        if (unlockedSubjects != null && !unlockedSubjects.isEmpty()) {
+        if (!unlockedSubjects.isEmpty()) {
             Random random = new Random(weekStart.toEpochDay() + userId);
             Collections.shuffle(unlockedSubjects, random);
             subjectId = unlockedSubjects.get(0);
