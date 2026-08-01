@@ -1,6 +1,7 @@
 import '../data/poems/poem_data.dart';
 import '../data/repositories/lesson_repository.dart';
 import '../models/knowledge/knowledge_point.dart';
+import 'challenge/math_video_repository.dart';
 import 'challenge/quiz_storage.dart';
 import 'knowledge/knowledge_progress_storage.dart';
 import 'poem/poem_storage.dart';
@@ -34,6 +35,10 @@ class UnlockService {
 
   Future<bool> isUnlocked(String subjectId, String gradeId, String semester) async {
     if (await isAdmin()) return true;
+    // 数学科目已切换为视频闯关：解锁判定改为检查全部数学视频关卡是否通过
+    if (subjectId == 'math') {
+      return isAllMathVideosPassed();
+    }
     try {
       final cacheKey = _cacheKey(gradeId, subjectId);
       var books = _textbookCache[cacheKey];
@@ -46,6 +51,19 @@ class UnlockService {
         orElse: () => throw Exception('Book not found'),
       );
       return await isBookCompleted(book.id);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// 数学视频闯关：全部视频关卡通过才算解锁（对齐旧"完成整本书"语义）。
+  /// 视频列表为空或获取失败时保持锁定，不误解锁。
+  Future<bool> isAllMathVideosPassed() async {
+    try {
+      final videos = await MathVideoRepository.I.fetchVideos();
+      if (videos.isEmpty) return false;
+      final passedIds = await QuizStorage.I.getPassedLessonIds();
+      return videos.every((v) => passedIds.contains(v.videoId));
     } catch (e) {
       return false;
     }
