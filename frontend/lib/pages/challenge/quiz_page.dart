@@ -1456,8 +1456,8 @@ class _ResultView extends StatelessWidget {
                                                 '你的答案：${allAnswers[q.id] ?? '未作答'}',
                                                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                                               ),
-                                              Text(
-                                                '参考答案：${q.correctAnswer}',
+                                              MixedMathText(
+                                                text: '参考答案：${q.correctAnswer}',
                                                 style: const TextStyle(
                                                   fontSize: 12,
                                                   color: AppColors.secondary,
