@@ -73,6 +73,7 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
         await controller.seekTo(Duration(seconds: savedPos));
       }
       await controller.play();
+      _startPositionTimer();
 
       if (mounted) {
         setState(() {
@@ -121,6 +122,7 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
       _isReviewMode = true;
     });
     await MathVideoRepository.I.markWatched(widget.videoId);
+    _positionTimer?.cancel();
     if (mounted && !_dialogShown) {
       _dialogShown = true;
       final goQuiz = await showDialog<bool>(
@@ -332,16 +334,24 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(2),
-            child: LinearProgressIndicator(
-              value: percent,
-              minHeight: 4,
-              backgroundColor: Colors.white24,
-              color: Colors.white,
+          SliderTheme(
+            data: const SliderThemeData(
+              trackHeight: 4,
+              thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6),
+              overlayShape: RoundSliderOverlayShape(overlayRadius: 12),
+              activeTrackColor: Colors.white,
+              inactiveTrackColor: Colors.white24,
+              thumbColor: Colors.white,
+            ),
+            child: Slider(
+              value: percent.clamp(0.0, 1.0),
+              onChanged: (v) {
+                controller.seekTo(Duration(
+                  milliseconds: (v * controller.value.duration.inMilliseconds).round(),
+                ));
+              },
             ),
           ),
-          const SizedBox(height: 4),
           Text(timeText, style: const TextStyle(color: Colors.white, fontSize: 11)),
         ],
       );

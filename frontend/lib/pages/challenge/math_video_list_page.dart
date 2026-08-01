@@ -19,9 +19,9 @@ class MathVideoListPage extends StatefulWidget {
 class _MathVideoListPageState extends State<MathVideoListPage> {
   List<MathVideo> _videos = [];
   Set<String> _lockedIds = {};
+  Set<String> _passedIds = {};
   bool _isLoading = true;
   String? _error;
-  bool _isAdmin = false;
 
   @override
   void initState() {
@@ -40,13 +40,13 @@ class _MathVideoListPageState extends State<MathVideoListPage> {
       final passedIds = await QuizStorage.I.getPassedLessonIds();
       final isAdmin = await UnlockService.I.isAdmin();
 
-      final orderedIds = List<MathVideo>.from(videos)
+      final orderedVideos = List<MathVideo>.from(videos)
         ..sort((a, b) => a.orderNo.compareTo(b.orderNo));
       final locked = <String>{};
       if (!isAdmin) {
-        for (int i = 1; i < orderedIds.length; i++) {
-          if (!passedIds.contains(orderedIds[i - 1].videoId)) {
-            locked.add(orderedIds[i].videoId);
+        for (int i = 1; i < orderedVideos.length; i++) {
+          if (!passedIds.contains(orderedVideos[i - 1].videoId)) {
+            locked.add(orderedVideos[i].videoId);
           }
         }
       }
@@ -54,7 +54,7 @@ class _MathVideoListPageState extends State<MathVideoListPage> {
         setState(() {
           _videos = videos;
           _lockedIds = locked;
-          _isAdmin = isAdmin;
+          _passedIds = passedIds;
           _isLoading = false;
         });
       }
@@ -160,7 +160,7 @@ class _MathVideoListPageState extends State<MathVideoListPage> {
             chapterNo: chapter,
             videos: chapterVideos,
             lockedIds: _lockedIds,
-            isAdmin: _isAdmin,
+            passedIds: _passedIds,
             onVideoTap: (video) async {
               await context.push('/challenge/math/video/${video.videoId}/play');
               if (mounted) _loadData();
@@ -176,14 +176,14 @@ class _ChapterGroup extends StatelessWidget {
   final int chapterNo;
   final List<MathVideo> videos;
   final Set<String> lockedIds;
-  final bool isAdmin;
+  final Set<String> passedIds;
   final void Function(MathVideo) onVideoTap;
 
   const _ChapterGroup({
     required this.chapterNo,
     required this.videos,
     required this.lockedIds,
-    required this.isAdmin,
+    required this.passedIds,
     required this.onVideoTap,
   });
 
@@ -215,6 +215,7 @@ class _ChapterGroup extends StatelessWidget {
         ...videos.map((v) => _VideoCard(
               video: v,
               locked: lockedIds.contains(v.videoId),
+              passed: passedIds.contains(v.videoId),
               onTap: () => onVideoTap(v),
             )),
       ],
@@ -225,9 +226,10 @@ class _ChapterGroup extends StatelessWidget {
 class _VideoCard extends StatelessWidget {
   final MathVideo video;
   final bool locked;
+  final bool passed;
   final VoidCallback onTap;
 
-  const _VideoCard({required this.video, required this.locked, required this.onTap});
+  const _VideoCard({required this.video, required this.locked, required this.passed, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -274,7 +276,7 @@ class _VideoCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              _StatusBadge(video: video, locked: locked),
+              _StatusBadge(video: video, locked: locked, passed: passed),
             ],
           ),
         ),
@@ -286,12 +288,16 @@ class _VideoCard extends StatelessWidget {
 class _StatusBadge extends StatelessWidget {
   final MathVideo video;
   final bool locked;
-  const _StatusBadge({required this.video, required this.locked});
+  final bool passed;
+  const _StatusBadge({required this.video, required this.locked, required this.passed});
 
   @override
   Widget build(BuildContext context) {
     if (locked) {
       return const _Badge(icon: Icons.lock_outline, text: '未解锁', color: Colors.grey);
+    }
+    if (passed) {
+      return const _Badge(icon: Icons.check_circle, text: '已通过', color: AppColors.success);
     }
     if (video.watched) {
       return const _Badge(icon: Icons.edit_note, text: '待答题', color: AppColors.secondary);
