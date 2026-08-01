@@ -101,6 +101,7 @@ delete_gitee_files.py
 update_server.py
 xiaohua.bat
 scripts/deploy.py
+scripts/deploy_*.py
 scripts/setup_gitee_download.py
 scripts/setup_server_gitee.py
 scripts/sync_apk.py
