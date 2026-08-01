@@ -5,8 +5,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xiaohua.classapp.common.BusinessException;
 import com.xiaohua.classapp.dto.GeneratedQuizQuestion;
 import com.xiaohua.classapp.entity.MathVideo;
+import com.xiaohua.classapp.entity.User;
 import com.xiaohua.classapp.entity.UserVideoProgress;
 import com.xiaohua.classapp.mapper.MathVideoMapper;
+import com.xiaohua.classapp.mapper.UserMapper;
 import com.xiaohua.classapp.mapper.UserVideoProgressMapper;
 import com.xiaohua.classapp.service.AiService;
 import com.xiaohua.classapp.service.MathVideoQuizService;
@@ -27,6 +29,7 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
     private final AiService aiService;
     private final MathVideoMapper mathVideoMapper;
     private final UserVideoProgressMapper userVideoProgressMapper;
+    private final UserMapper userMapper;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     private static final int MAX_RETRIES = 5;
@@ -70,7 +73,9 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
         try {
             Object principal = org.springframework.security.core.context.SecurityContextHolder
                     .getContext().getAuthentication().getPrincipal();
-            return "admin".equals(principal.toString());
+            Integer userId = Integer.valueOf(principal.toString());
+            User user = userMapper.selectById(userId);
+            return user != null && "admin".equals(user.getRole());
         } catch (Exception e) {
             return false;
         }
