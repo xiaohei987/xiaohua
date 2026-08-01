@@ -11,6 +11,8 @@ import '../../models/challenge/quiz_preset.dart';
 import '../../services/challenge/math_video_repository.dart';
 import '../../services/unlock_service.dart';
 import '../../widgets/gradient_background.dart';
+import '../../widgets/video_progress_overlay.dart';
+import 'fullscreen_video_page.dart';
 
 class MathVideoPlayPage extends StatefulWidget {
   final String videoId;
@@ -27,6 +29,7 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
   String? _error;
   bool _firstWatched = false; // 是否已完成首次观看
   bool _isReviewMode = false; // 复习模式（可拖动）
+  bool _isFullscreen = false; // 全屏路由打开中（隐藏本页 VideoPlayer 防双渲染）
   Timer? _positionTimer;
   bool _quizGenerating = false;
 
@@ -144,6 +147,26 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
       if (goQuiz == true && mounted) {
         await _startQuiz();
       }
+    }
+  }
+
+  /// 进入沉浸式全屏（与全屏页共享 controller；全屏期间的看完判定/弹窗照常由本页监听触发）
+  Future<void> _enterFullscreen() async {
+    final controller = _controller;
+    if (controller == null || _isFullscreen) return;
+    setState(() => _isFullscreen = true);
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FullscreenVideoPage(
+          controller: controller,
+          initiallyReviewMode: _isReviewMode,
+          onWatched: _markWatched,
+        ),
+      ),
+    );
+    if (mounted) {
+      setState(() => _isFullscreen = false);
     }
   }
 
@@ -280,13 +303,30 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        VideoPlayer(controller),
+                        // 全屏打开时不渲染本页 VideoPlayer，避免与全屏页双渲染
+                        if (!_isFullscreen) VideoPlayer(controller),
                         if (!controller.value.isPlaying)
                           Container(
                             color: Colors.black38,
                             child: const Icon(Icons.play_arrow, color: Colors.white, size: 64),
                           ),
-                        // 底部进度覆盖层
+                        // 右上角：全屏按钮
+                        Positioned(
+                          top: 0,
+                          right: 0,
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              color: Colors.black26,
+                              shape: BoxShape.circle,
+                            ),
+                            child: IconButton(
+                              icon: const Icon(Icons.fullscreen, color: Colors.white),
+                              tooltip: '全屏播放',
+                              onPressed: _enterFullscreen,
+                            ),
+                          ),
+                        ),
+                        // 底部进度覆盖层（首次禁拖/复习可拖）
                         Positioned(
                           left: 0,
                           right: 0,
@@ -294,7 +334,10 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
                           child: Container(
                             color: Colors.black45,
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            child: _buildProgressBar(controller),
+                            child: VideoProgressOverlay(
+                              controller: controller,
+                              reviewMode: _isReviewMode,
+                            ),
                           ),
                         ),
                       ],
@@ -358,55 +401,4 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
     );
   }
 
-  /// 首次模式只显示进度文本（无拖动条）；复习模式显示可拖动进度条
-  Widget _buildProgressBar(VideoPlayerController controller) {
-    final position = controller.value.position;
-    final duration = controller.value.duration;
-    final percent = duration.inMilliseconds > 0
-        ? (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0)
-        : 0.0;
-    final timeText = '${_fmt(position)} / ${_fmt(duration)}';
-
-    if (_isReviewMode) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SliderTheme(
-            data: const SliderThemeData(
-              trackHeight: 4,
-              thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6),
-              overlayShape: RoundSliderOverlayShape(overlayRadius: 12),
-              activeTrackColor: Colors.white,
-              inactiveTrackColor: Colors.white24,
-              thumbColor: Colors.white,
-            ),
-            child: Slider(
-              value: percent.clamp(0.0, 1.0),
-              onChanged: (v) {
-                controller.seekTo(Duration(
-                  milliseconds: (v * controller.value.duration.inMilliseconds).round(),
-                ));
-              },
-            ),
-          ),
-          Text(timeText, style: const TextStyle(color: Colors.white, fontSize: 11)),
-        ],
-      );
-    }
-    return Row(
-      children: [
-        Text(timeText, style: const TextStyle(color: Colors.white, fontSize: 11)),
-        const Spacer(),
-        const Text('首次观看 · 进度条不可拖动',
-            style: TextStyle(color: Colors.white70, fontSize: 10)),
-      ],
-    );
-  }
-
-  String _fmt(Duration d) {
-    final h = d.inHours;
-    final m = (d.inMinutes % 60).toString().padLeft(2, '0');
-    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
-    return h > 0 ? '$h:$m:$s' : '$m:$s';
-  }
 }
