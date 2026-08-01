@@ -27,9 +27,8 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
   String? _error;
   bool _firstWatched = false; // 是否已完成首次观看
   bool _isReviewMode = false; // 复习模式（可拖动）
-  bool _isPassed = false;
   Timer? _positionTimer;
-  bool _dialogShown = false;
+  bool _quizGenerating = false;
 
   @override
   void initState() {
@@ -82,7 +81,6 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
           _video = video;
           _firstWatched = video.watched || localWatched || passed || isAdmin;
           _isReviewMode = video.watched || localWatched || passed || isAdmin;
-          _isPassed = passed;
           _isLoading = false;
         });
       }
@@ -124,8 +122,7 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
     });
     await MathVideoRepository.I.markWatched(widget.videoId);
     _positionTimer?.cancel();
-    if (mounted && !_dialogShown) {
-      _dialogShown = true;
+    if (mounted) {
       final goQuiz = await showDialog<bool>(
         context: context,
         barrierDismissible: true,
@@ -144,7 +141,6 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
           ],
         ),
       );
-      _dialogShown = false;
       if (goQuiz == true && mounted) {
         await _startQuiz();
       }
@@ -152,7 +148,8 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
   }
 
   Future<void> _startQuiz() async {
-    if (!mounted) return;
+    if (!mounted || _quizGenerating) return;
+    _quizGenerating = true;
     // 出题 loading
     showDialog(
       context: context,
@@ -183,11 +180,14 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
         extra: QuizPreset(title: title, questions: questions),
       );
     } catch (e) {
+      debugPrint('Quiz generation failed: $e');
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('AI 出题失败，请稍后重试')),
       );
+    } finally {
+      _quizGenerating = false;
     }
   }
 
@@ -198,6 +198,7 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
     if (pos > 0) {
       MathVideoRepository.I.savePosition(widget.videoId, pos);
     }
+    _controller?.removeListener(_handleProgress);
     _controller?.dispose();
     super.dispose();
   }
@@ -267,6 +268,7 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
                 onTap: () => setState(() {
                   if (controller.value.isPlaying) {
                     controller.pause();
+                    _positionTimer?.cancel();
                   } else {
                     controller.play();
                     _startPositionTimer();
@@ -329,7 +331,7 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
                         ),
                         const SizedBox(height: 16),
                       ],
-                      if (_isReviewMode || _isPassed)
+                      if (_isReviewMode)
                         SizedBox(
                           width: double.infinity,
                           height: 52,
