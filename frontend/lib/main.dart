@@ -18,8 +18,6 @@ import 'pages/challenge/history_knowledge_page.dart';
 import 'pages/challenge/history_lesson_read_page.dart';
 import 'pages/challenge/lesson_list_page.dart';
 import 'pages/challenge/lesson_read_page.dart';
-import 'pages/challenge/math_knowledge_page.dart';
-import 'pages/challenge/math_lesson_read_page.dart';
 import 'pages/challenge/biology_knowledge_page.dart';
 import 'pages/challenge/biology_lesson_read_page.dart';
 import 'pages/challenge/geography_knowledge_page.dart';
@@ -268,20 +266,6 @@ final appRouter = GoRouter(
           path: '/challenge/lesson/:lessonId/read',
           pageBuilder: (context, state) => _buildPage(
             LessonReadPage(lessonId: state.pathParameters['lessonId']!),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/challenge/lesson/:lessonId/math-read',
-          pageBuilder: (context, state) => _buildPage(
-            MathLessonReadPage(lessonId: state.pathParameters['lessonId']!),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/challenge/lesson/:lessonId/math-knowledge',
-          pageBuilder: (context, state) => _buildPage(
-            MathKnowledgePage(lessonId: state.pathParameters['lessonId']!),
             state,
           ),
         ),

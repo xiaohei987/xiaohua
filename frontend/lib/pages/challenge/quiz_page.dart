@@ -7,7 +7,6 @@ import '../../data/geography/geography_knowledge.dart';
 import '../../data/geography/geography_questions.dart';
 import '../../data/history/history_knowledge.dart';
 import '../../data/history/history_questions.dart';
-import '../../data/math/math_knowledge.dart';
 import '../../data/politics/politics_knowledge.dart';
 import '../../data/politics/politics_questions.dart';
 import '../../data/repositories/lesson_repository.dart';
@@ -152,8 +151,6 @@ class _QuizPageState extends State<QuizPage> {
     if (b != null) return (title: b.title, description: b.description, type: LessonType.biology);
     final g = geographyLessons[id];
     if (g != null) return (title: g.title, description: g.description, type: LessonType.geography);
-    final m = mathLessons[id];
-    if (m != null) return (title: m.title, description: m.description, type: LessonType.math);
     return null;
   }
 
