@@ -20,6 +20,7 @@ import '../../services/challenge/quiz_storage.dart';
 import '../../services/coin_service.dart';
 import '../../services/task/task_tracker.dart';
 import '../../widgets/gradient_background.dart';
+import '../../widgets/mixed_math_text.dart';
 import '../../widgets/keyboard/keyboard_controller.dart';
 import '../../widgets/keyboard/keyboard_scope.dart';
 import '../../widgets/keyboard/xiaohua_keyboard.dart';
@@ -716,8 +717,8 @@ class _QuestionCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Text(
-            question.content,
+          MixedMathText(
+            text: question.content,
             style: const TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w600,
@@ -927,8 +928,8 @@ class _QuestionCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
-                          option,
+                        child: MixedMathText(
+                          text: option,
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: isSelected || isCorrectAnswer ? FontWeight.w600 : FontWeight.w400,
@@ -959,8 +960,8 @@ class _QuestionCard extends StatelessWidget {
         if (part.isNotEmpty) {
           widgets.add(Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 4),
-            child: Text(
-              part,
+            child: MixedMathText(
+              text: part,
               style: const TextStyle(fontSize: 16, color: Color(0xFF6B6B6B), height: 1.6),
             ),
           ));
@@ -1141,8 +1142,8 @@ class _QuestionCard extends StatelessWidget {
           // 参考答案（非 AI 题目显示，AI 题目也显示）
           if (isCorrect != true || isAiGraded) ...[
             const SizedBox(height: 8),
-            Text(
-              '参考答案：${question.correctAnswer}',
+            MixedMathText(
+              text: '参考答案：${question.correctAnswer}',
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -1152,8 +1153,8 @@ class _QuestionCard extends StatelessWidget {
           ],
           if (question.explanation != null && !isAiGraded) ...[
             const SizedBox(height: 8),
-            Text(
-              '解析：${question.explanation}',
+            MixedMathText(
+              text: '解析：${question.explanation}',
               style: TextStyle(fontSize: 13, color: Colors.grey.shade700, height: 1.5),
             ),
           ],
