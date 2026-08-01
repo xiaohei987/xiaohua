@@ -255,10 +255,15 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
         matched,
         total,
         accuracy,
+        subjectId: point.bookId.split('-').first,
       );
 
       if (widget.mode == 'random') {
-        TaskTracker.I.onKnowledgeRandomComplete('recite', accuracy);
+        TaskTracker.I.onKnowledgeRandomComplete(
+          'recite',
+          accuracy,
+          subjectId: point.bookId.split('-').first,
+        );
       }
 
       if (mounted) {

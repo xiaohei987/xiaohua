@@ -218,7 +218,7 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
       case 'knowledge_random_recite':
       case 'knowledge_random_dictation': {
         final type = task.taskType.endsWith('_dictation') ? 'dictation' : 'recite';
-        await _startKnowledgeRandom(type);
+        await _startKnowledgeRandom(type, subjectId: task.params?['subjectId'] as String?);
         break;
       }
       case 'ai_chat':
@@ -257,9 +257,10 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
 
   /// 随机知识点任务：从已通过的知识点池随机抽 1 题，直进背诵/默写页（mode=random），
   /// 使提交时必走 knowledge_random 事件上报通路完成任务。
-  Future<void> _startKnowledgeRandom(String type) async {
+  /// [subjectId] 为任务绑定的科目，非空时限定在该科目内抽题（描述写哪个科就进哪个科）。
+  Future<void> _startKnowledgeRandom(String type, {String? subjectId}) async {
     try {
-      final pointId = await KnowledgeRepository.I.getRandomPassedPointId();
+      final pointId = await KnowledgeRepository.I.getRandomPassedPointId(subjectId: subjectId);
       if (!mounted) return;
       if (pointId == null) {
         ScaffoldMessenger.of(context).showSnackBar(

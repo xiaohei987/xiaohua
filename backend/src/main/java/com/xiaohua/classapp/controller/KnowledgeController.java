@@ -52,13 +52,15 @@ public class KnowledgeController {
         return ApiResponse.ok(knowledgeService.getPointDetail(pointId));
     }
 
-    /** 随机抽 1 个当前用户已通过的知识点（用于"随机知识点任务"直接抽题进入；不分背/默模式） */
+    /** 随机抽 1 个当前用户已通过的知识点（用于"随机知识点任务"直接抽题进入；不分背/默模式）。
+     *  subjectId 非空时限定在该科目内抽（任务描述绑定的科目）。 */
     @GetMapping("/points/random/passed")
-    public ApiResponse<Map<String, String>> getRandomPassedPoint() {
+    public ApiResponse<Map<String, String>> getRandomPassedPoint(
+            @RequestParam(required = false) String subjectId) {
         Integer userId = Integer.valueOf(
                 SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString()
         );
-        String pointId = knowledgeService.getRandomPassedPointId(userId);
+        String pointId = knowledgeService.getRandomPassedPointId(userId, subjectId);
         return ApiResponse.ok(pointId == null ? Map.of() : Map.of("pointId", pointId));
     }
 

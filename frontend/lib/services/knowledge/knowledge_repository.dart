@@ -44,9 +44,15 @@ class KnowledgeRepository {
     return KnowledgePoint.fromJson(response.data['data'] as Map<String, dynamic>);
   }
 
-  /// 随机抽 1 个当前用户已通过（accuracy>=0.5）的知识点 pointId（不分背/默模式）。无通过记录时返回 null。
-  Future<String?> getRandomPassedPointId() async {
-    final response = await ApiClient.I.dio.get('/knowledge/points/random/passed');
+  /// 随机抽 1 个当前用户已通过（accuracy>=0.5）的知识点 pointId（不分背/默模式）。
+  /// [subjectId] 非空时限定在该科目内抽（随机知识点任务绑定的科目）。无通过记录时返回 null。
+  Future<String?> getRandomPassedPointId({String? subjectId}) async {
+    final response = await ApiClient.I.dio.get(
+      '/knowledge/points/random/passed',
+      queryParameters: {
+        if (subjectId != null && subjectId.isNotEmpty) 'subjectId': subjectId,
+      },
+    );
     final data = response.data['data'] as Map<String, dynamic>?;
     return data?['pointId'] as String?;
   }

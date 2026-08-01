@@ -36,13 +36,15 @@ class TaskTracker {
     ));
   }
 
-  /// 针对练习完成（古诗默写/数学计算）
+  /// 针对练习完成（古诗默写/数学计算）。[subjectId] 为练习所属科目（知识点练习上报，
+  /// 供"随机知识点任务"科目绑定判定；古诗/数学等不传则不约束）
   void onPracticeComplete(
     String practiceType,
     int correctCount,
     int totalQuestions,
-    double accuracy,
-  ) {
+    double accuracy, {
+    String? subjectId,
+  }) {
     final pct = _toPercent(accuracy);
     _report(TaskProgressEvent(
       eventType: 'practice_complete',
@@ -50,6 +52,7 @@ class TaskTracker {
       refId: practiceType,
       value: 1,
       accuracy: pct,
+      subjectId: subjectId,
     ));
     _report(TaskProgressEvent(
       eventType: 'question_answer',
@@ -92,13 +95,15 @@ class TaskTracker {
     ));
   }
 
-  /// 随机知识点复习完成（type = 'recite' | 'dictation'）
-  void onKnowledgeRandomComplete(String type, double accuracy) {
+  /// 随机知识点复习完成（type = 'recite' | 'dictation'）。
+  /// [subjectId] 为所练知识点的科目，供"随机知识点任务"科目绑定判定
+  void onKnowledgeRandomComplete(String type, double accuracy, {String? subjectId}) {
     _report(TaskProgressEvent(
       eventType: 'knowledge_random',
       refId: type,
       value: 1,
       accuracy: _toPercent(accuracy),
+      subjectId: subjectId,
     ));
   }
 

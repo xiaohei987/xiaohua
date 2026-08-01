@@ -303,10 +303,15 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
         _result!.charMatchCount,
         _result!.charTotalCount,
         _result!.charAccuracy,
+        subjectId: _point!.bookId.split('-').first,
       );
 
       if (widget.mode == 'random') {
-        TaskTracker.I.onKnowledgeRandomComplete('dictation', _result!.charAccuracy);
+        TaskTracker.I.onKnowledgeRandomComplete(
+          'dictation',
+          _result!.charAccuracy,
+          subjectId: _point!.bookId.split('-').first,
+        );
       }
 
       CoinService.I.fetchThresholds().then((thresholds) {

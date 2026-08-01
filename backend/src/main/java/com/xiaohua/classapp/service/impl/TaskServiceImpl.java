@@ -200,10 +200,17 @@ public class TaskServiceImpl implements TaskService {
             }
             case "knowledge_random_recite":
             case "knowledge_random_dictation": {
-                List<String> kSubjects = Arrays.asList("历史", "地理", "生物", "政治");
-                String kSubject = kSubjects.get(random.nextInt(kSubjects.size()));
+                // 科目绑定：从用户已通过科目池随机选一科写入 paramsJson，前端抽题按该科目过滤——
+                // 描述写哪个科就进哪个科；无已通过科目（如管理员提前派发）则退回跨科目随机，不绑定
+                String subjectId = pickRandomPassedKnowledgeSubject(userId, random);
                 task.setTargetValue(1);
-                task.setDescription(def.getDescription().replace("{subject}", kSubject));
+                if (subjectId != null) {
+                    task.setDescription(def.getDescription().replace("{subject}", getSubjectName(subjectId)));
+                    task.setParamsJson("{\"subjectId\":\"" + subjectId + "\"}");
+                } else {
+                    List<String> kSubjects = Arrays.asList("历史", "地理", "生物", "政治");
+                    task.setDescription(def.getDescription().replace("{subject}", kSubjects.get(random.nextInt(kSubjects.size()))));
+                }
                 return;
             }
             case "poem_random_recite":
@@ -232,6 +239,13 @@ public class TaskServiceImpl implements TaskService {
             log.warn("解析任务 paramsJson 失败: {}", e.getMessage());
             return null;
         }
+    }
+
+    /** 任务 paramsJson 中绑定的科目与事件科目是否一致；任务未绑定科目（旧数据/兜底派发）时不约束 */
+    private boolean matchesTaskSubject(UserTask task, TaskProgressEventDTO event) {
+        String taskSubject = extractSubjectId(task.getParamsJson());
+        if (taskSubject == null) return true;
+        return taskSubject.equals(event.getSubjectId());
     }
 
     @Override
@@ -481,11 +495,17 @@ public class TaskServiceImpl implements TaskService {
             }
             case "knowledge_random_recite":
             case "knowledge_random_dictation": {
-                // 随机知识点任务保持跨已解锁知识点随机，科目仅作描述文案、不约束行为
-                List<String> knowledgeSubjects = Arrays.asList("历史", "地理", "生物", "政治");
-                String kSubject = knowledgeSubjects.get(random.nextInt(knowledgeSubjects.size()));
+                // 科目绑定：从用户已通过科目池随机选一科写入 paramsJson，前端抽题按该科目过滤——
+                // 描述写哪个科就进哪个科；无已通过科目（如管理员提前派发）则退回跨科目随机，不绑定
+                String subjectId = pickRandomPassedKnowledgeSubject(userId, random);
                 task.setTargetValue(1);
-                task.setDescription(def.getDescription().replace("{subject}", kSubject));
+                if (subjectId != null) {
+                    task.setDescription(def.getDescription().replace("{subject}", getSubjectName(subjectId)));
+                    task.setParamsJson("{\"subjectId\":\"" + subjectId + "\"}");
+                } else {
+                    List<String> knowledgeSubjects = Arrays.asList("历史", "地理", "生物", "政治");
+                    task.setDescription(def.getDescription().replace("{subject}", knowledgeSubjects.get(random.nextInt(knowledgeSubjects.size()))));
+                }
                 break;
             }
             case "poem_random_recite":
@@ -530,6 +550,16 @@ public class TaskServiceImpl implements TaskService {
             if (r <= acc) return KNOWLEDGE_SUBJECTS.get(i);
         }
         return KNOWLEDGE_SUBJECTS.get(weights.length - 1);
+    }
+
+    /**
+     * 随机知识点任务：从该用户已通过（accuracy>=0.5）知识点所在科目中随机选一科。
+     * 保证前端按该科目抽题一定抽得到；用户无已通过科目时返回 null（调用方退回跨科目随机）。
+     */
+    private String pickRandomPassedKnowledgeSubject(Integer userId, Random random) {
+        List<String> passed = knowledgeReciteRecordMapper.selectPassedSubjects(userId);
+        if (passed.isEmpty()) return null;
+        return passed.get(random.nextInt(passed.size()));
     }
 
     // ============================================================
@@ -725,13 +755,19 @@ public class TaskServiceImpl implements TaskService {
                 }
                 break;
             case "knowledge_random_recite":
-                if ("knowledge_random".equals(eventType) && "recite".equals(event.getRefId()) && isPassing(task.getTaskType(), event)) {
+                // 科目绑定：随机模式(knowledge_random)或普通模式(practice_complete)完成，
+                // 事件科目与任务绑定科目一致才算通过
+                if (("knowledge_random".equals(eventType) && "recite".equals(event.getRefId())
+                        || ("practice_complete".equals(eventType) && "knowledge_recite".equals(event.getRefId())))
+                        && matchesTaskSubject(task, event) && isPassing(task.getTaskType(), event)) {
                     task.setCurrentValue(1);
                     progressed = true;
                 }
                 break;
             case "knowledge_random_dictation":
-                if ("knowledge_random".equals(eventType) && "dictation".equals(event.getRefId()) && isPassing(task.getTaskType(), event)) {
+                if (("knowledge_random".equals(eventType) && "dictation".equals(event.getRefId())
+                        || ("practice_complete".equals(eventType) && "knowledge_dictation".equals(event.getRefId())))
+                        && matchesTaskSubject(task, event) && isPassing(task.getTaskType(), event)) {
                     task.setCurrentValue(1);
                     progressed = true;
                 }
