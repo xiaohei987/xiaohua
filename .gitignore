@@ -76,9 +76,6 @@ upload_resp.json
 README.md.local
 100
 
-# 第三方工具仓库（非本项目代码）
-ralph/
-
 # 截图等大体积文档资源
 docs/screenshots/
 
@@ -115,3 +112,6 @@ tools/import_exam_data.py
 tools/import_exams.py
 tools/import_exams_v2.py
 tools/import_sql.py
+
+# Whisper 转写产物（150 个视频转录文本，体积大，不入库）
+scripts/transcripts/
