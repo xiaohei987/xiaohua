@@ -15,12 +15,16 @@ class MixedMathText extends StatelessWidget {
   final String text;
   final TextStyle? style;
   final TextAlign textAlign;
+  final int? maxLines;
+  final TextOverflow? overflow;
 
   const MixedMathText({
     super.key,
     required this.text,
     this.style,
     this.textAlign = TextAlign.start,
+    this.maxLines,
+    this.overflow,
   });
 
   /// 匹配 \( ... \) 或 $...$ 格式的 LaTeX 公式
@@ -78,6 +82,8 @@ class MixedMathText extends StatelessWidget {
         MathFormulaRenderer.renderLatex(processedText),
         style: effectiveStyle,
         textAlign: textAlign,
+        maxLines: maxLines,
+        overflow: overflow,
       );
     }
 
@@ -136,6 +142,8 @@ class MixedMathText extends StatelessWidget {
     return RichText(
       text: TextSpan(children: spans),
       textAlign: textAlign,
+      maxLines: maxLines,
+      overflow: overflow ?? TextOverflow.clip,
     );
   }
 }

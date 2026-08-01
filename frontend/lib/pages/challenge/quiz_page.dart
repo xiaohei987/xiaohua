@@ -1379,8 +1379,8 @@ class _ResultView extends StatelessWidget {
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            Text(
-                                              '${q.id.split('-').last}. ${q.content}',
+                                            MixedMathText(
+                                              text: '${q.id.split('-').last}. ${q.content}',
                                               style: const TextStyle(
                                                 fontSize: 13,
                                                 color: AppColors.textDark,
