@@ -66,61 +66,64 @@ class _FullscreenVideoPageState extends State<FullscreenVideoPage> {
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
-        child: GestureDetector(
-          onTap: () => setState(() {
-            if (controller.value.isPlaying) {
-              controller.pause();
-            } else {
-              controller.play();
-            }
-          }),
-          child: Center(
-            child: AspectRatio(
-              aspectRatio: controller.value.aspectRatio,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  VideoPlayer(controller),
-                  if (!controller.value.isPlaying)
-                    Container(
-                      color: Colors.black38,
-                      child: const Icon(Icons.play_arrow, color: Colors.white, size: 64),
-                    ),
-                  // 顶部：退出全屏
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: Container(
-                      color: Colors.black45,
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                      child: Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.fullscreen_exit, color: Colors.white),
-                            tooltip: '退出全屏',
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                        ],
-                      ),
+        child: Center(
+          child: AspectRatio(
+            aspectRatio: controller.value.aspectRatio,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // 画面层（点按切换播放/暂停；不包住进度条，避免手势竞争）
+                Positioned.fill(
+                  child: GestureDetector(
+                    onTap: () => setState(() {
+                      if (controller.value.isPlaying) {
+                        controller.pause();
+                      } else {
+                        controller.play();
+                      }
+                    }),
+                    child: VideoPlayer(controller),
+                  ),
+                ),
+                if (!controller.value.isPlaying)
+                  Container(
+                    color: Colors.black38,
+                    child: const Icon(Icons.play_arrow, color: Colors.white, size: 64),
+                  ),
+                // 顶部：退出全屏
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    color: Colors.black45,
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.fullscreen_exit, color: Colors.white),
+                          tooltip: '退出全屏',
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ],
                     ),
                   ),
-                  // 底部：进度覆盖层（首次禁拖/复习可拖）
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      color: Colors.black45,
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      child: VideoProgressOverlay(
-                        controller: controller,
-                        reviewMode: _isReviewMode,
-                      ),
+                ),
+                // 底部：进度覆盖层（首次禁拖/复习可拖）
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    color: Colors.black45,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    child: VideoProgressOverlay(
+                      controller: controller,
+                      reviewMode: _isReviewMode,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

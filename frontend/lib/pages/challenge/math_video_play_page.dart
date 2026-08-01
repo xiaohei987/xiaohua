@@ -286,62 +286,67 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
         child: SafeArea(
           child: Column(
             children: [
-              // 视频区域
-              GestureDetector(
-                onTap: () => setState(() {
-                  if (controller.value.isPlaying) {
-                    controller.pause();
-                    _positionTimer?.cancel();
-                  } else {
-                    controller.play();
-                    _startPositionTimer();
-                  }
-                }),
-                child: Center(
-                  child: AspectRatio(
-                    aspectRatio: controller.value.aspectRatio,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        // 全屏打开时不渲染本页 VideoPlayer，避免与全屏页双渲染
-                        if (!_isFullscreen) VideoPlayer(controller),
-                        if (!controller.value.isPlaying)
-                          Container(
-                            color: Colors.black38,
-                            child: const Icon(Icons.play_arrow, color: Colors.white, size: 64),
+              // 视频区域（点按切换播放/暂停的手势只覆盖画面层，
+              // 不包住进度条与全屏按钮，避免父级 onTap 与 Slider 拖动竞争）
+              Center(
+                child: AspectRatio(
+                  aspectRatio: controller.value.aspectRatio,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Positioned.fill(
+                        child: GestureDetector(
+                          onTap: () => setState(() {
+                            if (controller.value.isPlaying) {
+                              controller.pause();
+                              _positionTimer?.cancel();
+                            } else {
+                              controller.play();
+                              _startPositionTimer();
+                            }
+                          }),
+                          // 全屏打开时不渲染本页 VideoPlayer，避免与全屏页双渲染
+                          child: !_isFullscreen
+                              ? VideoPlayer(controller)
+                              : const SizedBox.shrink(),
+                        ),
+                      ),
+                      if (!controller.value.isPlaying)
+                        Container(
+                          color: Colors.black38,
+                          child: const Icon(Icons.play_arrow, color: Colors.white, size: 64),
+                        ),
+                      // 右上角：全屏按钮
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: Container(
+                          decoration: const BoxDecoration(
+                            color: Colors.black26,
+                            shape: BoxShape.circle,
                           ),
-                        // 右上角：全屏按钮
-                        Positioned(
-                          top: 0,
-                          right: 0,
-                          child: Container(
-                            decoration: const BoxDecoration(
-                              color: Colors.black26,
-                              shape: BoxShape.circle,
-                            ),
-                            child: IconButton(
-                              icon: const Icon(Icons.fullscreen, color: Colors.white),
-                              tooltip: '全屏播放',
-                              onPressed: _enterFullscreen,
-                            ),
+                          child: IconButton(
+                            icon: const Icon(Icons.fullscreen, color: Colors.white),
+                            tooltip: '全屏播放',
+                            onPressed: _enterFullscreen,
                           ),
                         ),
-                        // 底部进度覆盖层（首次禁拖/复习可拖）
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: Container(
-                            color: Colors.black45,
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            child: VideoProgressOverlay(
-                              controller: controller,
-                              reviewMode: _isReviewMode,
-                            ),
+                      ),
+                      // 底部进度覆盖层（首次禁拖/复习可拖）
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: Container(
+                          color: Colors.black45,
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          child: VideoProgressOverlay(
+                            controller: controller,
+                            reviewMode: _isReviewMode,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
