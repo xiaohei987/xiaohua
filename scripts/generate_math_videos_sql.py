@@ -22,7 +22,7 @@ def main():
             "('{video_id}', '{title}', {chapter_no}, {order_no}, "
             "'/api/file/download/uploads/math_videos/{video_id}.mp4', "
             "'{transcript}', {duration_sec}, 1)".format(
-                video_id=data["video_id"],
+                video_id=esc(data["video_id"]),
                 title=esc(data["title"]),
                 chapter_no=data["chapter_no"],
                 order_no=data["order_no"],
@@ -36,6 +36,9 @@ def main():
         + ",\n".join(rows)
         + ";\n"
     )
+    if not rows:
+        print("警告：未找到任何 mv*.json 文件，跳过生成")
+        return
     OUT_FILE.write_text(sql, encoding="utf-8")
     print(f"生成 {OUT_FILE}（{len(rows)} 行）")
 
