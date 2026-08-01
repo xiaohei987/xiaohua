@@ -20,7 +20,7 @@ def main():
         data = json.loads(f.read_text(encoding="utf-8"))
         rows.append(
             "('{video_id}', '{title}', {chapter_no}, {order_no}, "
-            "'/api/file/download/uploads/math_videos/{video_id}.mp4', "
+            "'/api/file/download/math_videos/{video_id}.mp4', "
             "'{transcript}', {duration_sec}, 1)".format(
                 video_id=esc(data["video_id"]),
                 title=esc(data["title"]),
