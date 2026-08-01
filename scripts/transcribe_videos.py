@@ -4,7 +4,6 @@
 已转写（输出 JSON 已存在）的文件自动跳过，可断点续跑。
 """
 import json
-import os
 import re
 import sys
 from pathlib import Path
@@ -67,7 +66,7 @@ def main():
             "transcript": text,
         }
         out_file.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"完成 {video_id}: {info.duration:.0f}s, {len(text)} 字")
+        print(f"完成 {video_id}: {(info.duration or 0):.0f}s, {len(text)} 字")
 
     print("全部完成")
 
