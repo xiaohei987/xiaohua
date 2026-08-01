@@ -9,6 +9,7 @@ import com.xiaohua.classapp.mapper.UserVideoProgressMapper;
 import com.xiaohua.classapp.service.MathVideoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -23,6 +24,7 @@ public class MathVideoServiceImpl implements MathVideoService {
     private final UserVideoProgressMapper userVideoProgressMapper;
 
     @Override
+    @Transactional(readOnly = true)
     public List<MathVideoVO> listVideos(Integer userId) {
         List<MathVideo> videos = mathVideoMapper.selectAllAvailable();
         Set<String> watchedIds = userId == null
@@ -42,6 +44,7 @@ public class MathVideoServiceImpl implements MathVideoService {
     }
 
     @Override
+    @Transactional
     public void markWatched(Integer userId, String videoId) {
         MathVideo video = mathVideoMapper.selectByVideoId(videoId);
         if (video == null) {
