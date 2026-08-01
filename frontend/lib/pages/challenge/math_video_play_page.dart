@@ -32,6 +32,10 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
   bool _isFullscreen = false; // 全屏路由打开中（隐藏本页 VideoPlayer 防双渲染）
   Timer? _positionTimer;
   bool _quizGenerating = false;
+  bool _quizCancelled = false;
+  String _quizStatusText = 'AI 正在根据视频内容出题…';
+  void Function(void Function())? _setDialogState;
+  static const int _quizMaxAttempts = 10;
 
   @override
   void initState() {
@@ -173,45 +177,70 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
   Future<void> _startQuiz() async {
     if (!mounted || _quizGenerating) return;
     _quizGenerating = true;
-    // 出题 loading
+    _quizCancelled = false;
+    _quizStatusText = 'AI 正在根据视频内容出题…';
+    _setDialogState = null;
+    // 出题 loading（可取消；文案随重试进度更新）
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const Center(
-        child: Card(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          _setDialogState = setDialogState;
+          return AlertDialog(
+            content: Row(
               children: [
-                CircularProgressIndicator(color: AppColors.primary),
-                SizedBox(height: 16),
-                Text('AI 正在根据视频内容出题…'),
+                const CircularProgressIndicator(color: AppColors.primary),
+                const SizedBox(width: 20),
+                Expanded(child: Text(_quizStatusText)),
               ],
             ),
-          ),
-        ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  _quizCancelled = true;
+                  Navigator.pop(dialogContext);
+                },
+                child: const Text('取消'),
+              ),
+            ],
+          );
+        },
       ),
     );
-    try {
-      final questions = await MathVideoRepository.I.generateQuiz(widget.videoId);
-      if (!mounted) return;
+
+    // 自动重试直到出题成功（间隔 3 秒；可取消；设上限防止无限消耗）
+    List<Question>? questions;
+    for (int attempt = 1; attempt <= _quizMaxAttempts; attempt++) {
+      if (!mounted || _quizCancelled) break;
+      try {
+        questions = await MathVideoRepository.I.generateQuiz(widget.videoId);
+        break;
+      } catch (e) {
+        debugPrint('Quiz generation failed (attempt $attempt/$_quizMaxAttempts): $e');
+        if (attempt >= _quizMaxAttempts) break;
+        _quizStatusText = 'AI 出题失败，正在重试…（第 $attempt 次）';
+        _setDialogState?.call(() {});
+        await Future.delayed(const Duration(seconds: 3));
+      }
+    }
+
+    if (!mounted) return;
+    if (questions != null) {
       Navigator.of(context, rootNavigator: true).pop(); // 关闭 loading
       final title = _video?.title ?? '数学闯关';
       context.push(
         '/challenge/lesson/${widget.videoId}/quiz',
         extra: QuizPreset(title: title, questions: questions),
       );
-    } catch (e) {
-      debugPrint('Quiz generation failed: $e');
-      if (!mounted) return;
+    } else if (!_quizCancelled) {
       Navigator.of(context, rootNavigator: true).pop();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('AI 出题失败，请稍后重试')),
+        const SnackBar(content: Text('AI 出题多次失败，请稍后再试')),
       );
-    } finally {
-      _quizGenerating = false;
     }
+    // 用户取消：对话框已由取消按钮关闭，无需处理
+    _quizGenerating = false;
   }
 
   @override
