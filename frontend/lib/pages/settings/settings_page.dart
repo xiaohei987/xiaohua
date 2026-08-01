@@ -109,6 +109,7 @@ class _SettingsPageState extends State<SettingsPage>
     'exam_reward': '考试试炼达标奖励',
     'exam_accuracy_threshold': '考试达标正确率阈值(%)',
     'math_calc_accuracy_threshold': '数学计算达标正确率阈值(%)',
+    'challenge_accuracy_threshold': '闯关达标正确率阈值(%)',
     'practice_accuracy_threshold': '练习达标正确率阈值(%)',
     'wrong_training_reward': '错题训练达标奖励金币',
     'wrong_training_accuracy_threshold': '错题训练达标正确率阈值(%)',
@@ -139,7 +140,7 @@ class _SettingsPageState extends State<SettingsPage>
       title: '闯关与练习',
       icon: Icons.school_rounded,
       color: AppColors.primary,
-      keys: ['challenge_first_reward', 'practice_reward', 'practice_daily_limit', 'math_calc_accuracy_threshold'],
+      keys: ['challenge_first_reward', 'practice_reward', 'practice_daily_limit', 'math_calc_accuracy_threshold', 'challenge_accuracy_threshold'],
     ),
     _ConfigGroup(
       title: '任务奖励',

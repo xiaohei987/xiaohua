@@ -53,7 +53,7 @@ class QuizStorage {
   Future<Set<String>> getPassedLessonIds() async {
     final results = await getAllResults();
     return results.values
-        .where((r) => r.accuracy >= 0.5)
+        .where((r) => r.passed ?? r.accuracy >= 0.5)
         .map((r) => r.lessonId)
         .toSet();
   }

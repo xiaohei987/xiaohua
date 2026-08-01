@@ -7,6 +7,7 @@ class QuizResult {
   final DateTime completedAt;
   final Map<String, String> answers;
   final List<bool> questionCorrect;
+  final bool? passed;
 
   QuizResult({
     required this.lessonId,
@@ -17,6 +18,7 @@ class QuizResult {
     required this.completedAt,
     required this.answers,
     required this.questionCorrect,
+    this.passed,
   });
 
   double get accuracy => totalQuestions > 0 ? correctCount / totalQuestions : 0;
@@ -40,6 +42,7 @@ class QuizResult {
       'completedAt': completedAt.toIso8601String(),
       'answers': answers,
       'questionCorrect': questionCorrect,
+      'passed': passed,
     };
   }
 
@@ -53,6 +56,7 @@ class QuizResult {
       completedAt: DateTime.parse(json['completedAt'] as String),
       answers: (json['answers'] as Map?)?.cast<String, String>() ?? {},
       questionCorrect: List<bool>.from(json['questionCorrect'] as List),
+      passed: json['passed'] as bool?,
     );
   }
 }

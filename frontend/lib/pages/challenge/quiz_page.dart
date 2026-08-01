@@ -384,6 +384,17 @@ class _QuizPageState extends State<QuizPage> {
     final correctCount = _allCorrect.values.where((v) => v).length;
     final totalScore = totalQuestions * 10;
     final earnedScore = correctCount * 10;
+    final accuracy = totalQuestions > 0 ? correctCount / totalQuestions : 0.0;
+
+    // 达标判定：读后端配置阈值（默认 70%），失败时兜底 70%
+    var passed = false;
+    try {
+      final thresholds = await CoinService.I.fetchThresholds();
+      final threshold = (thresholds['challenge_accuracy_threshold'] ?? 70) / 100.0;
+      passed = accuracy >= threshold;
+    } catch (_) {
+      passed = accuracy >= 0.7;
+    }
 
     final result = QuizResult(
       lessonId: widget.lessonId,
@@ -394,12 +405,12 @@ class _QuizPageState extends State<QuizPage> {
       completedAt: DateTime.now(),
       answers: Map.from(_allAnswers),
       questionCorrect: lesson.questions.map((q) => _allCorrect[q.id] ?? false).toList(),
+      passed: passed,
     );
 
     await QuizStorage.I.saveResult(result);
 
     // 上报任务进度
-    final accuracy = totalQuestions > 0 ? correctCount / totalQuestions : 0.0;
     TaskTracker.I.onChallengeComplete(
       widget.lessonId,
       correctCount,
