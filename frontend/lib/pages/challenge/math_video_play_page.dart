@@ -1,0 +1,362 @@
+import 'dart:async';
+
+import 'package:collection/collection.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:video_player/video_player.dart';
+
+import '../../config/app_colors.dart';
+import '../../models/challenge/math_video.dart';
+import '../../services/challenge/math_video_repository.dart';
+import '../../services/unlock_service.dart';
+import '../../widgets/gradient_background.dart';
+
+class MathVideoPlayPage extends StatefulWidget {
+  final String videoId;
+  const MathVideoPlayPage({super.key, required this.videoId});
+
+  @override
+  State<MathVideoPlayPage> createState() => _MathVideoPlayPageState();
+}
+
+class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
+  VideoPlayerController? _controller;
+  MathVideo? _video;
+  bool _isLoading = true;
+  String? _error;
+  bool _firstWatched = false; // 是否已完成首次观看
+  bool _isReviewMode = false; // 复习模式（可拖动）
+  bool _isPassed = false;
+  Timer? _positionTimer;
+  bool _dialogShown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    try {
+      await MathVideoRepository.I.flushWatchBackfill();
+      final videos = await MathVideoRepository.I.fetchVideos();
+      final video = videos.where((v) => v.videoId == widget.videoId).firstOrNull;
+      if (video == null) {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+            _error = '视频不存在';
+          });
+        }
+        return;
+      }
+      final passed = await MathVideoRepository.I.isPassed(widget.videoId);
+      final localWatched = await MathVideoRepository.I.readLocalWatched(widget.videoId);
+      final isAdmin = await UnlockService.I.isAdmin();
+
+      final controller = VideoPlayerController.networkUrl(
+        Uri.parse(MathVideoRepository.I.getVideoUrl(video)),
+      );
+      await controller.initialize();
+      if (!mounted) {
+        controller.dispose();
+        return;
+      }
+      // 断点续播（复习模式或首次中途退出都从上次位置继续）
+      final savedPos = await MathVideoRepository.I.getPosition(widget.videoId);
+      if (savedPos > 0) {
+        await controller.seekTo(Duration(seconds: savedPos));
+      }
+      await controller.play();
+
+      if (mounted) {
+        setState(() {
+          _controller = controller;
+          _video = video;
+          _firstWatched = video.watched || localWatched || passed || isAdmin;
+          _isReviewMode = video.watched || localWatched || passed || isAdmin;
+          _isPassed = passed;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _error = '视频加载失败，请检查网络';
+        });
+      }
+    }
+  }
+
+  void _startPositionTimer() {
+    _positionTimer?.cancel();
+    _positionTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      final pos = _controller?.value.position.inSeconds ?? 0;
+      if (pos > 0) {
+        MathVideoRepository.I.savePosition(widget.videoId, pos);
+      }
+    });
+  }
+
+  Future<void> _onPlaybackEnd() async {
+    final duration = _controller?.value.duration.inSeconds ?? 0;
+    final position = _controller?.value.position.inSeconds ?? 0;
+    if (duration <= 0 || position >= duration * 0.95) {
+      await _markWatched();
+    }
+  }
+
+  Future<void> _markWatched() async {
+    if (_firstWatched) return;
+    setState(() {
+      _firstWatched = true;
+      _isReviewMode = true;
+    });
+    await MathVideoRepository.I.markWatched(widget.videoId);
+    if (mounted && !_dialogShown) {
+      _dialogShown = true;
+      final goQuiz = await showDialog<bool>(
+        context: context,
+        barrierDismissible: true,
+        builder: (ctx) => AlertDialog(
+          title: const Text('🎉 已完整观看！'),
+          content: const Text('现在开始答题吗？答对 70% 即可通关。'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('稍后再说'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('开始答题'),
+            ),
+          ],
+        ),
+      );
+      _dialogShown = false;
+      if (goQuiz == true && mounted) {
+        await _startQuiz();
+      }
+    }
+  }
+
+  /// 出题并进入答题页（Task 9 实现完整逻辑，此处为跳转占位）
+  Future<void> _startQuiz() async {
+    if (!mounted) return;
+    context.push('/challenge/lesson/${widget.videoId}/quiz');
+  }
+
+  @override
+  void dispose() {
+    _positionTimer?.cancel();
+    final pos = _controller?.value.position.inSeconds ?? 0;
+    if (pos > 0) {
+      MathVideoRepository.I.savePosition(widget.videoId, pos);
+    }
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isLoading) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFFAF7F1),
+        appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            foregroundColor: AppColors.primary,
+            elevation: 0),
+        body: const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+      );
+    }
+    if (_error != null) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFFAF7F1),
+        appBar: AppBar(
+          title: const Text('视频', style: TextStyle(fontWeight: FontWeight.w700)),
+          backgroundColor: Colors.transparent,
+          foregroundColor: AppColors.primary,
+          elevation: 0,
+        ),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.error_outline, size: 40, color: Colors.red.shade300),
+              const SizedBox(height: 16),
+              Text(_error!, style: TextStyle(fontSize: 16, color: Colors.grey.shade600)),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: _load,
+                icon: const Icon(Icons.refresh, size: 18),
+                label: const Text('重试'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final controller = _controller!;
+    final video = _video!;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFFAF7F1),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        title: Text(video.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+        backgroundColor: Colors.white.withOpacity(0.85),
+        foregroundColor: AppColors.primary,
+        elevation: 0.5,
+      ),
+      body: GradientBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              // 视频区域
+              GestureDetector(
+                onTap: () => setState(() {
+                  if (controller.value.isPlaying) {
+                    controller.pause();
+                  } else {
+                    controller.play();
+                    _startPositionTimer();
+                  }
+                }),
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: controller.value.aspectRatio,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        VideoPlayer(controller),
+                        if (!controller.value.isPlaying)
+                          Container(
+                            color: Colors.black38,
+                            child: const Icon(Icons.play_arrow, color: Colors.white, size: 64),
+                          ),
+                        // 底部进度覆盖层
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          child: Container(
+                            color: Colors.black45,
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            child: _buildProgressBar(controller),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (!_isReviewMode) ...[
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withOpacity(0.06),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Row(
+                            children: [
+                              Icon(Icons.info_outline, size: 18, color: AppColors.primary),
+                              SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  '首次学习需完整观看，看完后解锁答题；可随时暂停，下次继续观看。',
+                                  style:
+                                      TextStyle(fontSize: 13, color: AppColors.primary, height: 1.4),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      if (_isReviewMode || _isPassed)
+                        SizedBox(
+                          width: double.infinity,
+                          height: 52,
+                          child: FilledButton.icon(
+                            onPressed: _startQuiz,
+                            icon: const Icon(Icons.quiz_outlined),
+                            label: const Text('开始答题',
+                                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              shape:
+                                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 首次模式只显示进度文本（无拖动条）；复习模式显示可拖动进度条
+  Widget _buildProgressBar(VideoPlayerController controller) {
+    final position = controller.value.position;
+    final duration = controller.value.duration;
+    final percent = duration.inMilliseconds > 0
+        ? (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0)
+        : 0.0;
+    final timeText = '${_fmt(position)} / ${_fmt(duration)}';
+
+    if (_isReviewMode) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: LinearProgressIndicator(
+              value: percent,
+              minHeight: 4,
+              backgroundColor: Colors.white24,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(timeText, style: const TextStyle(color: Colors.white, fontSize: 11)),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Text(timeText, style: const TextStyle(color: Colors.white, fontSize: 11)),
+        const Spacer(),
+        const Text('首次观看 · 进度条不可拖动',
+            style: TextStyle(color: Colors.white70, fontSize: 10)),
+      ],
+    );
+  }
+
+  String _fmt(Duration d) {
+    final h = d.inHours;
+    final m = (d.inMinutes % 60).toString().padLeft(2, '0');
+    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
+    return h > 0 ? '$h:$m:$s' : '$m:$s';
+  }
+}

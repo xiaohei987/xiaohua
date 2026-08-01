@@ -28,6 +28,8 @@ import 'pages/challenge/politics_knowledge_page.dart';
 import 'pages/challenge/politics_lesson_read_page.dart';
 import 'pages/challenge/math_calc_grade_select_page.dart';
 import 'pages/challenge/math_calc_practice_page.dart';
+import 'pages/challenge/math_video_list_page.dart';
+import 'pages/challenge/math_video_play_page.dart';
 import 'pages/challenge/quiz_page.dart';
 import 'pages/challenge/subject_select_page.dart';
 import 'pages/forgot_password_page.dart';
@@ -335,6 +337,20 @@ final appRouter = GoRouter(
           path: '/challenge/lesson/:lessonId/geography-knowledge',
           pageBuilder: (context, state) => _buildPage(
             GeographyKnowledgePage(lessonId: state.pathParameters['lessonId']!),
+            state,
+          ),
+        ),
+        GoRoute(
+          path: '/challenge/math/videos/:gradeId',
+          pageBuilder: (context, state) => _buildPage(
+            MathVideoListPage(gradeId: state.pathParameters['gradeId']!),
+            state,
+          ),
+        ),
+        GoRoute(
+          path: '/challenge/math/video/:videoId/play',
+          pageBuilder: (context, state) => _buildPage(
+            MathVideoPlayPage(videoId: state.pathParameters['videoId']!),
             state,
           ),
         ),
