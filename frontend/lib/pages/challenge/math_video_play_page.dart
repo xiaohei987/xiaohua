@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../config/app_colors.dart';
 import '../../models/challenge/math_video.dart';
+import '../../models/challenge/question.dart';
 import '../../models/challenge/quiz_preset.dart';
 import '../../services/challenge/math_video_repository.dart';
 import '../../services/unlock_service.dart';
