@@ -17,8 +17,16 @@ class VideoProgressOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final position = controller.value.position;
-    final duration = controller.value.duration;
+    // 订阅 controller 进度：播放中/拖动 seek 后实时刷新，避免进度条停留在旧值
+    return ValueListenableBuilder<VideoPlayerValue>(
+      valueListenable: controller,
+      builder: (context, value, _) => _buildContent(value),
+    );
+  }
+
+  Widget _buildContent(VideoPlayerValue value) {
+    final position = value.position;
+    final duration = value.duration;
     final percent = duration.inMilliseconds > 0
         ? (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0)
         : 0.0;
