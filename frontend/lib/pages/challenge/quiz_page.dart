@@ -31,6 +31,35 @@ final _blankPattern = RegExp(r'_{4,}');
 
 class QuizPage extends StatefulWidget {
   final String lessonId;
+
+  /// 将 LaTeX 形式的答案归一化为纯文本比较形式：
+  /// - \frac{a}{b} → a/b（AI 生成的答案常为 \frac{7}{10} 形式，用户填 7/10）
+  /// - 去掉 \( \) $ 分隔符
+  /// - 常见命令转符号：\times → ×、\cdot → ·、\geq → ≥、\leq → ≤、\sqrt → √、\pi → π 等
+  /// - 其余 LaTeX 命令去掉反斜杠（如 \text{...} → text{...}）
+  static String normalizeLatex(String s) {
+    var r = s;
+    r = r.replaceAllMapped(
+      RegExp(r'\\frac\{([^{}]*)\}\{([^{}]*)\}'),
+      (m) => '${m.group(1)}/${m.group(2)}',
+    );
+    r = r.replaceAll(r'\(', '').replaceAll(r'\)', '');
+    r = r.replaceAll(r'$', '');
+    r = r.replaceAll(r'\times', '×');
+    r = r.replaceAll(r'\cdot', '·');
+    r = r.replaceAll(r'\geq', '≥');
+    r = r.replaceAll(r'\leq', '≤');
+    r = r.replaceAll(r'\neq', '≠');
+    r = r.replaceAll(r'\approx', '≈');
+    r = r.replaceAll(r'\pm', '±');
+    r = r.replaceAll(r'\sqrt', '√');
+    r = r.replaceAll(r'\pi', 'π');
+    r = r.replaceAll(r'\alpha', 'α');
+    r = r.replaceAll(r'\beta', 'β');
+    // 其余命令（\ 后跟字母）去掉反斜杠
+    r = r.replaceAll(RegExp(r'\\(?=[a-zA-Z])'), '');
+    return r;
+  }
   final QuizPreset? preset;
   const QuizPage({super.key, required this.lessonId, this.preset});
 
@@ -278,9 +307,17 @@ class _QuizPageState extends State<QuizPage> {
       final strippedUser = _stripTrailingPunctuation(normalizedUser);
       final strippedCorrect = _stripTrailingPunctuation(normalizedCorrect);
 
+      // 填空题：正确答案可能是 LaTeX 形式（如 \frac{7}{10}），归一化为纯文本后比较
+      final compareUser = question.type == QuestionType.fillBlank
+          ? QuizPage.normalizeLatex(strippedUser)
+          : strippedUser;
+      final compareCorrect = question.type == QuestionType.fillBlank
+          ? QuizPage.normalizeLatex(strippedCorrect)
+          : strippedCorrect;
+
       // 多空题：用空格或逗号分词后逐空比较
-      final correctParts = strippedCorrect.split(RegExp(r'[\s,，；;]+')).where((s) => s.isNotEmpty).toList();
-      final userParts = strippedUser.split(RegExp(r'[\s,，；;]+')).where((s) => s.isNotEmpty).toList();
+      final correctParts = compareCorrect.split(RegExp(r'[\s,，；;]+')).where((s) => s.isNotEmpty).toList();
+      final userParts = compareUser.split(RegExp(r'[\s,，；;]+')).where((s) => s.isNotEmpty).toList();
 
       if (correctParts.length > 1) {
         if (userParts.length != correctParts.length) return false;
@@ -288,7 +325,7 @@ class _QuizPageState extends State<QuizPage> {
       }
 
       // 单空题：去掉末尾标点后匹配
-      return strippedUser == strippedCorrect;
+      return compareUser == compareCorrect;
     }
 
     // Numeric comparison for calculation questions
