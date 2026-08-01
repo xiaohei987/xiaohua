@@ -62,6 +62,7 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
         Uri.parse(MathVideoRepository.I.getVideoUrl(video)),
       );
       await controller.initialize();
+      controller.addListener(_handleProgress);
       if (!mounted) {
         controller.dispose();
         return;
@@ -103,11 +104,13 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
     });
   }
 
-  Future<void> _onPlaybackEnd() async {
+  /// 播放进度监听：首次观看播到 ≥95% 判定看完（后端标记 + 弹窗询问）
+  void _handleProgress() {
+    if (!mounted) return;
     final duration = _controller?.value.duration.inSeconds ?? 0;
     final position = _controller?.value.position.inSeconds ?? 0;
-    if (duration <= 0 || position >= duration * 0.95) {
-      await _markWatched();
+    if (duration > 0 && position >= duration * 0.95) {
+      _markWatched();
     }
   }
 
