@@ -345,6 +345,11 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
             throw new BusinessException(404, "题目不存在");
         }
 
+        // 查询会话获取学科名，用于 AI 批改的教师身份（不同学科判分尺度不同）
+        WrongTrainingSession session = sessionMapper.selectById(sessionId);
+        String subjectName = session != null
+                ? SUBJECT_NAMES.getOrDefault(session.getSubjectId(), "") : "";
+
         boolean isCorrect = false;
         int score = 0;
         String explanation = "";
@@ -355,28 +360,19 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
             String user = userAnswer != null ? userAnswer.trim() : "";
             String correctLetter = extractOptionLetter(correct);
             String userLetter = extractOptionLetter(user);
-            isCorrect = correctLetter.equalsIgnoreCase(userLetter);
+            isCorrect = !correctLetter.isEmpty() && correctLetter.equalsIgnoreCase(userLetter);
             score = isCorrect ? answer.getScore() : 0;
         } else if (answer.getQuestionType() == 2) {
-            // 填空题：先尝试本地匹配，匹配不上再走 AI 批改
+            // 填空题：先尝试本地匹配（含 LaTeX/全角/数值归一化），匹配不上再走 AI 批改
             String correct = answer.getCorrectAnswer() != null ? answer.getCorrectAnswer().trim() : "";
             String user = userAnswer != null ? userAnswer.trim() : "";
-            if (correct.equalsIgnoreCase(user)) {
+            if (isNumericEqual(correct, user) || isTextMatch(correct, user)) {
                 isCorrect = true;
-            } else {
-                // 归一化后精确匹配：去掉空格和标点后比较
-                // 注意：不能用 contains()，否则 "水" 会匹配 "水何澹澹" 等短答案误判
-                String cleanCorrect = correct.replaceAll("[\\s\\p{Punct}]", "").toLowerCase();
-                String cleanUser = user.replaceAll("[\\s\\p{Punct}]", "").toLowerCase();
-                if (!cleanCorrect.isEmpty() && !cleanUser.isEmpty()
-                        && cleanCorrect.equals(cleanUser)) {
-                    isCorrect = true;
-                }
             }
             if (!isCorrect) {
                 // 本地匹配失败，调用 AI 灵活判分
                 Map<String, Object> aiResult = aiGradeAnswer(
-                        answer.getQuestionContent(), correct, user, "填空题");
+                        answer.getQuestionContent(), correct, user, "填空题", subjectName);
                 isCorrect = (boolean) aiResult.get("isCorrect");
                 explanation = (String) aiResult.get("explanation");
             }
@@ -386,7 +382,7 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
             String correct = answer.getCorrectAnswer() != null ? answer.getCorrectAnswer().trim() : "";
             String user = userAnswer != null ? userAnswer.trim() : "";
             Map<String, Object> aiResult = aiGradeAnswer(
-                    answer.getQuestionContent(), correct, user, "简答题");
+                    answer.getQuestionContent(), correct, user, "简答题", subjectName);
             isCorrect = (boolean) aiResult.get("isCorrect");
             explanation = (String) aiResult.get("explanation");
             score = isCorrect ? answer.getScore() : 0;
@@ -408,19 +404,139 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
     private String extractOptionLetter(String option) {
         if (option == null || option.isEmpty()) return "";
         option = option.trim();
-        if (option.length() >= 1 && Character.isLetter(option.charAt(0))) {
-            return String.valueOf(option.charAt(0)).toUpperCase();
+        char first = option.charAt(0);
+        if ((first >= 'A' && first <= 'Z') || (first >= 'a' && first <= 'z')) {
+            return String.valueOf(first).toUpperCase();
         }
-        return option.toUpperCase();
+        // AI 可能返回 "答案：B"、"正确答案是B" 等带前缀的格式，提取首个 A-Z 字母
+        // 注意：不能用 Character.isLetter()，否则中文（如"答"）会被误当成选项字母
+        for (int i = 0; i < option.length(); i++) {
+            char c = option.charAt(i);
+            if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) {
+                return String.valueOf(c).toUpperCase();
+            }
+        }
+        return "";
+    }
+
+    /**
+     * 填空题文本判分：忽略大小写、空白、中文标点、全角字符、LaTeX 分数后精确比较
+     * 注意：不能用 contains()，否则 "水" 会匹配 "水何澹澹" 等短答案误判
+     */
+    private boolean isTextMatch(String correct, String user) {
+        if (correct == null || correct.isEmpty() || user == null || user.isEmpty()) return false;
+        if (correct.equalsIgnoreCase(user)) return true;
+        String cleanCorrect = normalizeAnswerText(correct);
+        String cleanUser = normalizeAnswerText(user);
+        return !cleanCorrect.isEmpty() && cleanCorrect.equals(cleanUser);
+    }
+
+    /**
+     * 填空题数值判分：分数（7/10、\frac{7}{10}）、小数（0.7）、百分数（70%）等值比较。
+     * 先于文本判分执行，避免 "1/2" 归一化后变成 "12" 与用户填 "12" 误匹配
+     */
+    private boolean isNumericEqual(String correct, String user) {
+        Double correctNum = parseAnswerNumber(correct);
+        Double userNum = parseAnswerNumber(user);
+        return correctNum != null && userNum != null && Math.abs(correctNum - userNum) < 1e-6;
+    }
+
+    /**
+     * 答案文本归一化：LaTeX 分数 → a/b，全角转半角，去空白和中文标点，统一小写
+     */
+    private String normalizeAnswerText(String s) {
+        if (s == null) return "";
+        String t = s.trim();
+        // LaTeX 分数：\frac{7}{10} / \dfrac{7}{10} → 7/10
+        t = t.replaceAll("\\\\d?frac\\{([^{}]*)\\}\\{([^{}]*)\\}", "$1/$2");
+        // 全角转半角
+        StringBuilder sb = new StringBuilder(t.length());
+        for (char c : t.toCharArray()) {
+            if (c >= '０' && c <= '９') sb.append((char) (c - '０' + '0'));
+            else if (c >= 'Ａ' && c <= 'Ｚ') sb.append((char) (c - 'Ａ' + 'A'));
+            else if (c >= 'ａ' && c <= 'ｚ') sb.append((char) (c - 'ａ' + 'a'));
+            else if (c == '．') sb.append('.');
+            else if (c == '／') sb.append('/');
+            else if (c == '（') sb.append('(');
+            else if (c == '）') sb.append(')');
+            else sb.append(c);
+        }
+        // 去空白（含全角空格）和中文标点；保留 . / 以便与数值比较保持同一基准
+        return sb.toString().replaceAll("[\\s\\u3000。，、；：！？…]+", "").toLowerCase();
+    }
+
+    /**
+     * 解析数值答案：支持小数（0.7）、分数（7/10、\frac{7}{10}）、百分数（70%）；解析失败返回 null
+     */
+    private Double parseAnswerNumber(String s) {
+        if (s == null || s.isBlank()) return null;
+        String t = s.trim();
+        // LaTeX 分数 → a/b
+        t = t.replaceAll("\\\\d?frac\\{([^{}]*)\\}\\{([^{}]*)\\}", "$1/$2");
+        // 全角数字/点/斜杠转半角
+        StringBuilder sb = new StringBuilder(t.length());
+        for (char c : t.toCharArray()) {
+            if (c >= '０' && c <= '９') sb.append((char) (c - '０' + '0'));
+            else if (c == '．') sb.append('.');
+            else if (c == '／') sb.append('/');
+            else sb.append(c);
+        }
+        t = sb.toString().trim();
+        if (t.contains("/")) {
+            String[] parts = t.split("/");
+            if (parts.length != 2) return null;
+            try {
+                double num = Double.parseDouble(parts[0].trim());
+                double den = Double.parseDouble(parts[1].trim());
+                return den == 0 ? null : num / den;
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        if (t.endsWith("%")) {
+            try {
+                return Double.parseDouble(t.substring(0, t.length() - 1).trim()) / 100.0;
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        try {
+            return Double.parseDouble(t);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /**
+     * AI 批改不可用时的宽松回退：用户答案完整包含参考答案即判对。
+     * 仅当用户答案长度 >= 参考答案长度，避免 "水" 匹配 "水何澹澹" 这类误判
+     */
+    private Map<String, Object> looseFallback(String correct, String user) {
+        boolean isCorrect = false;
+        if (correct != null && user != null && !correct.isEmpty() && !user.isEmpty()) {
+            String cleanCorrect = normalizeAnswerText(correct);
+            String cleanUser = normalizeAnswerText(user);
+            isCorrect = !cleanCorrect.isEmpty()
+                    && cleanUser.length() >= cleanCorrect.length()
+                    && cleanUser.contains(cleanCorrect);
+        }
+        Map<String, Object> fallback = new LinkedHashMap<>();
+        fallback.put("isCorrect", isCorrect);
+        fallback.put("explanation", "AI批改暂不可用");
+        return fallback;
     }
 
     /**
      * 调用 AI 批改填空题/简答题
+     *
+     * @param subjectName 学科名（如"数学"），决定批改教师的身份；为空时用通用身份
      */
-    private Map<String, Object> aiGradeAnswer(String question, String correctAnswer, String userAnswer, String questionType) {
+    private Map<String, Object> aiGradeAnswer(String question, String correctAnswer, String userAnswer, String questionType, String subjectName) {
         try {
+            String teacher = subjectName == null || subjectName.isBlank()
+                    ? "初中阅卷老师" : "初中" + subjectName + "阅卷老师";
             String prompt = String.format(
-                "你是一位严格的初中语文阅卷老师，请批改以下%s。\n\n" +
+                "你是一位严格的%s，请批改以下%s。\n\n" +
                 "## 题目\n%s\n\n" +
                 "## 参考答案\n%s\n\n" +
                 "## 学生答案\n%s\n\n" +
@@ -431,7 +547,7 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
                 "4. 给出简短的批改说明（30字以内）\n\n" +
                 "请严格按以下 JSON 格式返回，不要添加任何额外内容：\n" +
                 "{\"isCorrect\": true/false, \"explanation\": \"批改说明\"}",
-                questionType, question, correctAnswer, userAnswer
+                teacher, questionType, question, correctAnswer, userAnswer
             );
 
             List<Map<String, String>> messages = List.of(
@@ -439,17 +555,16 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
             );
 
             String aiResponse = aiService.chatWithException(messages);
-            return parseGradeResponse(aiResponse);
+            return parseGradeResponse(aiResponse, correctAnswer, userAnswer);
         } catch (Exception e) {
-            log.warn("AI批改失败，回退为本地匹配: {}", e.getMessage());
-            Map<String, Object> fallback = new LinkedHashMap<>();
-            fallback.put("isCorrect", false);
-            fallback.put("explanation", "AI批改暂不可用");
-            return fallback;
+            // 注意：AI 不可用时不能一律判错，否则用户答对也会被判错。
+            // 回退为宽松本地匹配：用户答案完整包含参考答案即判对
+            log.warn("AI批改失败，回退为宽松本地匹配: questionType={}, err={}", questionType, e.getMessage());
+            return looseFallback(correctAnswer, userAnswer);
         }
     }
 
-    private Map<String, Object> parseGradeResponse(String response) {
+    private Map<String, Object> parseGradeResponse(String response, String correctAnswer, String userAnswer) {
         try {
             String cleaned = response.trim();
             if (cleaned.startsWith("```json")) cleaned = cleaned.substring(7);
@@ -458,16 +573,17 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
             cleaned = cleaned.trim();
 
             Map<String, Object> parsed = objectMapper.readValue(cleaned, new TypeReference<>() {});
+            Object isCorrectVal = parsed.get("isCorrect");
+            // LLM 有时把布尔写成字符串 "true"/"false"，统一兼容，避免答对被判错
+            boolean isCorrect = Boolean.TRUE.equals(isCorrectVal)
+                    || (isCorrectVal instanceof String s && "true".equalsIgnoreCase(s.trim()));
             Map<String, Object> result = new LinkedHashMap<>();
-            result.put("isCorrect", Boolean.TRUE.equals(parsed.get("isCorrect")));
+            result.put("isCorrect", isCorrect);
             result.put("explanation", parsed.getOrDefault("explanation", "").toString());
             return result;
         } catch (Exception e) {
-            log.warn("AI批改结果解析失败: {}", e.getMessage());
-            Map<String, Object> fallback = new LinkedHashMap<>();
-            fallback.put("isCorrect", false);
-            fallback.put("explanation", "");
-            return fallback;
+            log.warn("AI批改结果解析失败，回退为宽松本地匹配: {}", e.getMessage());
+            return looseFallback(correctAnswer, userAnswer);
         }
     }
 
