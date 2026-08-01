@@ -25,6 +25,10 @@ import '../../widgets/keyboard/keyboard_controller.dart';
 import '../../widgets/keyboard/keyboard_scope.dart';
 import '../../widgets/keyboard/xiaohua_keyboard.dart';
 
+/// 填空占位符：连续 4 个及以上下划线。
+/// 兼容 AI 生成的 ____（数学视频闯关）与旧数据的 _________（9 个下划线）。
+final _blankPattern = RegExp(r'_{4,}');
+
 class QuizPage extends StatefulWidget {
   final String lessonId;
   final QuizPreset? preset;
@@ -163,7 +167,7 @@ class _QuizPageState extends State<QuizPage> {
 
   int _blankCount(Question q) {
     if (q.type != QuestionType.fillBlank) return 1;
-    final parts = q.content.split('_________');
+    final parts = q.content.split(_blankPattern);
     if (parts.length > 1) return parts.length - 1;
     final answers = q.correctAnswer.split(' ').where((s) => s.trim().isNotEmpty).toList();
     return answers.length > 1 ? answers.length : 1;
@@ -672,7 +676,7 @@ class _QuestionCard extends StatelessWidget {
   });
 
   int get _blankCount {
-    final parts = question.content.split('_________');
+    final parts = question.content.split(_blankPattern);
     if (parts.length > 1) return parts.length - 1;
     return 1;
   }
@@ -953,7 +957,7 @@ class _QuestionCard extends StatelessWidget {
     }
 
     if (_blankCount > 1) {
-      final parts = question.content.split('_________');
+      final parts = question.content.split(_blankPattern);
       final widgets = <Widget>[];
       for (int i = 0; i < parts.length; i++) {
         final part = parts[i].trim();
