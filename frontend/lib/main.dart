@@ -30,6 +30,7 @@ import 'pages/challenge/math_calc_grade_select_page.dart';
 import 'pages/challenge/math_calc_practice_page.dart';
 import 'pages/challenge/math_video_list_page.dart';
 import 'pages/challenge/math_video_play_page.dart';
+import 'models/challenge/quiz_preset.dart';
 import 'pages/challenge/quiz_page.dart';
 import 'pages/challenge/subject_select_page.dart';
 import 'pages/forgot_password_page.dart';
@@ -357,7 +358,10 @@ final appRouter = GoRouter(
         GoRoute(
           path: '/challenge/lesson/:lessonId/quiz',
           pageBuilder: (context, state) => _buildPage(
-            QuizPage(lessonId: state.pathParameters['lessonId']!),
+            QuizPage(
+              lessonId: state.pathParameters['lessonId']!,
+              preset: state.extra is QuizPreset ? state.extra as QuizPreset : null,
+            ),
             state,
           ),
         ),

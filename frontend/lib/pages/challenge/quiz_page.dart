@@ -13,6 +13,7 @@ import '../../data/politics/politics_questions.dart';
 import '../../data/repositories/lesson_repository.dart';
 import '../../models/challenge/lesson.dart';
 import '../../models/challenge/question.dart';
+import '../../models/challenge/quiz_preset.dart';
 import '../../models/challenge/quiz_result.dart';
 import '../../config/app_colors.dart';
 import '../../services/api_client.dart';
@@ -26,7 +27,8 @@ import '../../widgets/keyboard/xiaohua_keyboard.dart';
 
 class QuizPage extends StatefulWidget {
   final String lessonId;
-  const QuizPage({super.key, required this.lessonId});
+  final QuizPreset? preset;
+  const QuizPage({super.key, required this.lessonId, this.preset});
 
   @override
   State<QuizPage> createState() => _QuizPageState();
@@ -66,8 +68,21 @@ class _QuizPageState extends State<QuizPage> {
     List<Question> questions = [];
 
     try {
-      lesson = await LessonRepository.I.getLesson(widget.lessonId);
-      questions = await LessonRepository.I.getQuestions(widget.lessonId);
+      lesson = widget.preset != null
+          ? Lesson(
+              id: widget.lessonId,
+              title: widget.preset!.title,
+              author: '',
+              type: LessonType.math,
+              unitId: '',
+              bookId: '',
+              description: null,
+              questions: const [],
+            )
+          : await LessonRepository.I.getLesson(widget.lessonId);
+      questions = widget.preset != null
+          ? widget.preset!.questions
+          : await LessonRepository.I.getQuestions(widget.lessonId);
     } catch (_) {
       // API failed, fall back to local data below
     }

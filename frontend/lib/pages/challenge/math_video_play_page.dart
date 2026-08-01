@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../config/app_colors.dart';
 import '../../models/challenge/math_video.dart';
+import '../../models/challenge/quiz_preset.dart';
 import '../../services/challenge/math_video_repository.dart';
 import '../../services/unlock_service.dart';
 import '../../widgets/gradient_background.dart';
@@ -150,10 +151,44 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
     }
   }
 
-  /// 出题并进入答题页（Task 9 实现完整逻辑，此处为跳转占位）
   Future<void> _startQuiz() async {
     if (!mounted) return;
-    context.push('/challenge/lesson/${widget.videoId}/quiz');
+    // 出题 loading
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(
+        child: Card(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(color: AppColors.primary),
+                SizedBox(height: 16),
+                Text('AI 正在根据视频内容出题…'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    try {
+      final questions = await MathVideoRepository.I.generateQuiz(widget.videoId);
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true).pop(); // 关闭 loading
+      final title = _video?.title ?? '数学闯关';
+      context.push(
+        '/challenge/lesson/${widget.videoId}/quiz',
+        extra: QuizPreset(title: title, questions: questions),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('AI 出题失败，请稍后重试')),
+      );
+    }
   }
 
   @override
