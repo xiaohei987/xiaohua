@@ -53,8 +53,11 @@ class MathVideoRepository {
     return data.map((e) => Question.fromJson(e as Map<String, dynamic>)).toList();
   }
 
-  /// 完整播放地址
-  String getVideoUrl(MathVideo video) => AppConfig.apiBase + video.videoUrl;
+  /// 完整播放地址（防御双 /api 前缀：apiBase 本身以 /api 结尾）
+  String getVideoUrl(MathVideo video) {
+    final base = AppConfig.apiBase.replaceAll(RegExp(r'/api$'), '');
+    return base + video.videoUrl;
+  }
 
   /// 本地断点续播位置（秒）
   Future<int> getPosition(String videoId) async {
@@ -94,8 +97,15 @@ class MathVideoRepository {
       final sp = await SharedPreferences.getInstance();
       final raw = sp.getString(_watchBackfillKey);
       if (raw == null || raw.isEmpty) return;
-      final list = (jsonDecode(raw) as List).map((e) => e as String).toList();
-      for (final videoId in list) {
+      List<dynamic> list;
+      try {
+        list = jsonDecode(raw) as List;
+      } catch (_) {
+        // 数据损坏：清掉自愈，避免机制永久失效
+        await sp.remove(_watchBackfillKey);
+        return;
+      }
+      for (final videoId in list.map((e) => e as String)) {
         try {
           await ApiClient.I.dio.post('/challenge/math/videos/$videoId/watched');
         } catch (_) {
