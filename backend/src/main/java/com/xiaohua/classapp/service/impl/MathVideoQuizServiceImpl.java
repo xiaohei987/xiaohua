@@ -92,10 +92,11 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
 要求：
 1. 所有题目必须基于视频中讲解的知识点出题，不得超出视频内容范围
 2. 单选题：每题4个选项（以 "A. "、"B. "、"C. "、"D. " 开头），只有1个正确答案，correctAnswer 必须是完整选项文本（如 "B. 5"）
-3. 填空题：填空位置用 ____ 表示（留1-2个空），答案应简洁（数值、表达式或概念）
+3. 填空题：填空位置用 ____ 表示（留1-2个空），答案应简洁（数值、表达式或概念，**不要用 LaTeX 格式写答案**，如直接写 7/10、x+1）
 4. 数学公式统一使用 LaTeX 格式表示，如 \\(2x+3\\)、\\((-3)^2\\)、\\(|a|\\)、\\(\\ge\\) 等
 5. 【重要】严禁生成任何需要画图的几何题，只生成纯代数题，所有题目 figure 字段必须设为 null
 6. 题目难度适中，符合初中生认知水平，涵盖视频中不同知识点，避免重复
+7. 【重要】explanation 解析要简洁（不超过60字），控制整体输出长度
 
 请以JSON格式返回（不要添加任何额外说明文字）：
 {
@@ -113,7 +114,8 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
                 Map.of("role", "system", "content", "你是一位资深的初中数学出题老师，擅长根据教学视频文字稿出题。请严格按照JSON格式返回，不要添加任何额外说明文字。"),
                 Map.of("role", "user", "content", prompt)
         );
-        String response = aiService.chatWithException(messages);
+        // 10 题含选项/解析输出量大，用更大 max_tokens 防止 JSON 被截断（此前 8000 偶发截断导致解析失败）
+        String response = aiService.chatWithException(messages, 16000);
         if (response == null || response.isBlank()) {
             throw new RuntimeException("AI返回空响应");
         }

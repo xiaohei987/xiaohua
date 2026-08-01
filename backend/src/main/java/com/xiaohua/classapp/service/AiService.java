@@ -102,6 +102,18 @@ public class AiService {
      * @throws RuntimeException API 调用失败或返回错误时抛出
      */
     public String chatWithException(List<Map<String, String>> messages) {
+        return chatWithException(messages, 8000);
+    }
+
+    /**
+     * 调用 OpenAI 兼容 API 获取 AI 回复（可指定 max_tokens，供大批量生成使用）
+     *
+     * @param messages 消息列表，每项包含 role 和 content
+     * @param maxTokens 输出 token 上限（10 题含解析等大输出需更大值，防止 JSON 被截断）
+     * @return AI 回复文本
+     * @throws RuntimeException API 调用失败或返回错误时抛出
+     */
+    public String chatWithException(List<Map<String, String>> messages, int maxTokens) {
         if (apiKey == null || apiKey.isBlank()) {
             throw new RuntimeException("AI API Key 未配置，请检查 ai_teacher_config.json");
         }
@@ -113,7 +125,7 @@ public class AiService {
             requestBody.put("model", model);
             requestBody.put("messages", messages);
             requestBody.put("temperature", 0.7);
-            requestBody.put("max_tokens", 8000);
+            requestBody.put("max_tokens", maxTokens);
 
             String json = objectMapper.writeValueAsString(requestBody);
 
