@@ -27,8 +27,9 @@ public class ChallengeCoinServiceImpl implements ChallengeCoinService {
     @Override
     @Transactional
     public int rewardChallengeCompletion(Integer userId, String lessonId, double accuracy) {
-        // 1. 始终保存进度（accuracy >= 50% 即视为通过）
-        if (accuracy >= 0.5) {
+        // 1. 始终保存进度（accuracy >= 闯关达标阈值即视为通过）
+        double accuracyThreshold = coinSettingService.getValue("challenge_accuracy_threshold", 70) / 100.0;
+        if (accuracy >= accuracyThreshold) {
             UserLessonCompletion existing = userLessonCompletionMapper.selectByUserAndLesson(userId, lessonId);
             if (existing == null) {
                 UserLessonCompletion completion = new UserLessonCompletion();
@@ -42,9 +43,8 @@ public class ChallengeCoinServiceImpl implements ChallengeCoinService {
             }
         }
 
-        // 2. 金币奖励：需要 accuracy >= 阈值 且未奖励过
-        int accuracyThreshold = coinSettingService.getValue("practice_accuracy_threshold", 60);
-        if (accuracy < accuracyThreshold / 100.0) {
+        // 2. 金币奖励：同样需要 accuracy >= 阈值 且未奖励过
+        if (accuracy < accuracyThreshold) {
             log.info("闯关正确率不足，不发放金币: userId={}, lessonId={}, accuracy={}", userId, lessonId, accuracy);
             return 0;
         }

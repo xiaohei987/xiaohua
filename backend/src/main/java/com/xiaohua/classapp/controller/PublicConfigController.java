@@ -32,6 +32,8 @@ public class PublicConfigController {
                 coinSettingService.getValue("poem_dictation_accuracy_threshold", 60));
         thresholds.put("sentence_display_seconds",
                 coinSettingService.getValue("sentence_display_seconds", 60));
+        thresholds.put("challenge_accuracy_threshold",
+                coinSettingService.getValue("challenge_accuracy_threshold", 70));
         return ApiResponse.ok(thresholds);
     }
 }
