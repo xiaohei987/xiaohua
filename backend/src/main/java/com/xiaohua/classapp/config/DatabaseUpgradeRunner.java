@@ -31,6 +31,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             createWeComSettingsTable();
             upgradeUserBankAccounts();
             upgradeTaskEventsEventType();
+            upgradeMathVideoTables();
         } catch (Exception e) {
             log.error("数据库自动升级失败", e);
         }
@@ -165,6 +166,45 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         } catch (Exception e) {
             log.warn("检查 task_events.event_type 列长度失败: {}", e.getMessage());
         }
+    }
+
+    /**
+     * 数学视频闯关：视频关卡档案表 + 用户首次观看状态表 + 闯关达标阈值默认配置
+     */
+    private void upgradeMathVideoTables() {
+        if (!tableExists("math_videos")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE math_videos (
+                  id INT AUTO_INCREMENT PRIMARY KEY,
+                  video_id VARCHAR(32) NOT NULL UNIQUE COMMENT '视频关卡ID，如 mv001',
+                  title VARCHAR(255) NOT NULL COMMENT '视频标题',
+                  chapter_no INT NOT NULL DEFAULT 0 COMMENT '章号，列表按章分组',
+                  order_no INT NOT NULL DEFAULT 0 COMMENT '序号，决定解锁顺序',
+                  video_url VARCHAR(500) NOT NULL COMMENT '播放相对路径',
+                  transcript MEDIUMTEXT COMMENT 'Whisper 转写文字稿（AI 出题原料）',
+                  duration_sec INT DEFAULT 0 COMMENT '视频时长（秒）',
+                  status TINYINT DEFAULT 1 COMMENT '1=上线 0=下线',
+                  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                )
+                """);
+            log.info("数据库升级：创建 math_videos 表");
+        }
+
+        if (!tableExists("user_video_progress")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE user_video_progress (
+                  id INT AUTO_INCREMENT PRIMARY KEY,
+                  user_id INT NOT NULL,
+                  video_id VARCHAR(32) NOT NULL,
+                  first_watched TINYINT DEFAULT 0 COMMENT '首次是否完整看完',
+                  first_watched_at DATETIME,
+                  UNIQUE KEY uk_user_video (user_id, video_id)
+                )
+                """);
+            log.info("数据库升级：创建 user_video_progress 表");
+        }
+
+        seedCoinSetting("challenge_accuracy_threshold", 70, "闯关达标正确率阈值(%)");
     }
 
     private boolean tableExists(String tableName) {
