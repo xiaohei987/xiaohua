@@ -277,18 +277,20 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     });
   }
 
-  /// 用户确认识别内容（可编辑）后，再核对正确率
+  /// 用户确认识别内容（可编辑）后，再核对正确率（整段逐字核对，不按句拆）
   void _confirmRecite() {
     _reciteCtrl?.dispose();
     _reciteCtrl = null;
+    // 整条内容合并为一整段，逐字对比
+    final fullText = _point!.fullLines.join(' ');
     final result = TextMatcher.continuousCompare(
-        _recognizedText, _point!.fullLines,
+        _recognizedText, [fullText],
         usePinyin: true);
     setState(() {
       _reciteAccuracy = result.charAccuracy * 100;
       _reciteResult = result;
       _confirming = false;
-      // 留在背诵步骤展示逐句核对结果，由「进入默写」按钮进入下一步
+      // 留在背诵步骤展示核对结果，由「进入默写」按钮进入下一步
     });
   }
 
@@ -690,6 +692,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   // ── 背诵步骤：录音 → 用户确认识别文本 → 逐句核对（不显示原文） ──
   Widget _buildReciteStep() {
     final reviewed = _reciteResult != null;
+    final passed = reviewed && _reciteAccuracy >= _reciteThreshold;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
@@ -825,7 +828,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           ),
         const SizedBox(height: 20),
         if (reviewed) ...[
-          // 逐句核对结果
+          // 整段逐字核对结果（满分 100，达标线 = 设置阈值）
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -844,16 +847,40 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                             color: AppColors.textDark)),
                     const Spacer(),
                     Text(
-                        '通过 ${_reciteResult!.correctLineCount}/${_reciteResult!.totalLineCount} 句 · ${_reciteAccuracy.toStringAsFixed(0)} 分',
+                        '匹配 ${_reciteResult!.charMatchCount}/${_reciteResult!.charTotalCount} 字 · ${_reciteAccuracy.toStringAsFixed(0)} 分',
                         style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
                             color: AppColors.primary)),
                   ],
                 ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(
+                      passed ? Icons.check_circle : Icons.error,
+                      size: 18,
+                      color: passed ? Colors.green : AppColors.warning,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      passed ? '达标（≥ $_reciteThreshold%）' : '未达标（需 ≥ $_reciteThreshold%）',
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: passed ? Colors.green : AppColors.warning),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 10),
-                ..._reciteResult!.lineResults.asMap().entries.map((entry) =>
-                    _buildLineResultTile(entry.key + 1, entry.value)),
+                ..._reciteResult!.lineResults.map((r) => Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Text('您背诵：${r.userLine ?? '（未识别）'}',
+                          style: const TextStyle(
+                              fontSize: 13,
+                              height: 1.5,
+                              color: AppColors.textGrey)),
+                    )),
               ],
             ),
           ),
@@ -875,40 +902,6 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           ),
         ],
       ],
-    );
-  }
-
-  /// 逐句核对结果行：正确（绿勾）/ 缺失（灰）/ 错误（红叉 + 正确句）
-  Widget _buildLineResultTile(int index, LineMatchResult r) {
-    final IconData icon;
-    final Color color;
-    final String text;
-    if (r.isCorrect) {
-      icon = Icons.check_circle;
-      color = Colors.green;
-      text = r.correctLine;
-    } else if (r.isMissing) {
-      icon = Icons.remove_circle_outline;
-      color = AppColors.textGrey;
-      text = '未背诵：${r.correctLine}';
-    } else {
-      icon = Icons.error;
-      color = AppColors.warning;
-      text = '${r.userLine ?? '（有误）'} → ${r.correctLine}';
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text('第 $index 句：$text',
-                style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.textDark)),
-          ),
-        ],
-      ),
     );
   }
 
@@ -1141,7 +1134,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           ),
         ),
         const SizedBox(width: 12),
-        Text('${score.toStringAsFixed(0)} 分${passLine < 100 ? '/${passLine.toStringAsFixed(0)}' : ''}',
+        Text('${score.toStringAsFixed(0)} 分',
             style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
