@@ -107,20 +107,26 @@ public class HistoryReciteServiceImpl implements HistoryReciteService {
             recordMapper.insert(record);
         }
 
-        int threshold = threshold("practice_accuracy_threshold", 60);
-        boolean passed = HistoryReciteSchedule.isPassed(fill, recite, dict, threshold);
+        int practiceThreshold = threshold("practice_accuracy_threshold", 60);
+        int reciteThreshold = threshold("recite_accuracy_threshold", 60);
+        boolean passed = HistoryReciteSchedule.isPassed(fill, recite, dict, practiceThreshold, reciteThreshold);
         int earnedCoins = 0;
 
         if (passed) {
-            int stage = record.getStage() + 1;
-            record.setStage(stage);
-            record.setReviewCount(record.getReviewCount() + 1);
-            record.setLastReviewDate(today);
             record.setLastAccuracy(avg);
-            if (HistoryReciteSchedule.isGraduated(stage)) {
-                record.setStatus("graduated");
-            } else {
-                record.setDueDate(today.plusDays(HistoryReciteSchedule.daysForStage(stage)));
+            // 同日重复提交（超时重试/重复点击）：只更新分数，不推进 stage、不重复发金币
+            boolean alreadyReviewedToday = record.getLastReviewDate() != null
+                    && record.getLastReviewDate().equals(today);
+            if (!alreadyReviewedToday) {
+                int stage = record.getStage() + 1;
+                record.setStage(stage);
+                record.setReviewCount(record.getReviewCount() + 1);
+                record.setLastReviewDate(today);
+                if (HistoryReciteSchedule.isGraduated(stage)) {
+                    record.setStatus("graduated");
+                } else {
+                    record.setDueDate(today.plusDays(HistoryReciteSchedule.daysForStage(stage)));
+                }
             }
             // 发金币（同题同日防重）
             if (record.getLastCoinDate() == null || !record.getLastCoinDate().equals(today)) {

@@ -8,11 +8,19 @@ class HistoryReciteScheduleTest {
 
     @Test
     void isPassed_requiresAllThreeAboveThreshold() {
-        assertTrue(HistoryReciteSchedule.isPassed(80, 80, 80, 60));
-        assertFalse(HistoryReciteSchedule.isPassed(59, 80, 80, 60));
-        assertFalse(HistoryReciteSchedule.isPassed(80, 59, 80, 60));
-        assertFalse(HistoryReciteSchedule.isPassed(80, 80, 59, 60));
-        assertTrue(HistoryReciteSchedule.isPassed(60, 60, 60, 60));
+        assertTrue(HistoryReciteSchedule.isPassed(80, 80, 80, 60, 60));
+        assertFalse(HistoryReciteSchedule.isPassed(59, 80, 80, 60, 60));
+        assertFalse(HistoryReciteSchedule.isPassed(80, 59, 80, 60, 60));
+        assertFalse(HistoryReciteSchedule.isPassed(80, 80, 59, 60, 60));
+        assertTrue(HistoryReciteSchedule.isPassed(60, 60, 60, 60, 60));
+    }
+
+    @Test
+    void recite_usesIndependentThreshold() {
+        // 背诵步阈值独立于练习步：recite 80 < reciteThreshold 90，即使其余两步达标也不通过
+        assertFalse(HistoryReciteSchedule.isPassed(80, 80, 80, 60, 90));
+        // 全部超过各自阈值则通过
+        assertTrue(HistoryReciteSchedule.isPassed(90, 90, 90, 60, 60));
     }
 
     @Test
