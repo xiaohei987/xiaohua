@@ -41,6 +41,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   final SpeechService _speechService = SpeechService.I;
   String _recognizedText = '';
   bool _listening = false;
+  bool _confirming = false; // 识别文本待用户确认
+  TextEditingController? _reciteCtrl; // 确认阶段的识别文本编辑框
 
   // 默写
   final List<TextEditingController> _dictControllers = [];
@@ -71,6 +73,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     for (final c in _dictControllers) {
       c.dispose();
     }
+    _reciteCtrl?.dispose();
     super.dispose();
   }
 
@@ -172,6 +175,9 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
       _fillCorrect.fillRange(0, _fillCorrect.length, false);
       _recognizedText = '';
       _listening = false;
+      _confirming = false;
+      _reciteCtrl?.dispose();
+      _reciteCtrl = null;
       _reciteAccuracy = 0;
       _reciteResult = null;
       _dictSubmitted = false;
@@ -248,6 +254,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     }
   }
 
+  /// 停止录音 → 展示识别文本，等待用户确认后再评分
   Future<void> _submitRecite() async {
     final text = await _speechService.stopListening();
     if (mounted && text != null && text.isNotEmpty) {
@@ -262,15 +269,38 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
       }
       return;
     }
+    setState(() {
+      _listening = false;
+      _confirming = true;
+      _reciteCtrl?.dispose();
+      _reciteCtrl = TextEditingController(text: _recognizedText);
+    });
+  }
+
+  /// 用户确认识别内容（可编辑）后，再核对正确率
+  void _confirmRecite() {
+    _reciteCtrl?.dispose();
+    _reciteCtrl = null;
     final result = TextMatcher.continuousCompare(
         _recognizedText, _point!.fullLines,
         usePinyin: true);
     setState(() {
       _reciteAccuracy = result.charAccuracy * 100;
       _reciteResult = result;
-      _listening = false;
+      _confirming = false;
       // 留在背诵步骤展示逐句核对结果，由「进入默写」按钮进入下一步
     });
+  }
+
+  /// 识别内容不对，重新背诵
+  void _restartRecite() {
+    _reciteCtrl?.dispose();
+    _reciteCtrl = null;
+    setState(() {
+      _confirming = false;
+      _recognizedText = '';
+    });
+    _startRecite();
   }
 
   void _submitDictation() {
@@ -621,7 +651,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     );
   }
 
-  // ── 背诵步骤（复用语音识别 + LCS 对比；不显示原文，提交后逐句核对） ──
+  // ── 背诵步骤：录音 → 用户确认识别文本 → 逐句核对（不显示原文） ──
   Widget _buildReciteStep() {
     final reviewed = _reciteResult != null;
     return ListView(
@@ -650,40 +680,110 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           ),
         ),
         const SizedBox(height: 16),
-        GestureDetector(
-          onTap: _listening ? _submitRecite : _startRecite,
-          child: Container(
+        if (_confirming)
+          // ── 确认阶段：展示识别文本，用户确认或重录 ──
+          Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: _listening
-                  ? AppColors.primary.withOpacity(0.08)
-                  : Colors.white.withOpacity(0.92),
+              color: Colors.white.withOpacity(0.92),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  _listening ? Icons.graphic_eq : Icons.mic_none,
-                  size: 40,
-                  color: _listening ? AppColors.primary : AppColors.textGrey,
+                const Text('这是您背诵的内容吗？（识别有误可直接修改）',
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textDark)),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _reciteCtrl,
+                  maxLines: 8,
+                  minLines: 3,
+                  style: const TextStyle(
+                      fontSize: 14, height: 1.6, color: AppColors.textDark),
+                  onChanged: (v) => _recognizedText = v,
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10)),
+                    hintText: '识别内容…',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 46,
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _confirmRecite,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                    ),
+                    child: const Text('内容正确，开始核对',
+                        style: TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w700)),
+                  ),
                 ),
                 const SizedBox(height: 8),
-                Text(_listening ? '正在聆听…' : '点击开始背诵',
-                    style: const TextStyle(
-                        fontSize: 13, color: AppColors.textGrey)),
-                if (_recognizedText.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(_recognizedText,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: 13,
-                          height: 1.5,
-                          color: AppColors.textDark)),
-                ],
+                SizedBox(
+                  height: 46,
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: _restartRecite,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.textGrey,
+                      side: BorderSide(color: AppColors.textGrey.withOpacity(0.4)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                    ),
+                    child: const Text('识别错了，重新背诵',
+                        style: TextStyle(fontSize: 15)),
+                  ),
+                ),
               ],
             ),
+          )
+        else if (!_listening && !reviewed)
+          GestureDetector(
+            onTap: _startRecite,
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.92),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Column(
+                children: [
+                  Icon(Icons.mic_none, size: 40, color: AppColors.textGrey),
+                  SizedBox(height: 8),
+                  Text('点击开始背诵',
+                      style: TextStyle(fontSize: 13, color: AppColors.textGrey)),
+                ],
+              ),
+            ),
+          )
+        else if (_listening)
+          GestureDetector(
+            onTap: _submitRecite,
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.08),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Column(
+                children: [
+                  Icon(Icons.graphic_eq, size: 40, color: AppColors.primary),
+                  SizedBox(height: 8),
+                  Text('正在聆听…点击停止',
+                      style: TextStyle(fontSize: 13, color: AppColors.primary)),
+                ],
+              ),
+            ),
           ),
-        ),
         const SizedBox(height: 20),
         if (reviewed) ...[
           // 逐句核对结果
@@ -734,25 +834,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                       TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             ),
           ),
-        ] else
-          SizedBox(
-            height: 50,
-            child: ElevatedButton(
-              onPressed: _listening
-                  ? _submitRecite
-                  : (_recognizedText.isNotEmpty ? _submitRecite : null),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                disabledBackgroundColor: Colors.grey.shade300,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
-              ),
-              child: Text(_listening ? '停止并评分' : '提交背诵',
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w700)),
-            ),
-          ),
+        ],
       ],
     );
   }
