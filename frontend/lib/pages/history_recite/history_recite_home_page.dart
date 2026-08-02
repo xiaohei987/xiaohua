@@ -94,7 +94,7 @@ class _HistoryReciteHomePageState extends State<HistoryReciteHomePage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text('加载失败：$_error', style: const TextStyle(color: AppColors.textGrey, fontSize: 13)),
+          const Text('加载失败，请检查网络后重试', style: TextStyle(color: AppColors.textGrey, fontSize: 13)),
           const SizedBox(height: 12),
           ElevatedButton(onPressed: _load, child: const Text('重试')),
         ],
@@ -105,7 +105,7 @@ class _HistoryReciteHomePageState extends State<HistoryReciteHomePage> {
   Widget _buildStatsCard() {
     final stats = _today!.stats;
     final done = stats.learnedToday + stats.reviewedToday;
-    final totalTasks = _today!.newPoints.length + _today!.reviewPoints.length;
+    final totalTasks = done + _today!.newPoints.length + _today!.reviewPoints.length;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -194,8 +194,7 @@ class _HistoryReciteHomePageState extends State<HistoryReciteHomePage> {
     final point = item.point;
     final stage = item.record?.stage ?? 0;
     return GestureDetector(
-      onTap: () => context.push('/challenge/history-recite/task/${point.id}',
-          extra: {'pointId': point.id}),
+      onTap: () => context.push('/challenge/history-recite/task/${point.id}'),
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(16),
