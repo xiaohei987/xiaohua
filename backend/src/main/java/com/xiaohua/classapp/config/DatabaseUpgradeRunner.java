@@ -264,6 +264,14 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                 "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'history_recite_reward'", Integer.class) == 0) {
             jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('history_recite_reward', '5', '历史背诵达标奖励')");
         }
+        if (jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'history_recite_fill_threshold'", Integer.class) == 0) {
+            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('history_recite_fill_threshold', '100', '历史背诵填空达标正确率阈值(%)')");
+        }
+        if (jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'history_recite_dictation_threshold'", Integer.class) == 0) {
+            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('history_recite_dictation_threshold', '100', '历史背诵默写达标正确率阈值(%)')");
+        }
     }
 
     private boolean tableExists(String tableName) {

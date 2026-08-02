@@ -24,7 +24,9 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
 
   // 学习倒计时
   int _displaySeconds = 60;
+  int _fillThreshold = 100; // 填空达标阈值（设置可调）
   int _reciteThreshold = 70; // 背诵达标阈值（设置可调）
+  int _dictationThreshold = 100; // 默写达标阈值（设置可调）
   int _remaining = 0;
   Timer? _timer;
   bool _answerVisible = true;
@@ -100,7 +102,9 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           _point = found;
           _displaySeconds = settings.displaySeconds;
           _remaining = settings.displaySeconds;
+          _fillThreshold = settings.fillThreshold;
           _reciteThreshold = settings.reciteThreshold;
+          _dictationThreshold = settings.dictationThreshold;
           _loading = false;
           _initFill(found);
           _initDict(found);
@@ -507,7 +511,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
-        _buildHintCard('根据记忆填写空缺内容（共 ${point.blanks.length} 空，需全部答对）'),
+        _buildHintCard('根据记忆填写空缺内容（共 ${point.blanks.length} 空，$_fillThreshold% 达标）'),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(20),
@@ -793,7 +797,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
-        _buildHintCard('逐句默写（共 ${lines.length} 句，需全部正确），完成后提交评分'),
+        _buildHintCard('逐句默写（共 ${lines.length} 句，$_dictationThreshold% 达标），完成后提交评分'),
         const SizedBox(height: 16),
         for (int i = 0; i < lines.length; i++)
           Container(
@@ -929,11 +933,11 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                       fontWeight: FontWeight.w800,
                       color: passed ? AppColors.primary : AppColors.warning)),
               const SizedBox(height: 16),
-              _buildScoreRow('填空', _fillAccuracy),
+              _buildScoreRow('填空', _fillAccuracy, threshold: _fillThreshold.toDouble()),
               const SizedBox(height: 10),
               _buildScoreRow('背诵', _reciteAccuracy, threshold: _reciteThreshold.toDouble()),
               const SizedBox(height: 10),
-              _buildScoreRow('默写', _dictAccuracy),
+              _buildScoreRow('默写', _dictAccuracy, threshold: _dictationThreshold.toDouble()),
               if (passed && earned > 0) ...[
                 const SizedBox(height: 14),
                 // earnedCoins 为余额而非增量，只用于判断是否发过奖，不显示数字

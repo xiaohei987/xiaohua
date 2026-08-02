@@ -70,19 +70,22 @@ class HistoryReciteSettings {
   final int dailyNew;
   final int fillThreshold;
   final int reciteThreshold;
+  final int dictationThreshold;
   final int displaySeconds;
   const HistoryReciteSettings({
     required this.dailyNew,
     required this.fillThreshold,
     required this.reciteThreshold,
+    required this.dictationThreshold,
     required this.displaySeconds,
   });
 
   factory HistoryReciteSettings.fromJson(Map<String, dynamic> json) {
     return HistoryReciteSettings(
       dailyNew: (json['dailyNew'] as num?)?.toInt() ?? 1,
-      fillThreshold: (json['fillThreshold'] as num?)?.toInt() ?? 60,
-      reciteThreshold: (json['reciteThreshold'] as num?)?.toInt() ?? 60,
+      fillThreshold: (json['fillThreshold'] as num?)?.toInt() ?? 100,
+      reciteThreshold: (json['reciteThreshold'] as num?)?.toInt() ?? 70,
+      dictationThreshold: (json['dictationThreshold'] as num?)?.toInt() ?? 100,
       displaySeconds: (json['displaySeconds'] as num?)?.toInt() ?? 60,
     );
   }

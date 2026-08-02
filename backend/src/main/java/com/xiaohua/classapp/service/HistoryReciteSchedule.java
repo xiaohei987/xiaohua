@@ -9,9 +9,10 @@ public class HistoryReciteSchedule {
     private HistoryReciteSchedule() {
     }
 
-    /** 三步全部达标才算通过：填空/默写必须 100%，背诵步使用独立可配置阈值 */
-    public static boolean isPassed(double fill, double recite, double dictation, int reciteThreshold) {
-        return fill >= 100 && recite >= reciteThreshold && dictation >= 100;
+    /** 三步全部达标才算通过；三个步骤的阈值均可配置 */
+    public static boolean isPassed(double fill, double recite, double dictation,
+                                   int fillThreshold, int reciteThreshold, int dictationThreshold) {
+        return fill >= fillThreshold && recite >= reciteThreshold && dictation >= dictationThreshold;
     }
 
     /** 第 stage 轮复习通过后，距下次复习的天数 */
