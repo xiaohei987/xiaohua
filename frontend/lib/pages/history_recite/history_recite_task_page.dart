@@ -147,6 +147,33 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     });
   }
 
+  /// 未达标重试：重置所有步骤状态，从学习步重新走一遍
+  void _resetForRetry() {
+    _timer?.cancel();
+    for (final c in _fillControllers) {
+      c.clear();
+    }
+    for (final c in _dictControllers) {
+      c.clear();
+    }
+    setState(() {
+      _step = 'learn';
+      _answerVisible = true;
+      _remaining = _displaySeconds;
+      _fillSubmitted = false;
+      _fillAccuracy = 0;
+      _fillCorrect.fillRange(0, _fillCorrect.length, false);
+      _recognizedText = '';
+      _listening = false;
+      _reciteAccuracy = 0;
+      _dictSubmitted = false;
+      _dictAccuracy = 0;
+      _result = null;
+      _submitting = false;
+    });
+    _startCountdown();
+  }
+
   /// 填空判定：单空答案用 LCS 覆盖率 >= 0.8 判对
   bool _checkBlank(String user, String answer) {
     final userNorm = TextMatcher.normalize(user.trim());
@@ -841,6 +868,25 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                         color: AppColors.warning)),
               ],
               const SizedBox(height: 24),
+              if (!passed) ...[
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    onPressed: _resetForRetry,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16)),
+                    ),
+                    child: const Text('重新挑战',
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               SizedBox(
                 width: double.infinity,
                 height: 50,
