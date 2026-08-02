@@ -617,24 +617,51 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     for (int i = 1; i < parts.length; i += 2) {
       final idx = blankIndex + consumed;
       consumed++;
+      final answer = answers[(i - 1) ~/ 2];
+      final blankWidth =
+          (answer.length * 19.0 + 44.0).clamp(72.0, 150.0); // 宽度随答案长度自适应
       widgets.add(Container(
-        width: 90,
-        margin: const EdgeInsets.symmetric(horizontal: 4),
+        width: blankWidth,
+        margin: const EdgeInsets.symmetric(horizontal: 3),
         child: TextField(
           controller: _fillControllers[idx],
           enabled: !_fillSubmitted,
-          style: const TextStyle(fontSize: 14, color: AppColors.textDark),
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textDark),
           decoration: InputDecoration(
             isDense: true,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            contentPadding: const EdgeInsets.symmetric(
+                horizontal: 6, vertical: 6),
+            hintText: '？',
+            hintStyle: const TextStyle(fontSize: 13, color: AppColors.textGrey),
+            // 试卷式下划线填空：底部加粗主线，明显醒目
+            enabledBorder: UnderlineInputBorder(
+              borderSide: BorderSide(
+                  color: AppColors.primary.withOpacity(0.55), width: 2),
+            ),
+            focusedBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: AppColors.primary, width: 2.5),
+            ),
+            disabledBorder: UnderlineInputBorder(
+              borderSide: BorderSide(
+                  color: AppColors.primary.withOpacity(0.35), width: 2),
+            ),
+            errorBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: AppColors.warning, width: 2),
+            ),
+            focusedErrorBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: AppColors.warning, width: 2.5),
+            ),
             errorText: _fillSubmitted && !_fillCorrect[idx]
-                ? '正确答案：${answers[(i - 1) ~/ 2]}'
+                ? '正确答案：$answer'
                 : null,
-            errorStyle: const TextStyle(fontSize: 10),
+            errorStyle: const TextStyle(fontSize: 10, height: 1.2),
             suffixIcon: _fillSubmitted && _fillCorrect[idx]
-                ? const Icon(Icons.check_circle, color: Colors.green, size: 16)
+                ? const Icon(Icons.check_circle,
+                    color: Colors.green, size: 16)
                 : null,
           ),
         ),
