@@ -84,7 +84,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
         // 任选题（如重做历史题）：从全部列表取
         final page = await HistoryReciteService.I.getPoints(page: 1, size: 500);
         for (final item in (page['list'] as List)) {
-          final p = HistoryRecitePoint.fromJson((item as Map<String, dynamic>)['point'] as Map<String, dynamic>);
+          final p = HistoryRecitePoint.fromJson(
+              (item as Map<String, dynamic>)['point'] as Map<String, dynamic>);
           if (p.id == widget.pointId) {
             found = p;
             break;
@@ -106,7 +107,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     } catch (e) {
       if (mounted) setState(() => _loading = false);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('加载失败: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('加载失败: $e')));
       }
     }
   }
@@ -158,31 +160,55 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   void _submitFill() {
     final blanks = _point!.blanks;
     int correct = 0;
+    int validCount = 0;
     for (int i = 0; i < blanks.length; i++) {
+      if (TextMatcher.normalize(blanks[i]).isEmpty) {
+        // 纯标点/空占位答案无法判分，跳过该空（不占分母、不判错）
+        _fillCorrect[i] = true;
+        continue;
+      }
+      validCount++;
       final ok = _checkBlank(_fillControllers[i].text, blanks[i]);
       _fillCorrect[i] = ok;
       if (ok) correct++;
     }
     setState(() {
       _fillSubmitted = true;
-      _fillAccuracy = blanks.isEmpty ? 0 : correct * 100.0 / blanks.length;
+      _fillAccuracy = validCount == 0 ? 0 : correct * 100.0 / validCount;
     });
   }
 
   Future<void> _startRecite() async {
     setState(() {
+      _step = 'recite';
       _listening = true;
       _recognizedText = '';
     });
     try {
-      await _speechService.init();
+      final available = await _speechService.init();
+      if (!available) {
+        if (mounted) {
+          setState(() {
+            _listening = false;
+            _step = 'fill';
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('语音功能不可用，请检查麦克风权限')),
+          );
+        }
+        return;
+      }
       await _speechService.startListening((text) {
         if (mounted) setState(() => _recognizedText = text);
       });
     } catch (e) {
       if (mounted) {
-        setState(() => _listening = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('语音识别不可用: $e')));
+        setState(() {
+          _listening = false;
+          _step = 'fill';
+        });
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('语音识别不可用: $e')));
       }
     }
   }
@@ -192,7 +218,18 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     if (mounted && text != null && text.isNotEmpty) {
       setState(() => _recognizedText = text);
     }
-    final result = TextMatcher.continuousCompare(_recognizedText, _point!.fullLines, usePinyin: true);
+    if (_recognizedText.trim().isEmpty) {
+      if (mounted) {
+        setState(() => _listening = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('未识别到内容，请重试')),
+        );
+      }
+      return;
+    }
+    final result = TextMatcher.continuousCompare(
+        _recognizedText, _point!.fullLines,
+        usePinyin: true);
     setState(() {
       _reciteAccuracy = result.charAccuracy * 100;
       _listening = false;
@@ -204,7 +241,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     final lines = _point!.fullLines;
     int matched = 0;
     for (int i = 0; i < lines.length; i++) {
-      final (_, _, ratio) = TextMatcher.lcsCompare(_dictControllers[i].text, lines[i]);
+      final (_, _, ratio) =
+          TextMatcher.lcsCompare(_dictControllers[i].text, lines[i]);
       if (ratio >= 0.8) matched++;
     }
     setState(() {
@@ -227,7 +265,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
       if (mounted) setState(() => _result = result);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('提交失败: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('提交失败: $e')));
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -239,15 +278,23 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     if (_loading) {
       return Scaffold(
         backgroundColor: AppColors.scaffoldBg,
-        appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: AppColors.secondary, elevation: 0),
-        body: const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+        appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            foregroundColor: AppColors.secondary,
+            elevation: 0),
+        body: const Center(
+            child: CircularProgressIndicator(color: AppColors.primary)),
       );
     }
     if (_point == null) {
       return Scaffold(
         backgroundColor: AppColors.scaffoldBg,
-        appBar: AppBar(title: const Text('历史背诵'), backgroundColor: Colors.transparent, foregroundColor: AppColors.secondary),
-        body: const Center(child: Text('知识点不存在', style: TextStyle(color: AppColors.textGrey))),
+        appBar: AppBar(
+            title: const Text('历史背诵'),
+            backgroundColor: Colors.transparent,
+            foregroundColor: AppColors.secondary),
+        body: const Center(
+            child: Text('知识点不存在', style: TextStyle(color: AppColors.textGrey))),
       );
     }
     return Scaffold(
@@ -297,7 +344,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   Widget _stepIndicator() {
     const steps = ['学习', '填空', '背诵', '默写'];
     const keys = ['learn', 'fill', 'recite', 'dictation'];
-    final currentIndex = keys.indexOf(_step);
+    // result 步时四灯全亮（已完成全部流程）
+    final currentIndex = _step == 'result' ? steps.length : keys.indexOf(_step);
     return Row(
       children: List.generate(steps.length, (i) {
         final active = i <= currentIndex;
@@ -306,7 +354,9 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           height: 8,
           margin: const EdgeInsets.only(left: 4),
           decoration: BoxDecoration(
-            color: active ? AppColors.primary : AppColors.textGrey.withOpacity(0.3),
+            color: active
+                ? AppColors.primary
+                : AppColors.textGrey.withOpacity(0.3),
             shape: BoxShape.circle,
           ),
         );
@@ -332,7 +382,10 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(_point!.title,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                  style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textDark)),
               const SizedBox(height: 12),
               if (_answerVisible)
                 ...lines.map((l) => Padding(
@@ -343,7 +396,10 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                 ...lines.map((l) => Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Text('· $l',
-                          style: const TextStyle(fontSize: 14, height: 1.7, color: AppColors.textDark)),
+                          style: const TextStyle(
+                              fontSize: 14,
+                              height: 1.7,
+                              color: AppColors.textDark)),
                     )),
             ],
           ),
@@ -359,9 +415,11 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
             ),
-            child: const Text('开始填空', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            child: const Text('开始填空',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           ),
         ),
       ],
@@ -375,7 +433,9 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(parts.first, style: const TextStyle(fontSize: 14, height: 1.7, color: AppColors.textDark)),
+        Text(parts.first,
+            style: const TextStyle(
+                fontSize: 14, height: 1.7, color: AppColors.textDark)),
         for (int i = 1; i < parts.length; i += 2) ...[
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -384,10 +444,15 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(parts[i],
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary)),
           ),
           if (i + 1 < parts.length)
-            Text(parts[i + 1], style: const TextStyle(fontSize: 14, height: 1.7, color: AppColors.textDark)),
+            Text(parts[i + 1],
+                style: const TextStyle(
+                    fontSize: 14, height: 1.7, color: AppColors.textDark)),
         ],
       ],
     );
@@ -397,7 +462,16 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   Widget _buildFillStep() {
     final point = _point!;
     final rows = point.blankRows;
+    // 逐行渲染，跨行累积全局空序号（多行题每行空数不同）
+    final fillRows = <Widget>[];
     int blankIndex = 0;
+    for (final row in rows) {
+      final (rowWidget, consumed) =
+          _buildFillRow(row.rawLine, row.answers, blankIndex);
+      blankIndex += consumed;
+      fillRows.add(rowWidget);
+      fillRows.add(const SizedBox(height: 12));
+    }
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
@@ -413,12 +487,12 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(point.title,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                  style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textDark)),
               const SizedBox(height: 12),
-              for (final row in rows) ...[
-                _buildFillRow(row.rawLine, row.answers, blankIndex),
-                const SizedBox(height: 12),
-              ],
+              ...fillRows,
             ],
           ),
         ),
@@ -431,10 +505,15 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               disabledBackgroundColor: Colors.grey.shade300,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
             ),
-            child: Text(_fillSubmitted ? '填空得分 ${_fillAccuracy.toStringAsFixed(0)} 分，下一步' : '提交填空',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            child: Text(
+                _fillSubmitted
+                    ? '填空得分 ${_fillAccuracy.toStringAsFixed(0)} 分，下一步'
+                    : '提交填空',
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           ),
         ),
         if (_fillSubmitted) ...[
@@ -446,9 +525,11 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.subjectEnglish,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
               ),
-              child: const Text('进入背诵', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              child: const Text('进入背诵',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             ),
           ),
         ],
@@ -457,13 +538,19 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   }
 
   /// 把一行（含 {答案}）渲染为 文本 + 输入框 混合行
-  Widget _buildFillRow(String rawLine, List<String> answers, int blankIndex) {
+  /// 返回 (行Widget, 该行渲染的空数)，调用方据此累加全局空序号
+  (Widget, int) _buildFillRow(
+      String rawLine, List<String> answers, int blankIndex) {
     final regex = RegExp(r'\{([^{}]*)\}');
     final parts = rawLine.split(regex);
     final widgets = <Widget>[];
-    widgets.add(Text(parts.first, style: const TextStyle(fontSize: 14, height: 1.7, color: AppColors.textDark)));
+    int consumed = 0;
+    widgets.add(Text(parts.first,
+        style: const TextStyle(
+            fontSize: 14, height: 1.7, color: AppColors.textDark)));
     for (int i = 1; i < parts.length; i += 2) {
-      final idx = blankIndex++;
+      final idx = blankIndex + consumed;
+      consumed++;
       widgets.add(Container(
         width: 90,
         margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -473,9 +560,12 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           style: const TextStyle(fontSize: 14, color: AppColors.textDark),
           decoration: InputDecoration(
             isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-            errorText: _fillSubmitted && !_fillCorrect[idx] ? '正确答案：${answers[(i - 1) ~/ 2]}' : null,
+            errorText: _fillSubmitted && !_fillCorrect[idx]
+                ? '正确答案：${answers[(i - 1) ~/ 2]}'
+                : null,
             errorStyle: const TextStyle(fontSize: 10),
             suffixIcon: _fillSubmitted && _fillCorrect[idx]
                 ? const Icon(Icons.check_circle, color: Colors.green, size: 16)
@@ -485,10 +575,14 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
       ));
       if (i + 1 < parts.length) {
         widgets.add(Text(parts[i + 1],
-            style: const TextStyle(fontSize: 14, height: 1.7, color: AppColors.textDark)));
+            style: const TextStyle(
+                fontSize: 14, height: 1.7, color: AppColors.textDark)));
       }
     }
-    return Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: widgets);
+    return (
+      Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: widgets),
+      consumed
+    );
   }
 
   // ── 背诵步骤（复用语音识别 + LCS 对比） ──
@@ -508,55 +602,74 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(_point!.title,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                  style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textDark)),
               const SizedBox(height: 12),
               ..._point!.fullLines.map((l) => Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text('· $l',
-                        style: const TextStyle(fontSize: 14, height: 1.7, color: AppColors.textGrey)),
+                        style: const TextStyle(
+                            fontSize: 14,
+                            height: 1.7,
+                            color: AppColors.textGrey)),
                   )),
             ],
           ),
         ),
         const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: _listening ? AppColors.primary.withOpacity(0.08) : Colors.white.withOpacity(0.92),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            children: [
-              Icon(
-                _listening ? Icons.graphic_eq : Icons.mic_none,
-                size: 40,
-                color: _listening ? AppColors.primary : AppColors.textGrey,
-              ),
-              const SizedBox(height: 8),
-              Text(_listening ? '正在聆听…' : '点击开始背诵',
-                  style: const TextStyle(fontSize: 13, color: AppColors.textGrey)),
-              if (_recognizedText.isNotEmpty) ...[
+        GestureDetector(
+          onTap: _listening ? _submitRecite : _startRecite,
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: _listening
+                  ? AppColors.primary.withOpacity(0.08)
+                  : Colors.white.withOpacity(0.92),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              children: [
+                Icon(
+                  _listening ? Icons.graphic_eq : Icons.mic_none,
+                  size: 40,
+                  color: _listening ? AppColors.primary : AppColors.textGrey,
+                ),
                 const SizedBox(height: 8),
-                Text(_recognizedText,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.textDark)),
+                Text(_listening ? '正在聆听…' : '点击开始背诵',
+                    style: const TextStyle(
+                        fontSize: 13, color: AppColors.textGrey)),
+                if (_recognizedText.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(_recognizedText,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.5,
+                          color: AppColors.textDark)),
+                ],
               ],
-            ],
+            ),
           ),
         ),
         const SizedBox(height: 20),
         SizedBox(
           height: 50,
           child: ElevatedButton(
-            onPressed: _listening ? _submitRecite : (_recognizedText.isNotEmpty ? _submitRecite : null),
+            onPressed: _listening
+                ? _submitRecite
+                : (_recognizedText.isNotEmpty ? _submitRecite : null),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               disabledBackgroundColor: Colors.grey.shade300,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
             ),
             child: Text(_listening ? '停止并评分' : '提交背诵',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           ),
         ),
       ],
@@ -582,15 +695,19 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('第 ${i + 1} 句', style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
+                Text('第 ${i + 1} 句',
+                    style: const TextStyle(
+                        fontSize: 12, color: AppColors.textGrey)),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _dictControllers[i],
                   maxLines: 2,
-                  style: const TextStyle(fontSize: 14, color: AppColors.textDark),
+                  style:
+                      const TextStyle(fontSize: 14, color: AppColors.textDark),
                   decoration: InputDecoration(
                     hintText: '默写这句话…',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10)),
                   ),
                 ),
               ],
@@ -605,10 +722,15 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
               backgroundColor: AppColors.subjectEnglish,
               foregroundColor: Colors.white,
               disabledBackgroundColor: Colors.grey.shade300,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
             ),
-            child: Text(_dictSubmitted ? '默写得分 ${_dictAccuracy.toStringAsFixed(0)} 分' : '提交默写',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            child: Text(
+                _dictSubmitted
+                    ? '默写得分 ${_dictAccuracy.toStringAsFixed(0)} 分'
+                    : '提交默写',
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           ),
         ),
       ],
@@ -618,8 +740,62 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   // ── 结果步骤 ──
   Widget _buildResultStep() {
     final result = _result;
-    final passed = result?['passed'] == true;
-    final earned = ((result?['earnedCoins'] as num?) ?? 0).toInt();
+    if (result == null) {
+      // complete 尚未返回（提交中）或提交失败：pending 态，不显示分数结论
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        children: [
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.92),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              children: [
+                const SizedBox(height: 12),
+                if (_submitting) ...[
+                  const CircularProgressIndicator(color: AppColors.primary),
+                  const SizedBox(height: 12),
+                  const Text('评分提交中…',
+                      style:
+                          TextStyle(fontSize: 14, color: AppColors.textGrey)),
+                ] else ...[
+                  Icon(Icons.cloud_off,
+                      size: 48, color: AppColors.textGrey.withOpacity(0.6)),
+                  const SizedBox(height: 12),
+                  const Text('提交失败，请重试',
+                      style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textDark)),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: _submitResult,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14)),
+                      ),
+                      child: const Text('重试提交',
+                          style: TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    final passed = result['passed'] == true;
+    final earned = ((result['earnedCoins'] as num?) ?? 0).toInt();
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
@@ -633,7 +809,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           child: Column(
             children: [
               Icon(passed ? Icons.emoji_events : Icons.replay_circle_filled,
-                  size: 64, color: passed ? AppColors.primary : AppColors.warning),
+                  size: 64,
+                  color: passed ? AppColors.primary : AppColors.warning),
               const SizedBox(height: 12),
               Text(passed ? '通过！' : '未达标，继续加油',
                   style: TextStyle(
@@ -648,12 +825,19 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
               _buildScoreRow('默写', _dictAccuracy),
               if (passed && earned > 0) ...[
                 const SizedBox(height: 14),
-                Text('+$earned 金币', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                Text('+$earned 金币',
+                    style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary)),
               ],
-              if (passed && result != null && result['graduated'] == true) ...[
+              if (passed && result['graduated'] == true) ...[
                 const SizedBox(height: 8),
                 const Text('🎓 该知识点已毕业！',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.warning)),
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.warning)),
               ],
               const SizedBox(height: 24),
               SizedBox(
@@ -664,10 +848,12 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16)),
                   ),
                   child: Text(_submitting ? '提交中…' : '返回任务列表',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w700)),
                 ),
               ),
             ],
@@ -680,7 +866,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   Widget _buildScoreRow(String label, double score) {
     return Row(
       children: [
-        Text(label, style: const TextStyle(fontSize: 14, color: AppColors.textGrey)),
+        Text(label,
+            style: const TextStyle(fontSize: 14, color: AppColors.textGrey)),
         const SizedBox(width: 12),
         Expanded(
           child: ClipRRect(
@@ -689,7 +876,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
               value: score / 100,
               minHeight: 8,
               backgroundColor: AppColors.scaffoldBg,
-              valueColor: AlwaysStoppedAnimation(score >= 60 ? Colors.green : AppColors.warning),
+              valueColor: AlwaysStoppedAnimation(
+                  score >= 60 ? Colors.green : AppColors.warning),
             ),
           ),
         ),
@@ -710,7 +898,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
         color: AppColors.primary.withOpacity(0.08),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text(text, style: const TextStyle(fontSize: 12, color: AppColors.secondary)),
+      child: Text(text,
+          style: const TextStyle(fontSize: 12, color: AppColors.secondary)),
     );
   }
 }
