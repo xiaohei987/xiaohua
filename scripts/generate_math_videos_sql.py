@@ -18,21 +18,23 @@ def main():
     rows = []
     for f in sorted(TRANSCRIPTS_DIR.glob("mv*.json")):
         data = json.loads(f.read_text(encoding="utf-8"))
+        grade = data.get("grade", 7)  # 七年级旧 JSON 无 grade 字段
         rows.append(
             "('{video_id}', '{title}', {chapter_no}, {order_no}, "
             "'/api/file/download/math_videos/{video_id}.mp4', "
-            "'{transcript}', {duration_sec}, 1)".format(
+            "'{transcript}', {duration_sec}, {grade}, 1)".format(
                 video_id=esc(data["video_id"]),
                 title=esc(data["title"]),
                 chapter_no=data["chapter_no"],
                 order_no=data["order_no"],
                 transcript=esc(data["transcript"]),
                 duration_sec=data["duration_sec"],
+                grade=grade,
             )
         )
     sql = (
         "INSERT INTO math_videos "
-        "(video_id, title, chapter_no, order_no, video_url, transcript, duration_sec, status) VALUES\n"
+        "(video_id, title, chapter_no, order_no, video_url, transcript, duration_sec, grade, status) VALUES\n"
         + ",\n".join(rows)
         + ";\n"
     )
