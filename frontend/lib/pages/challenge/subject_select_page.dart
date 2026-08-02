@@ -260,7 +260,9 @@ class _SubjectCardState extends State<_SubjectCard> {
           ? () => context.push(
               subject.id == 'math'
                   ? '/challenge/math/videos/${widget.gradeId}'
-                  : '/challenge/grade/${widget.gradeId}/subject/${subject.id}/book')
+                  : subject.id == 'history'
+                      ? '/challenge/history-recite'
+                      : '/challenge/grade/${widget.gradeId}/subject/${subject.id}/book')
           : null,
       onTapDown: (_) {
         if (isAvailable) setState(() => _pressed = true);

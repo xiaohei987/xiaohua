@@ -119,6 +119,7 @@ class _SettingsPageState extends State<SettingsPage>
     'poem_recite_accuracy_threshold': '古诗背诵达标正确率阈值(%)',
     'poem_dictation_accuracy_threshold': '古诗默写达标正确率阈值(%)',
     'sentence_display_seconds': '句子显示时长(秒)',
+    'history_recite_daily_new': '历史背诵每日新学量(条)',
   };
   final Map<String, String> _bankLabels = {
     'bank_current_weekly_rate': '活期存款周利率',
