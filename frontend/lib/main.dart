@@ -34,6 +34,7 @@ import 'pages/challenge/subject_select_page.dart';
 import 'pages/forgot_password_page.dart';
 import 'pages/home_placeholder_page.dart';
 import 'pages/history_recite/history_recite_home_page.dart';
+import 'pages/history_recite/history_recite_task_page.dart';
 import 'pages/login_page.dart';
 import 'pages/poem/poem_dictation_page.dart';
 import 'pages/poem/poem_grade_select_page.dart';
@@ -388,6 +389,13 @@ final appRouter = GoRouter(
           path: '/challenge/history-recite',
           pageBuilder: (context, state) =>
               _buildPage(const HistoryReciteHomePage(), state),
+        ),
+        GoRoute(
+          path: '/challenge/history-recite/task/:pointId',
+          pageBuilder: (context, state) => _buildPage(
+            HistoryReciteTaskPage(pointId: int.parse(state.pathParameters['pointId']!)),
+            state,
+          ),
         ),
         GoRoute(
           path: '/knowledge/select',
