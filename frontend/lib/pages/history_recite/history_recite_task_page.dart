@@ -627,7 +627,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
-        _buildHintCard('不看内容，凭记忆完整背诵一遍，系统会核对全部 ${_point!.fullLines.length} 句（$_reciteThreshold% 达标）'),
+        _buildHintCard('不看内容，凭记忆完整背诵一遍（整条内容共 ${_point!.fullLines.length} 句，不是只背答案），$_reciteThreshold% 达标'),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(20),
