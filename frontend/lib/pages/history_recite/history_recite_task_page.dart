@@ -657,8 +657,9 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
-        _buildHintCard('不看内容，凭记忆完整背诵一遍（整条内容共 ${_point!.fullLines.length} 句，不是只背答案），$_reciteThreshold% 达标'),
+        _buildHintCard('凭记忆完整背诵整条内容（共 ${_point!.fullLines.length} 句，不是只背答案），$_reciteThreshold% 达标'),
         const SizedBox(height: 16),
+        // 不显示任何内容/标题，只提示是哪一条
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -666,15 +667,17 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
             borderRadius: BorderRadius.circular(18),
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_point!.displayTitle,
+              const Icon(Icons.hearing_rounded,
+                  size: 36, color: AppColors.textGrey),
+              const SizedBox(height: 10),
+              Text('第 ${_point!.seq} 条知识点',
                   style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: AppColors.textDark)),
-              const SizedBox(height: 8),
-              const Text('（内容已隐藏，请凭记忆背诵）',
+              const SizedBox(height: 4),
+              const Text('内容已隐藏，凭记忆背诵',
                   style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
             ],
           ),
