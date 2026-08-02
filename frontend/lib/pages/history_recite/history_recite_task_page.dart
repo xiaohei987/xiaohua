@@ -825,8 +825,9 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
               _buildScoreRow('默写', _dictAccuracy),
               if (passed && earned > 0) ...[
                 const SizedBox(height: 14),
-                Text('+$earned 金币',
-                    style: const TextStyle(
+                // earnedCoins 为余额而非增量，只用于判断是否发过奖，不显示数字
+                const Text('金币奖励已到账 🪙',
+                    style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: AppColors.primary)),
