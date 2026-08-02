@@ -12,6 +12,9 @@
 4. 约半数题无后续内容行（标题行即完整知识点），且不少题挖空只在标题行（如
    '290.俄国{彼得一世}改革…'）。content 统一前置标题行，保证全部 1278 个挖空
    都进入 content，且无后续行的题不会漏题。
+5. 无挖空题自动挖空兜底：源文档有 28 题作者漏涂白（段落内零白色 run），按
+   R1 年份/数字时间 → R2 书名号 → R3 中文引号 → R4 句内核心词 的优先级自动挖空，
+   挖掉的 {答案} 与原文逐字一致，保证 320 条全部有挖空。
 """
 import re
 import sys
@@ -68,6 +71,52 @@ def is_question_start(text: str) -> int | None:
         if n <= MAX_QNUM:
             return n
     return None
+
+
+# R1: 年份/数字时间（含 "1949.10.1"、"公元前206-202年"、"1928年" 等），同一题最多挖 2 个。
+# 空白用 [ \t] 而非 \s，避免匹配跨行（表格行如 "魏\n220年" 不得把换行卷进答案）。
+R1 = re.compile(r'(?:约|公元前|公元)?[ \t]*\d+(?:[.．\-—～至]+\d+)*[ \t]*年?')
+# R2: 书名号（挖掉书名文字，保留书名号），同一题最多挖 2 个
+R2 = re.compile(r'《([^》]{2,12})》')
+# R3: 中文引号短语（挖掉引号内文字），同一题最多挖 2 个
+R3 = re.compile(r'“([^”]{2,10})”')
+# R4: 句内核心词兜底（贪婪 2~6 字连续中文段），每句最多 1 个、整题最多 3 个
+
+
+def _r1_sub(m: re.Match, content: str) -> str:
+    """R1 替换回调：排除行号/序号（（1）（2）等，紧跟前括号的 1~2 位纯数字段），
+    避免把子题号当年份挖掉；其余数字时间段原样包进 {}。"""
+    s = m.start()
+    if s > 0 and content[s - 1] in '（(' and re.match(r'^\d{1,2}$', m.group(0).strip()):
+        return m.group(0)
+    return '{%s}' % m.group(0)
+
+
+def auto_fill_blank(content: str) -> str:
+    """无挖空题自动挖空兜底：R1 年份/数字 → R2 书名号 → R3 引号 → R4 句内核心词。
+
+    优先级从高到低，任一步产生挖空即停止；{答案} 与原文逐字一致（不增删字）。
+    """
+    content = R1.sub(lambda m: _r1_sub(m, content), content, count=2)
+    if '{' in content:
+        return content
+    content = R2.sub(r'《{\1}》', content, count=2)
+    if '{' in content:
+        return content
+    content = R3.sub(r'“{\1}”', content, count=2)
+    if '{' in content:
+        return content
+    # R4: 按 [。；！？] 分句（保留分隔符），每句取第一个贪婪 2~6 字连续中文段，整题最多 3 个
+    segs = re.split(r'([。；！？])', content)
+    n = 0
+    for i in range(0, len(segs), 2):
+        if n >= 3:
+            break
+        m = re.search(r'[一-龥]{2,6}', segs[i])
+        if m:
+            segs[i] = segs[i][:m.start()] + '{%s}' % m.group(0) + segs[i][m.end():]
+            n += 1
+    return ''.join(segs)
 
 
 def main():
@@ -154,15 +203,29 @@ def main():
 
     flush()
 
+    # 无挖空题自动挖空兜底（源文档漏涂白，逐题核验段落内零白色 run）
+    auto_filled = []
+    for p in points:
+        if '{' not in p['content']:
+            old_first = p['content'].split('\n', 1)[0]
+            new_content = auto_fill_blank(p['content'])
+            assert '{' in new_content, f'第{p["seq"]}题自动挖空失败: {p["title"]}'
+            p['content'] = new_content
+            new_first = new_content.split('\n', 1)[0]
+            if old_first == p['title']:
+                p['title'] = new_first
+            auto_filled.append(p['seq'])
+    print(f'自动挖空兜底: {len(auto_filled)} 题 -> {auto_filled}')
+
     # 校验
     expected = EXPECTED
     assert len(points) == expected, f'题数错误：{len(points)} != {expected}'
     for i, p in enumerate(points):
         assert p['seq'] == i + 1, f'序号不连续：{p["seq"]} @ {i}'
+        assert '{' in p['content'], f'第{p["seq"]}题没有挖空: {p["title"]}'
     no_blank = [p['seq'] for p in points if '{' not in p['content']]
     print(f'OK: {len(points)} 条知识点, {len(chapters)} 章, 挖空数 {sum(p["content"].count("{") for p in points)}')
     if no_blank:
-        # 源文档缺陷：这些题作者未涂白答案，段落内无任何白色 run（已逐题核验），如实保留原样
         print('无挖空的题:', no_blank)
 
     # 生成 SQL
