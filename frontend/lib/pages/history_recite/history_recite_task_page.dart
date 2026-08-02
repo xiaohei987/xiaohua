@@ -503,17 +503,25 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
             style: const TextStyle(
                 fontSize: 14, height: 1.7, color: AppColors.textDark)),
         for (int i = 1; i < parts.length; i += 2) ...[
+          // 答案标签：实心主色胶囊，醒目突出
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(6),
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withOpacity(0.35),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: Text(parts[i],
                 style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primary)),
+                    color: Colors.white)),
           ),
           if (i + 1 < parts.length)
             Text(parts[i + 1],
