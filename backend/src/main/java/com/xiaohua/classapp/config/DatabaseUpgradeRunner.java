@@ -33,6 +33,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             upgradeTaskEventsEventType();
             upgradeMathVideoTables();
             upgradeMathVideoGrade();
+            createHistoryReciteTables();
         } catch (Exception e) {
             log.error("数据库自动升级失败", e);
         }
@@ -218,6 +219,50 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         if (!columnExists("math_videos", "grade")) {
             jdbcTemplate.execute("ALTER TABLE math_videos ADD COLUMN grade TINYINT NOT NULL DEFAULT 7 COMMENT '年级（7/8/9）'");
             log.info("数据库升级：math_videos 表新增 grade 字段");
+        }
+    }
+
+    /**
+     * 历史背诵（艾宾浩斯）：知识点表 + 用户进度表 + 默认配置
+     */
+    private void createHistoryReciteTables() {
+        if (!tableExists("history_recite_points")) {
+            jdbcTemplate.execute("CREATE TABLE history_recite_points (" +
+                    "id BIGINT PRIMARY KEY AUTO_INCREMENT, " +
+                    "seq INT NOT NULL UNIQUE COMMENT '学习顺序 1-321', " +
+                    "chapter VARCHAR(64) NOT NULL DEFAULT '' COMMENT '所属章节', " +
+                    "title VARCHAR(255) NOT NULL DEFAULT '' COMMENT '题目标题', " +
+                    "content TEXT COMMENT '完整内容，含{答案}占位符', " +
+                    "is_table TINYINT NOT NULL DEFAULT 0 COMMENT '是否表格题', " +
+                    "created_at DATETIME DEFAULT CURRENT_TIMESTAMP) COMMENT '历史背诵知识点'");
+            log.info("数据库升级：创建 history_recite_points 表");
+        }
+        if (!tableExists("history_recite_records")) {
+            jdbcTemplate.execute("CREATE TABLE history_recite_records (" +
+                    "id BIGINT PRIMARY KEY AUTO_INCREMENT, " +
+                    "user_id BIGINT NOT NULL, " +
+                    "point_id BIGINT NOT NULL, " +
+                    "status VARCHAR(16) NOT NULL DEFAULT 'learning' COMMENT 'learning/graduated', " +
+                    "stage INT NOT NULL DEFAULT 1 COMMENT '复习阶段 1-6，>6 毕业', " +
+                    "first_learn_date DATE NOT NULL, " +
+                    "last_review_date DATE NULL, " +
+                    "due_date DATE NOT NULL, " +
+                    "review_count INT NOT NULL DEFAULT 0, " +
+                    "last_accuracy DECIMAL(5,2) NULL, " +
+                    "last_coin_date DATE NULL COMMENT '最后发币日期（同日防重）', " +
+                    "created_at DATETIME DEFAULT CURRENT_TIMESTAMP, " +
+                    "updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, " +
+                    "UNIQUE KEY uk_user_point (user_id, point_id)) COMMENT '历史背诵进度'");
+            log.info("数据库升级：创建 history_recite_records 表");
+        }
+        // 初始化配置（幂等）
+        if (jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'history_recite_daily_new'", Integer.class) == 0) {
+            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('history_recite_daily_new', '1', '历史背诵每日新学量')");
+        }
+        if (jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'history_recite_reward'", Integer.class) == 0) {
+            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('history_recite_reward', '5', '历史背诵达标奖励')");
         }
     }
 
