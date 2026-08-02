@@ -628,15 +628,15 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_point!.fullTitle,
+              Text(_point!.displayTitle,
                   style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: AppColors.textDark)),
               const SizedBox(height: 12),
-              ..._point!.fullLines.map((l) => Padding(
+              ..._point!.blankRows.map((r) => Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: Text('· $l',
+                    child: Text(r.displayLine,
                         style: const TextStyle(
                             fontSize: 14,
                             height: 1.7,
