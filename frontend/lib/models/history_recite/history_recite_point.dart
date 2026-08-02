@@ -39,6 +39,12 @@ class HistoryRecitePoint {
     return _toLines(content.replaceAllMapped(_blankPattern, (m) => m.group(1)!));
   }
 
+  /// 标题去标记版（{答案} 替换为下划线，学习隐藏/填空时用）
+  String get displayTitle => title.replaceAll(_blankPattern, '＿＿＿＿');
+
+  /// 标题完整版（去花括号保留答案，背诵/默写提示时用）
+  String get fullTitle => title.replaceAllMapped(_blankPattern, (m) => m.group(1)!);
+
   List<String> _toLines(String text) {
     return text
         .split(RegExp(r'[\n\r]+'))

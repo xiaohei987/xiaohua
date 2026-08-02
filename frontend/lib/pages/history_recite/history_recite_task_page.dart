@@ -393,11 +393,11 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
 
   // ── 学习步骤：显示完整句（答案可见）+ 倒计时 ──
   Widget _buildLearnStep() {
-    final lines = _point!.fullLines;
+    final rows = _point!.blankRows;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
-        _buildHintCard('先看一遍，记住加粗的空缺内容（${_displaySeconds}s 后自动隐藏）'),
+        _buildHintCard('先看一遍，记住高亮的内容（${_displaySeconds}s 后自动隐藏答案）'),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(20),
@@ -408,21 +408,21 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_point!.title,
+              Text(_answerVisible ? _point!.fullTitle : _point!.displayTitle,
                   style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: AppColors.textDark)),
               const SizedBox(height: 12),
               if (_answerVisible)
-                ...lines.map((l) => Padding(
+                ...rows.map((r) => Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: _highlightBlankText(l),
+                      child: _highlightBlankText(r.rawLine),
                     ))
               else
-                ...lines.map((l) => Padding(
+                ...rows.map((r) => Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: Text('· $l',
+                      child: Text(r.displayLine,
                           style: const TextStyle(
                               fontSize: 14,
                               height: 1.7,
@@ -513,7 +513,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(point.title,
+              Text(point.displayTitle,
                   style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
@@ -628,7 +628,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_point!.title,
+              Text(_point!.fullTitle,
                   style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,

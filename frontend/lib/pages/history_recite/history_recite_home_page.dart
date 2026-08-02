@@ -231,7 +231,7 @@ class _HistoryReciteHomePageState extends State<HistoryReciteHomePage> {
                   Text('第 ${point.seq} 条 · ${point.chapter}',
                       style: const TextStyle(fontSize: 11, color: AppColors.textGrey)),
                   const SizedBox(height: 4),
-                  Text(point.title,
+                  Text(point.fullTitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textDark)),
