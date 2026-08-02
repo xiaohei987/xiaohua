@@ -121,6 +121,7 @@ class _SettingsPageState extends State<SettingsPage>
     'sentence_display_seconds': '句子显示时长(秒)',
     'history_recite_daily_new': '历史背诵每日新学量(条)',
     'history_recite_fill_threshold': '历史背诵填空达标正确率阈值(%)',
+    'history_recite_recite_threshold': '历史背诵背诵达标正确率阈值(%)',
     'history_recite_dictation_threshold': '历史背诵默写达标正确率阈值(%)',
   };
   final Map<String, String> _bankLabels = {
@@ -177,6 +178,7 @@ class _SettingsPageState extends State<SettingsPage>
         'sentence_display_seconds',
         'history_recite_daily_new',
         'history_recite_fill_threshold',
+        'history_recite_recite_threshold',
         'history_recite_dictation_threshold',
       ],
     ),

@@ -107,9 +107,9 @@ public class HistoryReciteServiceImpl implements HistoryReciteService {
             recordMapper.insert(record);
         }
 
-        // 达标判定：三步阈值均可在设置中调整
+        // 达标判定：三步阈值均可在设置中调整（历史背诵专用，不与其他模块共用）
         int fillThreshold = threshold("history_recite_fill_threshold", 100);
-        int reciteThreshold = threshold("recite_accuracy_threshold", 70);
+        int reciteThreshold = threshold("history_recite_recite_threshold", 70);
         int dictationThreshold = threshold("history_recite_dictation_threshold", 100);
         boolean passed = HistoryReciteSchedule.isPassed(fill, recite, dict,
                 fillThreshold, reciteThreshold, dictationThreshold);
@@ -193,7 +193,7 @@ public class HistoryReciteServiceImpl implements HistoryReciteService {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("dailyNew", threshold("history_recite_daily_new", 1));
         m.put("fillThreshold", threshold("history_recite_fill_threshold", 100));
-        m.put("reciteThreshold", threshold("recite_accuracy_threshold", 70));
+        m.put("reciteThreshold", threshold("history_recite_recite_threshold", 70));
         m.put("dictationThreshold", threshold("history_recite_dictation_threshold", 100));
         m.put("displaySeconds", threshold("sentence_display_seconds", 60));
         return m;

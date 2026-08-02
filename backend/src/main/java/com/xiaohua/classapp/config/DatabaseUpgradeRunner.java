@@ -272,6 +272,10 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                 "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'history_recite_dictation_threshold'", Integer.class) == 0) {
             jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('history_recite_dictation_threshold', '100', '历史背诵默写达标正确率阈值(%)')");
         }
+        if (jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'history_recite_recite_threshold'", Integer.class) == 0) {
+            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('history_recite_recite_threshold', '70', '历史背诵背诵达标正确率阈值(%)')");
+        }
     }
 
     private boolean tableExists(String tableName) {
