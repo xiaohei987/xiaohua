@@ -32,6 +32,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             upgradeUserBankAccounts();
             upgradeTaskEventsEventType();
             upgradeMathVideoTables();
+            upgradeMathVideoGrade();
         } catch (Exception e) {
             log.error("数据库自动升级失败", e);
         }
@@ -205,6 +206,19 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         }
 
         seedCoinSetting("challenge_accuracy_threshold", 70, "闯关达标正确率阈值(%)");
+    }
+
+    /**
+     * math_videos 表新增 grade 年级列（7/8/9），默认 7：已有数据 mv001~mv150 均为七年级，
+     * 八/九年级数据按 grade 隔离，各年级列表接口只返回本年级视频。
+     */
+    private void upgradeMathVideoGrade() {
+        if (!tableExists("math_videos")) return;
+
+        if (!columnExists("math_videos", "grade")) {
+            jdbcTemplate.execute("ALTER TABLE math_videos ADD COLUMN grade TINYINT NOT NULL DEFAULT 7 COMMENT '年级（7/8/9）'");
+            log.info("数据库升级：math_videos 表新增 grade 字段");
+        }
     }
 
     private boolean tableExists(String tableName) {

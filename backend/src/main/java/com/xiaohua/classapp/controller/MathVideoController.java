@@ -22,8 +22,9 @@ public class MathVideoController {
     private final MathVideoQuizService mathVideoQuizService;
 
     @GetMapping("/videos")
-    public ApiResponse<List<MathVideoVO>> listVideos() {
-        return ApiResponse.ok(mathVideoService.listVideos(getCurrentUserId()));
+    public ApiResponse<List<MathVideoVO>> listVideos(
+            @RequestParam(value = "grade", defaultValue = "7") Integer grade) {
+        return ApiResponse.ok(mathVideoService.listVideos(getCurrentUserId(), grade));
     }
 
     @PostMapping("/videos/{videoId}/watched")

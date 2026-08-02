@@ -16,6 +16,7 @@ public class MathVideo {
     private String title;
     private Integer chapterNo;
     private Integer orderNo;
+    private Integer grade;
     private String videoUrl;
     private String transcript;
     private Integer durationSec;

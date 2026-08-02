@@ -14,6 +14,6 @@ public interface MathVideoMapper extends BaseMapper<MathVideo> {
     @Select("SELECT * FROM math_videos WHERE video_id = #{videoId} LIMIT 1")
     MathVideo selectByVideoId(@Param("videoId") String videoId);
 
-    @Select("SELECT * FROM math_videos WHERE status = 1 ORDER BY order_no ASC")
-    List<MathVideo> selectAllAvailable();
+    @Select("SELECT * FROM math_videos WHERE status = 1 AND grade = #{grade} ORDER BY order_no ASC")
+    List<MathVideo> selectByGrade(@Param("grade") Integer grade);
 }

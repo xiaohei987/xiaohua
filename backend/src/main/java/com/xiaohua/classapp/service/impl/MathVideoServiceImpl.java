@@ -25,8 +25,8 @@ public class MathVideoServiceImpl implements MathVideoService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<MathVideoVO> listVideos(Integer userId) {
-        List<MathVideo> videos = mathVideoMapper.selectAllAvailable();
+    public List<MathVideoVO> listVideos(Integer userId, Integer grade) {
+        List<MathVideo> videos = mathVideoMapper.selectByGrade(grade);
         Set<String> watchedIds = userId == null
                 ? Set.of()
                 : new HashSet<>(userVideoProgressMapper.selectWatchedVideoIds(userId));
