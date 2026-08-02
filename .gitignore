@@ -116,3 +116,5 @@ tools/import_sql.py
 
 # Whisper 转写产物（150 个视频转录文本，体积大，不入库）
 scripts/transcripts/
+scripts/create_release.py
+scripts/update_version_db.py
