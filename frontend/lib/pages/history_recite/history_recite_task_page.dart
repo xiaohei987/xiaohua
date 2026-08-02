@@ -493,7 +493,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   }
 
   /// 把句子中的 {答案} 高亮显示（学习步骤）
-  /// 学习阶段：句子显示空位（下划线），每个空后面标注答案（橙色），一目了然
+  /// 学习阶段：答案直接显示在橙色胶囊标签里，醒目突出
   Widget _highlightBlankText(String line) {
     final regex = RegExp(r'\{([^{}]*)\}');
     final parts = line.split(regex);
@@ -504,25 +504,26 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
             style: const TextStyle(
                 fontSize: 14, height: 1.7, color: AppColors.textDark)),
         for (int i = 1; i < parts.length; i += 2) ...[
-          // 空位：主色下划线框，宽度随答案长度
+          // 答案胶囊：实心主色底 + 白色粗体答案
           Container(
-            width: (parts[i].length * 18.0 + 34.0).clamp(56.0, 140.0),
-            height: 22,
-            alignment: Alignment.bottomCenter,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                    color: AppColors.primary.withOpacity(0.85), width: 2.5),
-              ),
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withOpacity(0.35),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
+            child: Text(parts[i],
+                style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white)),
           ),
-          const SizedBox(width: 2),
-          // 答案标注：橙色括号标注在空位后
-          Text('(${parts[i]})',
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary)),
           if (i + 1 < parts.length)
             Text(parts[i + 1],
                 style: const TextStyle(
