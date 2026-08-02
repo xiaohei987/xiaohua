@@ -46,6 +46,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
 
   // 结果
   double _reciteAccuracy = 0;
+  List<LineMatchResult>? _reciteLineResults; // 逐句核对结果
   Map<String, dynamic>? _result;
   bool _submitting = false;
 
@@ -166,6 +167,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
       _recognizedText = '';
       _listening = false;
       _reciteAccuracy = 0;
+      _reciteLineResults = null;
       _dictSubmitted = false;
       _dictAccuracy = 0;
       _result = null;
@@ -259,8 +261,9 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
         usePinyin: true);
     setState(() {
       _reciteAccuracy = result.charAccuracy * 100;
+      _reciteLineResults = result.lineResults;
       _listening = false;
-      _step = 'dictation';
+      // 留在背诵步骤展示逐句核对结果，由「进入默写」按钮进入下一步
     });
   }
 
@@ -612,12 +615,13 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     );
   }
 
-  // ── 背诵步骤（复用语音识别 + LCS 对比） ──
+  // ── 背诵步骤（复用语音识别 + LCS 对比；不显示原文，提交后逐句核对） ──
   Widget _buildReciteStep() {
+    final reviewed = _reciteLineResults != null;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
-        _buildHintCard('对着麦克风完整背诵一遍，系统会逐句对比评分'),
+        _buildHintCard('不看内容，凭记忆完整背诵一遍，系统会核对全部 ${_point!.fullLines.length} 句'),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(20),
@@ -633,15 +637,9 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: AppColors.textDark)),
-              const SizedBox(height: 12),
-              ..._point!.blankRows.map((r) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(r.displayLine,
-                        style: const TextStyle(
-                            fontSize: 14,
-                            height: 1.7,
-                            color: AppColors.textGrey)),
-                  )),
+              const SizedBox(height: 8),
+              const Text('（内容已隐藏，请凭记忆背诵）',
+                  style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
             ],
           ),
         ),
@@ -681,25 +679,108 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           ),
         ),
         const SizedBox(height: 20),
-        SizedBox(
-          height: 50,
-          child: ElevatedButton(
-            onPressed: _listening
-                ? _submitRecite
-                : (_recognizedText.isNotEmpty ? _submitRecite : null),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: Colors.grey.shade300,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+        if (reviewed) ...[
+          // 逐句核对结果
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.92),
+              borderRadius: BorderRadius.circular(16),
             ),
-            child: Text(_listening ? '停止并评分' : '提交背诵',
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Text('背诵核对',
+                        style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textDark)),
+                    const Spacer(),
+                    Text('得分 ${_reciteAccuracy.toStringAsFixed(0)} 分',
+                        style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary)),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                ..._reciteLineResults!.asMap().entries.map((entry) =>
+                    _buildLineResultTile(entry.key + 1, entry.value)),
+              ],
+            ),
           ),
-        ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 50,
+            child: ElevatedButton(
+              onPressed: () => setState(() => _step = 'dictation'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.subjectEnglish,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
+              ),
+              child: const Text('进入默写',
+                  style:
+                      TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ] else
+          SizedBox(
+            height: 50,
+            child: ElevatedButton(
+              onPressed: _listening
+                  ? _submitRecite
+                  : (_recognizedText.isNotEmpty ? _submitRecite : null),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: Colors.grey.shade300,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
+              ),
+              child: Text(_listening ? '停止并评分' : '提交背诵',
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w700)),
+            ),
+          ),
       ],
+    );
+  }
+
+  /// 逐句核对结果行：正确（绿勾）/ 缺失（灰）/ 错误（红叉 + 正确句）
+  Widget _buildLineResultTile(int index, LineMatchResult r) {
+    final IconData icon;
+    final Color color;
+    final String text;
+    if (r.isCorrect) {
+      icon = Icons.check_circle;
+      color = Colors.green;
+      text = r.correctLine;
+    } else if (r.isMissing) {
+      icon = Icons.remove_circle_outline;
+      color = AppColors.textGrey;
+      text = '未背诵：${r.correctLine}';
+    } else {
+      icon = Icons.error;
+      color = AppColors.warning;
+      text = '${r.userLine ?? '（有误）'} → ${r.correctLine}';
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text('第 $index 句：$text',
+                style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.textDark)),
+          ),
+        ],
+      ),
     );
   }
 
