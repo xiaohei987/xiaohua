@@ -46,7 +46,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
 
   // 结果
   double _reciteAccuracy = 0;
-  List<LineMatchResult>? _reciteLineResults; // 逐句核对结果
+  TextMatchResult? _reciteResult; // 背诵评分结果（含逐句核对与句子通过率）
   Map<String, dynamic>? _result;
   bool _submitting = false;
 
@@ -167,7 +167,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
       _recognizedText = '';
       _listening = false;
       _reciteAccuracy = 0;
-      _reciteLineResults = null;
+      _reciteResult = null;
       _dictSubmitted = false;
       _dictAccuracy = 0;
       _result = null;
@@ -261,7 +261,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
         usePinyin: true);
     setState(() {
       _reciteAccuracy = result.charAccuracy * 100;
-      _reciteLineResults = result.lineResults;
+      _reciteResult = result;
       _listening = false;
       // 留在背诵步骤展示逐句核对结果，由「进入默写」按钮进入下一步
     });
@@ -617,7 +617,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
 
   // ── 背诵步骤（复用语音识别 + LCS 对比；不显示原文，提交后逐句核对） ──
   Widget _buildReciteStep() {
-    final reviewed = _reciteLineResults != null;
+    final reviewed = _reciteResult != null;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
@@ -698,7 +698,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                             fontWeight: FontWeight.w800,
                             color: AppColors.textDark)),
                     const Spacer(),
-                    Text('得分 ${_reciteAccuracy.toStringAsFixed(0)} 分',
+                    Text(
+                        '通过 ${_reciteResult!.correctLineCount}/${_reciteResult!.totalLineCount} 句 · ${_reciteAccuracy.toStringAsFixed(0)} 分',
                         style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
@@ -706,7 +707,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                ..._reciteLineResults!.asMap().entries.map((entry) =>
+                ..._reciteResult!.lineResults.asMap().entries.map((entry) =>
                     _buildLineResultTile(entry.key + 1, entry.value)),
               ],
             ),
