@@ -175,6 +175,9 @@ class _SettingsPageState extends State<SettingsPage>
         'poem_recite_accuracy_threshold',
         'poem_dictation_accuracy_threshold',
         'sentence_display_seconds',
+        'history_recite_daily_new',
+        'history_recite_fill_threshold',
+        'history_recite_dictation_threshold',
       ],
     ),
   ];
