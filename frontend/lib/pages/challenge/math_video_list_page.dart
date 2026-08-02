@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/app_colors.dart';
+import '../../data/repositories/lesson_repository.dart';
 import '../../models/challenge/math_video.dart';
 import '../../services/challenge/math_video_repository.dart';
 import '../../services/challenge/quiz_storage.dart';
@@ -23,6 +24,13 @@ class _MathVideoListPageState extends State<MathVideoListPage> {
   bool _isLoading = true;
   String? _error;
 
+  String _gradeName(String gradeId) {
+    for (final g in LessonRepository.I.getGrades()) {
+      if (g.id == gradeId) return g.name;
+    }
+    return '数学';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -36,7 +44,7 @@ class _MathVideoListPageState extends State<MathVideoListPage> {
     });
     try {
       await MathVideoRepository.I.flushWatchBackfill();
-      final videos = await MathVideoRepository.I.fetchVideos();
+      final videos = await MathVideoRepository.I.fetchVideos(widget.gradeId);
       final passedIds = await QuizStorage.I.getPassedLessonIds();
       final isAdmin = await UnlockService.I.isAdmin();
 
@@ -74,8 +82,8 @@ class _MathVideoListPageState extends State<MathVideoListPage> {
       backgroundColor: AppColors.scaffoldBg,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text('数学视频闯关',
-            style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+        title: Text('${_gradeName(widget.gradeId)}数学视频闯关',
+            style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1.5)),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.secondary,
         elevation: 0,
@@ -162,7 +170,8 @@ class _MathVideoListPageState extends State<MathVideoListPage> {
             lockedIds: _lockedIds,
             passedIds: _passedIds,
             onVideoTap: (video) async {
-              await context.push('/challenge/math/video/${video.videoId}/play');
+              await context.push(
+                  '/challenge/math/video/${video.videoId}/play?grade=${widget.gradeId}');
               if (mounted) _loadData();
             },
           );

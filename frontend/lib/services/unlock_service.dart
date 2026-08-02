@@ -35,9 +35,9 @@ class UnlockService {
 
   Future<bool> isUnlocked(String subjectId, String gradeId, String semester) async {
     if (await isAdmin()) return true;
-    // 数学科目已切换为视频闯关：解锁判定改为检查全部数学视频关卡是否通过
+    // 数学科目已切换为视频闯关：解锁判定改为检查该年级全部数学视频关卡是否通过
     if (subjectId == 'math') {
-      return isAllMathVideosPassed();
+      return isAllMathVideosPassed(gradeId);
     }
     try {
       final cacheKey = _cacheKey(gradeId, subjectId);
@@ -58,9 +58,9 @@ class UnlockService {
 
   /// 数学视频闯关：全部视频关卡通过才算解锁（对齐旧"完成整本书"语义）。
   /// 视频列表为空或获取失败时保持锁定，不误解锁。
-  Future<bool> isAllMathVideosPassed() async {
+  Future<bool> isAllMathVideosPassed(String gradeId) async {
     try {
-      final videos = await MathVideoRepository.I.fetchVideos();
+      final videos = await MathVideoRepository.I.fetchVideos(gradeId);
       if (videos.isEmpty) return false;
       final passedIds = await QuizStorage.I.getPassedLessonIds();
       return videos.every((v) => passedIds.contains(v.videoId));

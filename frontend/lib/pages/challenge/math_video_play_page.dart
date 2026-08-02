@@ -17,7 +17,8 @@ import 'fullscreen_video_page.dart';
 
 class MathVideoPlayPage extends StatefulWidget {
   final String videoId;
-  const MathVideoPlayPage({super.key, required this.videoId});
+  final String gradeId;
+  const MathVideoPlayPage({super.key, required this.videoId, required this.gradeId});
 
   @override
   State<MathVideoPlayPage> createState() => _MathVideoPlayPageState();
@@ -51,7 +52,7 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
     });
     try {
       await MathVideoRepository.I.flushWatchBackfill();
-      final videos = await MathVideoRepository.I.fetchVideos();
+      final videos = await MathVideoRepository.I.fetchVideos(widget.gradeId);
       final video = videos.where((v) => v.videoId == widget.videoId).firstOrNull;
       if (video == null) {
         if (mounted) {

@@ -27,15 +27,13 @@ class LessonRepository {
         id: '8',
         name: '八年级',
         subtitle: '初中二年级',
-        isAvailable: false,
-        comingSoonText: '敬请期待',
+        isAvailable: true,
       ),
       Grade(
         id: '9',
         name: '九年级',
         subtitle: '初中三年级',
-        isAvailable: false,
-        comingSoonText: '敬请期待',
+        isAvailable: true,
       ),
     ];
   }

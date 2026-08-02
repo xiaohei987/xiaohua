@@ -15,8 +15,9 @@ class MathVideoRepository {
 
   static const String _watchBackfillKey = 'video.watchBackfill';
 
-  Future<List<MathVideo>> fetchVideos() async {
-    final response = await ApiClient.I.dio.get('/challenge/math/videos');
+  Future<List<MathVideo>> fetchVideos(String gradeId) async {
+    final response = await ApiClient.I.dio.get('/challenge/math/videos',
+        queryParameters: {'grade': gradeId});
     final data = response.data['data'] as List<dynamic>;
     return data
         .map((e) => MathVideo.fromJson(e as Map<String, dynamic>))

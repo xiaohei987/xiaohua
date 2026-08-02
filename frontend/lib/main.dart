@@ -335,7 +335,10 @@ final appRouter = GoRouter(
         GoRoute(
           path: '/challenge/math/video/:videoId/play',
           pageBuilder: (context, state) => _buildPage(
-            MathVideoPlayPage(videoId: state.pathParameters['videoId']!),
+            MathVideoPlayPage(
+              videoId: state.pathParameters['videoId']!,
+              gradeId: state.uri.queryParameters['grade'] ?? '7',
+            ),
             state,
           ),
         ),
