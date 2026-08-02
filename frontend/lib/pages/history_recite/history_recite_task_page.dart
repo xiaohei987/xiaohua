@@ -24,6 +24,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
 
   // 学习倒计时
   int _displaySeconds = 60;
+  int _reciteThreshold = 70; // 背诵达标阈值（设置可调）
   int _remaining = 0;
   Timer? _timer;
   bool _answerVisible = true;
@@ -99,6 +100,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           _point = found;
           _displaySeconds = settings.displaySeconds;
           _remaining = settings.displaySeconds;
+          _reciteThreshold = settings.reciteThreshold;
           _loading = false;
           _initFill(found);
           _initDict(found);
@@ -505,7 +507,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
-        _buildHintCard('根据记忆填写空缺内容（共 ${point.blanks.length} 空）'),
+        _buildHintCard('根据记忆填写空缺内容（共 ${point.blanks.length} 空，需全部答对）'),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(20),
@@ -621,7 +623,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
-        _buildHintCard('不看内容，凭记忆完整背诵一遍，系统会核对全部 ${_point!.fullLines.length} 句'),
+        _buildHintCard('不看内容，凭记忆完整背诵一遍，系统会核对全部 ${_point!.fullLines.length} 句（$_reciteThreshold% 达标）'),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(20),
@@ -791,7 +793,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
-        _buildHintCard('逐句默写（共 ${lines.length} 句），完成后提交评分'),
+        _buildHintCard('逐句默写（共 ${lines.length} 句，需全部正确），完成后提交评分'),
         const SizedBox(height: 16),
         for (int i = 0; i < lines.length; i++)
           Container(
@@ -929,7 +931,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
               const SizedBox(height: 16),
               _buildScoreRow('填空', _fillAccuracy),
               const SizedBox(height: 10),
-              _buildScoreRow('背诵', _reciteAccuracy),
+              _buildScoreRow('背诵', _reciteAccuracy, threshold: _reciteThreshold.toDouble()),
               const SizedBox(height: 10),
               _buildScoreRow('默写', _dictAccuracy),
               if (passed && earned > 0) ...[
@@ -992,7 +994,10 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     );
   }
 
-  Widget _buildScoreRow(String label, double score) {
+  /// 达标色阈值：填空/默写必须 100%，背诵按设置阈值
+  Widget _buildScoreRow(String label, double score, {double? threshold}) {
+    final passLine = threshold ?? 100;
+    final passed = score >= passLine;
     return Row(
       children: [
         Text(label,
@@ -1006,16 +1011,16 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
               minHeight: 8,
               backgroundColor: AppColors.scaffoldBg,
               valueColor: AlwaysStoppedAnimation(
-                  score >= 60 ? Colors.green : AppColors.warning),
+                  passed ? Colors.green : AppColors.warning),
             ),
           ),
         ),
         const SizedBox(width: 12),
-        Text('${score.toStringAsFixed(0)} 分',
+        Text('${score.toStringAsFixed(0)} 分${passLine < 100 ? '/${passLine.toStringAsFixed(0)}' : ''}',
             style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: score >= 60 ? Colors.green : AppColors.warning)),
+                color: passed ? Colors.green : AppColors.warning)),
       ],
     );
   }
