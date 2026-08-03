@@ -69,7 +69,11 @@ public class HistoryReciteServiceImpl implements HistoryReciteService {
         }
 
         int dailyNew = threshold("history_recite_daily_new", 1);
-        List<HistoryRecitePoint> newList = pointMapper.selectNewForUser(userId, dailyNew);
+        // 新学池：优先保留「学了但还没掌握」的（stage=0）；都没有才按 dailyNew 推下一批全新的
+        List<HistoryRecitePoint> newList = pointMapper.selectUnfinishedNew(userId);
+        if (newList.isEmpty()) {
+            newList = pointMapper.selectNewForUser(userId, dailyNew);
+        }
         List<Map<String, Object>> newPoints = new ArrayList<>();
         for (HistoryRecitePoint p : newList) {
             newPoints.add(pointVo(p));
@@ -101,7 +105,7 @@ public class HistoryReciteServiceImpl implements HistoryReciteService {
             record.setPointId(pointId);
             record.setStatus("learning");
             record.setStage(0);
-            record.setFirstLearnDate(today);
+            // firstLearnDate 不在此设：首次「学会」（stage 0→1）时才记，避免没学会也算今日新学完成
             record.setDueDate(today.plusDays(1));
             record.setReviewCount(0);
             recordMapper.insert(record);
@@ -121,10 +125,15 @@ public class HistoryReciteServiceImpl implements HistoryReciteService {
             boolean alreadyReviewedToday = record.getLastReviewDate() != null
                     && record.getLastReviewDate().equals(today);
             if (!alreadyReviewedToday) {
-                int stage = record.getStage() + 1;
+                int prevStage = record.getStage();
+                int stage = prevStage + 1;
                 record.setStage(stage);
                 record.setReviewCount(record.getReviewCount() + 1);
                 record.setLastReviewDate(today);
+                if (prevStage == 0) {
+                    // 首次学会：记录学会日期，用于「今日新学完成」统计
+                    record.setFirstLearnDate(today);
+                }
                 if (HistoryReciteSchedule.isGraduated(stage)) {
                     record.setStatus("graduated");
                 } else {
@@ -139,8 +148,13 @@ public class HistoryReciteServiceImpl implements HistoryReciteService {
                 record.setLastCoinDate(today);
             }
         } else {
-            // 未达标：当天继续，留在「今日复习」可重练，不凭空消失；达标后才进正式间隔复习排期
-            record.setDueDate(today);
+            if (record.getStage() == 0) {
+                // 新学未掌握：保持 stage=0，留在「今日新学」继续学，不进复习队列
+                // （selectDueList 已用 stage>0 排除，dueDate 不参与排期）
+            } else {
+                // 复习未达标：明天继续复习
+                record.setDueDate(today);
+            }
             record.setLastAccuracy(avg);
         }
         recordMapper.updateById(record);

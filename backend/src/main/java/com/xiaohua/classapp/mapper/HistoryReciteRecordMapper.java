@@ -12,9 +12,10 @@ import java.util.List;
 @Mapper
 public interface HistoryReciteRecordMapper extends BaseMapper<HistoryReciteRecord> {
 
-    /** 到期复习列表：learning 且 due_date <= 今天，按 due_date 升序 */
+    /** 到期复习列表：已掌握(stage>0)、learning 且 due_date <= 今天，按 due_date 升序。
+     *  stage=0（新学未掌握）不进复习池，仍留在「今日新学」。 */
     @Select("SELECT * FROM history_recite_records WHERE user_id = #{userId} " +
-            "AND status = 'learning' AND due_date <= #{today} ORDER BY due_date, id")
+            "AND status = 'learning' AND stage > 0 AND due_date <= #{today} ORDER BY due_date, id")
     List<HistoryReciteRecord> selectDueList(@Param("userId") Long userId, @Param("today") LocalDate today);
 
     @Select("SELECT * FROM history_recite_records WHERE user_id = #{userId} AND point_id = #{pointId}")

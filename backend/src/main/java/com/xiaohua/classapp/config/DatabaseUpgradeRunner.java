@@ -34,6 +34,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             upgradeMathVideoTables();
             upgradeMathVideoGrade();
             createHistoryReciteTables();
+            upgradeHistoryReciteFirstLearnDateNullable();
         } catch (Exception e) {
             log.error("数据库自动升级失败", e);
         }
@@ -275,6 +276,26 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         if (jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'history_recite_recite_threshold'", Integer.class) == 0) {
             jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('history_recite_recite_threshold', '70', '历史背诵背诵达标正确率阈值(%)')");
+        }
+    }
+
+    /**
+     * 历史背诵：first_learn_date 改为允许 NULL。
+     * 语义从「首次接触日期」改为「首次学会日期」——只有 stage 0→1（首次达标）才填，
+     * 「今日新学完成」统计（first_learn_date = today）才不会把没学会的算进去。
+     */
+    private void upgradeHistoryReciteFirstLearnDateNullable() {
+        if (!tableExists("history_recite_records")) return;
+        try {
+            String sql = "SELECT IS_NULLABLE FROM information_schema.COLUMNS " +
+                    "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'history_recite_records' AND COLUMN_NAME = 'first_learn_date'";
+            String nullable = jdbcTemplate.queryForObject(sql, String.class);
+            if ("NO".equals(nullable)) {
+                jdbcTemplate.execute("ALTER TABLE history_recite_records MODIFY COLUMN first_learn_date DATE NULL COMMENT '首次学会日期（stage 0→1 时填，未学会为空）'");
+                log.info("数据库升级：history_recite_records.first_learn_date 改为允许 NULL（首次学会才记）");
+            }
+        } catch (Exception e) {
+            log.warn("检查 history_recite_records.first_learn_date 可空性失败: {}", e.getMessage());
         }
     }
 

@@ -17,6 +17,12 @@ public interface HistoryRecitePointMapper extends BaseMapper<HistoryRecitePoint>
             "ORDER BY seq LIMIT #{limit}")
     List<HistoryRecitePoint> selectNewForUser(@Param("userId") Long userId, @Param("limit") int limit);
 
+    /** 该用户「学了但还没掌握」的知识点（stage=0），继续留在今日新学，按 seq 升序 */
+    @Select("SELECT p.* FROM history_recite_points p " +
+            "JOIN history_recite_records r ON r.point_id = p.id AND r.user_id = #{userId} " +
+            "WHERE r.status = 'learning' AND r.stage = 0 ORDER BY p.seq")
+    List<HistoryRecitePoint> selectUnfinishedNew(@Param("userId") Long userId);
+
     @Select("SELECT COUNT(*) FROM history_recite_points")
     int countTotal();
 }

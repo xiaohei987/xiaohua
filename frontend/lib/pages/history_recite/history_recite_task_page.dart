@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../config/app_colors.dart';
 import '../../models/history_recite/history_recite_point.dart';
@@ -6,7 +5,7 @@ import '../../services/history_recite_service.dart';
 import '../../services/speech_service.dart';
 import '../../utils/text_matcher.dart';
 
-/// 历史背诵单题三步流程页：学习(倒计时) → 填空 → 背诵 → 默写 → 结果
+/// 历史背诵单题三步流程页：学习 → 填空 → 背诵 → 默写 → 结果
 class HistoryReciteTaskPage extends StatefulWidget {
   final int pointId;
   const HistoryReciteTaskPage({super.key, required this.pointId});
@@ -21,14 +20,9 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   HistoryRecitePoint? _point;
   bool _loading = true;
 
-  // 学习倒计时
-  int _displaySeconds = 60;
   int _fillThreshold = 100; // 填空达标阈值（设置可调）
   int _reciteThreshold = 70; // 背诵达标阈值（设置可调）
   int _dictationThreshold = 100; // 默写达标阈值（设置可调）
-  int _remaining = 0;
-  Timer? _timer;
-  bool _answerVisible = true;
 
   // 填空
   final List<TextEditingController> _fillControllers = [];
@@ -46,6 +40,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   // 默写
   final List<TextEditingController> _dictControllers = [];
   bool _dictSubmitted = false;
+  bool _dictStarted = false; // 是否已点「开始默写」（之前先看原文）
   double _dictAccuracy = 0;
 
   // 结果
@@ -68,7 +63,6 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
 
   @override
   void dispose() {
-    _timer?.cancel();
     if (_listening) {
       _speechService.stopListening();
     }
@@ -108,8 +102,6 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
       if (mounted) {
         setState(() {
           _point = found;
-          _displaySeconds = settings.displaySeconds;
-          _remaining = settings.displaySeconds;
           _fillThreshold = settings.fillThreshold;
           _reciteThreshold = settings.reciteThreshold;
           _dictationThreshold = settings.dictationThreshold;
@@ -117,7 +109,6 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           _initFill(found);
           _initDict(found);
         });
-        _startCountdown();
       }
     } catch (e) {
       if (mounted) setState(() => _loading = false);
@@ -146,25 +137,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     }
   }
 
-  void _startCountdown() {
-    _timer?.cancel();
-    if (_displaySeconds <= 0) {
-      setState(() => _answerVisible = false);
-      return;
-    }
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_remaining <= 1) {
-        _timer?.cancel();
-        setState(() => _answerVisible = false);
-      } else {
-        setState(() => _remaining--);
-      }
-    });
-  }
-
   /// 未达标重试：重置所有步骤状态，从学习步重新走一遍
   void _resetForRetry() {
-    _timer?.cancel();
     for (final c in _fillControllers) {
       c.clear();
     }
@@ -173,8 +147,6 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     }
     setState(() {
       _step = 'learn';
-      _answerVisible = true;
-      _remaining = _displaySeconds;
       _fillSubmitted = false;
       _fillAccuracy = 0;
       _fillCorrect.fillRange(0, _fillCorrect.length, false);
@@ -186,11 +158,11 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
       _reciteAccuracy = 0;
       _reciteResult = null;
       _dictSubmitted = false;
+      _dictStarted = false;
       _dictAccuracy = 0;
       _result = null;
       _submitting = false;
     });
-    _startCountdown();
   }
 
   /// 填空判定：单空答案用 LCS 覆盖率 >= 0.8 判对
@@ -222,6 +194,11 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
       _fillSubmitted = true;
       _fillAccuracy = validCount == 0 ? 0 : correct * 100.0 / validCount;
     });
+  }
+
+  /// 进入背诵步骤：先展示原文，用户点「开始背诵」后再开始录音
+  void _enterRecite() {
+    setState(() => _step = 'recite');
   }
 
   Future<void> _startRecite() async {
@@ -452,26 +429,6 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
 
   // ── 学习步骤：讲义纸面——章节色标 + 编号/★ + 正文(答案淡黄高亮) + 表格网格 ──
   Widget _buildLearnStep() {
-    final blocks = _point!.worksheetBlocks;
-    final bodyChildren = <Widget>[];
-    for (int i = 0; i < blocks.length; i++) {
-      final b = blocks[i];
-      if (b.isTable) {
-        bodyChildren.add(const SizedBox(height: 6));
-        bodyChildren.add(_buildTableLearn(b.rows!));
-      } else {
-        final isHeading = i == 0;
-        bodyChildren.add(Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: _buildAnnotatedLine(
-            b.textLine!,
-            reveal: _answerVisible,
-            fontSize: isHeading ? 16 : 14.5,
-            bold: isHeading,
-          ),
-        ));
-      }
-    }
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
@@ -481,31 +438,15 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
             children: [
               _buildChapterBand(),
               const SizedBox(height: 12),
-              ...bodyChildren,
+              ..._buildWorksheetBlocks(),
             ],
           ),
         ),
         const SizedBox(height: 14),
-        if (_answerVisible && _remaining > 0)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text('⏱ ${_remaining}s 后隐藏答案，请先记住划线部分',
-                style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.subjectHistory,
-                    fontWeight: FontWeight.w700)),
-          )
-        else
-          const Padding(
-            padding: EdgeInsets.only(bottom: 10),
-            child: Text('答案已隐藏，凭记忆进入填空',
-                style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
-          ),
         SizedBox(
           height: 50,
           child: ElevatedButton(
             onPressed: () {
-              _timer?.cancel();
               setState(() => _step = 'fill');
             },
             style: ElevatedButton.styleFrom(
@@ -520,6 +461,31 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
         ),
       ],
     );
+  }
+
+  /// 讲义正文 blocks（章节标题/正文/表格，答案高亮）。学习/背诵预览/默写预览复用。
+  List<Widget> _buildWorksheetBlocks() {
+    final blocks = _point!.worksheetBlocks;
+    final bodyChildren = <Widget>[];
+    for (int i = 0; i < blocks.length; i++) {
+      final b = blocks[i];
+      if (b.isTable) {
+        bodyChildren.add(const SizedBox(height: 6));
+        bodyChildren.add(_buildTableLearn(b.rows!));
+      } else {
+        final isHeading = i == 0;
+        bodyChildren.add(Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: _buildAnnotatedLine(
+            b.textLine!,
+            reveal: true,
+            fontSize: isHeading ? 16 : 14.5,
+            bold: isHeading,
+          ),
+        ));
+      }
+    }
+    return bodyChildren;
   }
 
   /// 讲义行渲染：{答案} 在 reveal 时为淡黄荧光高亮，否则为下划线空格（挖空版样式）。
@@ -565,7 +531,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     return _buildTable(
       rows,
       cellBuilder: (raw, isHeader) => _buildAnnotatedLine(raw,
-          reveal: _answerVisible, fontSize: 12.5, bold: isHeader),
+          reveal: true, fontSize: 12.5, bold: isHeader),
     );
   }
 
@@ -633,8 +599,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           SizedBox(
             height: 50,
             child: ElevatedButton(
-              // 表格题只考填空，直接出结果；普通题进入背诵
-              onPressed: _point!.isTable ? _finishTableFill : _startRecite,
+              // 表格题只考填空，直接出结果；普通题进入背诵（先看原文，再开始背诵）
+              onPressed: _point!.isTable ? _finishTableFill : _enterRecite,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.subjectHistory,
                 foregroundColor: Colors.white,
@@ -826,35 +792,40 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   Widget _buildReciteStep() {
     final reviewed = _reciteResult != null;
     final passed = reviewed && _reciteAccuracy >= _reciteThreshold;
+    final previewing = !_listening && !_confirming && !reviewed;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
-        _buildHintCard('凭记忆完整背诵整条内容（共 ${_point!.fullLines.length} 句，不是只背答案），$_reciteThreshold% 达标'),
+        _buildHintCard(previewing
+            ? '先看一遍原文，准备好后点「开始背诵」（共 ${_point!.fullLines.length} 句，$_reciteThreshold% 达标）'
+            : '凭记忆完整背诵整条内容（共 ${_point!.fullLines.length} 句，不是只背答案），$_reciteThreshold% 达标'),
         const SizedBox(height: 16),
-        // 不显示任何内容/标题，只提示是哪一条
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.92),
-            borderRadius: BorderRadius.circular(18),
+        if (!previewing) ...[
+          // 不显示任何内容/标题，只提示是哪一条
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.92),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              children: [
+                const Icon(Icons.hearing_rounded,
+                    size: 36, color: AppColors.textGrey),
+                const SizedBox(height: 10),
+                Text('第 ${_point!.seq} 条知识点',
+                    style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textDark)),
+                const SizedBox(height: 4),
+                const Text('内容已隐藏，凭记忆背诵',
+                    style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
+              ],
+            ),
           ),
-          child: Column(
-            children: [
-              const Icon(Icons.hearing_rounded,
-                  size: 36, color: AppColors.textGrey),
-              const SizedBox(height: 10),
-              Text('第 ${_point!.seq} 条知识点',
-                  style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textDark)),
-              const SizedBox(height: 4),
-              const Text('内容已隐藏，凭记忆背诵',
-                  style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
+          const SizedBox(height: 16),
+        ],
         if (_confirming)
           // ── 确认阶段：展示识别文本，用户确认或重录 ──
           Container(
@@ -921,26 +892,33 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
               ],
             ),
           )
-        else if (!_listening && !reviewed)
-          GestureDetector(
-            onTap: _startRecite,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.92),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: const Column(
-                children: [
-                  Icon(Icons.mic_none, size: 40, color: AppColors.textGrey),
-                  SizedBox(height: 8),
-                  Text('点击开始背诵',
-                      style: TextStyle(fontSize: 13, color: AppColors.textGrey)),
-                ],
-              ),
+        else if (previewing) ...[
+          _buildPaperCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildChapterBand(),
+                const SizedBox(height: 12),
+                ..._buildWorksheetBlocks(),
+              ],
             ),
-          )
-        else if (_listening)
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 50,
+            child: ElevatedButton(
+              onPressed: _startRecite,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.subjectHistory,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
+              ),
+              child: const Text('开始背诵',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ] else if (_listening)
           GestureDetector(
             onTap: _submitRecite,
             child: Container(
@@ -1044,57 +1022,87 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       children: [
-        _buildHintCard('逐句默写（共 ${lines.length} 句，$_dictationThreshold% 达标），完成后提交评分'),
+        _buildHintCard(_dictStarted
+            ? '逐句默写（共 ${lines.length} 句，$_dictationThreshold% 达标），完成后提交评分'
+            : '先看一遍原文，准备好后点「开始默写」（共 ${lines.length} 句，$_dictationThreshold% 达标）'),
         const SizedBox(height: 16),
-        for (int i = 0; i < lines.length; i++)
-          Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.92),
-              borderRadius: BorderRadius.circular(14),
-            ),
+        if (!_dictStarted) ...[
+          _buildPaperCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('第 ${i + 1} 句',
-                    style: const TextStyle(
-                        fontSize: 12, color: AppColors.textGrey)),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _dictControllers[i],
-                  maxLines: 2,
-                  style:
-                      const TextStyle(fontSize: 14, color: AppColors.textDark),
-                  decoration: InputDecoration(
-                    hintText: '默写这句话…',
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10)),
-                  ),
-                ),
+                _buildChapterBand(),
+                const SizedBox(height: 12),
+                ..._buildWorksheetBlocks(),
               ],
             ),
           ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 50,
-          child: ElevatedButton(
-            onPressed: _dictSubmitted ? null : _submitDictation,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.subjectEnglish,
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: Colors.grey.shade300,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 50,
+            child: ElevatedButton(
+              onPressed: () => setState(() => _dictStarted = true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.subjectEnglish,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
+              ),
+              child: const Text('开始默写',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             ),
-            child: Text(
-                _dictSubmitted
-                    ? '默写得分 ${_dictAccuracy.toStringAsFixed(0)} 分'
-                    : '提交默写',
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           ),
-        ),
+        ] else ...[
+          for (int i = 0; i < lines.length; i++)
+            Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.92),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('第 ${i + 1} 句',
+                      style: const TextStyle(
+                          fontSize: 12, color: AppColors.textGrey)),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _dictControllers[i],
+                    maxLines: 2,
+                    style: const TextStyle(
+                        fontSize: 14, color: AppColors.textDark),
+                    decoration: InputDecoration(
+                      hintText: '默写这句话…',
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 50,
+            child: ElevatedButton(
+              onPressed: _dictSubmitted ? null : _submitDictation,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.subjectEnglish,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: Colors.grey.shade300,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
+              ),
+              child: Text(
+                  _dictSubmitted
+                      ? '默写得分 ${_dictAccuracy.toStringAsFixed(0)} 分'
+                      : '提交默写',
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ],
       ],
     );
   }
