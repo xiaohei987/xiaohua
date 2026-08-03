@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../config/app_colors.dart';
 import '../../models/history_recite/history_recite_point.dart';
 import '../../services/history_recite_service.dart';
-import '../../widgets/gradient_background.dart';
+import '../../services/unlock_service.dart';
 
 class HistoryReciteListPage extends StatefulWidget {
   const HistoryReciteListPage({super.key});
@@ -17,12 +18,14 @@ class _HistoryReciteListPageState extends State<HistoryReciteListPage> {
   int _page = 1;
   bool _loading = false;
   bool _hasMore = true;
+  bool _isAdmin = false;
   final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     _load();
+    _loadAdmin();
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent - 200) {
@@ -35,6 +38,11 @@ class _HistoryReciteListPageState extends State<HistoryReciteListPage> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadAdmin() async {
+    final admin = await UnlockService.I.isAdmin();
+    if (mounted) setState(() => _isAdmin = admin);
   }
 
   Future<void> _load() async {
@@ -94,7 +102,8 @@ class _HistoryReciteListPageState extends State<HistoryReciteListPage> {
         foregroundColor: AppColors.secondary,
         elevation: 0,
       ),
-      body: GradientBackground(
+      body: Container(
+        color: AppColors.readPageBg,
         child: SafeArea(
           child: Column(
             children: [
@@ -169,7 +178,7 @@ class _HistoryReciteListPageState extends State<HistoryReciteListPage> {
       'learning' => '学习中',
       _ => '未学',
     };
-    return Container(
+    final card = Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
@@ -192,6 +201,12 @@ class _HistoryReciteListPageState extends State<HistoryReciteListPage> {
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textDark)),
                 if (p.isTable)
                   const Text('📊 表格题', style: TextStyle(fontSize: 11, color: AppColors.textGrey)),
+                if (_isAdmin)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 4),
+                    child: Text('👁 点此进入流程页',
+                        style: TextStyle(fontSize: 11, color: AppColors.primary)),
+                  ),
               ],
             ),
           ),
@@ -206,6 +221,12 @@ class _HistoryReciteListPageState extends State<HistoryReciteListPage> {
           ),
         ],
       ),
+    );
+    if (!_isAdmin) return card;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => context.push('/challenge/history-recite/task/${p.id}'),
+      child: card,
     );
   }
 }

@@ -1,3 +1,19 @@
+/// 讲义渲染块：一段正文行 或 一张表格（行 × 单元格）。
+/// 单元格 / 正文行原样含 {答案} 占位符，由渲染层决定高亮还是挖空。
+/// 表格来自 seed 中 is_table=1 的题：同一行单元格用 | 连接、行间 \n。
+class WsBlock {
+  final bool isTable;
+  final String? textLine; // isTable=false：一行正文（含 {答案}）
+  final List<List<String>>? rows; // isTable=true：每行的单元格列表
+
+  const WsBlock.text(this.textLine)
+      : isTable = false,
+        rows = null;
+  const WsBlock.table(this.rows)
+      : isTable = true,
+        textLine = null;
+}
+
 /// 历史背诵知识点（content 中 {答案} 为占位符）
 class HistoryRecitePoint {
   final int id;
@@ -35,8 +51,10 @@ class HistoryRecitePoint {
   }
 
   /// 去除 {答案} 标记后的完整句子行（背诵/默写用）
+  /// 表格单元格分隔符 | 当空格处理，便于背诵/默写时整段连读。
   List<String> get fullLines {
-    return _toLines(content.replaceAllMapped(_blankPattern, (m) => m.group(1)!));
+    final cleaned = content.replaceAll('|', ' ');
+    return _toLines(cleaned.replaceAllMapped(_blankPattern, (m) => m.group(1)!));
   }
 
   /// 标题去标记版（{答案} 替换为下划线，学习隐藏/填空时用）
@@ -68,5 +86,33 @@ class HistoryRecitePoint {
       rows.add((rawLine: line, displayLine: display, answers: answers));
     }
     return rows;
+  }
+
+  /// 讲义块序列（学习/填空步按讲义样式渲染用）：按 content 行顺序产出。
+  /// 含 | 的行 = 表格行（连续的归为一张表），其余为正文行。
+  /// 第 0 行（title）作为首个正文块；块的 {答案} 顺序与 [blanks] 全局顺序一致，
+  /// 故填空步按块顺序分配输入框索引即可与答案对齐。
+  List<WsBlock> get worksheetBlocks {
+    final blocks = <WsBlock>[];
+    List<List<String>>? table;
+    void flushTable() {
+      if (table != null && table!.isNotEmpty) {
+        blocks.add(WsBlock.table(table!));
+      }
+      table = null;
+    }
+
+    for (final raw in content.split(RegExp(r'[\n\r]+'))) {
+      final line = raw.trim();
+      if (line.isEmpty) continue;
+      if (line.contains('|')) {
+        (table ??= <List<String>>[]).add(line.split('|'));
+      } else {
+        flushTable();
+        blocks.add(WsBlock.text(line));
+      }
+    }
+    flushTable();
+    return blocks;
   }
 }

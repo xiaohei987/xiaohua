@@ -2,6 +2,12 @@
 """从 中考历史最最最核心2024+挖空版(1).docx 提取历史知识点，生成 seed SQL。
 黑字 = 正文；白字(FFFFFF) = 填空答案 → {答案}；粗体 = 章节标题；表格 = 归属当前题。
 
+表格保留行列结构（前端渲染成网格，而非压扁的堆叠文本）：
+同一行的单元格用 | 连接、行之间用 \n；content 第 0 行仍是 title，其后表格行
+形如 cell1|cell2|…。数据中无 |（已核实），单元格文本不会与分隔符冲突。
+表格行可能与普通正文行交错（如「三大战役」题：正文 + 表格 + 正文），前端按
+「含 | 的行 = 表格行、连续者归一表」识别。
+
 真实 docx 结构与简报代码的差异（已在脚本中修正）：
 1. 年份类段落（如表格中的 '1948.9'、'1775.4'，编号 > 321）会误匹配题号正则，
    故题号限定编号 <= 321（真实题号范围为 1..321）。
@@ -46,11 +52,50 @@ def parse_paragraphs(xml: str) -> list[dict]:
     return paras
 
 
+# 与前端 TextMatcher.normalize 口径一致的标点集合。
+# 源 docx 作者涂白答案时常把紧邻标点（"；"、"，"等）也并入白色 run（且常独立成一个 run），
+# 若照样包成 {；}{，}，前端会把它们当作"填空答案"，导致答案卡显示无意义符号（如"元谋人 · ；"）。
+# 故白色 run 内容仅为标点/空白时，不包花括号、按普通文本输出。
+_PUNCT_CHARS = set('，。、；：！？·…—–- （）《》「」「」「\'\",.!?:;()[]<>')
+
+
+def _is_punct_only(text: str) -> bool:
+    """text 是否仅由标点/空白组成（无任何实质字符）。"""
+    return text != '' and all(c in _PUNCT_CHARS or c.isspace() for c in text)
+
+
 def render_text(cells: list[tuple[str, bool]]) -> str:
     out = []
     for text, is_answer in cells:
-        out.append('{%s}' % text if is_answer else text)
+        # 白色 run 但内容仅为标点：不当作答案包花括号，按普通文本输出
+        if is_answer and _is_punct_only(text):
+            out.append(text)
+        else:
+            out.append('{%s}' % text if is_answer else text)
     return ''.join(out)
+
+
+def parse_table(tbl_xml: str) -> list[str]:
+    """把 <w:tbl> 解析为 ['cell1|cell2|...', ...] 行列表，保留行列结构。
+
+    每个 <w:tc> 单元格聚合其全部 run（跨该格内的多个段落），白色 run 仍标 {答案}；
+    行内单元格用 | 连接。列数不齐（合并单元格）时各行 cell 数不同，由前端补齐。
+    """
+    rows_out = []
+    for row in re.findall(r'<w:tr\b.*?</w:tr>', tbl_xml, re.S):
+        cell_texts = []
+        for tc in re.findall(r'<w:tc\b.*?</w:tc>', row, re.S):
+            run_cells = []
+            for r in re.findall(r'<w:r\b.*?</w:r>', tc, re.S):
+                mcol = re.search(r'<w:color w:val="([0-9A-Fa-f]{6})"', r)
+                is_answer = bool(mcol and mcol.group(1).upper() == 'FFFFFF')
+                t = ''.join(re.findall(r'<w:t[^>]*>([^<]*)</w:t>', r))
+                if t:
+                    run_cells.append((t, is_answer))
+            cell_texts.append(render_text(run_cells))
+        if cell_texts:
+            rows_out.append('|'.join(cell_texts))
+    return rows_out
 
 
 def is_question_start(text: str) -> int | None:
@@ -123,9 +168,9 @@ def main():
     z = zipfile.ZipFile(DOCX)
     xml = z.read('word/document.xml').decode('utf-8')
 
-    # 表格区域定位：标记每个段落是否在 <w:tbl> 内
-    tbl_spans = [(m.start(), m.end()) for m in re.finditer(r'<w:tbl>.*?</w:tbl>', xml, re.S)]
-    raw_paras = [(m.start(), m.end()) for m in re.finditer(r'<w:p\b[^>]*>.*?</w:p>', xml, re.S)]
+    # 按 body 内出现顺序遍历 <w:p> 与 <w:tbl>（表格作为整体，内部单元格 <w:p> 不再单独成行）。
+    # 回引用 \1 保证 <w:tbl>…</w:tbl> 整体匹配，其内部 <w:p> 被吞掉，不会单独成 token。
+    body = re.search(r'<w:body>(.*)</w:body>', xml, re.S).group(1)
 
     points = []          # {seq, chapter, title, content}
     chapters = []        # 章节标题列表
@@ -146,12 +191,26 @@ def main():
                            'content': '\n'.join([cur_title] + content_lines), 'is_table': is_table_block})
 
     seq = None
-    for start, end in raw_paras:
-        in_tbl = any(s <= start < e for s, e in tbl_spans)
-        pa = re.search(r'<w:p\b[^>]*>.*?</w:p>', xml[start:end], re.S).group(0)
-        is_bold = bool(re.search(r'<w:b\s*/>|<w:b\s+w:val="1"', pa))
+    for mtok in re.finditer(r'<w:(p|tbl)\b[^>]*>.*?</w:\1>', body, re.S):
+        kind, tok = mtok.group(1), mtok.group(0)
+
+        # 表格：解析为「行内 | 连单元格」的若干行，整体归属当前题（或缓存为 pending）
+        if kind == 'tbl':
+            rows = parse_table(tok)
+            if not rows:
+                continue
+            if seq is not None:
+                content_lines.extend(rows)
+                is_table_block = True
+            else:
+                pending.extend(rows)
+                pending_in_tbl = True
+            continue
+
+        # 段落
+        is_bold = bool(re.search(r'<w:b\s*/>|<w:b\s+w:val="1"', tok))
         cells = []
-        for r in re.findall(r'<w:r\b[^>]*>.*?</w:r>', pa, re.S):
+        for r in re.findall(r'<w:r\b[^>]*>.*?</w:r>', tok, re.S):
             m = re.search(r'<w:color w:val="([0-9A-Fa-f]{6})"', r)
             is_answer = bool(m and m.group(1).upper() == 'FFFFFF')
             t = ''.join(re.findall(r'<w:t[^>]*>([^<]*)</w:t>', r))
@@ -187,19 +246,15 @@ def main():
             # 章节级内容行（如第 2 章开头的朝代沿革表）归入其后第一题
             content_lines = pending
             pending = []
-            is_table_block = in_tbl or pending_in_tbl
+            is_table_block = pending_in_tbl
             pending_in_tbl = False
             continue
 
-        # 普通内容行（含表格行）归属当前题；无活动题时（章节标题后、题号前）缓存待归入下一题
+        # 普通内容行归属当前题；无活动题时（章节标题后、题号前）缓存待归入下一题
         if seq is not None:
             content_lines.append(text)
-            if in_tbl:
-                is_table_block = True
         else:
             pending.append(text)
-            if in_tbl:
-                pending_in_tbl = True
 
     flush()
 
@@ -227,6 +282,15 @@ def main():
     print(f'OK: {len(points)} 条知识点, {len(chapters)} 章, 挖空数 {sum(p["content"].count("{") for p in points)}')
     if no_blank:
         print('无挖空的题:', no_blank)
+
+    # 表格题行列结构校验（content 第 0 行为 title，其余含 | 的行为表格行）
+    tbl_points = [p for p in points if p['is_table']]
+    print(f'表格题: {len(tbl_points)} 条')
+    for p in tbl_points:
+        lines = p['content'].split('\n')
+        rows = [ln for ln in lines[1:] if '|' in ln]
+        cols = max((ln.count('|') + 1 for ln in rows), default=0)
+        print(f"  #{p['seq']:>3} {p['title'][:20]:<20} {len(rows)}行 x {cols}列")
 
     # 生成 SQL
     with open(OUT_SQL, 'w', encoding='utf-8') as f:

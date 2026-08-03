@@ -5,7 +5,6 @@ import '../../models/history_recite/history_recite_point.dart';
 import '../../services/history_recite_service.dart';
 import '../../services/speech_service.dart';
 import '../../utils/text_matcher.dart';
-import '../../widgets/gradient_background.dart';
 
 /// 历史背诵单题三步流程页：学习(倒计时) → 填空 → 背诵 → 默写 → 结果
 class HistoryReciteTaskPage extends StatefulWidget {
@@ -54,6 +53,12 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   TextMatchResult? _reciteResult; // 背诵评分结果（含逐句核对与句子通过率）
   Map<String, dynamic>? _result;
   bool _submitting = false;
+
+  // ── 讲义纸面样式常量 ──
+  // 答案淡黄荧光（像在讲义上划重点），纸面细边线，挖空 {答案} 正则
+  static const Color _answerHighlight = Color(0xFFFFF1B8);
+  static const Color _paperLine = Color(0xFFE4DCCB);
+  static final RegExp _blankRe = RegExp(r'\{([^{}]*)\}');
 
   @override
   void initState() {
@@ -321,6 +326,17 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     _submitResult();
   }
 
+  /// 表格题：只考填空，提交后直接出结果。背/默写记满分（不参与达标，结果页也不显示），
+  /// 最终达标只取决于填空分（后端 isPassed(fill,100,100) ⇒ fill≥阈值）。
+  void _finishTableFill() {
+    setState(() {
+      _reciteAccuracy = 100;
+      _dictAccuracy = 100;
+      _step = 'result';
+    });
+    _submitResult();
+  }
+
   Future<void> _submitResult() async {
     setState(() => _submitting = true);
     try {
@@ -383,7 +399,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           ),
         ],
       ),
-      body: GradientBackground(
+      body: Container(
+        color: AppColors.readPageBg,
         child: SafeArea(
           child: switch (_step) {
             'learn' => _buildLearnStep(),
@@ -410,12 +427,13 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   }
 
   Widget _stepIndicator() {
-    const steps = ['学习', '填空', '背诵', '默写'];
-    const keys = ['learn', 'fill', 'recite', 'dictation'];
-    // result 步时四灯全亮（已完成全部流程）
-    final currentIndex = _step == 'result' ? steps.length : keys.indexOf(_step);
+    // 表格题只考 学习→填空 两步（不背/默写）
+    final isTable = _point?.isTable ?? false;
+    final keys = isTable ? ['learn', 'fill'] : ['learn', 'fill', 'recite', 'dictation'];
+    // result 步时全亮（已完成全部流程）
+    final currentIndex = _step == 'result' ? keys.length : keys.indexOf(_step);
     return Row(
-      children: List.generate(steps.length, (i) {
+      children: List.generate(keys.length, (i) {
         final active = i <= currentIndex;
         return Container(
           width: 8,
@@ -423,7 +441,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           margin: const EdgeInsets.only(left: 4),
           decoration: BoxDecoration(
             color: active
-                ? AppColors.primary
+                ? AppColors.subjectHistory
                 : AppColors.textGrey.withOpacity(0.3),
             shape: BoxShape.circle,
           ),
@@ -432,47 +450,57 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     );
   }
 
-  // ── 学习步骤：显示完整句（答案可见）+ 倒计时 ──
+  // ── 学习步骤：讲义纸面——章节色标 + 编号/★ + 正文(答案淡黄高亮) + 表格网格 ──
   Widget _buildLearnStep() {
-    final rows = _point!.blankRows;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      children: [
-        _buildHintCard('先看一遍，记住高亮的内容（${_displaySeconds}s 后自动隐藏答案）'),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.92),
-            borderRadius: BorderRadius.circular(18),
+    final blocks = _point!.worksheetBlocks;
+    final bodyChildren = <Widget>[];
+    for (int i = 0; i < blocks.length; i++) {
+      final b = blocks[i];
+      if (b.isTable) {
+        bodyChildren.add(const SizedBox(height: 6));
+        bodyChildren.add(_buildTableLearn(b.rows!));
+      } else {
+        final isHeading = i == 0;
+        bodyChildren.add(Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: _buildAnnotatedLine(
+            b.textLine!,
+            reveal: _answerVisible,
+            fontSize: isHeading ? 16 : 14.5,
+            bold: isHeading,
           ),
+        ));
+      }
+    }
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+      children: [
+        _buildPaperCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_answerVisible ? _point!.fullTitle : _point!.displayTitle,
-                  style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textDark)),
+              _buildChapterBand(),
               const SizedBox(height: 12),
-              if (_answerVisible)
-                ...rows.map((r) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: _highlightBlankText(r.rawLine),
-                    ))
-              else
-                ...rows.map((r) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(r.displayLine,
-                          style: const TextStyle(
-                              fontSize: 14,
-                              height: 1.7,
-                              color: AppColors.textDark)),
-                    )),
+              ...bodyChildren,
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 14),
+        if (_answerVisible && _remaining > 0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text('⏱ ${_remaining}s 后隐藏答案，请先记住划线部分',
+                style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.subjectHistory,
+                    fontWeight: FontWeight.w700)),
+          )
+        else
+          const Padding(
+            padding: EdgeInsets.only(bottom: 10),
+            child: Text('答案已隐藏，凭记忆进入填空',
+                style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
+          ),
         SizedBox(
           height: 50,
           child: ElevatedButton(
@@ -481,10 +509,10 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
               setState(() => _step = 'fill');
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.subjectHistory,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+                  borderRadius: BorderRadius.circular(12)),
             ),
             child: const Text('开始填空',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
@@ -494,96 +522,103 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     );
   }
 
-  /// 把句子中的 {答案} 高亮显示（学习步骤）
-  /// 学习阶段：答案直接显示在橙色胶囊标签里，醒目突出
-  Widget _highlightBlankText(String line) {
-    final regex = RegExp(r'\{([^{}]*)\}');
-    final parts = line.split(regex);
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text(parts.first,
+  /// 讲义行渲染：{答案} 在 reveal 时为淡黄荧光高亮，否则为下划线空格（挖空版样式）。
+  /// 纯标点/空占位去花括号当普通文本。
+  Widget _buildAnnotatedLine(String line,
+      {required bool reveal, double fontSize = 14.5, bool bold = false}) {
+    final base = TextStyle(
+        fontSize: fontSize,
+        height: 1.75,
+        fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+        color: AppColors.textDark);
+    final spans = <InlineSpan>[];
+    int last = 0;
+    for (final m in _blankRe.allMatches(line)) {
+      if (m.start > last) spans.add(TextSpan(text: line.substring(last, m.start)));
+      final ans = m.group(1)!;
+      if (TextMatcher.normalize(ans).isEmpty) {
+        spans.add(TextSpan(text: ans));
+      } else if (reveal) {
+        spans.add(TextSpan(
+            text: ans,
             style: const TextStyle(
-                fontSize: 14, height: 1.7, color: AppColors.textDark)),
-        for (int i = 1; i < parts.length; i += 2) ...[
-          // 答案胶囊：实心主色底 + 白色粗体答案
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(8),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withOpacity(0.35),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Text(parts[i],
-                style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white)),
-          ),
-          if (i + 1 < parts.length)
-            Text(parts[i + 1],
-                style: const TextStyle(
-                    fontSize: 14, height: 1.7, color: AppColors.textDark)),
-        ],
-      ],
+                fontWeight: FontWeight.w800,
+                backgroundColor: _answerHighlight,
+                color: AppColors.textDark)));
+      } else {
+        spans.add(TextSpan(
+            text: '＿' * ans.length.clamp(2, 8),
+            style: const TextStyle(
+                color: AppColors.textGrey,
+                decoration: TextDecoration.underline,
+                decorationColor: AppColors.textGrey)));
+      }
+      last = m.end;
+    }
+    if (last < line.length) spans.add(TextSpan(text: line.substring(last)));
+    if (spans.isEmpty) spans.add(TextSpan(text: line));
+    return RichText(text: TextSpan(style: base, children: spans));
+  }
+
+  /// 学习步表格：带边框网格，表头行浅底加粗，单元格内答案按 reveal 高亮/挖空。
+  Widget _buildTableLearn(List<List<String>> rows) {
+    return _buildTable(
+      rows,
+      cellBuilder: (raw, isHeader) => _buildAnnotatedLine(raw,
+          reveal: _answerVisible, fontSize: 12.5, bold: isHeader),
     );
   }
 
-  // ── 填空步骤 ──
+  // ── 填空步骤：讲义纸——正文行内联下划线填空；表格「看表填空」（只读网格 + 编号填空列表）──
   Widget _buildFillStep() {
     final point = _point!;
-    final rows = point.blankRows;
-    // 逐行渲染，跨行累积全局空序号（多行题每行空数不同）
-    final fillRows = <Widget>[];
+    final blocks = point.worksheetBlocks;
+    final bodyChildren = <Widget>[];
     int blankIndex = 0;
-    for (final row in rows) {
-      final (rowWidget, consumed) =
-          _buildFillRow(row.rawLine, row.answers, blankIndex);
-      blankIndex += consumed;
-      fillRows.add(rowWidget);
-      fillRows.add(const SizedBox(height: 12));
+    for (int i = 0; i < blocks.length; i++) {
+      final b = blocks[i];
+      if (b.isTable) {
+        final (grid, consumed) = _buildTableFill(b.rows!, blankIndex);
+        bodyChildren.add(const SizedBox(height: 6));
+        bodyChildren.add(grid);
+        blankIndex += consumed;
+      } else {
+        final isHeading = i == 0;
+        final (rowWidget, consumed) =
+            _buildFillRow(b.textLine!, blankIndex, isHeading: isHeading);
+        blankIndex += consumed;
+        bodyChildren.add(Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: rowWidget,
+        ));
+      }
     }
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
-        _buildHintCard('根据记忆填写空缺内容（共 ${point.blanks.length} 空，$_fillThreshold% 达标）'),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.92),
-            borderRadius: BorderRadius.circular(18),
-          ),
+        _buildHintCard('根据记忆填写空缺（共 ${point.blanks.length} 空，$_fillThreshold% 达标）'),
+        const SizedBox(height: 12),
+        _buildPaperCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(point.displayTitle,
-                  style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textDark)),
+              _buildChapterBand(),
               const SizedBox(height: 12),
-              ...fillRows,
+              ...bodyChildren,
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         SizedBox(
           height: 50,
           child: ElevatedButton(
             onPressed: _fillSubmitted ? null : _submitFill,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.subjectHistory,
               foregroundColor: Colors.white,
               disabledBackgroundColor: Colors.grey.shade300,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+                  borderRadius: BorderRadius.circular(12)),
             ),
             child: Text(
                 _fillSubmitted
@@ -598,15 +633,18 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           SizedBox(
             height: 50,
             child: ElevatedButton(
-              onPressed: _startRecite,
+              // 表格题只考填空，直接出结果；普通题进入背诵
+              onPressed: _point!.isTable ? _finishTableFill : _startRecite,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.subjectEnglish,
+                backgroundColor: AppColors.subjectHistory,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
+                    borderRadius: BorderRadius.circular(12)),
               ),
-              child: const Text('进入背诵',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              child: Text(
+                  _point!.isTable ? '提交并查看结果' : '进入背诵',
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w700)),
             ),
           ),
         ],
@@ -614,79 +652,174 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     );
   }
 
-  /// 把一行（含 {答案}）渲染为 文本 + 输入框 混合行
-  /// 返回 (行Widget, 该行渲染的空数)，调用方据此累加全局空序号
-  (Widget, int) _buildFillRow(
-      String rawLine, List<String> answers, int blankIndex) {
-    final regex = RegExp(r'\{([^{}]*)\}');
-    final parts = rawLine.split(regex);
+  /// 一行（含 {答案}）渲染为 文本 + 内联下划线输入框；返回（行Widget, 消耗的空数）。
+  /// 用 allMatches 遍历空位（不能用 split：Dart 的 split 不返回捕获组，会漏掉一半空）。
+  (Widget, int) _buildFillRow(String rawLine, int blankIndex,
+      {bool isHeading = false}) {
     final widgets = <Widget>[];
     int consumed = 0;
-    widgets.add(Text(parts.first,
-        style: const TextStyle(
-            fontSize: 14, height: 1.7, color: AppColors.textDark)));
-    for (int i = 1; i < parts.length; i += 2) {
-      final idx = blankIndex + consumed;
-      consumed++;
-      final answer = answers[(i - 1) ~/ 2];
-      final blankWidth =
-          (answer.length * 19.0 + 44.0).clamp(72.0, 150.0); // 宽度随答案长度自适应
-      widgets.add(Container(
-        width: blankWidth,
-        margin: const EdgeInsets.symmetric(horizontal: 3),
-        child: TextField(
-          controller: _fillControllers[idx],
-          enabled: !_fillSubmitted,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textDark),
-          decoration: InputDecoration(
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(
-                horizontal: 6, vertical: 6),
-            hintText: '？',
-            hintStyle: const TextStyle(fontSize: 13, color: AppColors.textGrey),
-            // 试卷式下划线填空：底部加粗主线，明显醒目
-            enabledBorder: UnderlineInputBorder(
-              borderSide: BorderSide(
-                  color: AppColors.primary.withOpacity(0.55), width: 2),
-            ),
-            focusedBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: AppColors.primary, width: 2.5),
-            ),
-            disabledBorder: UnderlineInputBorder(
-              borderSide: BorderSide(
-                  color: AppColors.primary.withOpacity(0.35), width: 2),
-            ),
-            errorBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: AppColors.warning, width: 2),
-            ),
-            focusedErrorBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: AppColors.warning, width: 2.5),
-            ),
-            errorText: _fillSubmitted && !_fillCorrect[idx]
-                ? '正确答案：$answer'
-                : null,
-            errorStyle: const TextStyle(fontSize: 10, height: 1.2),
-            suffixIcon: _fillSubmitted && _fillCorrect[idx]
-                ? const Icon(Icons.check_circle,
-                    color: Colors.green, size: 16)
-                : null,
-          ),
-        ),
-      ));
-      if (i + 1 < parts.length) {
-        widgets.add(Text(parts[i + 1],
-            style: const TextStyle(
-                fontSize: 14, height: 1.7, color: AppColors.textDark)));
+    int last = 0;
+    final baseStyle = TextStyle(
+        fontSize: isHeading ? 16 : 14.5,
+        height: 1.7,
+        fontWeight: isHeading ? FontWeight.w800 : FontWeight.w500,
+        color: AppColors.textDark);
+    for (final m in _blankRe.allMatches(rawLine)) {
+      if (m.start > last) {
+        widgets.add(Text(rawLine.substring(last, m.start), style: baseStyle));
       }
+      final idx = blankIndex + consumed;
+      final answer = m.group(1)!;
+      consumed++;
+      widgets.add(Container(
+        margin: const EdgeInsets.symmetric(horizontal: 3),
+        child: _fillTextField(idx, answer),
+      ));
+      last = m.end;
     }
+    if (last < rawLine.length) {
+      widgets.add(Text(rawLine.substring(last), style: baseStyle));
+    }
+    if (widgets.isEmpty) widgets.add(Text(rawLine, style: baseStyle));
     return (
       Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: widgets),
       consumed
     );
+  }
+
+  /// 填空输入框本体（提交后展示对错与正确答案）。
+  /// showFeedback=false 时不显示 errorText/suffixIcon，供表格单元格内联使用（窄列不挤）。
+  TextField _fillTextFieldCore(int idx, String answer,
+      {bool showFeedback = true}) {
+    return TextField(
+      controller: _fillControllers[idx],
+      enabled: !_fillSubmitted,
+      textAlign: TextAlign.center,
+      style: const TextStyle(
+          fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textDark),
+      decoration: InputDecoration(
+        isDense: true,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        hintText: '？',
+        hintStyle: const TextStyle(fontSize: 13, color: AppColors.textGrey),
+        enabledBorder: UnderlineInputBorder(
+          borderSide: BorderSide(
+              color: AppColors.subjectHistory.withOpacity(0.55), width: 2),
+        ),
+        focusedBorder: const UnderlineInputBorder(
+          borderSide:
+              BorderSide(color: AppColors.subjectHistory, width: 2.5),
+        ),
+        disabledBorder: UnderlineInputBorder(
+          borderSide: BorderSide(
+              color: AppColors.subjectHistory.withOpacity(0.35), width: 2),
+        ),
+        errorBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: AppColors.warning, width: 2),
+        ),
+        focusedErrorBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: AppColors.warning, width: 2.5),
+        ),
+        errorText: showFeedback && _fillSubmitted && !_fillCorrect[idx]
+            ? '答案：$answer'
+            : null,
+        errorStyle: const TextStyle(fontSize: 10, height: 1.2),
+        suffixIcon: showFeedback && _fillSubmitted && _fillCorrect[idx]
+            ? const Icon(Icons.check_circle, color: Colors.green, size: 16)
+            : null,
+      ),
+    );
+  }
+
+  /// 试卷式下划线填空输入框（正文行内联用）：SizedBox 限定宽度，
+  /// 避免在 Wrap 中无宽度约束导致布局异常。
+  Widget _fillTextField(int idx, String answer, {double? width}) {
+    final w = width ?? (answer.length * 19.0 + 44.0).clamp(72.0, 150.0);
+    return SizedBox(width: w, child: _fillTextFieldCore(idx, answer));
+  }
+
+  /// 表格内联填空：每个单元格里的 {答案} 直接渲染成下划线输入框，位置与「学习」
+  /// 步高亮完全一致（不再用只读网格+下方编号列表的双份表示）。返回（网格, 消耗空数）。
+  /// 列用 FlexColumnWidth（与学习步一致）；单元格用 Text.rich + WidgetSpan，文字可换行、
+  /// 输入框内联在答案处，输入框宽度按列数自适应上限，避免窄列溢出。
+  (Widget, int) _buildTableFill(List<List<String>> rows, int blankIndex) {
+    int idx = blankIndex;
+    int consumed = 0;
+    final maxCols = rows.fold<int>(0, (a, r) => r.length > a ? r.length : a);
+    final table = Table(
+      border: TableBorder.all(color: _paperLine, width: 1),
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      columnWidths: {
+        for (int i = 0; i < maxCols; i++) i: const FlexColumnWidth(1),
+      },
+      children: List.generate(rows.length, (ri) {
+        final row = rows[ri];
+        final isHeader = ri == 0;
+        return TableRow(
+          children: List.generate(maxCols, (ci) {
+            final raw = ci < row.length ? row[ci] : '';
+            final (cellWidget, c) = _buildFillCell(raw, idx,
+                isHeader: isHeader, maxCols: maxCols);
+            idx += c;
+            consumed += c;
+            return Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+              color: isHeader
+                  ? AppColors.subjectHistory.withOpacity(0.10)
+                  : null,
+              child: cellWidget,
+            );
+          }),
+        );
+      }),
+    );
+    return (table, consumed);
+  }
+
+  /// 表格单元格内联渲染：Text.rich 文本段 + WidgetSpan 输入框（提交后为对错文本）。
+  /// 文字可在单元格里换行；输入框宽度按 maxCols 自适应上限（列越多越窄），杜绝溢出。
+  /// 用 allMatches 遍历空位（不能用 split：Dart 的 split 不返回捕获组，会漏掉一半空）。
+  (Widget, int) _buildFillCell(String raw, int blankIndex,
+      {bool isHeader = false, required int maxCols}) {
+    final cap = maxCols >= 6 ? 40.0 : (maxCols >= 4 ? 56.0 : 90.0);
+    final spans = <InlineSpan>[];
+    int consumed = 0;
+    int last = 0;
+    final baseStyle = TextStyle(
+        fontSize: 12.5,
+        fontWeight: isHeader ? FontWeight.w800 : FontWeight.w500,
+        color: AppColors.textDark);
+    for (final m in _blankRe.allMatches(raw)) {
+      if (m.start > last) spans.add(TextSpan(text: raw.substring(last, m.start)));
+      final idx = blankIndex + consumed;
+      final answer = m.group(1)!;
+      consumed++;
+      if (_fillSubmitted) {
+        final ok = _fillCorrect[idx];
+        spans.add(TextSpan(
+            text: answer,
+            style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
+                color: ok ? Colors.green : AppColors.warning)));
+      } else {
+        final w = (answer.length * 13.0 + 14.0).clamp(28.0, cap);
+        spans.add(WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: SizedBox(
+              width: w,
+              child: _fillTextFieldCore(idx, answer, showFeedback: false)),
+        ));
+      }
+      last = m.end;
+    }
+    if (last < raw.length) spans.add(TextSpan(text: raw.substring(last)));
+    final widget = spans.isEmpty
+        ? const Text('')
+        : Text.rich(TextSpan(style: baseStyle, children: spans));
+    return (widget, consumed);
   }
 
   // ── 背诵步骤：录音 → 用户确认识别文本 → 逐句核对（不显示原文） ──
@@ -1048,10 +1181,16 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                       color: passed ? AppColors.primary : AppColors.warning)),
               const SizedBox(height: 16),
               _buildScoreRow('填空', _fillAccuracy, threshold: _fillThreshold.toDouble()),
-              const SizedBox(height: 10),
-              _buildScoreRow('背诵', _reciteAccuracy, threshold: _reciteThreshold.toDouble()),
-              const SizedBox(height: 10),
-              _buildScoreRow('默写', _dictAccuracy, threshold: _dictationThreshold.toDouble()),
+              if (_point!.isTable) ...[
+                const SizedBox(height: 8),
+                const Text('表格题只考填空',
+                    style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
+              ] else ...[
+                const SizedBox(height: 10),
+                _buildScoreRow('背诵', _reciteAccuracy, threshold: _reciteThreshold.toDouble()),
+                const SizedBox(height: 10),
+                _buildScoreRow('默写', _dictAccuracy, threshold: _dictationThreshold.toDouble()),
+              ],
               if (passed && earned > 0) ...[
                 const SizedBox(height: 14),
                 // earnedCoins 为余额而非增量，只用于判断是否发过奖，不显示数字
@@ -1140,6 +1279,73 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                 fontWeight: FontWeight.w700,
                 color: passed ? Colors.green : AppColors.warning)),
       ],
+    );
+  }
+
+  /// 讲义纸卡片：白底 + 细边框 + 轻投影（像一张讲义纸）。
+  Widget _buildPaperCard({required Widget child}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: _paperLine, width: 1),
+        boxShadow: const [
+          BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2)),
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  /// 章节色标条（历史学科棕红），讲义纸顶部标记所属单元。
+  Widget _buildChapterBand() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.subjectHistory,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        _point!.chapter,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+            fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white),
+      ),
+    );
+  }
+
+  /// 通用表格网格：行数不齐时补空单元格到最大列数；表头行浅底。
+  /// cellBuilder 由调用方提供（学习步=高亮/挖空，填空步=下划线空格只读）。
+  Widget _buildTable(
+    List<List<String>> rows, {
+    required Widget Function(String raw, bool isHeader) cellBuilder,
+  }) {
+    final maxCols = rows.fold<int>(0, (a, r) => r.length > a ? r.length : a);
+    return Table(
+      border: TableBorder.all(color: _paperLine, width: 1),
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      columnWidths: {
+        for (int i = 0; i < maxCols; i++) i: const FlexColumnWidth(1),
+      },
+      children: List.generate(rows.length, (ri) {
+        final row = rows[ri];
+        final isHeader = ri == 0;
+        return TableRow(
+          children: List.generate(maxCols, (ci) {
+            final raw = ci < row.length ? row[ci] : '';
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
+              color:
+                  isHeader ? AppColors.subjectHistory.withOpacity(0.10) : null,
+              child: cellBuilder(raw, isHeader),
+            );
+          }),
+        );
+      }),
     );
   }
 

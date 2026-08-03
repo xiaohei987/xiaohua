@@ -139,7 +139,8 @@ public class HistoryReciteServiceImpl implements HistoryReciteService {
                 record.setLastCoinDate(today);
             }
         } else {
-            record.setDueDate(today.plusDays(1)); // 未达标：明天重新复习
+            // 未达标：当天继续，留在「今日复习」可重练，不凭空消失；达标后才进正式间隔复习排期
+            record.setDueDate(today);
             record.setLastAccuracy(avg);
         }
         recordMapper.updateById(record);

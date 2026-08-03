@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import '../../config/app_colors.dart';
 import '../../models/history_recite/history_recite_today.dart';
 import '../../services/history_recite_service.dart';
-import '../../widgets/gradient_background.dart';
 
 class HistoryReciteHomePage extends StatefulWidget {
   const HistoryReciteHomePage({super.key});
@@ -55,7 +54,8 @@ class _HistoryReciteHomePageState extends State<HistoryReciteHomePage> {
           ),
         ],
       ),
-      body: GradientBackground(
+      body: Container(
+        color: AppColors.readPageBg,
         child: SafeArea(
           child: _loading
               ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
