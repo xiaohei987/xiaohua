@@ -76,7 +76,6 @@ public class WebSecurityConfig implements WebMvcConfigurer {
                 .requestMatchers("/politics_reference_pages/**").permitAll()
                 .requestMatchers("/history_reference_pages/**").permitAll()
                 .requestMatchers("/recite_question_images/**").permitAll()
-                .requestMatchers("/recite_point_images/**").permitAll()
                 .requestMatchers("/api/config/**").permitAll()
                 .requestMatchers("/api/app/**").permitAll()
                 .requestMatchers("/api/speech/**").permitAll()

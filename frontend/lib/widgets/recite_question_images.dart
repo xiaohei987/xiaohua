@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../config/app_config.dart';
-import '../data/recite/recite_point_source_images.dart';
 import '../data/recite/recite_question_images.dart';
 
-/// Displays the matching source-material crop above a recitation point.
+/// Displays meaningful figures extracted from the original recitation files.
 ///
-/// Source crops exclude page headers, promotional banners, footers and empty
-/// margins. The older extracted-figure map remains as a safe fallback.
+/// Promotional banners, watermarks and blank placeholders are filtered by the
+/// extraction script, so an empty lookup intentionally renders nothing.
 class ReciteQuestionImages extends StatelessWidget {
   final String subject;
   final int sequence;
@@ -20,12 +19,8 @@ class ReciteQuestionImages extends StatelessWidget {
     required this.accentColor,
   });
 
-  List<String> get _paths {
-    final sourcePaths =
-        recitePointSourceImagePaths[subject]?[sequence] ?? const <String>[];
-    if (sourcePaths.isNotEmpty) return sourcePaths;
-    return reciteQuestionImagePaths[subject]?[sequence] ?? const <String>[];
-  }
+  List<String> get _paths =>
+      reciteQuestionImagePaths[subject]?[sequence] ?? const <String>[];
 
   String _urlFor(String path) {
     const apiBase = AppConfig.apiBase;
@@ -54,10 +49,10 @@ class ReciteQuestionImages extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.menu_book_outlined, size: 18, color: accentColor),
+              Icon(Icons.image_outlined, size: 18, color: accentColor),
               const SizedBox(width: 6),
               Text(
-                paths.length == 1 ? '原资料知识点' : '原资料知识点 · ${paths.length} 张',
+                paths.length == 1 ? '题目配图' : '题目配图 · ${paths.length} 张',
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
@@ -76,7 +71,7 @@ class ReciteQuestionImages extends StatelessWidget {
             if (index > 0) const SizedBox(height: 8),
             _QuestionImage(
               url: _urlFor(paths[index]),
-              semanticLabel: '第 $sequence 个复习知识点的原资料图文 ${index + 1}',
+              semanticLabel: '第 $sequence 个复习知识点的配图 ${index + 1}',
               accentColor: accentColor,
             ),
           ],
@@ -153,7 +148,7 @@ class _QuestionImage extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        '原资料图片暂时无法加载',
+                        '配图暂时无法加载',
                         style: TextStyle(
                           fontSize: 12,
                           color: Color(0xFF5F6368),
@@ -197,7 +192,7 @@ class _QuestionImage extends StatelessWidget {
                         },
                         errorBuilder: (context, error, stackTrace) =>
                             const Text(
-                          '原资料图片暂时无法加载',
+                          '配图暂时无法加载',
                           style: TextStyle(color: Colors.white70),
                         ),
                       ),

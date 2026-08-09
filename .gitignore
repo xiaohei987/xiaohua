@@ -70,8 +70,6 @@ backend/src/main/resources/static/*
 !backend/src/main/resources/static/*_reference_pages/**
 !backend/src/main/resources/static/recite_question_images/
 !backend/src/main/resources/static/recite_question_images/**
-!backend/src/main/resources/static/recite_point_images/
-!backend/src/main/resources/static/recite_point_images/**
 
 # APK 发布包
 *.apk
