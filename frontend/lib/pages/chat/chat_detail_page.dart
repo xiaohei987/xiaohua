@@ -31,6 +31,7 @@ class _ChatDetailPageState extends State<ChatDetailPage>
 
   List<ChatMessage> _messages = [];
   List<ChatConversation> _conversations = [];
+  ChatConversation? _currentConversation; // 当前会话
   bool _loadingMessages = true;
   bool _loadingConversations = true;
   bool _sending = false;
@@ -110,6 +111,11 @@ class _ChatDetailPageState extends State<ChatDetailPage>
       if (mounted) {
         setState(() {
           _conversations = list;
+          // 找到当前会话
+          _currentConversation = list.firstWhere(
+            (c) => c.conversationId == widget.conversationId,
+            orElse: () => list.first,
+          );
           _loadingConversations = false;
         });
       }
@@ -174,8 +180,43 @@ class _ChatDetailPageState extends State<ChatDetailPage>
   }
 
   Future<void> _createConversation() async {
+    // 弹出语言选择对话框
+    final language = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('选择对话语言'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.language, color: AppColors.primary),
+              title: const Text('中文'),
+              subtitle: const Text('AI 老师将用中文回答'),
+              onTap: () => Navigator.of(ctx).pop('zh'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.translate, color: AppColors.secondary),
+              title: const Text('English'),
+              subtitle: const Text('AI teacher will respond in English'),
+              onTap: () => Navigator.of(ctx).pop('en'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('取消'),
+          ),
+        ],
+      ),
+    );
+
+    if (language == null) return;
+
     try {
-      final conv = await ChatService.I.createConversation();
+      final conv = await ChatService.I.createConversation(language: language);
       if (mounted) {
         context.pushReplacement('/chat/${conv.conversationId}');
       }
@@ -467,6 +508,7 @@ class _ChatDetailPageState extends State<ChatDetailPage>
                       title: newTitle,
                       createdAt: conv.createdAt,
                       updatedAt: conv.updatedAt,
+                      language: conv.language,
                     );
                   }
                 });
@@ -925,6 +967,7 @@ class _ChatDetailPageState extends State<ChatDetailPage>
   // ── 欢迎区域（空状态时）──
 
   Widget _buildWelcome() {
+    final isEnglish = _currentConversation?.language == 'en';
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
@@ -946,9 +989,9 @@ class _ChatDetailPageState extends State<ChatDetailPage>
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'AI 老师',
-              style: TextStyle(
+            Text(
+              isEnglish ? 'AI Teacher' : 'AI 老师',
+              style: const TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.w800,
                 color: AppColors.textDark,
@@ -956,9 +999,11 @@ class _ChatDetailPageState extends State<ChatDetailPage>
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
-              '你好！我是你的专属学习助手',
-              style: TextStyle(
+            Text(
+              isEnglish
+                  ? 'Hello! I\'m your personal learning assistant'
+                  : '你好！我是你的专属学习助手',
+              style: const TextStyle(
                 fontSize: 15,
                 color: AppColors.textGrey,
                 height: 1.6,
@@ -966,14 +1011,43 @@ class _ChatDetailPageState extends State<ChatDetailPage>
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 4),
-            const Text(
-              '语文、数学、英语，有问必答',
-              style: TextStyle(
+            Text(
+              isEnglish
+                  ? 'Chinese, Math, English - ask me anything'
+                  : '语文、数学、英语，有问必答',
+              style: const TextStyle(
                 fontSize: 14,
                 color: AppColors.textGrey,
                 height: 1.6,
               ),
               textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            // 语言切换提示
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.amber.shade50,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.amber.shade200),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.info_outline, size: 16, color: Colors.amber.shade700),
+                  const SizedBox(width: 8),
+                  Text(
+                    isEnglish
+                        ? 'Current language: English'
+                        : '当前语言：中文',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Colors.amber.shade900,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

@@ -183,9 +183,10 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
     setState(() => _usingHint = true);
     try {
       await StoreService.I.useItem('hint_pack');
+      if (!mounted) return;
       // 生成提示：每行首字
       final hint = _poem.lines.map((line) {
-        final clean = line.replaceAll(RegExp(r'[，。、！？：；""''（）《》\s]'), '');
+        final clean = line.replaceAll(RegExp(r'[，。、！？：；""''（）《》s]'), '');
         return clean.isNotEmpty ? '${clean[0]}...' : '';
       }).join('\n');
       setState(() => _hintText = hint);
@@ -200,7 +201,7 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('提示卡不足，请前往小银行兑换')),
+          const SnackBar(content: Text('提示卡不足，请前往小银行兑换')),
         );
       }
     } finally {
@@ -580,11 +581,11 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          const Row(
                             children: [
-                              const Icon(Icons.lightbulb_rounded, size: 16, color: AppColors.warning),
-                              const SizedBox(width: 6),
-                              const Text('提示', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.warning)),
+                              Icon(Icons.lightbulb_rounded, size: 16, color: AppColors.warning),
+                              SizedBox(width: 6),
+                              Text('提示', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.warning)),
                             ],
                           ),
                           const SizedBox(height: 8),
@@ -837,11 +838,11 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
                   ),
                   if (_result!.charAccuracy >= 0.6) ...[
                     const SizedBox(height: 12),
-                    Row(
+                    const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.monetization_on_rounded, size: 18, color: AppColors.warning),
-                        const SizedBox(width: 4),
+                        SizedBox(width: 4),
                         Text(
                           '+2 金币',
                           style: TextStyle(

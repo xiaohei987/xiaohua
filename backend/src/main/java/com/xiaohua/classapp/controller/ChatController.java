@@ -31,7 +31,8 @@ public class ChatController {
     public ApiResponse<ChatConversation> createConversation(@RequestBody Map<String, String> body) {
         Integer userId = getCurrentUserId();
         String title = body.getOrDefault("title", "新对话");
-        return ApiResponse.ok(chatService.createConversation(userId, title));
+        String language = body.getOrDefault("language", "zh"); // 默认中文
+        return ApiResponse.ok(chatService.createConversation(userId, title, language));
     }
 
     /**

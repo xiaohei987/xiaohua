@@ -2573,7 +2573,7 @@ class _SettingsPageState extends State<SettingsPage>
               child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
             ))
           else if (_availableNotifiers.isEmpty)
-            Text('暂无用户绑定企业微信', style: TextStyle(fontSize: 11, color: AppColors.textGrey))
+            const Text('暂无用户绑定企业微信', style: TextStyle(fontSize: 11, color: AppColors.textGrey))
           else
             Wrap(
               spacing: 6,
@@ -2589,7 +2589,7 @@ class _SettingsPageState extends State<SettingsPage>
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('$name 已在列表中'),
-                          duration: Duration(seconds: 1),
+                          duration: const Duration(seconds: 1),
                         ),
                       );
                       return;
@@ -2599,7 +2599,7 @@ class _SettingsPageState extends State<SettingsPage>
                       SnackBar(
                         content: Text('已添加: $name'),
                         backgroundColor: AppColors.success,
-                        duration: Duration(seconds: 1),
+                        duration: const Duration(seconds: 1),
                       ),
                     );
                   },
@@ -2898,7 +2898,7 @@ class _SettingsPageState extends State<SettingsPage>
               ),
               child: Text(
                 '共 $_myNotifierCount 位通知人',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: wecomColor),
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: wecomColor),
               ),
             ),
             const SizedBox(height: 12),
@@ -2916,7 +2916,7 @@ class _SettingsPageState extends State<SettingsPage>
                     ),
                     child: Text(
                       n.trim(),
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: wecomColor),
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: wecomColor),
                     ),
                   ),
                 ],
@@ -3532,7 +3532,7 @@ class _NotifierChipInputState extends State<_NotifierChipInput> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('UserID "$value" 已存在'),
-          duration: Duration(seconds: 1),
+          duration: const Duration(seconds: 1),
         ),
       );
       return;

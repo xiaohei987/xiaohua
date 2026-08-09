@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/app_colors.dart';
-import '../../data/biology/biology_knowledge.dart';
-import '../../data/geography/geography_knowledge.dart';
 import '../../data/history/history_knowledge.dart';
 import '../../data/politics/politics_knowledge.dart';
+import '../../data/biology/biology_knowledge.dart';
+import '../../data/geography/geography_knowledge.dart';
 import '../../data/repositories/lesson_repository.dart';
 import '../../models/challenge/lesson.dart';
 import '../../models/challenge/textbook.dart';
@@ -109,7 +109,7 @@ class _LessonListPageState extends State<LessonListPage> {
 
   Textbook? _buildBiologyTextbook() => _buildLocalTextbook(
     subjectId: 'biology', lessonType: LessonType.biology,
-    publisher: '北京师范大学出版社',
+    publisher: '人民教育出版社',
     structure: biologyTextbookStructure, lessons: biologyLessons,
   );
 
@@ -350,7 +350,7 @@ class _LessonListPageState extends State<LessonListPage> {
                         : widget.subjectId == 'history'
                             ? '/challenge/lesson/${lesson.id}/history-read'
                             : widget.subjectId == 'politics'
-                                ? '/challenge/lesson/${lesson.id}/politics-read'
+                                ? '/challenge/politics-recite'
                                 : widget.subjectId == 'biology'
                                     ? '/challenge/lesson/${lesson.id}/biology-read'
                                     : widget.subjectId == 'geography'

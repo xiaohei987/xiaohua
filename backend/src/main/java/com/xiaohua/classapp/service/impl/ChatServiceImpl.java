@@ -29,11 +29,12 @@ public class ChatServiceImpl implements ChatService {
     private final AiService aiService;
 
     @Override
-    public ChatConversation createConversation(Integer userId, String title) {
+    public ChatConversation createConversation(Integer userId, String title, String language) {
         ChatConversation conversation = new ChatConversation();
         conversation.setConversationId(UUID.randomUUID().toString());
         conversation.setUserId(userId);
         conversation.setTitle(title != null ? title : "新对话");
+        conversation.setLanguage(language != null ? language : "zh"); // 默认中文
         conversation.setCreatedAt(LocalDateTime.now());
         conversation.setUpdatedAt(LocalDateTime.now());
         conversationMapper.insert(conversation);
@@ -124,10 +125,14 @@ public class ChatServiceImpl implements ChatService {
         // 3. 构建消息列表发送给 AI
         List<Map<String, String>> aiMessages = new ArrayList<>();
 
-        // 系统提示词
+        // 系统提示词 - 根据会话语言设置
         Map<String, String> systemMsg = new HashMap<>();
         systemMsg.put("role", "system");
-        systemMsg.put("content", "你是一名有耐心的初中语文老师，名叫小桦老师。请用亲切、易懂的语言回答学生的问题，适当鼓励学生。");
+        if ("en".equals(conversation.getLanguage())) {
+            systemMsg.put("content", "You are a patient middle school teacher named Teacher Xiaohua. Please answer students' questions in a friendly and easy-to-understand manner, and encourage them appropriately. Always respond in English.");
+        } else {
+            systemMsg.put("content", "你是一名有耐心的初中语文老师，名叫小桦老师。请用亲切、易懂的语言回答学生的问题，适当鼓励学生。");
+        }
         aiMessages.add(systemMsg);
 
         // 历史消息

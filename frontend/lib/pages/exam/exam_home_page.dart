@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../config/app_colors.dart';
 import '../../models/exam/exam_subject.dart';
-import '../../services/exam/exam_repository.dart';
 import '../../services/unlock_service.dart';
 import '../../widgets/gradient_background.dart';
 

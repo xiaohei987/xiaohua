@@ -517,12 +517,12 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(12, 8, 12, 0),
               child: Row(
                 children: [
                   Icon(Icons.shape_line, size: 16, color: AppColors.secondary),
-                  const SizedBox(width: 6),
+                  SizedBox(width: 6),
                   Text(
                     '几何图形',
                     style: TextStyle(
@@ -546,10 +546,10 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
           color: AppColors.greyLight,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(
+        child: const Row(
           children: [
             Icon(Icons.broken_image, color: AppColors.textGrey, size: 20),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Text('图形渲染失败', style: TextStyle(color: AppColors.textGrey, fontSize: 13)),
           ],
         ),

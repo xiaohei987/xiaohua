@@ -12,9 +12,10 @@ class ChatService {
     return list.map((e) => ChatConversation.fromJson(e as Map<String, dynamic>)).toList();
   }
 
-  Future<ChatConversation> createConversation({String? title}) async {
+  Future<ChatConversation> createConversation({String? title, String? language}) async {
     final res = await ApiClient.I.dio.post('/chat/conversations', data: {
       if (title != null) 'title': title,
+      if (language != null) 'language': language,
     });
     final data = (res.data as Map)['data'] as Map<String, dynamic>;
     return ChatConversation.fromJson(data);

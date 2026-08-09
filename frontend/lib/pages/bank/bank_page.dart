@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import '../../config/app_colors.dart';
 import '../../models/bank_account.dart';
 import '../../models/bank_transaction.dart';
@@ -8,7 +7,6 @@ import '../../services/bank_service.dart';
 import '../../services/coin_service.dart';
 import '../../services/store_service.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
-import '../../widgets/coin_display.dart';
 import '../../widgets/gradient_background.dart';
 
 class BankPage extends StatefulWidget {
@@ -430,7 +428,7 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
               const Icon(Icons.monetization_on_rounded, size: 32, color: Colors.white),
               const SizedBox(width: 8),
               Text(
-                '${_account.totalAssets.toStringAsFixed(0)}',
+                _account.totalAssets.toStringAsFixed(0),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 36,
@@ -482,7 +480,7 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
           ),
           const SizedBox(height: 12),
           Text(
-            '${balance.toStringAsFixed(0)}',
+            balance.toStringAsFixed(0),
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.textDark),
           ),
           const SizedBox(height: 4),
@@ -533,11 +531,11 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             children: [
-              const Icon(Icons.calendar_today_rounded, size: 18, color: Colors.white),
-              const SizedBox(width: 8),
-              const Text(
+              Icon(Icons.calendar_today_rounded, size: 18, color: Colors.white),
+              SizedBox(width: 8),
+              Text(
                 '下次结息',
                 style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600),
               ),
@@ -694,7 +692,7 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
         children: [
           Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textDark)),
           const SizedBox(height: 4),
-          Text(subtitle, style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
+          Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
           if (warningText != null) ...[
             const SizedBox(height: 6),
             Text(warningText, style: const TextStyle(fontSize: 12, color: Colors.red, fontWeight: FontWeight.w600)),
@@ -762,7 +760,7 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
         children: [
           const Text('提现', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textDark)),
           const SizedBox(height: 4),
-          Text('将金币提现（即将开放）', style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
+          const Text('将金币提现（即将开放）', style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
@@ -971,7 +969,7 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
             ),
             child: Row(
               children: [
-                Icon(Icons.inventory_2_outlined, size: 20, color: AppColors.primary),
+                const Icon(Icons.inventory_2_outlined, size: 20, color: AppColors.primary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -997,7 +995,7 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
               ],
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }
@@ -1124,7 +1122,7 @@ class _StoreItemCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     item.description,
-                    style: TextStyle(fontSize: 12, color: AppColors.textGrey),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
                   ),
                 ],
               ),

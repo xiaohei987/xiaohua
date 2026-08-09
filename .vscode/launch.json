@@ -9,34 +9,17 @@
       "cwd": "frontend",
       "args": [],
       "preLaunchTask": "pre: 启动模拟器+后端并建桥接",
-      "postDebugTask": "backend: 停止服务"
+      "postDebugTask": "backend: 关后端(模拟器关才停)"
     },
     {
-      "name": "Flutter: 运行测试",
+      "name": "APK: 构建最新并打开",
+      "detail": "构建最新 debug APK → 启动模拟器+后端 → 安装 → 自动打开；关闭模拟器后自动停止后端",
       "type": "dart",
       "request": "launch",
-      "program": "test/",
+      "program": "tools/apk_launch_trigger.dart",
       "cwd": "frontend",
-      "noDebug": true
-    },
-    {
-      "name": "Backend: 运行 Spring Boot",
-      "type": "java",
-      "request": "launch",
-      "mainClass": "com.xiaohua.classapp.XiaohuaClassApplication",
-      "projectName": "xiaohua-class-backend",
-      "cwd": "${workspaceFolder}/backend",
-      "envFile": "${workspaceFolder}/.env"
-    }
-  ],
-  "compounds": [
-    {
-      "name": "同时启动前后端",
-      "configurations": [
-        "Backend: 运行 Spring Boot",
-        "Flutter: 运行 App"
-      ],
-      "stopAll": true
+      "noDebug": true,
+      "preLaunchTask": "apk: 一键构建最新APK并打开"
     }
   ]
 }

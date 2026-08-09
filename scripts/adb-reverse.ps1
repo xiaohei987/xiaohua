@@ -1,4 +1,4 @@
-# 为 Android 模拟器建立 8080 端口转发（模拟器内 localhost:8080 -> 宿主机 8080）
+﻿# 为 Android 模拟器建立 8080 端口转发（模拟器内 localhost:8080 -> 宿主机 8080）
 # 配合 frontend/lib/config/app_config.dart 的 apiBase = http://localhost:8080/api 使用。
 #
 # 为什么需要：Android 模拟器内的 localhost 指向模拟器自己，不是宿主机；本机 pixel6
@@ -13,6 +13,10 @@
 # 等待时长可用环境变量 ADB_REVERSE_WAIT 覆盖（秒，默认 30）。
 
 $ErrorActionPreference = "Stop"
+
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$projectRoot = Split-Path -Parent $scriptDir
+$sessionMarker = Join-Path $projectRoot ".emulator-session"
 
 function Find-Adb {
     $cmd = Get-Command adb -ErrorAction SilentlyContinue
@@ -53,6 +57,12 @@ while ((Get-Date) -lt $deadline) {
 
 if (-not $online) {
     Write-Host "[adb-reverse] no Android device/emulator detected in $waitSecs s, skip."
+    # 本次 F5 没用模拟器（Web/桌面调试）-> 清掉上一次模拟器调试可能残留的会话标记，
+    # 否则 postDebugTask 会误判成"刚关模拟器"而把后端杀了。
+    if (Test-Path $sessionMarker) {
+        Remove-Item $sessionMarker -Force
+        Write-Host "[adb-reverse] cleared stale emulator-session marker (not an emulator session)."
+    }
     Write-Host "[adb-reverse] Web/desktop debug can ignore; for emulator, start it BEFORE pressing F5."
     exit 0
 }
@@ -79,3 +89,8 @@ if ($finalRules | Select-String -Quiet "tcp:8080") {
 } else {
     Write-Host "[adb-reverse] WARNING: reverse rule still missing after retry."
 }
+
+# 写会话标记：本次 F5 确实用了模拟器。postDebugTask（post-debug-stop.ps1）据此判断
+# "只有模拟器关了才停后端"。设备不在线的分支已在上面清掉标记，Web/桌面调试不受影响。
+Set-Content -Path $sessionMarker -Value "emulator session active" -Force -ErrorAction SilentlyContinue
+Write-Host "[adb-reverse] wrote emulator-session marker for postDebugTask."

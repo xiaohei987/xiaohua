@@ -16,14 +16,11 @@ import 'pages/challenge/book_select_page.dart';
 import 'pages/challenge/grade_select_page.dart';
 import 'pages/challenge/history_knowledge_page.dart';
 import 'pages/challenge/history_lesson_read_page.dart';
+import 'pages/challenge/biology_lesson_read_page.dart';
+import 'pages/challenge/geography_lesson_read_page.dart';
+import 'pages/challenge/politics_lesson_read_page.dart';
 import 'pages/challenge/lesson_list_page.dart';
 import 'pages/challenge/lesson_read_page.dart';
-import 'pages/challenge/biology_knowledge_page.dart';
-import 'pages/challenge/biology_lesson_read_page.dart';
-import 'pages/challenge/geography_knowledge_page.dart';
-import 'pages/challenge/geography_lesson_read_page.dart';
-import 'pages/challenge/politics_knowledge_page.dart';
-import 'pages/challenge/politics_lesson_read_page.dart';
 import 'pages/challenge/math_calc_grade_select_page.dart';
 import 'pages/challenge/math_calc_practice_page.dart';
 import 'pages/challenge/math_video_list_page.dart';
@@ -36,6 +33,16 @@ import 'pages/home_placeholder_page.dart';
 import 'pages/history_recite/history_recite_home_page.dart';
 import 'pages/history_recite/history_recite_list_page.dart';
 import 'pages/history_recite/history_recite_task_page.dart';
+import 'pages/politics_recite/politics_recite_home_page.dart';
+import 'pages/politics_recite/politics_recite_list_page.dart';
+import 'pages/politics_recite/politics_recite_task_page.dart';
+import 'pages/biology_recite/biology_recite_home_page.dart';
+import 'pages/biology_recite/biology_recite_list_page.dart';
+import 'pages/biology_recite/biology_recite_task_page.dart';
+import 'pages/geography_recite/geography_recite_home_page.dart';
+import 'pages/geography_recite/geography_recite_list_page.dart';
+import 'pages/geography_recite/geography_recite_task_page.dart';
+import 'pages/recite_reference_gallery_page.dart';
 import 'pages/login_page.dart';
 import 'pages/poem/poem_dictation_page.dart';
 import 'pages/poem/poem_grade_select_page.dart';
@@ -74,7 +81,9 @@ void main() async {
   ApiClient.I.setOnUnauthorized(() {
     TokenStorage.I.clear();
     final currentPath = appRouter.routerDelegate.currentConfiguration.uri.path;
-    if (currentPath != '/login' && currentPath != '/register' && currentPath != '/forgot') {
+    if (currentPath != '/login' &&
+        currentPath != '/register' &&
+        currentPath != '/forgot') {
       appRouter.go('/login');
     }
   });
@@ -128,7 +137,8 @@ class _XiaohuaAppState extends State<XiaohuaApp> with WidgetsBindingObserver {
   void _startStudyTimeTracking() {
     _lastTrackTime = DateTime.now();
     _reportTimer?.cancel();
-    _reportTimer = Timer.periodic(const Duration(seconds: 60), (_) => _reportStudyTime());
+    _reportTimer =
+        Timer.periodic(const Duration(seconds: 60), (_) => _reportStudyTime());
   }
 
   void _pauseStudyTimeTracking() {
@@ -158,7 +168,7 @@ class _XiaohuaAppState extends State<XiaohuaApp> with WidgetsBindingObserver {
     if (AppUpdateService.I.dialogShowing) return;
 
     final navContext = _navigatorKey.currentContext;
-    if (navContext == null) return;
+    if (navContext == null || !navContext.mounted) return;
 
     AppUpdateService.I.dialogShowing = true;
     await showAppUpdateDialog(
@@ -212,398 +222,503 @@ final appRouter = GoRouter(
           ? '/home'
           : '/login',
   routes: [
-        GoRoute(
-          path: '/login',
-          pageBuilder: (context, state) => _buildPage(
-            LoginPage(
-              prefilledUsername: state.extra is String ? state.extra as String : null,
-            ),
-            state,
+    GoRoute(
+      path: '/login',
+      pageBuilder: (context, state) => _buildPage(
+        LoginPage(
+          prefilledUsername:
+              state.extra is String ? state.extra as String : null,
+        ),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/register',
+      pageBuilder: (context, state) => _buildPage(const RegisterPage(), state),
+    ),
+    GoRoute(
+      path: '/forgot',
+      pageBuilder: (context, state) =>
+          _buildPage(const ForgotPasswordPage(), state),
+    ),
+    GoRoute(
+      path: '/home',
+      pageBuilder: (context, state) =>
+          _buildPage(const HomePlaceholderPage(), state),
+    ),
+    GoRoute(
+      path: '/challenge/grade',
+      pageBuilder: (context, state) =>
+          _buildPage(const GradeSelectPage(), state),
+    ),
+    GoRoute(
+      path: '/challenge/subject',
+      pageBuilder: (context, state) =>
+          _buildPage(const SubjectSelectPage(), state),
+    ),
+    GoRoute(
+      path: '/challenge/subject/:subjectId/grade',
+      pageBuilder: (context, state) => _buildPage(
+        GradeSelectPage(subjectId: state.pathParameters['subjectId']!),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/grade/:gradeId/subject',
+      pageBuilder: (context, state) => _buildPage(
+        SubjectSelectPage(gradeId: state.pathParameters['gradeId']!),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/grade/:gradeId/subject/:subjectId/book',
+      pageBuilder: (context, state) => _buildPage(
+        BookSelectPage(
+          gradeId: state.pathParameters['gradeId']!,
+          subjectId: state.pathParameters['subjectId']!,
+        ),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/grade/:gradeId/subject/:subjectId/book/:bookId/units',
+      pageBuilder: (context, state) => _buildPage(
+        LessonListPage(
+          gradeId: state.pathParameters['gradeId']!,
+          subjectId: state.pathParameters['subjectId']!,
+          bookId: state.pathParameters['bookId']!,
+        ),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/lesson/:lessonId/read',
+      pageBuilder: (context, state) => _buildPage(
+        LessonReadPage(lessonId: state.pathParameters['lessonId']!),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/lesson/:lessonId/history-read',
+      pageBuilder: (context, state) => _buildPage(
+        HistoryLessonReadPage(lessonId: state.pathParameters['lessonId']!),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/lesson/:lessonId/biology-read',
+      pageBuilder: (context, state) => _buildPage(
+        BiologyLessonReadPage(lessonId: state.pathParameters['lessonId']!),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/lesson/:lessonId/geography-read',
+      pageBuilder: (context, state) => _buildPage(
+        GeographyLessonReadPage(lessonId: state.pathParameters['lessonId']!),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/lesson/:lessonId/politics-read',
+      pageBuilder: (context, state) => _buildPage(
+        PoliticsLessonReadPage(lessonId: state.pathParameters['lessonId']!),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/lesson/:lessonId/history-knowledge',
+      pageBuilder: (context, state) => _buildPage(
+        HistoryKnowledgePage(lessonId: state.pathParameters['lessonId']!),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/math/videos/:gradeId',
+      pageBuilder: (context, state) => _buildPage(
+        MathVideoListPage(gradeId: state.pathParameters['gradeId']!),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/math/video/:videoId/play',
+      pageBuilder: (context, state) => _buildPage(
+        MathVideoPlayPage(
+          videoId: state.pathParameters['videoId']!,
+          gradeId: state.uri.queryParameters['grade'] ?? '7',
+        ),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/lesson/:lessonId/quiz',
+      pageBuilder: (context, state) => _buildPage(
+        QuizPage(
+          lessonId: state.pathParameters['lessonId']!,
+          preset: state.extra is QuizPreset ? state.extra as QuizPreset : null,
+        ),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/practice',
+      pageBuilder: (context, state) =>
+          _buildPage(const TargetedPracticePage(), state),
+    ),
+    GoRoute(
+      path: '/knowledge/subjects',
+      pageBuilder: (context, state) =>
+          _buildPage(const KnowledgeSubjectPage(), state),
+    ),
+    GoRoute(
+      path: '/knowledge/grade',
+      pageBuilder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>? ?? {};
+        return _buildPage(
+          KnowledgeGradePage(subjectId: extra['subjectId'] as String? ?? ''),
+          state,
+        );
+      },
+    ),
+    GoRoute(
+      path: '/knowledge/mode',
+      pageBuilder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>? ?? {};
+        return _buildPage(
+          KnowledgeModePage(
+            bookId: extra['bookId'] as String? ?? '',
+            subjectId: extra['subjectId'] as String? ?? '',
           ),
+          state,
+        );
+      },
+    ),
+    GoRoute(
+      path: '/challenge/history-recite/reference',
+      pageBuilder: (context, state) => _buildPage(
+        const ReferenceGalleryPage(
+          title: '历史复习资料',
+          imageDirectory: 'history_reference_pages',
+          pageCount: 16,
+          accentColor: Color(0xFFB65C3A),
         ),
-        GoRoute(
-          path: '/register',
-          pageBuilder: (context, state) => _buildPage(const RegisterPage(), state),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/history-recite',
+      pageBuilder: (context, state) =>
+          _buildPage(const HistoryReciteHomePage(), state),
+    ),
+    GoRoute(
+      path: '/challenge/history-recite/task/:pointId',
+      pageBuilder: (context, state) => _buildPage(
+        HistoryReciteTaskPage(
+            pointId: int.parse(state.pathParameters['pointId']!)),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/history-recite/list',
+      pageBuilder: (context, state) =>
+          _buildPage(const HistoryReciteListPage(), state),
+    ),
+    GoRoute(
+      path: '/challenge/politics-recite/reference',
+      pageBuilder: (context, state) => _buildPage(
+        const ReferenceGalleryPage(
+          title: '政治复习资料',
+          imageDirectory: 'politics_reference_pages',
+          pageCount: 30,
+          accentColor: Color(0xFF9C27B0),
         ),
-        GoRoute(
-          path: '/forgot',
-          pageBuilder: (context, state) => _buildPage(const ForgotPasswordPage(), state),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/politics-recite',
+      pageBuilder: (context, state) =>
+          _buildPage(const PoliticsReciteHomePage(), state),
+    ),
+    GoRoute(
+      path: '/challenge/politics-recite/task/:pointId',
+      pageBuilder: (context, state) => _buildPage(
+        PoliticsReciteTaskPage(
+            pointId: int.parse(state.pathParameters['pointId']!)),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/politics-recite/list',
+      pageBuilder: (context, state) =>
+          _buildPage(const PoliticsReciteListPage(), state),
+    ),
+    GoRoute(
+      path: '/challenge/biology-recite/reference',
+      pageBuilder: (context, state) => _buildPage(
+        const ReferenceGalleryPage(
+          title: '生物复习资料',
+          imageDirectory: 'biology_reference_pages',
+          pageCount: 25,
+          accentColor: Color(0xFF2E7D32),
         ),
-        GoRoute(
-          path: '/home',
-          pageBuilder: (context, state) => _buildPage(const HomePlaceholderPage(), state),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/biology-recite',
+      pageBuilder: (context, state) =>
+          _buildPage(const BiologyReciteHomePage(), state),
+    ),
+    GoRoute(
+      path: '/challenge/biology-recite/task/:pointId',
+      pageBuilder: (context, state) => _buildPage(
+        BiologyReciteTaskPage(
+            pointId: int.parse(state.pathParameters['pointId']!)),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/biology-recite/list',
+      pageBuilder: (context, state) =>
+          _buildPage(const BiologyReciteListPage(), state),
+    ),
+    GoRoute(
+      path: '/challenge/geography-recite/reference',
+      pageBuilder: (context, state) => _buildPage(
+        const ReferenceGalleryPage(
+          title: '地理复习资料',
+          imageDirectory: 'geography_reference_pages',
+          pageCount: 71,
+          accentColor: Color(0xFF2196F3),
         ),
-        GoRoute(
-          path: '/challenge/grade',
-          pageBuilder: (context, state) => _buildPage(const GradeSelectPage(), state),
-        ),
-        GoRoute(
-          path: '/challenge/grade/:gradeId/subject',
-          pageBuilder: (context, state) => _buildPage(
-            SubjectSelectPage(gradeId: state.pathParameters['gradeId']!),
-            state,
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/geography-recite',
+      pageBuilder: (context, state) =>
+          _buildPage(const GeographyReciteHomePage(), state),
+    ),
+    GoRoute(
+      path: '/challenge/geography-recite/task/:pointId',
+      pageBuilder: (context, state) => _buildPage(
+        GeographyReciteTaskPage(
+            pointId: int.parse(state.pathParameters['pointId']!)),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/geography-recite/list',
+      pageBuilder: (context, state) =>
+          _buildPage(const GeographyReciteListPage(), state),
+    ),
+    GoRoute(
+      path: '/knowledge/select',
+      pageBuilder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>? ?? {};
+        return _buildPage(
+          KnowledgeSelectPage(
+            bookId: extra['bookId'] as String? ?? '',
+            subjectId: extra['subjectId'] as String? ?? '',
+            practiceType: extra['practiceType'] as String? ?? 'recite',
           ),
-        ),
-        GoRoute(
-          path: '/challenge/grade/:gradeId/subject/:subjectId/book',
-          pageBuilder: (context, state) => _buildPage(
-            BookSelectPage(
-              gradeId: state.pathParameters['gradeId']!,
-              subjectId: state.pathParameters['subjectId']!,
-            ),
-            state,
+          state,
+        );
+      },
+    ),
+    GoRoute(
+      path: '/knowledge/recite/:pointId',
+      pageBuilder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>? ?? {};
+        return _buildPage(
+          KnowledgeRecitePage(
+            pointId: state.pathParameters['pointId']!,
+            mode: extra['mode'] as String? ?? 'select',
           ),
-        ),
-        GoRoute(
-          path: '/challenge/grade/:gradeId/subject/:subjectId/book/:bookId/units',
-          pageBuilder: (context, state) => _buildPage(
-            LessonListPage(
-              gradeId: state.pathParameters['gradeId']!,
-              subjectId: state.pathParameters['subjectId']!,
-              bookId: state.pathParameters['bookId']!,
-            ),
-            state,
+          state,
+        );
+      },
+    ),
+    GoRoute(
+      path: '/knowledge/dictation/:pointId',
+      pageBuilder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>? ?? {};
+        return _buildPage(
+          KnowledgeDictationPage(
+            pointId: state.pathParameters['pointId']!,
+            mode: extra['mode'] as String? ?? 'select',
           ),
-        ),
-        GoRoute(
-          path: '/challenge/lesson/:lessonId/read',
-          pageBuilder: (context, state) => _buildPage(
-            LessonReadPage(lessonId: state.pathParameters['lessonId']!),
-            state,
+          state,
+        );
+      },
+    ),
+    GoRoute(
+      path: '/poem/grade',
+      pageBuilder: (context, state) =>
+          _buildPage(const PoemGradeSelectPage(), state),
+    ),
+    GoRoute(
+      path: '/poem/home/:gradeId',
+      pageBuilder: (context, state) => _buildPage(
+        PoemHomePage(gradeId: state.pathParameters['gradeId']!),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/poem/select',
+      pageBuilder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>? ?? {};
+        return _buildPage(
+          PoemSelectPage(
+            gradeId: extra['gradeId'] as String? ?? '',
+            semester: extra['semester'] as String? ?? '',
+            practiceType: extra['practiceType'] as String? ?? 'dictation',
           ),
-        ),
-        GoRoute(
-          path: '/challenge/lesson/:lessonId/history-read',
-          pageBuilder: (context, state) => _buildPage(
-            HistoryLessonReadPage(lessonId: state.pathParameters['lessonId']!),
-            state,
+          state,
+        );
+      },
+    ),
+    GoRoute(
+      path: '/poem/dictation/:poemId',
+      pageBuilder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>? ?? {};
+        return _buildPage(
+          PoemDictationPage(
+            poemId: state.pathParameters['poemId']!,
+            mode: extra['mode'] as String? ?? 'select',
           ),
-        ),
-        GoRoute(
-          path: '/challenge/lesson/:lessonId/history-knowledge',
-          pageBuilder: (context, state) => _buildPage(
-            HistoryKnowledgePage(lessonId: state.pathParameters['lessonId']!),
-            state,
+          state,
+        );
+      },
+    ),
+    GoRoute(
+      path: '/poem/recite/:poemId',
+      pageBuilder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>? ?? {};
+        return _buildPage(
+          PoemRecitePage(
+            poemId: state.pathParameters['poemId']!,
+            mode: extra['mode'] as String? ?? 'select',
           ),
+          state,
+        );
+      },
+    ),
+    GoRoute(
+      path: '/math-calc/grade',
+      pageBuilder: (context, state) =>
+          _buildPage(const MathCalcGradeSelectPage(), state),
+    ),
+    GoRoute(
+      path: '/math-calc/practice/:gradeSemester',
+      pageBuilder: (context, state) => _buildPage(
+        MathCalcPracticePage(
+          gradeSemester: state.pathParameters['gradeSemester']!,
         ),
-        GoRoute(
-          path: '/challenge/lesson/:lessonId/politics-read',
-          pageBuilder: (context, state) => _buildPage(
-            PoliticsLessonReadPage(lessonId: state.pathParameters['lessonId']!),
-            state,
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/chat/:conversationId',
+      pageBuilder: (context, state) => _buildPage(
+        ChatDetailPage(conversationId: state.pathParameters['conversationId']!),
+        state,
+      ),
+    ),
+    // ===== 考试试炼 =====
+    GoRoute(
+      path: '/tasks',
+      pageBuilder: (context, state) => _buildPage(const TaskPage(), state),
+    ),
+    GoRoute(
+      path: '/analytics',
+      pageBuilder: (context, state) => _buildPage(const AnalyticsPage(), state),
+    ),
+    GoRoute(
+      path: '/exam',
+      pageBuilder: (context, state) => _buildPage(const ExamHomePage(), state),
+    ),
+    GoRoute(
+      path: '/exam/subject/:subjectId',
+      pageBuilder: (context, state) => _buildPage(
+        ExamSubjectPage(subjectId: state.pathParameters['subjectId']!),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/exam/math-chapters',
+      pageBuilder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>? ?? {};
+        return _buildPage(
+          MathChapterSelectPage(
+            gradeId: extra['gradeId'] as String? ?? '7',
+            semester: extra['semester'] as String? ?? '上册',
           ),
-        ),
-        GoRoute(
-          path: '/challenge/lesson/:lessonId/politics-knowledge',
-          pageBuilder: (context, state) => _buildPage(
-            PoliticsKnowledgePage(lessonId: state.pathParameters['lessonId']!),
-            state,
+          state,
+        );
+      },
+    ),
+    GoRoute(
+      path: '/exam/papers',
+      pageBuilder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>? ?? {};
+        return _buildPage(
+          ExamPaperListPage(
+            subjectId: extra['subjectId'] as String? ?? '',
+            gradeId: extra['gradeId'] as String?,
+            semester: extra['semester'] as String?,
           ),
-        ),
-        GoRoute(
-          path: '/challenge/lesson/:lessonId/biology-read',
-          pageBuilder: (context, state) => _buildPage(
-            BiologyLessonReadPage(lessonId: state.pathParameters['lessonId']!),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/challenge/lesson/:lessonId/biology-knowledge',
-          pageBuilder: (context, state) => _buildPage(
-            BiologyKnowledgePage(lessonId: state.pathParameters['lessonId']!),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/challenge/lesson/:lessonId/geography-read',
-          pageBuilder: (context, state) => _buildPage(
-            GeographyLessonReadPage(lessonId: state.pathParameters['lessonId']!),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/challenge/lesson/:lessonId/geography-knowledge',
-          pageBuilder: (context, state) => _buildPage(
-            GeographyKnowledgePage(lessonId: state.pathParameters['lessonId']!),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/challenge/math/videos/:gradeId',
-          pageBuilder: (context, state) => _buildPage(
-            MathVideoListPage(gradeId: state.pathParameters['gradeId']!),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/challenge/math/video/:videoId/play',
-          pageBuilder: (context, state) => _buildPage(
-            MathVideoPlayPage(
-              videoId: state.pathParameters['videoId']!,
-              gradeId: state.uri.queryParameters['grade'] ?? '7',
-            ),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/challenge/lesson/:lessonId/quiz',
-          pageBuilder: (context, state) => _buildPage(
-            QuizPage(
-              lessonId: state.pathParameters['lessonId']!,
-              preset: state.extra is QuizPreset ? state.extra as QuizPreset : null,
-            ),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/practice',
-          pageBuilder: (context, state) => _buildPage(const TargetedPracticePage(), state),
-        ),
-        GoRoute(
-          path: '/knowledge/subjects',
-          pageBuilder: (context, state) => _buildPage(const KnowledgeSubjectPage(), state),
-        ),
-        GoRoute(
-          path: '/knowledge/grade',
-          pageBuilder: (context, state) {
-            final extra = state.extra as Map<String, dynamic>? ?? {};
-            return _buildPage(
-              KnowledgeGradePage(subjectId: extra['subjectId'] as String? ?? ''),
-              state,
-            );
-          },
-        ),
-        GoRoute(
-          path: '/knowledge/mode',
-          pageBuilder: (context, state) {
-            final extra = state.extra as Map<String, dynamic>? ?? {};
-            return _buildPage(
-              KnowledgeModePage(
-                bookId: extra['bookId'] as String? ?? '',
-                subjectId: extra['subjectId'] as String? ?? '',
-              ),
-              state,
-            );
-          },
-        ),
-        GoRoute(
-          path: '/challenge/history-recite',
-          pageBuilder: (context, state) =>
-              _buildPage(const HistoryReciteHomePage(), state),
-        ),
-        GoRoute(
-          path: '/challenge/history-recite/task/:pointId',
-          pageBuilder: (context, state) => _buildPage(
-            HistoryReciteTaskPage(pointId: int.parse(state.pathParameters['pointId']!)),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/challenge/history-recite/list',
-          pageBuilder: (context, state) => _buildPage(const HistoryReciteListPage(), state),
-        ),
-        GoRoute(
-          path: '/knowledge/select',
-          pageBuilder: (context, state) {
-            final extra = state.extra as Map<String, dynamic>? ?? {};
-            return _buildPage(
-              KnowledgeSelectPage(
-                bookId: extra['bookId'] as String? ?? '',
-                subjectId: extra['subjectId'] as String? ?? '',
-                practiceType: extra['practiceType'] as String? ?? 'recite',
-              ),
-              state,
-            );
-          },
-        ),
-        GoRoute(
-          path: '/knowledge/recite/:pointId',
-          pageBuilder: (context, state) {
-            final extra = state.extra as Map<String, dynamic>? ?? {};
-            return _buildPage(
-              KnowledgeRecitePage(
-                pointId: state.pathParameters['pointId']!,
-                mode: extra['mode'] as String? ?? 'select',
-              ),
-              state,
-            );
-          },
-        ),
-        GoRoute(
-          path: '/knowledge/dictation/:pointId',
-          pageBuilder: (context, state) {
-            final extra = state.extra as Map<String, dynamic>? ?? {};
-            return _buildPage(
-              KnowledgeDictationPage(
-                pointId: state.pathParameters['pointId']!,
-                mode: extra['mode'] as String? ?? 'select',
-              ),
-              state,
-            );
-          },
-        ),
-        GoRoute(
-          path: '/poem/grade',
-          pageBuilder: (context, state) => _buildPage(const PoemGradeSelectPage(), state),
-        ),
-        GoRoute(
-          path: '/poem/home/:gradeId',
-          pageBuilder: (context, state) => _buildPage(
-            PoemHomePage(gradeId: state.pathParameters['gradeId']!),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/poem/select',
-          pageBuilder: (context, state) {
-            final extra = state.extra as Map<String, dynamic>? ?? {};
-            return _buildPage(
-              PoemSelectPage(
-                gradeId: extra['gradeId'] as String? ?? '',
-                semester: extra['semester'] as String? ?? '',
-                practiceType: extra['practiceType'] as String? ?? 'dictation',
-              ),
-              state,
-            );
-          },
-        ),
-        GoRoute(
-          path: '/poem/dictation/:poemId',
-          pageBuilder: (context, state) {
-            final extra = state.extra as Map<String, dynamic>? ?? {};
-            return _buildPage(
-              PoemDictationPage(
-                poemId: state.pathParameters['poemId']!,
-                mode: extra['mode'] as String? ?? 'select',
-              ),
-              state,
-            );
-          },
-        ),
-        GoRoute(
-          path: '/poem/recite/:poemId',
-          pageBuilder: (context, state) {
-            final extra = state.extra as Map<String, dynamic>? ?? {};
-            return _buildPage(
-              PoemRecitePage(
-                poemId: state.pathParameters['poemId']!,
-                mode: extra['mode'] as String? ?? 'select',
-              ),
-              state,
-            );
-          },
-        ),
-        GoRoute(
-          path: '/math-calc/grade',
-          pageBuilder: (context, state) => _buildPage(const MathCalcGradeSelectPage(), state),
-        ),
-        GoRoute(
-          path: '/math-calc/practice/:gradeSemester',
-          pageBuilder: (context, state) => _buildPage(
-            MathCalcPracticePage(
-              gradeSemester: state.pathParameters['gradeSemester']!,
-            ),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/chat/:conversationId',
-          pageBuilder: (context, state) => _buildPage(
-            ChatDetailPage(conversationId: state.pathParameters['conversationId']!),
-            state,
-          ),
-        ),
-        // ===== 考试试炼 =====
-        GoRoute(
-          path: '/tasks',
-          pageBuilder: (context, state) => _buildPage(const TaskPage(), state),
-        ),
-        GoRoute(
-          path: '/analytics',
-          pageBuilder: (context, state) => _buildPage(const AnalyticsPage(), state),
-        ),
-        GoRoute(
-          path: '/exam',
-          pageBuilder: (context, state) => _buildPage(const ExamHomePage(), state),
-        ),
-        GoRoute(
-          path: '/exam/subject/:subjectId',
-          pageBuilder: (context, state) => _buildPage(
-            ExamSubjectPage(subjectId: state.pathParameters['subjectId']!),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/exam/math-chapters',
-          pageBuilder: (context, state) {
-            final extra = state.extra as Map<String, dynamic>? ?? {};
-            return _buildPage(
-              MathChapterSelectPage(
-                gradeId: extra['gradeId'] as String? ?? '7',
-                semester: extra['semester'] as String? ?? '上册',
-              ),
-              state,
-            );
-          },
-        ),
-        GoRoute(
-          path: '/exam/papers',
-          pageBuilder: (context, state) {
-            final extra = state.extra as Map<String, dynamic>? ?? {};
-            return _buildPage(
-              ExamPaperListPage(
-                subjectId: extra['subjectId'] as String? ?? '',
-                gradeId: extra['gradeId'] as String?,
-                semester: extra['semester'] as String?,
-              ),
-              state,
-            );
-          },
-        ),
-        GoRoute(
-          path: '/exam/practice/:paperId',
-          pageBuilder: (context, state) => _buildPage(
-            ExamPracticePage(paperId: state.pathParameters['paperId']!),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/exam/result/:resultId',
-          pageBuilder: (context, state) => _buildPage(
-            ExamResultPage(resultId: state.pathParameters['resultId']!),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/store',
-          pageBuilder: (context, state) => _buildPage(const StorePage(), state),
-        ),
-        GoRoute(
-          path: '/bank',
-          pageBuilder: (context, state) => _buildPage(const BankPage(), state),
-        ),
-        GoRoute(
-          path: '/wrong-questions',
-          pageBuilder: (context, state) => _buildPage(const WrongQuestionHomePage(), state),
-        ),
-        GoRoute(
-          path: '/wrong-questions/list/:subjectId',
-          pageBuilder: (context, state) => _buildPage(
-            WrongQuestionListPage(subjectId: state.pathParameters['subjectId']!),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/wrong-questions/training/:sessionId',
-          pageBuilder: (context, state) => _buildPage(
-            WrongQuestionTrainingPage(sessionId: state.pathParameters['sessionId']!),
-            state,
-          ),
-        ),
-        GoRoute(
-          path: '/settings',
-          pageBuilder: (context, state) => _buildPage(const SettingsPage(), state),
-        ),
+          state,
+        );
+      },
+    ),
+    GoRoute(
+      path: '/exam/practice/:paperId',
+      pageBuilder: (context, state) => _buildPage(
+        ExamPracticePage(paperId: state.pathParameters['paperId']!),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/exam/result/:resultId',
+      pageBuilder: (context, state) => _buildPage(
+        ExamResultPage(resultId: state.pathParameters['resultId']!),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/store',
+      pageBuilder: (context, state) => _buildPage(const StorePage(), state),
+    ),
+    GoRoute(
+      path: '/bank',
+      pageBuilder: (context, state) => _buildPage(const BankPage(), state),
+    ),
+    GoRoute(
+      path: '/wrong-questions',
+      pageBuilder: (context, state) =>
+          _buildPage(const WrongQuestionHomePage(), state),
+    ),
+    GoRoute(
+      path: '/wrong-questions/list/:subjectId',
+      pageBuilder: (context, state) => _buildPage(
+        WrongQuestionListPage(subjectId: state.pathParameters['subjectId']!),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/wrong-questions/training/:sessionId',
+      pageBuilder: (context, state) => _buildPage(
+        WrongQuestionTrainingPage(
+            sessionId: state.pathParameters['sessionId']!),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/settings',
+      pageBuilder: (context, state) => _buildPage(const SettingsPage(), state),
+    ),
   ],
 );
 
@@ -630,4 +745,3 @@ Page _buildPage(Widget child, GoRouterState state) {
     reverseTransitionDuration: Duration.zero,
   );
 }
-

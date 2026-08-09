@@ -31,7 +31,6 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
   List<Task> _dailyTasks = [];
   List<Task> _weeklyTasks = [];
   bool _loading = true;
-  String? _error;
 
   // 打卡状态 — 多邻国
   bool _duolingoCheckedIn = false;
@@ -66,13 +65,11 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
             .map((e) => Task.fromJson(e as Map<String, dynamic>))
             .toList();
         _loading = false;
-        _error = null;
       });
       _loadCheckin();
     } catch (e) {
       setState(() {
         _loading = false;
-        _error = '加载失败: $e';
       });
     }
   }
@@ -99,15 +96,11 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
   }
 
   Future<void> _doCheckin(String type) async {
-    bool isCheckedIn;
-    bool isUploading;
     void Function(bool) setUploading;
     void Function(bool, String?, int) onDone;
 
     if (type == 'duolingo') {
       if (_duolingoCheckedIn || _duolingoUploading) return;
-      isCheckedIn = _duolingoCheckedIn;
-      isUploading = _duolingoUploading;
       setUploading = (v) => setState(() => _duolingoUploading = v);
       onDone = (checked, url, reward) {
         setState(() {
@@ -119,8 +112,6 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
       };
     } else {
       if (_beiwordsCheckedIn || _beiwordsUploading) return;
-      isCheckedIn = _beiwordsCheckedIn;
-      isUploading = _beiwordsUploading;
       setUploading = (v) => setState(() => _beiwordsUploading = v);
       onDone = (checked, url, reward) {
         setState(() {
@@ -189,7 +180,7 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
     switch (task.taskType) {
       case 'challenge':
       case 'random_module':
-        await context.push('/challenge/grade');
+        await context.push('/challenge/subject');
         break;
       case 'poem_dictation':
       case 'poem_recite':
@@ -235,7 +226,7 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
       case 'correct_count':
       default:
         // 这类任务需要在任意学习模块中完成，默认跳转到学习闯关
-        await context.push('/challenge/grade');
+        await context.push('/challenge/subject');
         break;
     }
     // 从任务执行页返回后刷新任务列表，避免已完成任务没有打勾
@@ -701,7 +692,7 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 alignment: Alignment.center,
-                child: Icon(
+                child: const Icon(
                   Icons.lock_clock,
                   color: AppColors.greyDisabled,
                 ),
@@ -788,7 +779,7 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
       ),
       child: Row(
         children: [
-          Icon(
+          const Icon(
             Icons.info_outline,
             color: AppColors.textGrey,
             size: 20,
@@ -797,7 +788,7 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
           Expanded(
             child: Text(
               message,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textGrey,
               ),

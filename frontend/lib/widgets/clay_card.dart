@@ -73,10 +73,10 @@ class _ClayCardState extends State<ClayCard> {
                 offset: Offset(0, _pressed ? 3 : 10),
               ),
               // 内层高光（通过叠加实现粘土凸起感）
-              BoxShadow(
+              const BoxShadow(
                 color: AppColors.innerHighlight,
                 blurRadius: 2,
-                offset: const Offset(0, -1),
+                offset: Offset(0, -1),
               ),
             ],
           ),

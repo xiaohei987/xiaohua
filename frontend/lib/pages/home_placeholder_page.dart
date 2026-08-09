@@ -315,7 +315,7 @@ class _HomePlaceholderPageState extends State<HomePlaceholderPage> {
               ),
               const SizedBox(height: 8),
               GestureDetector(
-                onTap: () => context.push('/challenge/grade'),
+                onTap: () => context.push('/challenge/subject'),
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
@@ -350,32 +350,32 @@ class _HomePlaceholderPageState extends State<HomePlaceholderPage> {
 
   // ── 统计卡片行 ──────────────────────────────────
   Widget _buildStatsRow() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20),
       child: Row(
         children: [
           _StatItem(
             icon: Icons.menu_book_rounded,
             value: '49',
             label: '课文',
-            iconBgColor: const Color(0xFFE8F5E9),
-            iconColor: const Color(0xFF4CAF50),
+            iconBgColor: Color(0xFFE8F5E9),
+            iconColor: Color(0xFF4CAF50),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           _StatItem(
             icon: Icons.help_outline_rounded,
             value: '225+',
             label: '题目',
-            iconBgColor: const Color(0xFFE3F2FD),
-            iconColor: const Color(0xFF42A5F5),
+            iconBgColor: Color(0xFFE3F2FD),
+            iconColor: Color(0xFF42A5F5),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           _StatItem(
             icon: Icons.auto_stories_rounded,
             value: '40+',
             label: '诗词',
-            iconBgColor: const Color(0xFFF3E5F5),
-            iconColor: const Color(0xFFAB47BC),
+            iconBgColor: Color(0xFFF3E5F5),
+            iconColor: Color(0xFFAB47BC),
           ),
         ],
       ),
@@ -425,7 +425,7 @@ class _HomePlaceholderPageState extends State<HomePlaceholderPage> {
                   subtitle: '按课文练习 巩固知识',
                   icon: Icons.school_rounded,
                   cardColor: const Color(0xFF4CAF50),
-                  onTap: () => context.push('/challenge/grade'),
+                  onTap: () => context.push('/challenge/subject'),
                 ),
               ),
               const SizedBox(width: 12),

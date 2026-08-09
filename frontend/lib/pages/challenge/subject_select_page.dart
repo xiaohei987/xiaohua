@@ -8,8 +8,8 @@ import '../../services/unlock_service.dart';
 import '../../widgets/gradient_background.dart';
 
 class SubjectSelectPage extends StatefulWidget {
-  final String gradeId;
-  const SubjectSelectPage({super.key, required this.gradeId});
+  final String? gradeId;
+  const SubjectSelectPage({super.key, this.gradeId});
 
   @override
   State<SubjectSelectPage> createState() => _SubjectSelectPageState();
@@ -25,7 +25,7 @@ class _SubjectSelectPageState extends State<SubjectSelectPage>
   void initState() {
     super.initState();
     _checkAdmin();
-    final subjects = LessonRepository.I.getSubjects(widget.gradeId);
+    final subjects = LessonRepository.I.getSubjects();
     _listController = AnimationController(
       vsync: this,
       duration: Duration(milliseconds: 400 + subjects.length * 80),
@@ -60,8 +60,8 @@ class _SubjectSelectPageState extends State<SubjectSelectPage>
 
   @override
   Widget build(BuildContext context) {
-    final subjects = LessonRepository.I.getSubjects(widget.gradeId);
-    final gradeName = _gradeName(widget.gradeId);
+    final subjects = LessonRepository.I.getSubjects();
+    final gradeName = widget.gradeId == null ? null : _gradeName(widget.gradeId!);
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
@@ -168,7 +168,7 @@ class _SubjectSelectPageState extends State<SubjectSelectPage>
     );
   }
 
-  Widget _buildHeader(String gradeName) {
+  Widget _buildHeader(String? gradeName) {
     return Row(
       children: [
         Container(
@@ -207,7 +207,7 @@ class _SubjectSelectPageState extends State<SubjectSelectPage>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                gradeName,
+                gradeName ?? '学习闯关',
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
@@ -238,10 +238,10 @@ class _SubjectSelectPageState extends State<SubjectSelectPage>
 
 class _SubjectCard extends StatefulWidget {
   final Subject subject;
-  final String gradeId;
+  final String? gradeId;
   final bool isAdmin;
 
-  const _SubjectCard({required this.subject, required this.gradeId, this.isAdmin = false});
+  const _SubjectCard({required this.subject, this.gradeId, this.isAdmin = false});
 
   @override
   State<_SubjectCard> createState() => _SubjectCardState();
@@ -257,12 +257,9 @@ class _SubjectCardState extends State<_SubjectCard> {
 
     return GestureDetector(
       onTap: isAvailable
-          ? () => context.push(
-              subject.id == 'math'
-                  ? '/challenge/math/videos/${widget.gradeId}'
-                  : subject.id == 'history'
-                      ? '/challenge/history-recite'
-                      : '/challenge/grade/${widget.gradeId}/subject/${subject.id}/book')
+          ? () => context.push(subject.requiresGrade
+              ? '/challenge/subject/${subject.id}/grade'
+              : '/challenge/${subject.id}-recite')
           : null,
       onTapDown: (_) {
         if (isAvailable) setState(() => _pressed = true);

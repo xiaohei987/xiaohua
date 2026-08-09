@@ -29,28 +29,28 @@ class _MathChapterSelectPageState extends State<MathChapterSelectPage> {
       'name': '有理数',
       'mode': 'AI出题',
       'icon': Icons.calculate,
-      'color': Color(0xFF3D5C40),
+      'color': const Color(0xFF3D5C40),
     },
     {
       'id': 'math_polynomial',
       'name': '整式的加减',
       'mode': 'AI出题',
       'icon': Icons.functions,
-      'color': Color(0xFF2E7D6F),
+      'color': const Color(0xFF2E7D6F),
     },
     {
       'id': 'math_equation',
       'name': '一元一次方程',
       'mode': 'AI出题',
       'icon': Icons.balance,
-      'color': Color(0xFF5B8FF9),
+      'color': const Color(0xFF5B8FF9),
     },
     {
       'id': 'math_geometry_basic',
       'name': '几何图形初步',
       'mode': 'AI出题',
       'icon': Icons.category,
-      'color': Color(0xFFB65C3A),
+      'color': const Color(0xFFB65C3A),
     },
   ];
 
@@ -60,35 +60,35 @@ class _MathChapterSelectPageState extends State<MathChapterSelectPage> {
       'name': '相交线与平行线',
       'mode': 'AI出题',
       'icon': Icons.horizontal_rule,
-      'color': Color(0xFF3D5C40),
+      'color': const Color(0xFF3D5C40),
     },
     {
       'id': 'math_real_number',
       'name': '实数',
       'mode': 'AI出题',
       'icon': Icons.all_inclusive,
-      'color': Color(0xFF2E7D6F),
+      'color': const Color(0xFF2E7D6F),
     },
     {
       'id': 'math_coordinate',
       'name': '平面直角坐标系',
       'mode': 'AI出题',
       'icon': Icons.grid_on,
-      'color': Color(0xFF5B8FF9),
+      'color': const Color(0xFF5B8FF9),
     },
     {
       'id': 'math_system_inequality',
       'name': '二元一次方程组与不等式',
       'mode': 'AI出题',
       'icon': Icons.auto_graph,
-      'color': Color(0xFFB65C3A),
+      'color': const Color(0xFFB65C3A),
     },
     {
       'id': 'math_statistics',
       'name': '数据的收集、整理与描述',
       'mode': 'AI出题',
       'icon': Icons.bar_chart,
-      'color': Color(0xFF9C27B0),
+      'color': const Color(0xFF9C27B0),
     },
   ];
 
@@ -227,7 +227,7 @@ class _MathChapterSelectPageState extends State<MathChapterSelectPage> {
         children: [
           Icon(Icons.info_outline, size: 16, color: AppColors.subjectMath.withOpacity(0.7)),
           const SizedBox(width: 8),
-          Expanded(
+          const Expanded(
             child: Text(
               '每章120分标准卷，限时120分钟',
               style: TextStyle(
@@ -348,7 +348,7 @@ class _MathChapterSelectPageState extends State<MathChapterSelectPage> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
+                      const Text(
                         '120分 · 120分钟',
                         style: TextStyle(
                           fontSize: 12,

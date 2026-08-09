@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:flutter/material.dart' show Offset;
 import 'package:flutter/services.dart';
 
 /// 本地手写汉字识别引擎（基于 HanziLookup 算法移植）。
@@ -356,9 +355,9 @@ class HandwritingRecognizer {
     if (looseness == 0) return 0;
     if (looseness == 1) return maxStrokes;
 
-    final ctrl1X = 0.35;
+    const ctrl1X = 0.35;
     final ctrl1Y = strokeCount * 0.4;
-    final ctrl2X = 0.6;
+    const ctrl2X = 0.6;
     final ctrl2Y = strokeCount.toDouble();
 
     final t = _cubicCurveGetTForX(
@@ -372,9 +371,9 @@ class HandwritingRecognizer {
     if (looseness == 1.0) return maxSubStrokes;
 
     final y0 = subStrokeCount * 0.25;
-    final ctrl1X = 0.4;
+    const ctrl1X = 0.4;
     final ctrl1Y = 1.5 * y0;
-    final ctrl2X = 0.75;
+    const ctrl2X = 0.75;
     final ctrl2Y = 1.5 * ctrl1Y;
 
     final t = _cubicCurveGetTForX(

@@ -20,6 +20,8 @@ public class ChatConversation {
 
     private String title;
 
+    private String language; // zh=中文 en=英文
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

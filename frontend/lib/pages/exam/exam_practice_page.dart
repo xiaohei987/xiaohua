@@ -963,11 +963,11 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.menu_book_rounded, size: 18, color: AppColors.secondary),
+                  const Icon(Icons.menu_book_rounded, size: 18, color: AppColors.secondary),
                   const SizedBox(width: 8),
                   Text(
                     label,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: AppColors.secondary,
@@ -1111,12 +1111,12 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
       ),
       child: Row(
         children: [
-          Icon(Icons.format_quote, size: 18, color: AppColors.secondary),
+          const Icon(Icons.format_quote, size: 18, color: AppColors.secondary),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               '上句：${q.previousLine}',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: AppColors.secondary,
@@ -1189,12 +1189,12 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(12, 8, 12, 0),
               child: Row(
                 children: [
                   Icon(Icons.shape_line, size: 16, color: AppColors.primary),
-                  const SizedBox(width: 6),
+                  SizedBox(width: 6),
                   Text(
                     '几何图形',
                     style: TextStyle(
@@ -1218,10 +1218,10 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
           color: AppColors.greyLight,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(
+        child: const Row(
           children: [
             Icon(Icons.broken_image, color: AppColors.textGrey, size: 20),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Text('图形渲染失败', style: TextStyle(color: AppColors.textGrey, fontSize: 13)),
           ],
         ),
@@ -1259,12 +1259,12 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(12, 8, 12, 0),
               child: Row(
                 children: [
                   Icon(Icons.map_outlined, size: 16, color: AppColors.primary),
-                  const SizedBox(width: 6),
+                  SizedBox(width: 6),
                   Text(
                     '图表',
                     style: TextStyle(
@@ -1295,10 +1295,10 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
           color: AppColors.greyLight,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(
+        child: const Row(
           children: [
             Icon(Icons.broken_image, color: AppColors.textGrey, size: 20),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Text('图表渲染失败', style: TextStyle(color: AppColors.textGrey, fontSize: 13)),
           ],
         ),

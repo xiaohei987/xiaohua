@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:dio/dio.dart';
@@ -89,7 +88,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
 
       // 尝试直接安装 APK
       try {
-        await MethodChannel('com.example.frontend/update')
+        await const MethodChannel('com.example.frontend/update')
             .invokeMethod('installApk', {'path': filePath});
         if (mounted) Navigator.pop(context);
       } catch (_) {

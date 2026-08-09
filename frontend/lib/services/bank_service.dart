@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import '../models/bank_account.dart';
 import '../models/bank_transaction.dart';
 import 'api_client.dart';

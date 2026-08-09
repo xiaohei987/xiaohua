@@ -271,7 +271,7 @@ class _StoreItemCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     item.description,
-                    style: TextStyle(fontSize: 12, color: AppColors.textGrey),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
                   ),
                 ],
               ),

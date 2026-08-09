@@ -38,7 +38,7 @@ class LessonRepository {
     ];
   }
 
-  List<Subject> getSubjects(String gradeId) {
+  List<Subject> getSubjects() {
     return [
       const Subject(
         id: 'chinese',
@@ -68,6 +68,7 @@ class LessonRepository {
         icon: Icons.account_balance,
         color: AppColors.subjectHistory,
         isAvailable: true,
+        requiresGrade: false,
       ),
       const Subject(
         id: 'geography',
@@ -75,6 +76,7 @@ class LessonRepository {
         icon: Icons.public,
         color: AppColors.subjectGeography,
         isAvailable: true,
+        requiresGrade: false,
       ),
       const Subject(
         id: 'politics',
@@ -82,6 +84,7 @@ class LessonRepository {
         icon: Icons.gavel,
         color: AppColors.subjectPolitics,
         isAvailable: true,
+        requiresGrade: false,
       ),
       const Subject(
         id: 'biology',
@@ -89,6 +92,7 @@ class LessonRepository {
         icon: Icons.biotech,
         color: AppColors.subjectBiology,
         isAvailable: true,
+        requiresGrade: false,
       ),
     ];
   }
@@ -177,7 +181,7 @@ class LessonRepository {
       if (data != null) {
         final textbook = Textbook.fromJson(data as Map<String, dynamic>);
         final ids = <String>{};
-        for (final unit in textbook.units ?? <Unit>[]) {
+        for (final unit in textbook.units) {
           for (final lesson in unit.lessons) {
             ids.add(lesson.id);
           }

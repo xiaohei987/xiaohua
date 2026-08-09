@@ -3,7 +3,7 @@ import '../../models/challenge/question.dart';
 import '../../models/challenge/textbook.dart';
 import '../../models/challenge/unit.dart';
 
-final textbook7A = Textbook(
+const textbook7A = Textbook(
   id: '7a',
   name: '七年级上册',
   gradeId: '7',
@@ -26,7 +26,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '描绘了春天的美好景象，表达了对春天的热爱和赞美。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u1-1-q1',
               type: QuestionType.choice,
               content: '《春》的作者是哪位现代著名散文家？',
@@ -34,14 +34,14 @@ final textbook7A = Textbook(
               correctAnswer: '朱自清',
               explanation: '《春》是现代著名散文家朱自清的经典作品，创作于1933年。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-1-q2',
               type: QuestionType.fillBlank,
               content: '盼望着，盼望着，东风来了，_________。',
               correctAnswer: '春天的脚步近了',
               explanation: '这是文章开头的经典句子，运用反复修辞表达了作者对春天的急切盼望。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-1-q3',
               type: QuestionType.choice,
               content: '作者把春天比作"刚落地的娃娃""小姑娘""健壮的青年"，主要运用的修辞手法是？',
@@ -49,14 +49,14 @@ final textbook7A = Textbook(
               correctAnswer: '比喻和排比',
               explanation: '作者用三个比喻构成排比，从不同角度赞美春天的"新""美""力"。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-1-q4',
               type: QuestionType.fillBlank,
               content: '小草偷偷地从土里_________，嫩嫩的，绿绿的。',
               correctAnswer: '钻出来',
               explanation: '"钻"字生动地写出了小草顽强不屈的生命力。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-1-q5',
               type: QuestionType.choice,
               content: '下列对课文内容理解不正确的一项是？',
@@ -80,7 +80,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '描绘了济南冬天温晴的特点，表达了对济南冬天的喜爱。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u1-2-q1',
               type: QuestionType.choice,
               content: '《济南的冬天》的作者老舍，原名是什么？',
@@ -88,14 +88,14 @@ final textbook7A = Textbook(
               correctAnswer: '舒庆春',
               explanation: '老舍，原名舒庆春，字舍予，北京人，现代著名作家。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-2-q2',
               type: QuestionType.fillBlank,
               content: '济南的冬天是_________的。',
               correctAnswer: '温晴',
               explanation: '"温晴"是济南冬天最突出的特点，也是全文描写的中心。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-2-q3',
               type: QuestionType.choice,
               content: '作者把济南比作什么，来表现其温暖安适的特点？',
@@ -103,14 +103,14 @@ final textbook7A = Textbook(
               correctAnswer: '小摇篮',
               explanation: '作者把济南四周的小山比作"小摇篮"，生动形象地写出了济南的地形特点和温暖安适的环境。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-2-q4',
               type: QuestionType.fillBlank,
               content: '天儿越晴，水藻越绿，就凭这些绿的精神，水也_________。',
               correctAnswer: '不忍得冻上',
               explanation: '运用拟人手法，写出了济南冬天水的温柔多情。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-2-q5',
               type: QuestionType.choice,
               content: '下列对课文理解正确的一项是？',
@@ -134,7 +134,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '描绘了春夏秋冬四季雨的不同特点，表达了对雨的喜爱。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u1-3-q1',
               type: QuestionType.choice,
               content: '《雨的四季》中，作者认为夏天的雨有什么特点？',
@@ -142,14 +142,14 @@ final textbook7A = Textbook(
               correctAnswer: '热烈而粗犷',
               explanation: '作者用"热烈而粗犷"来形容夏雨，突出夏雨来得急、去得快的特点。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-3-q2',
               type: QuestionType.fillBlank,
               content: '春雨的特点是_________而_________。',
               correctAnswer: '温柔 娇媚',
               explanation: '作者用"温柔而娇媚"来形容春雨，写出了春雨细柔、滋润万物的特点。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-3-q3',
               type: QuestionType.choice,
               content: '下列对课文内容理解不正确的一项是？',
@@ -162,7 +162,7 @@ final textbook7A = Textbook(
               correctAnswer: '作者只喜欢春天的雨',
               explanation: '作者喜爱四季的雨，不同季节的雨有不同的美。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-3-q4',
               type: QuestionType.fillBlank,
               content: '雨，似乎也像_________，降临在探索者的心头。',
@@ -181,7 +181,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '《观沧海》《次北固山下》《闻王昌龄左迁龙标遥有此寄》《天净沙·秋思》',
           questions: [
-            const Question(
+            Question(
               id: '7a-u1-4-q1',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -190,7 +190,7 @@ final textbook7A = Textbook(
               correctAnswer: '水何澹澹，山岛竦峙。',
               explanation: '出自曹操《观沧海》，描写大海的壮阔景象。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-4-q2',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -199,7 +199,7 @@ final textbook7A = Textbook(
               correctAnswer: '海日生残夜，江春入旧年。',
               explanation: '出自王湾《次北固山下》，蕴含新旧交替的哲理。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-4-q3',
               type: QuestionType.choice,
               content: '"我寄愁心与明月，随君直到夜郎西"表达了诗人怎样的情感？',
@@ -207,7 +207,7 @@ final textbook7A = Textbook(
               correctAnswer: '对朋友的思念与担忧',
               explanation: '李白得知王昌龄被贬，写下此诗表达对友人的深切关怀。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-4-q4',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -216,7 +216,7 @@ final textbook7A = Textbook(
               correctAnswer: '夕阳西下，断肠人在天涯。',
               explanation: '出自马致远《天净沙·秋思》，被誉为"秋思之祖"。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-4-q5',
               type: QuestionType.choice,
               content: '《观沧海》的作者是？',
@@ -224,7 +224,7 @@ final textbook7A = Textbook(
               correctAnswer: '曹操',
               explanation: '《观沧海》是东汉末年政治家、军事家、诗人曹操的名作。',
             ),
-            const Question(
+            Question(
               id: '7a-u1-4-q6',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -252,7 +252,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '回忆母亲在自己双腿瘫痪后对自己的关爱，表达了对母亲深深的怀念和愧疚。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u2-1-q1',
               type: QuestionType.choice,
               content: '《秋天的怀念》的作者史铁生，在文中回忆的是谁？',
@@ -260,14 +260,14 @@ final textbook7A = Textbook(
               correctAnswer: '母亲',
               explanation: '文章回忆了母亲在自己双腿瘫痪后默默付出的伟大母爱。',
             ),
-            const Question(
+            Question(
               id: '7a-u2-1-q2',
               type: QuestionType.fillBlank,
               content: '母亲扑过来抓住我的手，忍住哭声说："咱娘儿俩在一块儿，_________。"',
               correctAnswer: '好好儿活，好好儿活',
               explanation: '"好好儿活"是全文的关键语句，体现了母亲对儿子的期望和生命的坚韧。',
             ),
-            const Question(
+            Question(
               id: '7a-u2-1-q3',
               type: QuestionType.choice,
               content: '文章标题"秋天的怀念"中，"秋天"有什么含义？',
@@ -280,14 +280,14 @@ final textbook7A = Textbook(
               correctAnswer: '象征作者生命的成熟与对母亲的怀念',
               explanation: '"秋天"既指母亲去世的季节，也象征着作者在经历磨难后的生命成熟。',
             ),
-            const Question(
+            Question(
               id: '7a-u2-1-q4',
               type: QuestionType.fillBlank,
               content: '黄色的花淡雅，白色的花高洁，紫红色的花热烈而深沉，_________。',
               correctAnswer: '泼泼洒洒，秋风中正开得烂漫',
               explanation: '作者借菊花描写，表达了对母亲的怀念和对生命的领悟。',
             ),
-            const Question(
+            Question(
               id: '7a-u2-1-q5',
               type: QuestionType.choice,
               content: '下列对课文理解不正确的一项是？',
@@ -311,7 +311,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '记叙了一家三代人散步的平凡小事，表现了尊老爱幼的传统美德。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u2-2-q1',
               type: QuestionType.choice,
               content: '《散步》一文中，走大路还是走小路的分歧发生在谁之间？',
@@ -319,14 +319,14 @@ final textbook7A = Textbook(
               correctAnswer: '祖孙之间',
               explanation: '母亲想走大路，儿子想走小路，体现了老一辈和晚辈的不同需求。',
             ),
-            const Question(
+            Question(
               id: '7a-u2-2-q2',
               type: QuestionType.fillBlank,
               content: '但我和妻子都是慢慢地，稳稳地，走得很仔细，好像我背上的同她背上的加起来，就是_________。',
               correctAnswer: '整个世界',
               explanation: '"整个世界"形象地说明了中年一代肩负的责任——上有老下有小。',
             ),
-            const Question(
+            Question(
               id: '7a-u2-2-q3',
               type: QuestionType.choice,
               content: '文章的主题是？',
@@ -339,7 +339,7 @@ final textbook7A = Textbook(
               correctAnswer: '表现尊老爱幼的传统美德',
               explanation: '文章通过一家三代散步的小事，表现了中华民族尊老爱幼的传统美德。',
             ),
-            const Question(
+            Question(
               id: '7a-u2-2-q4',
               type: QuestionType.fillBlank,
               content: '我的母亲虽然高大，然而很瘦，_________。',
@@ -357,7 +357,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '《金色花》《荷叶·母亲》',
           questions: [
-            const Question(
+            Question(
               id: '7a-u2-3-q1',
               type: QuestionType.choice,
               content: '《金色花》的作者是？',
@@ -365,7 +365,7 @@ final textbook7A = Textbook(
               correctAnswer: '泰戈尔',
               explanation: '《金色花》是印度诗人泰戈尔的作品，表达了对母亲的依恋。',
             ),
-            const Question(
+            Question(
               id: '7a-u2-3-q2',
               type: QuestionType.choice,
               content: '《荷叶·母亲》中，作者把母亲比作什么？',
@@ -373,14 +373,14 @@ final textbook7A = Textbook(
               correctAnswer: '荷叶',
               explanation: '作者借雨中荷叶庇护红莲的景象，联想到母亲对子女的呵护。',
             ),
-            const Question(
+            Question(
               id: '7a-u2-3-q3',
               type: QuestionType.fillBlank,
               content: '母亲啊！你是_________，我是红莲，心中的雨点来了，除了你，谁是我在无遮拦天空下的荫蔽？',
               correctAnswer: '荷叶',
               explanation: '运用比喻手法，表达了母亲对子女的庇护之情。',
             ),
-            const Question(
+            Question(
               id: '7a-u2-3-q4',
               type: QuestionType.choice,
               content: '《金色花》中，孩子变成金色花后做了哪些事？',
@@ -404,7 +404,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '《咏雪》《陈太丘与友期行》',
           questions: [
-            const Question(
+            Question(
               id: '7a-u2-4-q1',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -413,7 +413,7 @@ final textbook7A = Textbook(
               correctAnswer: '俄而雪骤，公欣然曰："白雪纷纷何所似？"',
               explanation: '出自《咏雪》，描写了谢太傅与儿女讨论雪景的雅事。',
             ),
-            const Question(
+            Question(
               id: '7a-u2-4-q2',
               type: QuestionType.choice,
               content: '"未若柳絮因风起"是谁说的？',
@@ -421,7 +421,7 @@ final textbook7A = Textbook(
               correctAnswer: '谢道韫',
               explanation: '谢道韫用"柳絮因风起"比喻雪花，被誉为"咏絮之才"。',
             ),
-            const Question(
+            Question(
               id: '7a-u2-4-q3',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -430,7 +430,7 @@ final textbook7A = Textbook(
               correctAnswer: '元方时年七岁，门外戏。',
               explanation: '出自《陈太丘与友期行》，交代了元方的年龄和当时的情境。',
             ),
-            const Question(
+            Question(
               id: '7a-u2-4-q4',
               type: QuestionType.choice,
               content: '《陈太丘与友期行》中，元方反驳友人的两个依据是什么？',
@@ -443,7 +443,7 @@ final textbook7A = Textbook(
               correctAnswer: '友人不守信、对子骂父',
               explanation: '元方指出友人"日中不至，则是无信；对子骂父，则是无礼"。',
             ),
-            const Question(
+            Question(
               id: '7a-u2-4-q5',
               type: QuestionType.fillBlank,
               content: '兄子胡儿曰："撒盐空中差可拟。"兄女曰："_________。"',
@@ -469,7 +469,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '回忆了童年在百草园的快乐生活和在三味书屋的读书经历。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u3-1-q1',
               type: QuestionType.choice,
               content: '《从百草园到三味书屋》的作者鲁迅，原名是？',
@@ -477,14 +477,14 @@ final textbook7A = Textbook(
               correctAnswer: '周树人',
               explanation: '鲁迅，原名周树人，字豫才，浙江绍兴人，伟大的文学家、思想家、革命家。',
             ),
-            const Question(
+            Question(
               id: '7a-u3-1-q2',
               type: QuestionType.fillBlank,
               content: '不必说碧绿的菜畦，光滑的石井栏，高大的皂荚树，_________。',
               correctAnswer: '紫红的桑椹',
               explanation: '运用排比手法，写出了百草园景物的丰富多彩。',
             ),
-            const Question(
+            Question(
               id: '7a-u3-1-q3',
               type: QuestionType.choice,
               content: '文中"美女蛇"的故事有什么作用？',
@@ -497,14 +497,14 @@ final textbook7A = Textbook(
               correctAnswer: '增加了百草园的神秘色彩',
               explanation: '"美女蛇"的故事增添了百草园的神秘感，符合儿童的好奇心理。',
             ),
-            const Question(
+            Question(
               id: '7a-u3-1-q4',
               type: QuestionType.fillBlank,
               content: '三味书屋后面也有一个园，虽然小，但在那里也可以_________。',
               correctAnswer: '爬上花坛去折腊梅花',
               explanation: '写出了即使在规矩森严的书屋，孩子们也能找到乐趣。',
             ),
-            const Question(
+            Question(
               id: '7a-u3-1-q5',
               type: QuestionType.choice,
               content: '下列对课文理解不正确的一项是？',
@@ -528,7 +528,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '回忆了少年时代读书生活的往事，表达了对读书的热爱。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u3-2-q1',
               type: QuestionType.choice,
               content: '"往事依依"中的"依依"是什么意思？',
@@ -536,14 +536,14 @@ final textbook7A = Textbook(
               correctAnswer: '萦绕胸怀，十分留恋',
               explanation: '"依依"形容萦绕胸怀、十分留恋的样子，表达了对往事的深切怀念。',
             ),
-            const Question(
+            Question(
               id: '7a-u3-2-q2',
               type: QuestionType.fillBlank,
               content: '往事依依，_________。',
               correctAnswer: '历历在目',
               explanation: '作者回忆往事，仿佛就在眼前。',
             ),
-            const Question(
+            Question(
               id: '7a-u3-2-q3',
               type: QuestionType.choice,
               content: '作者回忆了哪些往事？',
@@ -556,7 +556,7 @@ final textbook7A = Textbook(
               correctAnswer: '看山水画、读《水浒传》、听国文老师讲课等',
               explanation: '作者回忆了多件往事，这些往事都对她的成长产生了深远影响。',
             ),
-            const Question(
+            Question(
               id: '7a-u3-2-q4',
               type: QuestionType.fillBlank,
               content: '书，给我以广阔的天地，_________。',
@@ -575,7 +575,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '回忆了莎莉文老师教自己认识事物的过程，表达了对老师的感激。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u3-3-q1',
               type: QuestionType.choice,
               content: '《再塑生命的人》的作者海伦·凯勒是哪国人？',
@@ -583,14 +583,14 @@ final textbook7A = Textbook(
               correctAnswer: '美国',
               explanation: '海伦·凯勒是美国著名女作家、教育家、慈善家、社会活动家。',
             ),
-            const Question(
+            Question(
               id: '7a-u3-3-q2',
               type: QuestionType.fillBlank,
               content: '莎莉文老师来到我家的这一天，是我_________。',
               correctAnswer: '一生中最重要的一天',
               explanation: '莎莉文老师的到来改变了海伦·凯勒的命运。',
             ),
-            const Question(
+            Question(
               id: '7a-u3-3-q3',
               type: QuestionType.choice,
               content: '"水唤醒了我的灵魂，并给予我光明、希望、快乐和自由"这句话的含义是？',
@@ -603,7 +603,7 @@ final textbook7A = Textbook(
               correctAnswer: '通过"水"这个事物，作者明白了事物的名称和概念',
               explanation: '"水"是海伦认识世界的起点，从此她明白了文字与事物的联系。',
             ),
-            const Question(
+            Question(
               id: '7a-u3-3-q4',
               type: QuestionType.fillBlank,
               content: '啊！世界上还有比我更幸福的孩子吗？_________。',
@@ -622,7 +622,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '选自《论语》，记录了孔子及其弟子关于学习、修身、处世的言论。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u3-4-q1',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -631,7 +631,7 @@ final textbook7A = Textbook(
               correctAnswer: '有朋自远方来，不亦乐乎？',
               explanation: '《论语》开篇第一章，表达了对学习和友谊的重视。',
             ),
-            const Question(
+            Question(
               id: '7a-u3-4-q2',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -640,7 +640,7 @@ final textbook7A = Textbook(
               correctAnswer: '思而不学则殆。',
               explanation: '强调学习与思考要相结合。',
             ),
-            const Question(
+            Question(
               id: '7a-u3-4-q3',
               type: QuestionType.choice,
               content: '"温故而知新，可以为师矣"的意思是？',
@@ -653,7 +653,7 @@ final textbook7A = Textbook(
               correctAnswer: '温习旧知识能有新体会，就可以做老师了',
               explanation: '这句话强调复习旧知识的重要性，并从中获得新的理解和体会。',
             ),
-            const Question(
+            Question(
               id: '7a-u3-4-q4',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -662,14 +662,14 @@ final textbook7A = Textbook(
               correctAnswer: '择其善者而从之，其不善者而改之。',
               explanation: '表达了虚心向他人学习的态度。',
             ),
-            const Question(
+            Question(
               id: '7a-u3-4-q5',
               type: QuestionType.fillBlank,
               content: '知之者不如好之者，_________。',
               correctAnswer: '好之者不如乐之者',
               explanation: '强调以学习为乐的重要性。',
             ),
-            const Question(
+            Question(
               id: '7a-u3-4-q6',
               type: QuestionType.choice,
               content: '"不义而富且贵，于我如浮云"体现了孔子怎样的态度？',
@@ -701,7 +701,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '赞扬了白求恩同志毫不利己专门利人的精神，号召全党学习白求恩精神。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u4-1-q1',
               type: QuestionType.choice,
               content: '白求恩是哪国人？',
@@ -709,14 +709,14 @@ final textbook7A = Textbook(
               correctAnswer: '加拿大',
               explanation: '诺尔曼·白求恩是加拿大共产党员，著名的胸外科医生。',
             ),
-            const Question(
+            Question(
               id: '7a-u4-1-q2',
               type: QuestionType.fillBlank,
               content: '白求恩同志是加拿大共产党员，_________，为了帮助中国的抗日战争，受加拿大共产党和美国共产党的派遣，不远万里，来到中国。',
               correctAnswer: '五十多岁了',
               explanation: '毛泽东在文中介绍了白求恩来到中国援助抗日的情况。',
             ),
-            const Question(
+            Question(
               id: '7a-u4-1-q3',
               type: QuestionType.choice,
               content: '毛泽东号召学习白求恩的什么精神？',
@@ -729,14 +729,14 @@ final textbook7A = Textbook(
               correctAnswer: '毫不利己专门利人的精神',
               explanation: '文章的核心是赞扬白求恩"毫不利己专门利人"的国际主义精神。',
             ),
-            const Question(
+            Question(
               id: '7a-u4-1-q4',
               type: QuestionType.fillBlank,
               content: '一个人能力有大小，但只要有这点精神，就是一个高尚的人，一个纯粹的人，一个有道德的人，一个脱离了低级趣味的人，_________。',
               correctAnswer: '一个有益于人民的人',
               explanation: '这是文章的经典结尾，连用五个"一个"，气势恢宏。',
             ),
-            const Question(
+            Question(
               id: '7a-u4-1-q5',
               type: QuestionType.choice,
               content: '下列对白求恩精神的理解不正确的一项是？',
@@ -760,7 +760,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '回忆了母亲勤劳的一生，表达了对母亲深深的敬爱和怀念。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u4-2-q1',
               type: QuestionType.choice,
               content: '《回忆我的母亲》的作者朱德是中国人民解放军的？',
@@ -768,14 +768,14 @@ final textbook7A = Textbook(
               correctAnswer: '元帅',
               explanation: '朱德是中国人民解放军的缔造者之一，十大元帅之首。',
             ),
-            const Question(
+            Question(
               id: '7a-u4-2-q2',
               type: QuestionType.fillBlank,
               content: '母亲最大的特点是_________。',
               correctAnswer: '一生不曾脱离过劳动',
               explanation: '勤劳是母亲最突出的品质，也是全文歌颂的重点。',
             ),
-            const Question(
+            Question(
               id: '7a-u4-2-q3',
               type: QuestionType.choice,
               content: '作者回忆母亲，主要表现了她哪些品质？',
@@ -788,7 +788,7 @@ final textbook7A = Textbook(
               correctAnswer: '勤劳、善良、支持革命',
               explanation: '作者从多个角度回忆母亲，展现了一位普通劳动妇女的伟大品格。',
             ),
-            const Question(
+            Question(
               id: '7a-u4-2-q4',
               type: QuestionType.fillBlank,
               content: '母亲是一个平凡的人，她只是中国千百万劳动人民中的一员，但是，_________。',
@@ -806,7 +806,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '陈毅在梅岭被围困时所作的三首诗，表现了革命者视死如归的英雄气概。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u4-3-q1',
               type: QuestionType.choice,
               content: '《梅岭三章》的作者陈毅是？',
@@ -814,7 +814,7 @@ final textbook7A = Textbook(
               correctAnswer: '以上都是',
               explanation: '陈毅既是十大元帅之一，也是著名的"元帅诗人"。',
             ),
-            const Question(
+            Question(
               id: '7a-u4-3-q2',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -823,7 +823,7 @@ final textbook7A = Textbook(
               correctAnswer: '旌旗十万斩阎罗。',
               explanation: '第一章，表现了诗人视死如归的革命精神。',
             ),
-            const Question(
+            Question(
               id: '7a-u4-3-q3',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -832,7 +832,7 @@ final textbook7A = Textbook(
               correctAnswer: '此头须向国门悬。',
               explanation: '第二章，借用伍子胥典故，表达了诗人对革命胜利的渴望。',
             ),
-            const Question(
+            Question(
               id: '7a-u4-3-q4',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -841,7 +841,7 @@ final textbook7A = Textbook(
               correctAnswer: '血雨腥风应有涯。',
               explanation: '第三章，表达了对革命必胜的坚定信念。',
             ),
-            const Question(
+            Question(
               id: '7a-u4-3-q5',
               type: QuestionType.fillBlank,
               content: '取义成仁今日事，_________。',
@@ -859,7 +859,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '诸葛亮写给儿子的家书，告诫儿子要修身养性、勤学立志。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u4-4-q1',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -868,7 +868,7 @@ final textbook7A = Textbook(
               correctAnswer: '非淡泊无以明志，非宁静无以致远。',
               explanation: '诸葛亮告诫儿子要通过淡泊宁静来修养身心。',
             ),
-            const Question(
+            Question(
               id: '7a-u4-4-q2',
               type: QuestionType.choice,
               content: '"非学无以广才，非志无以成学"强调了什么关系？',
@@ -881,7 +881,7 @@ final textbook7A = Textbook(
               correctAnswer: '学习与志向相互促进的关系',
               explanation: '诸葛亮认为学习增长才干，志向成就学业，二者相辅相成。',
             ),
-            const Question(
+            Question(
               id: '7a-u4-4-q3',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -890,14 +890,14 @@ final textbook7A = Textbook(
               correctAnswer: '年与时驰，意与日去，遂成枯落，多不接世，悲守穷庐，将复何及！',
               explanation: '诸葛亮告诫儿子要珍惜时间，否则会一事无成。',
             ),
-            const Question(
+            Question(
               id: '7a-u4-4-q4',
               type: QuestionType.fillBlank,
               content: '夫学须静也，才须学也，_________，非志无以成学。',
               correctAnswer: '非学无以广才',
               explanation: '强调了学习、才能、志向三者之间的关系。',
             ),
-            const Question(
+            Question(
               id: '7a-u4-4-q5',
               type: QuestionType.choice,
               content: '《诫子书》的中心内容是什么？',
@@ -929,7 +929,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '通过三次养猫的经历，表达了对弱小者的同情和对生命的尊重。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u5-1-q1',
               type: QuestionType.choice,
               content: '《猫》的作者郑振铎是哪里人？',
@@ -937,7 +937,7 @@ final textbook7A = Textbook(
               correctAnswer: '福建长乐',
               explanation: '郑振铎，福建长乐人，现代作家、翻译家、文学史家。',
             ),
-            const Question(
+            Question(
               id: '7a-u5-1-q2',
               type: QuestionType.choice,
               content: '作者一共养了几只猫？',
@@ -945,14 +945,14 @@ final textbook7A = Textbook(
               correctAnswer: '三只',
               explanation: '作者先后养了三只猫，第三只猫的遭遇是全文的重点。',
             ),
-            const Question(
+            Question(
               id: '7a-u5-1-q3',
               type: QuestionType.fillBlank,
               content: '我对于它的亡失，比以前的两只猫的亡失，更_________。',
               correctAnswer: '难过得多',
               explanation: '因为第三只猫的亡失与"我"的偏见和武断有关，所以作者更加内疚。',
             ),
-            const Question(
+            Question(
               id: '7a-u5-1-q4',
               type: QuestionType.choice,
               content: '文章表达了作者怎样的情感？',
@@ -965,7 +965,7 @@ final textbook7A = Textbook(
               correctAnswer: '对弱小者的同情和对自己偏见的反省',
               explanation: '文章通过第三只猫的遭遇，表达了对弱小生命的同情和对自身过失的深深自责。',
             ),
-            const Question(
+            Question(
               id: '7a-u5-1-q5',
               type: QuestionType.fillBlank,
               content: '我心里十分地难过，真的，我的良心受伤了，我没有判断明白，便_________。',
@@ -983,7 +983,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '描写了白鸽的成长过程，表达了对生命的关爱和对和平的向往。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u5-2-q1',
               type: QuestionType.choice,
               content: '《我的白鸽》的作者陈忠实是哪部著名长篇小说的作者？',
@@ -991,14 +991,14 @@ final textbook7A = Textbook(
               correctAnswer: '《白鹿原》',
               explanation: '陈忠实是著名作家，代表作《白鹿原》获得茅盾文学奖。',
             ),
-            const Question(
+            Question(
               id: '7a-u5-2-q2',
               type: QuestionType.fillBlank,
               content: '白鸽是人类的朋友，_________。',
               correctAnswer: '和平的象征',
               explanation: '白鸽象征着和平与纯洁，这也是文章的主题之一。',
             ),
-            const Question(
+            Question(
               id: '7a-u5-2-q3',
               type: QuestionType.choice,
               content: '文章主要描写了白鸽的什么过程？',
@@ -1011,7 +1011,7 @@ final textbook7A = Textbook(
               correctAnswer: '从出生到成长飞翔',
               explanation: '文章细致描写了白鸽从孵化到学会飞翔的成长过程。',
             ),
-            const Question(
+            Question(
               id: '7a-u5-2-q4',
               type: QuestionType.fillBlank,
               content: '看着白鸽飞上蓝天，我的心情_________。',
@@ -1029,7 +1029,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '描写了大雁迁徙的情景，表达了对野生动物的喜爱和对自然的敬畏。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u5-3-q1',
               type: QuestionType.choice,
               content: '《大雁归来》的作者利奥波德是哪国人？',
@@ -1037,14 +1037,14 @@ final textbook7A = Textbook(
               correctAnswer: '美国',
               explanation: '奥尔多·利奥波德是美国著名生态学家、环境保护主义者。',
             ),
-            const Question(
+            Question(
               id: '7a-u5-3-q2',
               type: QuestionType.fillBlank,
               content: '一只燕子的来临说明不了春天，但当一群大雁冲破了3月暖流的雾霭时，_________。',
               correctAnswer: '春天就来到了',
               explanation: '大雁归来是春天到来的标志。',
             ),
-            const Question(
+            Question(
               id: '7a-u5-3-q3',
               type: QuestionType.choice,
               content: '文章表达了作者怎样的观点？',
@@ -1057,7 +1057,7 @@ final textbook7A = Textbook(
               correctAnswer: '要保护野生动物，与自然和谐相处',
               explanation: '文章体现了利奥波德的"土地伦理"思想，呼吁人与自然和谐共处。',
             ),
-            const Question(
+            Question(
               id: '7a-u5-3-q4',
               type: QuestionType.fillBlank,
               content: '在这种每年一度的迁徙中，整个大陆所获得的是从3月的天空洒下来的一首_________。',
@@ -1075,7 +1075,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '描写了屠户与狼斗智斗勇的故事，揭示了狼贪婪凶残的本性。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u5-4-q1',
               type: QuestionType.choice,
               content: '《狼》选自哪部文言小说集？',
@@ -1083,7 +1083,7 @@ final textbook7A = Textbook(
               correctAnswer: '《聊斋志异》',
               explanation: '《狼》选自清代蒲松龄的《聊斋志异》，是一部优秀的文言短篇小说集。',
             ),
-            const Question(
+            Question(
               id: '7a-u5-4-q2',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -1092,7 +1092,7 @@ final textbook7A = Textbook(
               correctAnswer: '途中两狼，缀行甚远。',
               explanation: '交代了故事的起因。',
             ),
-            const Question(
+            Question(
               id: '7a-u5-4-q3',
               type: QuestionType.choice,
               content: '"其一犬坐于前"中"犬"的用法是？',
@@ -1105,14 +1105,14 @@ final textbook7A = Textbook(
               correctAnswer: '名词作状语',
               explanation: '"犬"在这里是名词作状语，表示"像狗一样"，是文言文中的词类活用。',
             ),
-            const Question(
+            Question(
               id: '7a-u5-4-q4',
               type: QuestionType.fillBlank,
               content: '狼亦黠矣，而顷刻两毙，_________？',
               correctAnswer: '禽兽之变诈几何哉',
               explanation: '文章结尾的议论，点明了主旨。',
             ),
-            const Question(
+            Question(
               id: '7a-u5-4-q5',
               type: QuestionType.choice,
               content: '这个故事告诉我们什么道理？',
@@ -1125,7 +1125,7 @@ final textbook7A = Textbook(
               correctAnswer: '对待像狼一样的恶人，不能妥协退让，要敢于斗争、善于斗争',
               explanation: '文章借屠户杀狼的故事，告诫人们对恶势力不能妥协，要勇于斗争。',
             ),
-            const Question(
+            Question(
               id: '7a-u5-4-q6',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -1153,7 +1153,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '选自《西游记》，描写了二郎神与孙悟空斗法的故事。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u6-1-q1',
               type: QuestionType.choice,
               content: '"小圣"指的是谁？',
@@ -1161,7 +1161,7 @@ final textbook7A = Textbook(
               correctAnswer: '二郎神',
               explanation: '"小圣"指二郎神杨戬，"大圣"指孙悟空。',
             ),
-            const Question(
+            Question(
               id: '7a-u6-1-q2',
               type: QuestionType.choice,
               content: '孙悟空和二郎神斗法时，孙悟空先后变成了哪些事物？',
@@ -1174,14 +1174,14 @@ final textbook7A = Textbook(
               correctAnswer: '麻雀、大鹚老、鱼儿、水蛇、花鸨、土地庙',
               explanation: '孙悟空七十二变，变化多端，二郎神则变化相随。',
             ),
-            const Question(
+            Question(
               id: '7a-u6-1-q3',
               type: QuestionType.fillBlank,
               content: '二郎神即灌口二郎，亦称_________。',
               correctAnswer: '杨戬',
               explanation: '二郎神是中国神话中著名的神仙人物。',
             ),
-            const Question(
+            Question(
               id: '7a-u6-1-q4',
               type: QuestionType.choice,
               content: '这个故事出自哪部古典名著？',
@@ -1200,7 +1200,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '讲述了一个皇帝被两个骗子欺骗，赤身裸体游行的故事，讽刺了虚伪和愚蠢。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u6-2-q1',
               type: QuestionType.choice,
               content: '《皇帝的新装》的作者安徒生是哪国人？',
@@ -1208,14 +1208,14 @@ final textbook7A = Textbook(
               correctAnswer: '丹麦',
               explanation: '安徒生是丹麦著名童话作家，被誉为"世界儿童文学的太阳"。',
             ),
-            const Question(
+            Question(
               id: '7a-u6-2-q2',
               type: QuestionType.fillBlank,
               content: '任何不称职的或者愚蠢得不可救药的人，都_________。',
               correctAnswer: '看不见这衣服',
               explanation: '这是骗子设下的圈套，也是推动情节发展的关键。',
             ),
-            const Question(
+            Question(
               id: '7a-u6-2-q3',
               type: QuestionType.choice,
               content: '最后是谁说出了真相？',
@@ -1223,14 +1223,14 @@ final textbook7A = Textbook(
               correctAnswer: '小孩子',
               explanation: '天真无邪的小孩子敢于说出真相，与成人的虚伪形成鲜明对比。',
             ),
-            const Question(
+            Question(
               id: '7a-u6-2-q4',
               type: QuestionType.fillBlank,
               content: '可是他什么衣服也没有穿呀！_________。',
               correctAnswer: '一个小孩子最后叫了出来',
               explanation: '孩子的天真话语揭开了谎言的面纱。',
             ),
-            const Question(
+            Question(
               id: '7a-u6-2-q5',
               type: QuestionType.choice,
               content: '这个故事讽刺了什么？',
@@ -1254,7 +1254,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '根据中国古代神话改编，讲述了女娲创造人类的故事。',
           questions: [
-            const Question(
+            Question(
               id: '7a-u6-3-q1',
               type: QuestionType.choice,
               content: '女娲造人的神话属于哪个民族？',
@@ -1262,14 +1262,14 @@ final textbook7A = Textbook(
               correctAnswer: '汉族',
               explanation: '女娲造人是中国古代汉族创世神话之一。',
             ),
-            const Question(
+            Question(
               id: '7a-u6-3-q2',
               type: QuestionType.fillBlank,
               content: '女娲用_________仿照自己的样子造出了人。',
               correctAnswer: '黄泥',
               explanation: '神话中女娲用黄泥捏人，后来用藤条蘸泥甩出更多人。',
             ),
-            const Question(
+            Question(
               id: '7a-u6-3-q3',
               type: QuestionType.choice,
               content: '女娲为什么造人？',
@@ -1282,7 +1282,7 @@ final textbook7A = Textbook(
               correctAnswer: '因为世间荒凉寂寞',
               explanation: '女娲看到世间荒凉寂寞，于是产生了造人的想法。',
             ),
-            const Question(
+            Question(
               id: '7a-u6-3-q4',
               type: QuestionType.fillBlank,
               content: '她把那些小人儿分为男女，让男人和女人_________。',
@@ -1300,7 +1300,7 @@ final textbook7A = Textbook(
           bookId: '7a',
           description: '《赫耳墨斯和雕像者》《蚊子和狮子》《穿井得一人》《杞人忧天》',
           questions: [
-            const Question(
+            Question(
               id: '7a-u6-4-q1',
               type: QuestionType.choice,
               content: '《赫耳墨斯和雕像者》选自？',
@@ -1308,7 +1308,7 @@ final textbook7A = Textbook(
               correctAnswer: '《伊索寓言》',
               explanation: '《赫耳墨斯和雕像者》和《蚊子和狮子》都选自《伊索寓言》。',
             ),
-            const Question(
+            Question(
               id: '7a-u6-4-q2',
               type: QuestionType.choice,
               content: '"穿井得一人"这个故事告诉我们什么道理？',
@@ -1321,7 +1321,7 @@ final textbook7A = Textbook(
               correctAnswer: '传言不可轻信，语言表达要准确',
               explanation: '故事揭示了以讹传讹的危害，告诫人们对传言要核实。',
             ),
-            const Question(
+            Question(
               id: '7a-u6-4-q3',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -1330,7 +1330,7 @@ final textbook7A = Textbook(
               correctAnswer: '及其家穿井，告人曰："吾穿井得一人。"',
               explanation: '出自《穿井得一人》，选自《吕氏春秋》。',
             ),
-            const Question(
+            Question(
               id: '7a-u6-4-q4',
               type: QuestionType.choice,
               content: '《杞人忧天》讽刺了什么样的人？',
@@ -1343,7 +1343,7 @@ final textbook7A = Textbook(
               correctAnswer: '为不必要的事情忧虑的人',
               explanation: '成语"杞人忧天"比喻为不必要忧虑的事情而忧虑。',
             ),
-            const Question(
+            Question(
               id: '7a-u6-4-q5',
               type: QuestionType.fillBlank,
               content: '《蚊子和狮子》中，蚊子战胜了狮子，却被_________消灭了。',

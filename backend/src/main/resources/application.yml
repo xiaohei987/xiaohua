@@ -53,6 +53,11 @@ xiaohua:
   init-test-users: ${INIT_TEST_USERS:false}
   file:
     upload-dir: uploads
+  speech:
+    # 语音识别（背诵功能）。本地用 application-dev.yml 覆盖；生产默认 /opt/xiaohua/...
+    python-cmd:  ${SPEECH_PYTHON:python3}
+    script-path: ${SPEECH_SCRIPT:/opt/xiaohua/scripts/speech_recognize.py}
+    model-dir:   ${SPEECH_MODEL_DIR:/opt/xiaohua/sensevoice}
   web-search:
     enabled: true
     timeout-seconds: 30

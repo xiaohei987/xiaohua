@@ -254,11 +254,11 @@ class _ExamSubjectPageState extends State<ExamSubjectPage> {
           color: Colors.white.withOpacity(0.85),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: Colors.white.withOpacity(0.7), width: 1.5),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
               color: AppColors.shadowOuter,
               blurRadius: 8,
-              offset: const Offset(0, 3),
+              offset: Offset(0, 3),
             ),
           ],
         ),
@@ -451,6 +451,7 @@ class _ExamSubjectPageState extends State<ExamSubjectPage> {
 
     // 如果有未完成的考试，弹出提示让用户选择
     if (_ongoingExam != null) {
+      if (!mounted) return;
       final paperId = _ongoingExam!['result']['paperId'] as String?;
       final bool? shouldContinue = await showDialog<bool>(
         context: context,
@@ -500,6 +501,7 @@ class _ExamSubjectPageState extends State<ExamSubjectPage> {
     }
 
     // 没有未完成考试，询问是否生成新试卷
+    if (!mounted) return;
     final bool? shouldGenerate = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -586,28 +588,11 @@ class _ExamSubjectPageState extends State<ExamSubjectPage> {
             return;
           }
         }
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('组卷失败: $e')),
         );
       }
-    }
-  }
-
-  void _startMathChapterPractice() {
-    // 如果有未完成的考试，先处理
-    if (_ongoingExam != null) {
-      _startRandomPaper();
-      return;
-    }
-    // 跳转到数学章节选择页
-    if (mounted) {
-      context.push(
-        '/exam/math-chapters',
-        extra: {
-          'gradeId': _selectedGrade,
-          'semester': _selectedSemester,
-        },
-      );
     }
   }
 
@@ -626,29 +611,6 @@ class _ExamSubjectPageState extends State<ExamSubjectPage> {
         content: Text(
           '请先完成学习闯关中${_subject.name} ${_grades.firstWhere((g) => g['id'] == _selectedGrade)['name']} $_selectedSemester的所有关卡，解锁后即可进行考试试炼。',
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('知道了'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showComingSoon() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
-          children: [
-            Icon(Icons.construction, color: AppColors.warning),
-            SizedBox(width: 8),
-            Text('功能开发中'),
-          ],
-        ),
-        content: const Text('AI 试卷练习功能正在紧锣密鼓地开发中，敬请期待！'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),

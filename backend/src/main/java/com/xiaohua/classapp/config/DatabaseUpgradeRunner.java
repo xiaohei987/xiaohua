@@ -35,6 +35,10 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             upgradeMathVideoGrade();
             createHistoryReciteTables();
             upgradeHistoryReciteFirstLearnDateNullable();
+            createPoliticsReciteTables();
+            createBiologyReciteTables();
+            createGeographyReciteTables();
+            upgradeChatConversationsAddLanguage();
         } catch (Exception e) {
             log.error("数据库自动升级失败", e);
         }
@@ -299,6 +303,63 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         }
     }
 
+    /**
+     * 政治背诵（艾宾浩斯）：知识点表 + 用户进度表 + 默认配置。
+     * 与历史背诵同构，独立表/配置；调度算法复用 HistoryReciteSchedule。
+     */
+    private void createPoliticsReciteTables() {
+        if (!tableExists("politics_recite_points")) {
+            jdbcTemplate.execute("CREATE TABLE politics_recite_points (" +
+                    "id BIGINT PRIMARY KEY AUTO_INCREMENT, " +
+                    "seq INT NOT NULL UNIQUE COMMENT '学习顺序', " +
+                    "chapter VARCHAR(64) NOT NULL DEFAULT '' COMMENT '所属章节', " +
+                    "title VARCHAR(255) NOT NULL DEFAULT '' COMMENT '题目标题', " +
+                    "content TEXT COMMENT '完整内容，含{答案}占位符', " +
+                    "is_table TINYINT NOT NULL DEFAULT 0 COMMENT '是否表格题', " +
+                    "created_at DATETIME DEFAULT CURRENT_TIMESTAMP) COMMENT '政治背诵知识点'");
+            log.info("数据库升级：创建 politics_recite_points 表");
+        }
+        if (!tableExists("politics_recite_records")) {
+            jdbcTemplate.execute("CREATE TABLE politics_recite_records (" +
+                    "id BIGINT PRIMARY KEY AUTO_INCREMENT, " +
+                    "user_id BIGINT NOT NULL, " +
+                    "point_id BIGINT NOT NULL, " +
+                    "status VARCHAR(16) NOT NULL DEFAULT 'learning' COMMENT 'learning/graduated', " +
+                    "stage INT NOT NULL DEFAULT 0 COMMENT '复习阶段 1-6，>6 毕业；0=新学未掌握', " +
+                    "first_learn_date DATE NULL COMMENT '首次学会日期（stage 0→1 时填，未学会为空）', " +
+                    "last_review_date DATE NULL, " +
+                    "due_date DATE NOT NULL, " +
+                    "review_count INT NOT NULL DEFAULT 0, " +
+                    "last_accuracy DECIMAL(5,2) NULL, " +
+                    "last_coin_date DATE NULL COMMENT '最后发币日期（同日防重）', " +
+                    "created_at DATETIME DEFAULT CURRENT_TIMESTAMP, " +
+                    "updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, " +
+                    "UNIQUE KEY uk_user_point (user_id, point_id)) COMMENT '政治背诵进度'");
+            log.info("数据库升级：创建 politics_recite_records 表");
+        }
+        // 初始化配置（幂等）
+        if (jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'politics_recite_daily_new'", Integer.class) == 0) {
+            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('politics_recite_daily_new', '1', '政治背诵每日新学量')");
+        }
+        if (jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'politics_recite_reward'", Integer.class) == 0) {
+            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('politics_recite_reward', '5', '政治背诵达标奖励')");
+        }
+        if (jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'politics_recite_fill_threshold'", Integer.class) == 0) {
+            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('politics_recite_fill_threshold', '100', '政治背诵填空达标正确率阈值(%)')");
+        }
+        if (jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'politics_recite_dictation_threshold'", Integer.class) == 0) {
+            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('politics_recite_dictation_threshold', '100', '政治背诵默写达标正确率阈值(%)')");
+        }
+        if (jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'politics_recite_recite_threshold'", Integer.class) == 0) {
+            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('politics_recite_recite_threshold', '70', '政治背诵背诵达标正确率阈值(%)')");
+        }
+    }
+
     private boolean tableExists(String tableName) {
         try {
             String sql = "SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?";
@@ -339,6 +400,107 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                 key, value
             );
             log.info("数据库升级：插入 wecom_settings 默认配置 {} = '{}'", key, value);
+        }
+    }
+
+    /**
+     * chat_conversations 表新增 language 字段（中文/英文）
+     */
+    private void upgradeChatConversationsAddLanguage() {
+        if (!tableExists("chat_conversations")) return;
+
+        if (!columnExists("chat_conversations", "language")) {
+            jdbcTemplate.execute("ALTER TABLE chat_conversations ADD COLUMN language VARCHAR(10) NOT NULL DEFAULT 'zh' COMMENT '对话语言：zh=中文 en=英文'");
+            log.info("数据库升级：chat_conversations 表新增 language 字段");
+        }
+    }
+
+    /**
+     * 生物背诵（艾宾浩斯）：知识点表 + 用户进度表 + 默认配置。
+     */
+    private void createBiologyReciteTables() {
+        if (!tableExists("biology_recite_points")) {
+            jdbcTemplate.execute("CREATE TABLE biology_recite_points (" +
+                    "id BIGINT PRIMARY KEY AUTO_INCREMENT, " +
+                    "seq INT NOT NULL UNIQUE COMMENT '学习顺序', " +
+                    "chapter VARCHAR(64) NOT NULL DEFAULT '' COMMENT '所属章节', " +
+                    "title VARCHAR(255) NOT NULL DEFAULT '' COMMENT '题目标题', " +
+                    "content TEXT COMMENT '完整内容，含{答案}占位符', " +
+                    "is_table TINYINT NOT NULL DEFAULT 0 COMMENT '是否表格题', " +
+                    "created_at DATETIME DEFAULT CURRENT_TIMESTAMP) COMMENT '生物背诵知识点'");
+            log.info("数据库升级：创建 biology_recite_points 表");
+        }
+        if (!tableExists("biology_recite_records")) {
+            jdbcTemplate.execute("CREATE TABLE biology_recite_records (" +
+                    "id BIGINT PRIMARY KEY AUTO_INCREMENT, " +
+                    "user_id BIGINT NOT NULL, " +
+                    "point_id BIGINT NOT NULL, " +
+                    "status VARCHAR(16) NOT NULL DEFAULT 'learning' COMMENT 'learning/graduated', " +
+                    "stage INT NOT NULL DEFAULT 0 COMMENT '复习阶段 1-6，>6 毕业；0=新学未掌握', " +
+                    "first_learn_date DATE NULL COMMENT '首次学会日期（stage 0→1 时填，未学会为空）', " +
+                    "last_review_date DATE NULL, " +
+                    "due_date DATE NOT NULL, " +
+                    "review_count INT NOT NULL DEFAULT 0, " +
+                    "last_accuracy DECIMAL(5,2) NULL, " +
+                    "last_coin_date DATE NULL COMMENT '最后发币日期（同日防重）', " +
+                    "created_at DATETIME DEFAULT CURRENT_TIMESTAMP, " +
+                    "updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, " +
+                    "UNIQUE KEY uk_user_point (user_id, point_id)) COMMENT '生物背诵进度'");
+            log.info("数据库升级：创建 biology_recite_records 表");
+        }
+        // 初始化配置（幂等）
+        seedCoinSetting("biology_recite_daily_new", "1", "生物背诵每日新学量");
+        seedCoinSetting("biology_recite_reward", "5", "生物背诵达标奖励");
+        seedCoinSetting("biology_recite_fill_threshold", "100", "生物背诵填空达标正确率阈值(%)");
+        seedCoinSetting("biology_recite_dictation_threshold", "100", "生物背诵默写达标正确率阈值(%)");
+        seedCoinSetting("biology_recite_recite_threshold", "70", "生物背诵背诵达标正确率阈值(%)");
+    }
+
+    /**
+     * 地理背诵（艾宾浩斯）：知识点表 + 用户进度表 + 默认配置。
+     */
+    private void createGeographyReciteTables() {
+        if (!tableExists("geography_recite_points")) {
+            jdbcTemplate.execute("CREATE TABLE geography_recite_points (" +
+                    "id BIGINT PRIMARY KEY AUTO_INCREMENT, " +
+                    "seq INT NOT NULL UNIQUE COMMENT '学习顺序', " +
+                    "chapter VARCHAR(64) NOT NULL DEFAULT '' COMMENT '所属章节', " +
+                    "title VARCHAR(255) NOT NULL DEFAULT '' COMMENT '题目标题', " +
+                    "content TEXT COMMENT '完整内容，含{答案}占位符', " +
+                    "is_table TINYINT NOT NULL DEFAULT 0 COMMENT '是否表格题', " +
+                    "created_at DATETIME DEFAULT CURRENT_TIMESTAMP) COMMENT '地理背诵知识点'");
+            log.info("数据库升级：创建 geography_recite_points 表");
+        }
+        if (!tableExists("geography_recite_records")) {
+            jdbcTemplate.execute("CREATE TABLE geography_recite_records (" +
+                    "id BIGINT PRIMARY KEY AUTO_INCREMENT, " +
+                    "user_id BIGINT NOT NULL, " +
+                    "point_id BIGINT NOT NULL, " +
+                    "status VARCHAR(16) NOT NULL DEFAULT 'learning' COMMENT 'learning/graduated', " +
+                    "stage INT NOT NULL DEFAULT 0 COMMENT '复习阶段 1-6，>6 毕业；0=新学未掌握', " +
+                    "first_learn_date DATE NULL COMMENT '首次学会日期（stage 0→1 时填，未学会为空）', " +
+                    "last_review_date DATE NULL, " +
+                    "due_date DATE NOT NULL, " +
+                    "review_count INT NOT NULL DEFAULT 0, " +
+                    "last_accuracy DECIMAL(5,2) NULL, " +
+                    "last_coin_date DATE NULL COMMENT '最后发币日期（同日防重）', " +
+                    "created_at DATETIME DEFAULT CURRENT_TIMESTAMP, " +
+                    "updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, " +
+                    "UNIQUE KEY uk_user_point (user_id, point_id)) COMMENT '地理背诵进度'");
+            log.info("数据库升级：创建 geography_recite_records 表");
+        }
+        // 初始化配置（幂等）
+        seedCoinSetting("geography_recite_daily_new", "1", "地理背诵每日新学量");
+        seedCoinSetting("geography_recite_reward", "5", "地理背诵达标奖励");
+        seedCoinSetting("geography_recite_fill_threshold", "100", "地理背诵填空达标正确率阈值(%)");
+        seedCoinSetting("geography_recite_dictation_threshold", "100", "地理背诵默写达标正确率阈值(%)");
+        seedCoinSetting("geography_recite_recite_threshold", "70", "地理背诵背诵达标正确率阈值(%)");
+    }
+
+    private void seedCoinSetting(String key, String value, String description) {
+        if (jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = ?", Integer.class, key) == 0) {
+            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('" + key + "', '" + value + "', '" + description + "')");
         }
     }
 }

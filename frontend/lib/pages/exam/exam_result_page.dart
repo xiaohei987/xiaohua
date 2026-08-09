@@ -423,7 +423,7 @@ class _ExamResultPageState extends State<ExamResultPage> {
                     color: AppColors.primary.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: Text(
+                  child: const Text(
                     'AI批改',
                     style: TextStyle(
                       fontSize: 10,
@@ -505,7 +505,7 @@ class _ExamResultPageState extends State<ExamResultPage> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.auto_awesome, size: 14, color: AppColors.primary),
+                  const Icon(Icons.auto_awesome, size: 14, color: AppColors.primary),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(

@@ -60,25 +60,25 @@ void main() {
     });
 
     test('综合表达式1', () {
-      final input = r'(-2)^3 \times (-\frac12)^2 - |-4| \div 2';
+      const input = r'(-2)^3 \times (-\frac12)^2 - |-4| \div 2';
       final output = MathFormulaRenderer.renderLatex(input);
       expect(output, '(-2)³ × (-(1/2))² - |-4| ÷ 2');
     });
 
     test('综合表达式2', () {
-      final input = r'\angle A = 30^\circ';
+      const input = r'\angle A = 30^\circ';
       final output = MathFormulaRenderer.renderLatex(input);
       expect(output, '∠ A = 30°');
     });
 
     test('综合表达式3', () {
-      final input = r'\pi r^2';
+      const input = r'\pi r^2';
       final output = MathFormulaRenderer.renderLatex(input);
       expect(output, 'π r²');
     });
 
     test('双反斜杠综合', () {
-      final input = r'\\frac{3}{4} \\times \\pi';
+      const input = r'\\frac{3}{4} \\times \\pi';
       final output = MathFormulaRenderer.renderLatex(input);
       expect(output, '(3/4) × π');
     });
@@ -96,19 +96,19 @@ void main() {
     });
 
     test('嵌套分数', () {
-      final input = r'\\frac{1}{\\frac{1}{2}}';
+      const input = r'\\frac{1}{\\frac{1}{2}}';
       final output = MathFormulaRenderer.renderLatex(input);
       expect(output, '(1/(1/2))');
     });
 
     test('多个分数', () {
-      final input = r'\\frac{1}{2} + \\frac{3}{4}';
+      const input = r'\\frac{1}{2} + \\frac{3}{4}';
       final output = MathFormulaRenderer.renderLatex(input);
       expect(output, '(1/2) + (3/4)');
     });
 
     test('带负号分数', () {
-      final input = r'- \\frac{1}{2}';
+      const input = r'- \\frac{1}{2}';
       final output = MathFormulaRenderer.renderLatex(input);
       expect(output, '- (1/2)');
     });
@@ -126,19 +126,19 @@ void main() {
     });
 
     test('截图1：已知∠ \\alpha=35°', () {
-      final input = r'已知∠ \alpha=35^\circ';
+      const input = r'已知∠ \alpha=35^\circ';
       final output = MathFormulaRenderer.renderLatex(input);
       expect(output, '已知∠ α=35°');
     });
 
     test('截图2：\\dfrac{x}{2}-1=\\dfrac{x-1}{3}', () {
-      final input = r'\dfrac{x}{2}-1=\dfrac{x-1}{3}';
+      const input = r'\dfrac{x}{2}-1=\dfrac{x-1}{3}';
       final output = MathFormulaRenderer.renderLatex(input);
       expect(output, '(x/2)-1=(x-1/3)');
     });
 
     test('\\n 转为真正换行', () {
-      final input = r'第一行\n第二行';
+      const input = r'第一行\n第二行';
       final output = MathFormulaRenderer.renderLatex(input);
       expect(output, '第一行\n第二行');
     });
@@ -148,7 +148,7 @@ void main() {
     });
 
     test('\\n 在文本中间正常换行', () {
-      final input = r'已知：a = 3\n求：a + 5';
+      const input = r'已知：a = 3\n求：a + 5';
       final output = MathFormulaRenderer.renderLatex(input);
       expect(output, '已知：a = 3\n求：a + 5');
     });

@@ -8,7 +8,8 @@ import '../../services/unlock_service.dart';
 import '../../widgets/gradient_background.dart';
 
 class GradeSelectPage extends StatefulWidget {
-  const GradeSelectPage({super.key});
+  final String? subjectId;
+  const GradeSelectPage({super.key, this.subjectId});
 
   @override
   State<GradeSelectPage> createState() => _GradeSelectPageState();
@@ -30,6 +31,18 @@ class _GradeSelectPageState extends State<GradeSelectPage> {
         _isAdmin = admin;
       });
     }
+  }
+
+  String _subjectHint() {
+    final subjectId = widget.subjectId;
+    if (subjectId == null) return '请选择你的年级';
+    return '${_subjectName(subjectId)} · 请选择年级';
+  }
+
+  String _subjectName(String subjectId) {
+    final subject =
+        LessonRepository.I.getSubjects().where((s) => s.id == subjectId).firstOrNull;
+    return subject?.name ?? subjectId;
   }
 
   @override
@@ -56,9 +69,9 @@ class _GradeSelectPageState extends State<GradeSelectPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 8),
-                const Text(
-                  '请选择你的年级',
-                  style: TextStyle(
+                Text(
+                  _subjectHint(),
+                  style: const TextStyle(
                     fontSize: 16,
                     color: AppColors.textGrey,
                   ),
@@ -70,7 +83,11 @@ class _GradeSelectPageState extends State<GradeSelectPage> {
                     separatorBuilder: (_, __) => const SizedBox(height: 16),
                     itemBuilder: (context, index) {
                       final grade = grades[index];
-                      return _GradeCard(grade: grade, isAdmin: _isAdmin);
+                      return _GradeCard(
+                        grade: grade,
+                        isAdmin: _isAdmin,
+                        subjectId: widget.subjectId,
+                      );
                     },
                   ),
                 ),
@@ -86,7 +103,8 @@ class _GradeSelectPageState extends State<GradeSelectPage> {
 class _GradeCard extends StatelessWidget {
   final Grade grade;
   final bool isAdmin;
-  const _GradeCard({required this.grade, this.isAdmin = false});
+  final String? subjectId;
+  const _GradeCard({required this.grade, this.isAdmin = false, this.subjectId});
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +112,11 @@ class _GradeCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: isAvailable
-          ? () => context.push('/challenge/grade/${grade.id}/subject')
+          ? () => context.push(subjectId == null
+              ? '/challenge/grade/${grade.id}/subject'
+              : subjectId == 'math'
+                  ? '/challenge/math/videos/${grade.id}'
+                  : '/challenge/grade/${grade.id}/subject/$subjectId/book')
           : null,
       child: Container(
         padding: const EdgeInsets.all(20),

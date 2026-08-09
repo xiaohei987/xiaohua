@@ -74,7 +74,7 @@ class DictationResult {
     return 0;
   }
 
-  static final _punctuation = RegExp(r'[，。、！？：；""''（）《》\s,.!?:;\'"()<>\[\]{}]');
+  static final _punctuation = RegExp(r'[，。、！？：；""''（）《》s,.!?:;\'"()<>[]{}]');
 
   static String normalize(String s) {
     return s.replaceAll(_punctuation, '').trim();
@@ -268,7 +268,7 @@ class DictationResult {
 
   /// 新版（LCS 算法）背诵/默写评分：根据用户输入是否含换行自动选择逐句或连续模式
   ///
-  /// 替代旧版 [reciteCompute]，使用 TextMatcher 的 LCS 算法避免错位惩罚。
+  /// 替代旧版 reciteCompute，使用 TextMatcher 的 LCS 算法避免错位惩罚。
   static DictationResult reciteComputeLCS(Poem poem, String recognizedText) {
     final rawLines = recognizedText
         .split('\n')
@@ -287,7 +287,7 @@ class DictationResult {
 
   /// 新版（LCS 算法）拼音背诵评分：忽略声调差异，容忍语音识别同音字错误
   ///
-  /// 替代旧版 [reciteComputeByPinyin]，使用 TextMatcher 的 LCS 拼音匹配。
+  /// 替代旧版 reciteComputeByPinyin，使用 TextMatcher 的 LCS 拼音匹配。
   static DictationResult reciteComputeByPinyinLCS(Poem poem, String recognizedText) {
     final rawLines = recognizedText
         .split('\n')

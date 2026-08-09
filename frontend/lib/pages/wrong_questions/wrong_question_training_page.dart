@@ -1103,7 +1103,7 @@ class _OptionCardState extends State<_OptionCard>
                       : Text(
                           widget.label,
                           key: ValueKey('label_${widget.label}'),
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
                             color: AppColors.textGrey,

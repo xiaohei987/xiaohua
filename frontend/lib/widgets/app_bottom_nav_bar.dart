@@ -14,32 +14,32 @@ class AppBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      _NavItemData(
+      const _NavItemData(
         label: '首页',
         activeIcon: Icons.home_rounded,
         inactiveIcon: Icons.home_outlined,
       ),
-      _NavItemData(
+      const _NavItemData(
         label: '任务',
         activeIcon: Icons.check_circle_rounded,
         inactiveIcon: Icons.check_circle_outlined,
       ),
-      _NavItemData(
+      const _NavItemData(
         label: '学情分析',
         activeIcon: Icons.bar_chart_rounded,
         inactiveIcon: Icons.bar_chart_outlined,
       ),
-      _NavItemData(
+      const _NavItemData(
         label: 'AI老师',
         activeIcon: Icons.smart_toy_rounded,
         inactiveIcon: Icons.smart_toy_outlined,
       ),
-      _NavItemData(
+      const _NavItemData(
         label: '小银行',
         activeIcon: Icons.account_balance_rounded,
         inactiveIcon: Icons.account_balance_outlined,
       ),
-      _NavItemData(
+      const _NavItemData(
         label: '设置',
         activeIcon: Icons.settings_rounded,
         inactiveIcon: Icons.settings_outlined,
@@ -53,11 +53,11 @@ class AppBottomNavBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: Colors.white.withOpacity(0.9), width: 2),
         boxShadow: [
-          BoxShadow(
-            color: const Color(0x3D2D1F0A),
+          const BoxShadow(
+            color: Color(0x3D2D1F0A),
             blurRadius: 20,
             spreadRadius: -2,
-            offset: const Offset(0, 8),
+            offset: Offset(0, 8),
           ),
           BoxShadow(
             color: AppColors.primary.withOpacity(0.10),

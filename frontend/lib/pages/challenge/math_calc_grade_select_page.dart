@@ -358,9 +358,9 @@ class _MathCalcGradeSelectPageState extends State<MathCalcGradeSelectPage> {
           ),
         ),
         const SizedBox(height: 16),
-        Row(
+        const Row(
           children: [
-            const Text(
+            Text(
               '选择练习模式',
               style: TextStyle(
                 fontSize: 15,

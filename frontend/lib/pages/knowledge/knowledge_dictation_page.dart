@@ -74,24 +74,6 @@ class _DictationResult {
     return s.replaceAll(_punctuation, '').trim();
   }
 
-  /// 计算两段文本的逐字正确率（旧版位置对齐，保留供 _buildCharDiff 使用）
-  static (int, int, double) charCompare(String userText, String correctText) {
-    final userChars = normalize(userText).split('');
-    final correctChars = normalize(correctText).split('');
-    final maxLen = userChars.length > correctChars.length
-        ? userChars.length
-        : correctChars.length;
-
-    int matched = 0;
-    for (var i = 0; i < maxLen; i++) {
-      if (i < correctChars.length && i < userChars.length) {
-        if (userChars[i] == correctChars[i]) matched++;
-      }
-    }
-    final total = correctChars.length;
-    return (matched, total, total > 0 ? matched / total : 0);
-  }
-
   static _DictationResult compute(KnowledgePoint point, String userInput) {
     // 使用 TextMatcher.lineByLineCompare（LCS 算法）替代旧的位置对齐。
     // 即使只有一个用户行，仍按"逐行"匹配：用户行数=1 时缺失的行会被标 isMissing，
@@ -242,14 +224,6 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
     });
   }
 
-  void _showSentenceAgain() {
-    setState(() {
-      _sentenceVisible = true;
-      _remainingSeconds = _displaySeconds;
-    });
-    _startCountdown();
-  }
-
   /// 保存当前句输入，进入下一句
   void _nextSentence() {
     final text = _controller.text.trim();
@@ -368,8 +342,9 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
     setState(() => _usingHint = true);
     try {
       await StoreService.I.useItem('hint_pack');
+      if (!mounted) return;
       final line = _lines[_currentIndex];
-      final clean = line.replaceAll(RegExp(r'[，。、！？：；""''（）《》\s]'), '');
+      final clean = line.replaceAll(RegExp(r'[，。、！？：；""''（）《》s]'), '');
       setState(() => _hintText = clean.isNotEmpty ? '首字提示：${clean[0]}${clean.length > 1 ? clean[1] : ''}...' : '');
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -381,7 +356,7 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('提示卡不足，请前往小银行兑换')),
+          const SnackBar(content: Text('提示卡不足，请前往小银行兑换')),
         );
       }
     } finally {

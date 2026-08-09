@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface ChatService {
 
-    ChatConversation createConversation(Integer userId, String title);
+    ChatConversation createConversation(Integer userId, String title, String language);
 
     List<ChatConversation> getConversations(Integer userId);
 

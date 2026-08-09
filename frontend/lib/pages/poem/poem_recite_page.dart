@@ -263,8 +263,9 @@ class _PoemRecitePageState extends State<PoemRecitePage>
     setState(() => _usingHint = true);
     try {
       await StoreService.I.useItem('hint_pack');
+      if (!mounted) return;
       final hint = _poem.lines.map((line) {
-        final clean = line.replaceAll(RegExp(r'[，。、！？：；""''（）《》\s]'), '');
+        final clean = line.replaceAll(RegExp(r'[，。、！？：；""''（）《》s]'), '');
         return clean.isNotEmpty ? '${clean[0]}...' : '';
       }).join('\n');
       setState(() => _hintText = hint);
@@ -279,7 +280,7 @@ class _PoemRecitePageState extends State<PoemRecitePage>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('提示卡不足，请前往小银行兑换')),
+          const SnackBar(content: Text('提示卡不足，请前往小银行兑换')),
         );
       }
     } finally {
@@ -350,11 +351,11 @@ class _PoemRecitePageState extends State<PoemRecitePage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    const Row(
                       children: [
-                        const Icon(Icons.lightbulb_rounded, size: 16, color: AppColors.warning),
-                        const SizedBox(width: 6),
-                        const Text('提示', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.warning)),
+                        Icon(Icons.lightbulb_rounded, size: 16, color: AppColors.warning),
+                        SizedBox(width: 6),
+                        Text('提示', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.warning)),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -853,7 +854,7 @@ class _PoemRecitePageState extends State<PoemRecitePage>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.monetization_on_rounded,
+                        const Icon(Icons.monetization_on_rounded,
                             size: 18, color: AppColors.warning),
                         const SizedBox(width: 4),
                         Text(
@@ -1084,7 +1085,7 @@ class _PoemRecitePageState extends State<PoemRecitePage>
   }
 
   Widget _buildKeywordComparison() {
-    final re = RegExp(r'[，。、！？：；""''（）《》\s,.!?:;\'"()<>\[\]{}]');
+    final re = RegExp(r'[，。、！？：；""''（）《》s,.!?:;\'"()<>[]{}]');
     final userClean = _recognizedText.replaceAll(re, '').trim();
     final correctClean = _poem.fullText.replaceAll(re, '').trim();
 

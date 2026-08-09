@@ -38,6 +38,12 @@ frontend/android/key.properties
 .env
 .env.local
 
+# VS Code 调试流程临时标记（记录本次 F5 是否用了模拟器，供 postDebugTask 判断）
+.emulator-session
+
+# 本地 Spring profile 覆盖（含本机绝对路径，勿入库；各机器自行创建）
+application-dev.yml
+
 # Tools (large binaries)
 .tools/
 
@@ -57,6 +63,15 @@ sensevoice_model/
 # 大体积教学图片资源（非代码，100MB+）
 frontend/assets/textbook_pages/
 backend/src/main/resources/static/
+# ???????????????????????
+!backend/src/main/resources/static/
+backend/src/main/resources/static/*
+!backend/src/main/resources/static/*_reference_pages/
+!backend/src/main/resources/static/*_reference_pages/**
+!backend/src/main/resources/static/recite_question_images/
+!backend/src/main/resources/static/recite_question_images/**
+!backend/src/main/resources/static/recite_point_images/
+!backend/src/main/resources/static/recite_point_images/**
 
 # APK 发布包
 *.apk

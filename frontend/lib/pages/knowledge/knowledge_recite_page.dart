@@ -319,8 +319,9 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
     setState(() => _usingHint = true);
     try {
       await StoreService.I.useItem('hint_pack');
+      if (!mounted) return;
       final line = _subItems[_currentIndex];
-      final clean = line.replaceAll(RegExp(r'[，。、！？：；""''（）《》\s,.!?:;\'"()<>]'), '');
+      final clean = line.replaceAll(RegExp(r'[，。、！？：；""''（）《》s,.!?:;\'"()<>]'), '');
       setState(() => _hintText = clean.isNotEmpty ? '首字提示：${clean[0]}${clean.length > 1 ? clean[1] : ''}...' : '');
       _startCountdown();
       ScaffoldMessenger.of(context).showSnackBar(
@@ -333,7 +334,7 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('提示卡不足，请前往小银行兑换')),
+          const SnackBar(content: Text('提示卡不足，请前往小银行兑换')),
         );
       }
     } finally {

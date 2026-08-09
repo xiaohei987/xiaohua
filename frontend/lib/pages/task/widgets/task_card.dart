@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../config/app_colors.dart';
 import '../../../models/task/task.dart';
@@ -81,7 +80,7 @@ class TaskCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     task.description,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textGrey,
                       height: 1.4,
@@ -90,7 +89,7 @@ class TaskCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.monetization_on_rounded,
                         size: 12,
                         color: AppColors.warning,

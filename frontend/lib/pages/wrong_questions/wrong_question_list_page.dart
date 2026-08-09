@@ -393,7 +393,6 @@ class _QuestionCard extends StatelessWidget {
   final WrongQuestion question;
   final Color subjectColor;
   const _QuestionCard({
-    super.key,
     required this.question,
     required this.subjectColor,
   });
@@ -602,7 +601,7 @@ class _QuestionCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         (q.userAnswer != null && q.userAnswer!.isNotEmpty) ? q.userAnswer! : '（未作答）',
-                        style: TextStyle(fontSize: 14, color: AppColors.error, fontWeight: FontWeight.w700, height: 1.4),
+                        style: const TextStyle(fontSize: 14, color: AppColors.error, fontWeight: FontWeight.w700, height: 1.4),
                       ),
                     ],
                   ),
@@ -627,7 +626,7 @@ class _QuestionCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         q.correctAnswer ?? '未记录',
-                        style: TextStyle(fontSize: 14, color: AppColors.success, fontWeight: FontWeight.w700, height: 1.4),
+                        style: const TextStyle(fontSize: 14, color: AppColors.success, fontWeight: FontWeight.w700, height: 1.4),
                       ),
                     ],
                   ),

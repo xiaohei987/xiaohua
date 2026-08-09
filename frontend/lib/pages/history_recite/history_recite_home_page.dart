@@ -48,6 +48,12 @@ class _HistoryReciteHomePageState extends State<HistoryReciteHomePage> {
         elevation: 0,
         actions: [
           IconButton(
+            icon: const Icon(Icons.menu_book_rounded),
+            tooltip: '查看原资料',
+            onPressed: () =>
+                context.push('/challenge/history-recite/reference'),
+          ),
+          IconButton(
             icon: const Icon(Icons.format_list_numbered),
             tooltip: '全部知识点',
             onPressed: () => context.push('/challenge/history-recite/list'),

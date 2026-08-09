@@ -22,6 +22,15 @@ public class SpeechController {
     @Value("${xiaohua.file.upload-dir:uploads}")
     private String uploadDir;
 
+    @Value("${xiaohua.speech.python-cmd:python3}")
+    private String pythonCmd;
+
+    @Value("${xiaohua.speech.script-path:/opt/xiaohua/scripts/speech_recognize.py}")
+    private String scriptPath;
+
+    @Value("${xiaohua.speech.model-dir:/opt/xiaohua/sensevoice}")
+    private String modelDir;
+
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @PostMapping("/recognize")
@@ -42,10 +51,12 @@ public class SpeechController {
 
             // 调用 Python 脚本识别
             ProcessBuilder pb = new ProcessBuilder(
-                "python3",
-                "/opt/xiaohua/scripts/speech_recognize.py",
+                pythonCmd,
+                scriptPath,
                 audioFile.toAbsolutePath().toString()
             );
+            // 通过环境变量传模型目录，保持脚本 argv[1]=音频路径 的约定不变（云端旧脚本兼容）
+            pb.environment().put("SENSEVOICE_MODEL_DIR", modelDir);
             pb.redirectErrorStream(true);
             Process process = pb.start();
 

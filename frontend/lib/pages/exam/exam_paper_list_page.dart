@@ -136,11 +136,11 @@ class _ExamPaperListPageState extends State<ExamPaperListPage> {
         color: Colors.white.withOpacity(0.85),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white.withOpacity(0.7), width: 1.5),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: AppColors.shadowOuter,
             blurRadius: 8,
-            offset: const Offset(0, 3),
+            offset: Offset(0, 3),
           ),
         ],
       ),

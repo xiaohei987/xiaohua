@@ -59,9 +59,9 @@ class ExamResult {
     final minutes = timeSpent ~/ 60;
     final seconds = timeSpent % 60;
     if (minutes > 0) {
-      return '${minutes}分${seconds}秒';
+      return '$minutes分$seconds秒';
     }
-    return '${seconds}秒';
+    return '$seconds秒';
   }
 
   int get starCount {

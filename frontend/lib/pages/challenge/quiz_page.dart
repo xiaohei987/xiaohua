@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/biology/biology_knowledge.dart';
-import '../../data/biology/biology_questions.dart';
-import '../../data/geography/geography_knowledge.dart';
-import '../../data/geography/geography_questions.dart';
 import '../../data/history/history_knowledge.dart';
 import '../../data/history/history_questions.dart';
 import '../../data/politics/politics_knowledge.dart';
@@ -168,7 +164,7 @@ class _QuizPageState extends State<QuizPage> {
   /// Try all local question maps; returns API questions if no local data found.
   List<Question> _tryLoadLocalQuestions(List<Question> apiQuestions) {
     if (apiQuestions.isNotEmpty) return apiQuestions;
-    for (final map in [historyQuestions, politicsQuestions, biologyQuestions, geographyQuestions]) {
+    for (final map in [historyQuestions, politicsQuestions]) {
       final local = map[widget.lessonId];
       if (local != null && local.isNotEmpty) return local;
     }
@@ -181,10 +177,6 @@ class _QuizPageState extends State<QuizPage> {
     if (h != null) return (title: h.title, description: h.description, type: LessonType.history);
     final p = politicsLessons[id];
     if (p != null) return (title: p.title, description: p.description, type: LessonType.politics);
-    final b = biologyLessons[id];
-    if (b != null) return (title: b.title, description: b.description, type: LessonType.biology);
-    final g = geographyLessons[id];
-    if (g != null) return (title: g.title, description: g.description, type: LessonType.geography);
     return null;
   }
 
@@ -726,13 +718,13 @@ class _QuestionCard extends StatelessWidget {
         color: Colors.white.withOpacity(0.92),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white.withOpacity(0.65), width: 1.5),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: AppColors.shadowOuter,
             blurRadius: 26,
-            offset: const Offset(0, 12),
+            offset: Offset(0, 12),
           ),
-          const BoxShadow(
+          BoxShadow(
             color: AppColors.innerHighlight,
             blurRadius: 2,
             offset: Offset(0, -1),
@@ -1237,10 +1229,15 @@ class _ResultView extends StatelessWidget {
     final accuracy = total > 0 ? correct / total : 0.0;
 
     int stars;
-    if (accuracy >= 1.0) stars = 3;
-    else if (accuracy >= 0.6) stars = 2;
-    else if (accuracy >= 0.3) stars = 1;
-    else stars = 0;
+    if (accuracy >= 1.0) {
+      stars = 3;
+    } else if (accuracy >= 0.6) {
+      stars = 2;
+    } else if (accuracy >= 0.3) {
+      stars = 1;
+    } else {
+      stars = 0;
+    }
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
@@ -1332,11 +1329,11 @@ class _ResultView extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.monetization_on_rounded, size: 20, color: AppColors.warning),
+                              const Icon(Icons.monetization_on_rounded, size: 20, color: AppColors.warning),
                               const SizedBox(width: 4),
                               Text(
                                 '+$earnedCoins 金币',
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.warning,
@@ -1373,13 +1370,13 @@ class _ResultView extends StatelessWidget {
                               color: Colors.white.withOpacity(0.65),
                               width: 1.5,
                             ),
-                            boxShadow: [
+                            boxShadow: const [
                               BoxShadow(
                                 color: AppColors.shadowOuter,
                                 blurRadius: 22,
-                                offset: const Offset(0, 10),
+                                offset: Offset(0, 10),
                               ),
-                              const BoxShadow(
+                              BoxShadow(
                                 color: AppColors.innerHighlight,
                                 blurRadius: 2,
                                 offset: Offset(0, -1),
@@ -1480,7 +1477,7 @@ class _ResultView extends StatelessWidget {
                                     ],
                                   ),
                                 );
-                              }).toList(),
+                              }),
                             ],
                           ),
                         ),

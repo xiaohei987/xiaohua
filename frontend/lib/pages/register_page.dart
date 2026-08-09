@@ -105,16 +105,16 @@ class _RegisterPageState extends State<RegisterPage> {
                           color: Colors.white.withOpacity(0.65),
                           width: 1.5,
                         ),
-                        boxShadow: [
+                        boxShadow: const [
                           BoxShadow(
                             color: AppColors.shadowOuter,
                             blurRadius: 28,
-                            offset: const Offset(0, 14),
+                            offset: Offset(0, 14),
                           ),
                           BoxShadow(
                             color: AppColors.innerHighlight,
                             blurRadius: 2,
-                            offset: const Offset(0, -1),
+                            offset: Offset(0, -1),
                           ),
                         ],
                       ),

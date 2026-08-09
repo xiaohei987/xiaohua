@@ -34,9 +34,7 @@ class AppUpdateService {
   final Dio _dio = Dio();
   static const _channel = MethodChannel('com.example.frontend/update');
 
-  bool _dialogShowing = false;
-  bool get dialogShowing => _dialogShowing;
-  set dialogShowing(bool v) => _dialogShowing = v;
+  bool dialogShowing = false;
 
   Future<int> getCurrentVersionCode() async {
     final info = await PackageInfo.fromPlatform();

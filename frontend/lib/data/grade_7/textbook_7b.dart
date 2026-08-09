@@ -3,7 +3,7 @@ import '../../models/challenge/question.dart';
 import '../../models/challenge/textbook.dart';
 import '../../models/challenge/unit.dart';
 
-final textbook7B = Textbook(
+const textbook7B = Textbook(
   id: '7b',
   name: '七年级下册',
   gradeId: '7',
@@ -26,7 +26,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '介绍了"两弹一星"元勋邓稼先的生平事迹，赞扬了他的爱国精神和奉献精神。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u1-1-q1',
               type: QuestionType.choice,
               content: '邓稼先被誉为什么？',
@@ -34,14 +34,14 @@ final textbook7B = Textbook(
               correctAnswer: '两弹元勋',
               explanation: '邓稼先是中国核武器研制的奠基人之一，被誉为"两弹元勋"。',
             ),
-            const Question(
+            Question(
               id: '7b-u1-1-q2',
               type: QuestionType.fillBlank,
               content: '邓稼先是中国研制和发展核武器的重要技术领导人，为中国成功研制_________做出了重大贡献。',
               correctAnswer: '原子弹、氢弹',
               explanation: '邓稼先领导了中国的原子弹和氢弹研制工作。',
             ),
-            const Question(
+            Question(
               id: '7b-u1-1-q3',
               type: QuestionType.choice,
               content: '作者杨振宁与邓稼先是什么关系？',
@@ -49,14 +49,14 @@ final textbook7B = Textbook(
               correctAnswer: '同学',
               explanation: '杨振宁与邓稼先曾是西南联大的同学，有着深厚的友谊。',
             ),
-            const Question(
+            Question(
               id: '7b-u1-1-q4',
               type: QuestionType.fillBlank,
               content: '邓稼先的一生，是_________的一生，是默默奉献的一生。',
               correctAnswer: '鞠躬尽瘁 死而后已',
               explanation: '邓稼先为中国的核事业奉献了毕生精力，甚至在病中仍坚持工作。',
             ),
-            const Question(
+            Question(
               id: '7b-u1-1-q5',
               type: QuestionType.choice,
               content: '下列对邓稼先精神品质概括不准确的一项是？',
@@ -80,7 +80,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '通过具体事例展现了闻一多先生作为学者和革命家的两种不同形象。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u1-2-q1',
               type: QuestionType.choice,
               content: '闻一多先生作为学者时的特点是什么？',
@@ -88,7 +88,7 @@ final textbook7B = Textbook(
               correctAnswer: '做了再说，做了不说',
               explanation: '作为学者，闻一多先生潜心钻研，"做了再说，做了不说"。',
             ),
-            const Question(
+            Question(
               id: '7b-u1-2-q2',
               type: QuestionType.fillBlank,
               content: '他，是_________。他，是_________。',
@@ -96,7 +96,7 @@ final textbook7B = Textbook(
               explanation: '这是对闻一多先生作为革命家的最高评价。',
               aiGrading: true,
             ),
-            const Question(
+            Question(
               id: '7b-u1-2-q3',
               type: QuestionType.choice,
               content: '闻一多先生作为革命家时的特点是什么？',
@@ -109,7 +109,7 @@ final textbook7B = Textbook(
               correctAnswer: '说了就做，言行一致',
               explanation: '作为革命家，闻一多先生"说了就做"，最后为此献出了生命。',
             ),
-            const Question(
+            Question(
               id: '7b-u1-2-q4',
               type: QuestionType.fillBlank,
               content: '他要给我们衰微的民族开一剂_________。',
@@ -128,7 +128,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '描绘了托尔斯泰的外貌特征，展现了他深邃的精神世界。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u1-3-q1',
               type: QuestionType.choice,
               content: '列夫·托尔斯泰是哪国作家？',
@@ -136,14 +136,14 @@ final textbook7B = Textbook(
               correctAnswer: '俄国',
               explanation: '列夫·托尔斯泰是19世纪俄国伟大的批判现实主义作家。',
             ),
-            const Question(
+            Question(
               id: '7b-u1-3-q2',
               type: QuestionType.fillBlank,
               content: '托尔斯泰的代表作有《_________》《安娜·卡列尼娜》《复活》等。',
               correctAnswer: '战争与和平',
               explanation: '《战争与和平》是托尔斯泰最著名的长篇小说之一。',
             ),
-            const Question(
+            Question(
               id: '7b-u1-3-q3',
               type: QuestionType.choice,
               content: '文章对托尔斯泰外貌的描写有什么特点？',
@@ -156,7 +156,7 @@ final textbook7B = Textbook(
               correctAnswer: '先抑后扬，外貌平庸但眼睛深邃',
               explanation: '文章先描写托尔斯泰平凡甚至丑陋的外貌，再突出他眼睛的深邃和敏锐。',
             ),
-            const Question(
+            Question(
               id: '7b-u1-3-q4',
               type: QuestionType.fillBlank,
               content: '托尔斯泰这对眼睛里有一百只_________。',
@@ -174,7 +174,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '讲述了孙权劝说吕蒙学习，吕蒙学有所成的故事。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u1-4-q1',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -183,7 +183,7 @@ final textbook7B = Textbook(
               correctAnswer: '蒙辞以军中多务。',
               explanation: '开篇交代了孙权劝学的背景和吕蒙推辞的理由。',
             ),
-            const Question(
+            Question(
               id: '7b-u1-4-q2',
               type: QuestionType.choice,
               content: '"刮目相待"这个成语出自本文，它的意思是？',
@@ -196,7 +196,7 @@ final textbook7B = Textbook(
               correctAnswer: '用新的眼光看待',
               explanation: '鲁肃对吕蒙的进步感到十分惊讶，说"士别三日，即更刮目相待"。',
             ),
-            const Question(
+            Question(
               id: '7b-u1-4-q3',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -205,7 +205,7 @@ final textbook7B = Textbook(
               correctAnswer: '但当涉猎，见往事耳。',
               explanation: '孙权告诉吕蒙，读书不是为了做学问，而是为了了解历史。',
             ),
-            const Question(
+            Question(
               id: '7b-u1-4-q4',
               type: QuestionType.choice,
               content: '这个故事告诉我们什么道理？',
@@ -218,7 +218,7 @@ final textbook7B = Textbook(
               correctAnswer: '学习可以改变人，任何时候开始都不晚',
               explanation: '吕蒙从军后才读书，却取得了很大进步，说明学习永远不嫌晚。',
             ),
-            const Question(
+            Question(
               id: '7b-u1-4-q5',
               type: QuestionType.fillBlank,
               content: '士别三日，_________，大兄何见事之晚乎！',
@@ -244,7 +244,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '以豪迈的笔触歌颂了黄河的雄伟气势，表达了对中华民族的热爱。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u2-1-q1',
               type: QuestionType.choice,
               content: '《黄河颂》是一首什么体裁的作品？',
@@ -252,14 +252,14 @@ final textbook7B = Textbook(
               correctAnswer: '诗歌',
               explanation: '《黄河颂》是组诗《黄河大合唱》的第二乐章，是一首颂歌。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-1-q2',
               type: QuestionType.fillBlank,
               content: '啊！黄河！你是中华民族的_________！',
               correctAnswer: '摇篮',
               explanation: '黄河是中华民族的母亲河，是中华文明的发源地。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-1-q3',
               type: QuestionType.choice,
               content: '诗人从哪些方面赞美了黄河？',
@@ -272,7 +272,7 @@ final textbook7B = Textbook(
               correctAnswer: '黄河的自然特点、地理意义、历史贡献',
               explanation: '诗人从多角度歌颂黄河，将黄河与中华民族的苦难和抗争联系在一起。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-1-q4',
               type: QuestionType.fillBlank,
               content: '我们祖国的英雄儿女，将要学习你的榜样，像你一样的伟大_________！',
@@ -290,7 +290,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '记叙了红军长征途中翻越老山界的经过，表现了红军不怕困难的革命精神。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u2-2-q1',
               type: QuestionType.choice,
               content: '老山界是红军长征途中翻越的一座什么山？',
@@ -298,14 +298,14 @@ final textbook7B = Textbook(
               correctAnswer: '高山',
               explanation: '老山界是五岭之一越城岭的最高峰，海拔约2100米。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-2-q2',
               type: QuestionType.fillBlank,
               content: '满天都是星光，火把也亮起来了。从山脚向上望，只见火把排成许多"_________"字形。',
               correctAnswer: '之',
               explanation: '生动描写了红军夜行军时火把蜿蜒而上的壮观景象。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-2-q3',
               type: QuestionType.choice,
               content: '文章表现了红军怎样的精神？',
@@ -318,7 +318,7 @@ final textbook7B = Textbook(
               correctAnswer: '不怕困难、乐观向上',
               explanation: '文章通过描写红军翻山的艰难和战士们的乐观态度，展现了革命精神。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-2-q4',
               type: QuestionType.fillBlank,
               content: '耳朵里有不可捉摸的声响，极远的又是极近的，极洪大的又是极细切的，像春蚕在咀嚼桑叶，像野马在平原上奔驰，像_________，像波涛在澎湃。',
@@ -336,7 +336,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '通过三个典型事例，热情歌颂了志愿军战士的革命英雄主义精神。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u2-3-q1',
               type: QuestionType.choice,
               content: '《谁是最可爱的人》写的是哪支军队？',
@@ -344,14 +344,14 @@ final textbook7B = Textbook(
               correctAnswer: '中国人民志愿军',
               explanation: '文章写的是抗美援朝战争中中国人民志愿军的英雄事迹。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-3-q2',
               type: QuestionType.fillBlank,
               content: '谁是我们最可爱的人呢？我们的战士，我感到他们是最可爱的人。他们的品质是那样的纯洁和高尚，他们的意志是那样的_________。',
               correctAnswer: '坚韧和刚强',
               explanation: '这是文章的经典段落，歌颂了志愿军战士的优秀品质。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-3-q3',
               type: QuestionType.choice,
               content: '文章写了哪三个典型事例？',
@@ -364,7 +364,7 @@ final textbook7B = Textbook(
               correctAnswer: '松骨峰战斗、马玉祥救朝鲜儿童、防空洞谈话',
               explanation: '这三个事例分别从战斗、救人、思想三个角度展现了志愿军战士的伟大。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-3-q4',
               type: QuestionType.fillBlank,
               content: '朋友，你是否意识到你是在幸福之中呢？请你意识到这是一种幸福吧，因为只有你意识到这一点，_________。',
@@ -382,7 +382,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '表达了作者对故乡土地深深的眷恋和对侵略者的愤恨。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u2-4-q1',
               type: QuestionType.choice,
               content: '《土地的誓言》的作者端木蕻良是什么时代的作家？',
@@ -390,14 +390,14 @@ final textbook7B = Textbook(
               correctAnswer: '现代',
               explanation: '端木蕻良是现代著名作家，东北作家群代表人物之一。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-4-q2',
               type: QuestionType.fillBlank,
               content: '我必定为她而战斗到底。土地，原野，我的家乡，你必须被解放！_________！',
               correctAnswer: '你必须站立',
               explanation: '表达了作者对家乡解放的坚定信念和决心。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-4-q3',
               type: QuestionType.choice,
               content: '文章的"誓言"是指什么？',
@@ -410,7 +410,7 @@ final textbook7B = Textbook(
               correctAnswer: '作者为了解放故乡而战斗的誓言',
               explanation: '"土地的誓言"是指作者面对被侵占的土地，发誓要为解放故乡而战斗。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-4-q4',
               type: QuestionType.fillBlank,
               content: '在那田垄里埋葬过我的欢笑，_________。',
@@ -428,7 +428,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '叙述了木兰女扮男装、代父从军的故事，表现了木兰的勇敢和孝顺。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u2-5-q1',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -437,7 +437,7 @@ final textbook7B = Textbook(
               correctAnswer: '不闻机杼声，唯闻女叹息。',
               explanation: '开篇交代了木兰停机叹息的情景，设置悬念。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-5-q2',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -446,7 +446,7 @@ final textbook7B = Textbook(
               correctAnswer: '朔气传金柝，寒光照铁衣。',
               explanation: '描写了木兰行军途中的艰苦和战斗生活的紧张。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-5-q3',
               type: QuestionType.choice,
               content: '"雄兔脚扑朔，雌兔眼迷离；双兔傍地走，安能辨我是雄雌？"运用了什么修辞手法？',
@@ -454,14 +454,14 @@ final textbook7B = Textbook(
               correctAnswer: '比喻和反问',
               explanation: '以兔为喻，巧妙回答了木兰女扮男装不被发现的奥秘，富有生活情趣。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-5-q4',
               type: QuestionType.fillBlank,
               content: '将军百战死，_________。',
               correctAnswer: '壮士十年归',
               explanation: '运用互文手法，表现了战争的旷日持久和惨烈。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-5-q5',
               type: QuestionType.choice,
               content: '下列对《木兰诗》理解不正确的一项是？',
@@ -474,7 +474,7 @@ final textbook7B = Textbook(
               correctAnswer: '木兰从军是为了追求功名',
               explanation: '木兰代父从军是为了尽孝，胜利后不慕荣利，表现了她的高尚品格。',
             ),
-            const Question(
+            Question(
               id: '7b-u2-5-q6',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -502,7 +502,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '回忆了保姆阿长，特别是她为"我"买来《山海经》的往事，表达了对普通劳动妇女的怀念。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u3-1-q1',
               type: QuestionType.choice,
               content: '阿长是鲁迅家的什么人？',
@@ -510,14 +510,14 @@ final textbook7B = Textbook(
               correctAnswer: '保姆',
               explanation: '阿长是鲁迅儿时的保姆，一个普通的劳动妇女。',
             ),
-            const Question(
+            Question(
               id: '7b-u3-1-q2',
               type: QuestionType.fillBlank,
               content: '别人不肯做，或不能做的事，她却能够做成功。她确有伟大的神力。_________。',
               correctAnswer: '谋害隐鼠的怨恨，从此完全消灭了',
               explanation: '阿长为"我"买来《山海经》，让"我"对她产生了由衷的敬意。',
             ),
-            const Question(
+            Question(
               id: '7b-u3-1-q3',
               type: QuestionType.choice,
               content: '阿长有哪些让"我"不满的习惯？',
@@ -530,7 +530,7 @@ final textbook7B = Textbook(
               correctAnswer: '喜欢切切察察、睡相不好、有许多规矩',
               explanation: '文章先写阿长的缺点，后写她的善良，运用了欲扬先抑的手法。',
             ),
-            const Question(
+            Question(
               id: '7b-u3-1-q4',
               type: QuestionType.fillBlank,
               content: '仁厚黑暗的地母呵，愿在你怀里_________！',
@@ -548,7 +548,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '回忆了抗日战争时期在山区的一段生活，表现了军民鱼水情。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u3-2-q1',
               type: QuestionType.choice,
               content: '《山地回忆》的作者孙犁是什么流派的代表作家？',
@@ -556,14 +556,14 @@ final textbook7B = Textbook(
               correctAnswer: '荷花淀派',
               explanation: '孙犁是"荷花淀派"（也称"白洋淀派"）的创始人，作品风格清新。',
             ),
-            const Question(
+            Question(
               id: '7b-u3-2-q2',
               type: QuestionType.fillBlank,
               content: '那是个冬天，我去一个_________采访。',
               correctAnswer: '小村庄',
               explanation: '文章以第一人称回忆了在山区村庄的经历。',
             ),
-            const Question(
+            Question(
               id: '7b-u3-2-q3',
               type: QuestionType.choice,
               content: '文章主要表现了什么主题？',
@@ -576,7 +576,7 @@ final textbook7B = Textbook(
               correctAnswer: '军民鱼水情',
               explanation: '文章通过回忆山区人民对八路军的支持，表现了军民之间的深厚感情。',
             ),
-            const Question(
+            Question(
               id: '7b-u3-2-q4',
               type: QuestionType.fillBlank,
               content: '山地的人们，在战争中表现得_________。',
@@ -594,7 +594,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '通过父亲建造高台阶新屋的故事，表现了中国农民勤劳坚韧的品格。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u3-3-q1',
               type: QuestionType.choice,
               content: '《台阶》中的父亲为什么想建高台阶的新屋？',
@@ -607,14 +607,14 @@ final textbook7B = Textbook(
               correctAnswer: '台阶高代表地位高，是父亲一生的追求',
               explanation: '在当地，台阶高代表家庭地位高，父亲为此奋斗了大半辈子。',
             ),
-            const Question(
+            Question(
               id: '7b-u3-3-q2',
               type: QuestionType.fillBlank,
               content: '父亲总觉得我们家的台阶_________。',
               correctAnswer: '低',
               explanation: '"台阶低"是父亲心中的遗憾，也是他奋斗的动力。',
             ),
-            const Question(
+            Question(
               id: '7b-u3-3-q3',
               type: QuestionType.choice,
               content: '新屋建成后，父亲为什么反而觉得不自在？',
@@ -627,7 +627,7 @@ final textbook7B = Textbook(
               correctAnswer: '他习惯了低台阶的生活',
               explanation: '父亲为建台阶付出了太多，建成后发现自己的青春和力气都已耗尽。',
             ),
-            const Question(
+            Question(
               id: '7b-u3-3-q4',
               type: QuestionType.fillBlank,
               content: '父亲的两手没处放似的，抄着不是，贴在胯骨上也不是。他仿佛觉得有许多目光在望他，就尽力把胸挺得高些，无奈，他的背是_________。',
@@ -645,7 +645,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '通过卖油翁酌油的故事，说明了熟能生巧的道理。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u3-4-q1',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -654,7 +654,7 @@ final textbook7B = Textbook(
               correctAnswer: '尝射于家圃，有卖油翁释担而立，睨之久而不去。',
               explanation: '交代了陈尧咨善射和卖油翁出现的情景。',
             ),
-            const Question(
+            Question(
               id: '7b-u3-4-q2',
               type: QuestionType.choice,
               content: '卖油翁对陈尧咨射箭的态度是怎样的？',
@@ -667,14 +667,14 @@ final textbook7B = Textbook(
               correctAnswer: '只是微微点头，表示不过如此',
               explanation: '卖油翁"但微颔之"，意思是只不过手熟罢了，没什么了不起。',
             ),
-            const Question(
+            Question(
               id: '7b-u3-4-q3',
               type: QuestionType.fillBlank,
               content: '乃取一葫芦置于地，以钱覆其口，徐以杓酌油沥之，_________。',
               correctAnswer: '自钱孔入，而钱不湿',
               explanation: '卖油翁通过这个绝技，展示了熟能生巧的道理。',
             ),
-            const Question(
+            Question(
               id: '7b-u3-4-q4',
               type: QuestionType.choice,
               content: '这个故事说明了什么道理？',
@@ -687,7 +687,7 @@ final textbook7B = Textbook(
               correctAnswer: '熟能生巧',
               explanation: '"我亦无他，惟手熟尔"点明了文章主旨：任何技艺，只要勤学苦练，都能达到精熟的程度。',
             ),
-            const Question(
+            Question(
               id: '7b-u3-4-q5',
               type: QuestionType.fillBlank,
               content: '康肃笑而遣之。_________。',
@@ -714,7 +714,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '通过寻找小茅屋主人的故事，歌颂了雷锋精神和助人为乐的美德。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u4-1-q1',
               type: QuestionType.choice,
               content: '《驿路梨花》的标题有什么含义？',
@@ -727,14 +727,14 @@ final textbook7B = Textbook(
               correctAnswer: '既指自然界的梨花，也指梨花姑娘和雷锋精神',
               explanation: '"驿路梨花"一语双关，既写梨花美景，又象征助人为乐的雷锋精神。',
             ),
-            const Question(
+            Question(
               id: '7b-u4-1-q2',
               type: QuestionType.fillBlank,
               content: '白色梨花开满枝头，多么美丽的一片梨树林啊！_________。',
               correctAnswer: '老余说："这里有梨树，前边就会有人家。"',
               explanation: '梨花林给迷路的人带来了希望。',
             ),
-            const Question(
+            Question(
               id: '7b-u4-1-q3',
               type: QuestionType.choice,
               content: '小茅屋的主人到底是谁？',
@@ -747,7 +747,7 @@ final textbook7B = Textbook(
               correctAnswer: '解放军、梨花姑娘、哈尼族姑娘等许多人',
               explanation: '小茅屋是许多人接力建造和维护的，体现了雷锋精神的传承。',
             ),
-            const Question(
+            Question(
               id: '7b-u4-1-q4',
               type: QuestionType.fillBlank,
               content: '驿路梨花处处开，_________。',
@@ -765,7 +765,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '歌颂了新时代青年的奋斗精神和青春风采。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u4-2-q1',
               type: QuestionType.choice,
               content: '《青春之光》主要歌颂了什么？',
@@ -778,14 +778,14 @@ final textbook7B = Textbook(
               correctAnswer: '新时代青年的奋斗精神',
               explanation: '文章歌颂了新时代青年在各自岗位上发光发热的精神风貌。',
             ),
-            const Question(
+            Question(
               id: '7b-u4-2-q2',
               type: QuestionType.fillBlank,
               content: '青春是用来_________的。',
               correctAnswer: '奋斗',
               explanation: '文章的主题是青春与奋斗。',
             ),
-            const Question(
+            Question(
               id: '7b-u4-2-q3',
               type: QuestionType.choice,
               content: '文章中的"青春之光"指的是什么？',
@@ -798,7 +798,7 @@ final textbook7B = Textbook(
               correctAnswer: '青年人的理想和担当',
               explanation: '"青春之光"象征着青年人的理想、担当和奉献精神。',
             ),
-            const Question(
+            Question(
               id: '7b-u4-2-q4',
               type: QuestionType.fillBlank,
               content: '让青春在_________中绽放光彩。',
@@ -816,7 +816,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '论述了做人应该有所为有所不为的道理，表达了作者的处世哲学。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u4-3-q1',
               type: QuestionType.choice,
               content: '《有为有不为》的作者季羡林是什么领域的著名学者？',
@@ -824,14 +824,14 @@ final textbook7B = Textbook(
               correctAnswer: '语言学、历史学',
               explanation: '季羡林是著名的语言学家、历史学家、佛学家，被誉为"国学大师"。',
             ),
-            const Question(
+            Question(
               id: '7b-u4-3-q2',
               type: QuestionType.fillBlank,
               content: '人生在世，应当_________，有所不为。',
               correctAnswer: '有所为',
               explanation: '"有所为有所不为"是文章的题目和中心论点。',
             ),
-            const Question(
+            Question(
               id: '7b-u4-3-q3',
               type: QuestionType.choice,
               content: '作者认为"为"与"不为"的标准是什么？',
@@ -844,7 +844,7 @@ final textbook7B = Textbook(
               correctAnswer: '社会道德和良心',
               explanation: '作者认为要以道德和良心为标尺，判断什么事该做、什么事不该做。',
             ),
-            const Question(
+            Question(
               id: '7b-u4-3-q4',
               type: QuestionType.fillBlank,
               content: '凡事应当_________，不能随心所欲。',
@@ -862,7 +862,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '《陋室铭》《爱莲说》',
           questions: [
-            const Question(
+            Question(
               id: '7b-u4-4-q1',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -871,7 +871,7 @@ final textbook7B = Textbook(
               correctAnswer: '斯是陋室，惟吾德馨。',
               explanation: '出自刘禹锡《陋室铭》，开篇点明了文章主旨。',
             ),
-            const Question(
+            Question(
               id: '7b-u4-4-q2',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -880,7 +880,7 @@ final textbook7B = Textbook(
               correctAnswer: '濯清涟而不妖。',
               explanation: '出自周敦颐《爱莲说》，描写了莲花的高洁品格。',
             ),
-            const Question(
+            Question(
               id: '7b-u4-4-q3',
               type: QuestionType.choice,
               content: '《陋室铭》中"何陋之有"出自哪里？',
@@ -888,14 +888,14 @@ final textbook7B = Textbook(
               correctAnswer: '《论语》',
               explanation: '"何陋之有"出自《论语·子罕》，孔子说"君子居之，何陋之有"。',
             ),
-            const Question(
+            Question(
               id: '7b-u4-4-q4',
               type: QuestionType.fillBlank,
               content: '莲，花之_________者也。',
               correctAnswer: '君子',
               explanation: '作者将莲花比作君子，赞美其高洁品格。',
             ),
-            const Question(
+            Question(
               id: '7b-u4-4-q5',
               type: QuestionType.choice,
               content: '下列对两篇文章理解正确的一项是？',
@@ -908,7 +908,7 @@ final textbook7B = Textbook(
               correctAnswer: '两篇文章都表现了作者不慕名利、洁身自好的品格',
               explanation: '刘禹锡和周敦颐都通过托物言志，表达了自己高洁的品格和不慕名利的态度。',
             ),
-            const Question(
+            Question(
               id: '7b-u4-4-q6',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -936,7 +936,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '通过对井冈山翠竹的描写，歌颂了井冈山人民的革命精神。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u5-1-q1',
               type: QuestionType.choice,
               content: '《井冈翠竹》中，翠竹象征了什么？',
@@ -949,14 +949,14 @@ final textbook7B = Textbook(
               correctAnswer: '井冈山人民的革命精神',
               explanation: '翠竹象征了井冈山人民坚贞不屈、英勇斗争的革命精神。',
             ),
-            const Question(
+            Question(
               id: '7b-u5-1-q2',
               type: QuestionType.fillBlank,
               content: '井冈山的竹子，是革命的竹子！_________。',
               correctAnswer: '它们从来不曾屈服',
               explanation: '文章借竹子歌颂了井冈山人民在革命斗争中的不屈精神。',
             ),
-            const Question(
+            Question(
               id: '7b-u5-1-q3',
               type: QuestionType.choice,
               content: '文章运用的主要写作手法是什么？',
@@ -969,7 +969,7 @@ final textbook7B = Textbook(
               correctAnswer: '象征',
               explanation: '文章以翠竹象征井冈山人民，是典型的象征手法。',
             ),
-            const Question(
+            Question(
               id: '7b-u5-1-q4',
               type: QuestionType.fillBlank,
               content: '翠竹的生命力是那样的_________。',
@@ -987,7 +987,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '通过对紫藤萝花的描写，表达了对生命的感悟和对生活的热爱。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u5-2-q1',
               type: QuestionType.choice,
               content: '《紫藤萝瀑布》的作者宗璞原名是什么？',
@@ -995,14 +995,14 @@ final textbook7B = Textbook(
               correctAnswer: '冯钟璞',
               explanation: '宗璞，原名冯钟璞，著名女作家，哲学家冯友兰之女。',
             ),
-            const Question(
+            Question(
               id: '7b-u5-2-q2',
               type: QuestionType.fillBlank,
               content: '花和人都会遇到各种各样的不幸，但是_________。',
               correctAnswer: '生命的长河是无止境的',
               explanation: '这是文章的中心句，表达了作者对生命的深刻感悟。',
             ),
-            const Question(
+            Question(
               id: '7b-u5-2-q3',
               type: QuestionType.choice,
               content: '作者从紫藤萝花中感悟到了什么？',
@@ -1015,7 +1015,7 @@ final textbook7B = Textbook(
               correctAnswer: '生命是永恒的，要乐观面对生活',
               explanation: '作者由花及人，感悟到生命的美好和永恒，要珍惜生命、热爱生活。',
             ),
-            const Question(
+            Question(
               id: '7b-u5-2-q4',
               type: QuestionType.fillBlank,
               content: '我只是伫立凝望，觉得这一条紫藤萝瀑布不只在我眼前，也在我心上缓缓流过。流着流着，它带走了这些时一直压在我心上的_________。',
@@ -1033,7 +1033,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '《假如生活欺骗了你》《未选择的路》',
           questions: [
-            const Question(
+            Question(
               id: '7b-u5-3-q1',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -1042,7 +1042,7 @@ final textbook7B = Textbook(
               correctAnswer: '不要悲伤，不要心急！',
               explanation: '出自普希金《假如生活欺骗了你》，这是一首著名的哲理诗。',
             ),
-            const Question(
+            Question(
               id: '7b-u5-3-q2',
               type: QuestionType.choice,
               content: '《未选择的路》的作者弗罗斯特是哪国人？',
@@ -1050,7 +1050,7 @@ final textbook7B = Textbook(
               correctAnswer: '美国',
               explanation: '罗伯特·弗罗斯特是20世纪美国最受欢迎的诗人和散文家之一。',
             ),
-            const Question(
+            Question(
               id: '7b-u5-3-q3',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -1059,7 +1059,7 @@ final textbook7B = Textbook(
               correctAnswer: '可惜我不能同时去涉足。',
               explanation: '出自弗罗斯特《未选择的路》，表达了对人生选择的思考。',
             ),
-            const Question(
+            Question(
               id: '7b-u5-3-q4',
               type: QuestionType.choice,
               content: '《假如生活欺骗了你》表达了怎样的人生态度？',
@@ -1072,7 +1072,7 @@ final textbook7B = Textbook(
               correctAnswer: '乐观积极',
               explanation: '普希金劝慰人们在逆境中保持乐观，相信快乐的日子将会来临。',
             ),
-            const Question(
+            Question(
               id: '7b-u5-3-q5',
               type: QuestionType.fillBlank,
               content: '而那过去了的，就会成为_________。',
@@ -1090,7 +1090,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '《登幽州台歌》《望岳》《登飞来峰》《游山西村》《己亥杂诗》',
           questions: [
-            const Question(
+            Question(
               id: '7b-u5-4-q1',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -1099,7 +1099,7 @@ final textbook7B = Textbook(
               correctAnswer: '念天地之悠悠，独怆然而涕下！',
               explanation: '出自陈子昂《登幽州台歌》，表达了孤独和悲凉的情感。',
             ),
-            const Question(
+            Question(
               id: '7b-u5-4-q2',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -1108,7 +1108,7 @@ final textbook7B = Textbook(
               correctAnswer: '一览众山小。',
               explanation: '出自杜甫《望岳》，表达了诗人不怕困难、敢于攀登绝顶、俯视一切的雄心和气概。',
             ),
-            const Question(
+            Question(
               id: '7b-u5-4-q3',
               type: QuestionType.choice,
               content: '"不畏浮云遮望眼，自缘身在最高层"出自谁的诗？',
@@ -1116,7 +1116,7 @@ final textbook7B = Textbook(
               correctAnswer: '王安石',
               explanation: '出自王安石《登飞来峰》，表达了站得高看得远的哲理。',
             ),
-            const Question(
+            Question(
               id: '7b-u5-4-q4',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -1125,14 +1125,14 @@ final textbook7B = Textbook(
               correctAnswer: '柳暗花明又一村。',
               explanation: '出自陆游《游山西村》，蕴含了困境中总有希望的哲理。',
             ),
-            const Question(
+            Question(
               id: '7b-u5-4-q5',
               type: QuestionType.fillBlank,
               content: '落红不是无情物，_________。',
               correctAnswer: '化作春泥更护花',
               explanation: '出自龚自珍《己亥杂诗》，表达了无私奉献的精神。',
             ),
-            const Question(
+            Question(
               id: '7b-u5-4-q6',
               type: QuestionType.choice,
               content: '下列诗句与作者对应不正确的一项是？',
@@ -1164,7 +1164,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '记叙了中国首位航天员杨利伟乘坐神舟五号飞船进入太空的经历。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u6-1-q1',
               type: QuestionType.choice,
               content: '杨利伟是中国第几位进入太空的航天员？',
@@ -1172,14 +1172,14 @@ final textbook7B = Textbook(
               correctAnswer: '第一位',
               explanation: '杨利伟是中国进入太空的第一人，2003年乘坐神舟五号飞船升空。',
             ),
-            const Question(
+            Question(
               id: '7b-u6-1-q2',
               type: QuestionType.fillBlank,
               content: '2003年10月15日，神舟五号飞船载着杨利伟飞向了_________。',
               correctAnswer: '太空',
               explanation: '这一天是中国航天史上的里程碑。',
             ),
-            const Question(
+            Question(
               id: '7b-u6-1-q3',
               type: QuestionType.choice,
               content: '文章中杨利伟在太空中看到了什么景象？',
@@ -1192,7 +1192,7 @@ final textbook7B = Textbook(
               correctAnswer: '地球的美丽弧线和浩瀚星空',
               explanation: '杨利伟在太空中看到了地球的弧线和宇宙的浩瀚，感到非常震撼。',
             ),
-            const Question(
+            Question(
               id: '7b-u6-1-q4',
               type: QuestionType.fillBlank,
               content: '杨利伟的太空之行，标志着中国成为世界上第_________个能够独立开展载人航天活动的国家。',
@@ -1210,7 +1210,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '介绍了"蛟龙号"载人潜水器深海探测的故事，展现了中国的深海科技实力。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u6-2-q1',
               type: QuestionType.choice,
               content: '"蛟龙号"是什么类型的潜水器？',
@@ -1218,14 +1218,14 @@ final textbook7B = Textbook(
               correctAnswer: '载人潜水器',
               explanation: '"蛟龙号"是中国自主研制的载人潜水器，最大下潜深度达7062米。',
             ),
-            const Question(
+            Question(
               id: '7b-u6-2-q2',
               type: QuestionType.fillBlank,
               content: '"蛟龙号"深潜的意义在于探索_________的奥秘。',
               correctAnswer: '深海',
               explanation: '"蛟龙号"使中国具备了深海探测的能力。',
             ),
-            const Question(
+            Question(
               id: '7b-u6-2-q3',
               type: QuestionType.choice,
               content: '"蛟龙"探海体现了什么精神？',
@@ -1238,7 +1238,7 @@ final textbook7B = Textbook(
               correctAnswer: '科学探索精神',
               explanation: '"蛟龙号"的深海探测体现了中国科学家勇于探索、追求卓越的精神。',
             ),
-            const Question(
+            Question(
               id: '7b-u6-2-q4',
               type: QuestionType.fillBlank,
               content: '中国深海探测事业_________。',
@@ -1256,7 +1256,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '科幻小说，讲述了"我"带着一位被困地心的女宇航员的"眼睛"去旅行的故事。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u6-3-q1',
               type: QuestionType.choice,
               content: '《带上她的眼睛》的作者刘慈欣最著名的作品是什么？',
@@ -1264,14 +1264,14 @@ final textbook7B = Textbook(
               correctAnswer: '《三体》',
               explanation: '刘慈欣是中国最著名的科幻作家之一，《三体》系列获得雨果奖。',
             ),
-            const Question(
+            Question(
               id: '7b-u6-3-q2',
               type: QuestionType.fillBlank,
               content: '"眼睛"实际上是一种_________装置。',
               correctAnswer: '传感',
               explanation: '"眼睛"是一种可以让地心的宇航员看到地面景象的传感装置。',
             ),
-            const Question(
+            Question(
               id: '7b-u6-3-q3',
               type: QuestionType.choice,
               content: '故事中的女宇航员被困在哪里？',
@@ -1279,7 +1279,7 @@ final textbook7B = Textbook(
               correctAnswer: '地心',
               explanation: '女宇航员在执行地心探测任务时被困，再也无法返回地面。',
             ),
-            const Question(
+            Question(
               id: '7b-u6-3-q4',
               type: QuestionType.fillBlank,
               content: '小说表达了对_________的渴望和对牺牲者的敬意。',
@@ -1297,7 +1297,7 @@ final textbook7B = Textbook(
           bookId: '7b',
           description: '介绍了毕昇发明的活字印刷术，是中国古代四大发明之一。',
           questions: [
-            const Question(
+            Question(
               id: '7b-u6-4-q1',
               type: QuestionType.choice,
               content: '《活板》的作者沈括是哪朝的科学家？',
@@ -1305,7 +1305,7 @@ final textbook7B = Textbook(
               correctAnswer: '宋朝',
               explanation: '沈括是北宋著名的科学家、政治家，著有《梦溪笔谈》。',
             ),
-            const Question(
+            Question(
               id: '7b-u6-4-q2',
               type: QuestionType.recitation,
               content: '请默写出下句',
@@ -1314,7 +1314,7 @@ final textbook7B = Textbook(
               correctAnswer: '自冯瀛王始印五经，已后典籍皆为板本。',
               explanation: '交代了雕版印刷的历史背景。',
             ),
-            const Question(
+            Question(
               id: '7b-u6-4-q3',
               type: QuestionType.choice,
               content: '活字印刷术的发明者是谁？',
@@ -1322,14 +1322,14 @@ final textbook7B = Textbook(
               correctAnswer: '毕昇',
               explanation: '毕昇在北宋庆历年间（1041-1048年）发明了活字印刷术。',
             ),
-            const Question(
+            Question(
               id: '7b-u6-4-q4',
               type: QuestionType.fillBlank,
               content: '用胶泥刻字，薄如钱唇，每字为一印，_________。',
               correctAnswer: '火烧令坚',
               explanation: '介绍了制作活字的方法：用胶泥刻字，火烧使其坚硬。',
             ),
-            const Question(
+            Question(
               id: '7b-u6-4-q5',
               type: QuestionType.choice,
               content: '活字印刷术比雕版印刷有哪些优点？',

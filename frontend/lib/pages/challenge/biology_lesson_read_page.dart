@@ -83,19 +83,19 @@ class _BiologyLessonReadPageState extends State<BiologyLessonReadPage> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF1F8E9),
-        appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: const Color(0xFF388E3C), elevation: 0),
-        body: const GradientBackground(child: Center(child: CircularProgressIndicator(color: Color(0xFF388E3C)))),
+        backgroundColor: const Color(0xFFFAF7F1),
+        appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: const Color(0xFF4CAF50), elevation: 0),
+        body: const GradientBackground(child: Center(child: CircularProgressIndicator(color: Color(0xFF4CAF50)))),
       );
     }
     if (_isLocked) return _buildLockedPage();
     if (_pages.isEmpty) return _buildEmptyPage();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F8E9),
+      backgroundColor: const Color(0xFFF5F0E8),
       appBar: AppBar(
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF388E3C),
+        foregroundColor: const Color(0xFF4CAF50),
         elevation: 0.5,
         title: Text(_meta?.title ?? '课文阅读',
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17, letterSpacing: 0.5),
@@ -107,12 +107,13 @@ class _BiologyLessonReadPageState extends State<BiologyLessonReadPage> {
     );
   }
 
+  // ==================== LOCKED / EMPTY ====================
   Widget _buildLockedPage() {
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F8E9),
+      backgroundColor: const Color(0xFFFAF7F1),
       body: SafeArea(
         child: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Container(width: 96, height: 96, decoration: BoxDecoration(color: const Color(0xFF388E3C).withOpacity(0.1), borderRadius: BorderRadius.circular(24)), alignment: Alignment.center, child: Icon(Icons.lock, size: 48, color: const Color(0xFF388E3C).withOpacity(0.6))),
+          Container(width: 96, height: 96, decoration: BoxDecoration(color: const Color(0xFF4CAF50).withOpacity(0.1), borderRadius: BorderRadius.circular(24)), alignment: Alignment.center, child: Icon(Icons.lock, size: 48, color: const Color(0xFF4CAF50).withOpacity(0.6))),
           const SizedBox(height: 24),
           const Text('课文未解锁', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF555555))),
           const SizedBox(height: 8),
@@ -120,7 +121,7 @@ class _BiologyLessonReadPageState extends State<BiologyLessonReadPage> {
           const SizedBox(height: 32),
           GestureDetector(
             onTap: () => context.pop(),
-            child: Container(padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF388E3C), Color(0xFF1B5E20)]), borderRadius: BorderRadius.circular(12)), child: const Text('返回课文列表', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600))),
+            child: Container(padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF4CAF50), Color(0xFF388E3C)]), borderRadius: BorderRadius.circular(12)), child: const Text('返回课文列表', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600))),
           ),
         ])),
       ),
@@ -129,8 +130,8 @@ class _BiologyLessonReadPageState extends State<BiologyLessonReadPage> {
 
   Widget _buildEmptyPage() {
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F8E9),
-      appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: const Color(0xFF388E3C), elevation: 0),
+      backgroundColor: const Color(0xFFFAF7F1),
+      appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: const Color(0xFF4CAF50), elevation: 0),
       body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Icon(Icons.image_not_supported, size: 64, color: Colors.grey.shade300),
         const SizedBox(height: 16),
@@ -140,16 +141,17 @@ class _BiologyLessonReadPageState extends State<BiologyLessonReadPage> {
     );
   }
 
+  // ==================== IMAGE BODY ====================
   Widget _buildImageBody() {
     return Column(
       children: [
         Container(
-          color: const Color(0xFFF1F8E9),
+          color: const Color(0xFFF5F0E8),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           child: Row(children: [
-            Container(width: 4, height: 16, decoration: BoxDecoration(color: const Color(0xFF388E3C), borderRadius: BorderRadius.circular(2))),
+            Container(width: 4, height: 16, decoration: BoxDecoration(color: const Color(0xFF4CAF50), borderRadius: BorderRadius.circular(2))),
             const SizedBox(width: 8),
-            const Text('课本原文', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF388E3C))),
+            const Text('课本原文', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF4CAF50))),
             const Spacer(),
             if (_pages.length > 1)
               Text('${_currentPage + 1} / ${_pages.length}', style: const TextStyle(fontSize: 12, color: Color(0xFF8B8B8B))),
@@ -169,7 +171,7 @@ class _BiologyLessonReadPageState extends State<BiologyLessonReadPage> {
                     child: Image.network(
                       '$_imageBaseUrl/${widget.lessonId}_p${_pages[i].toString().padLeft(3, '0')}.jpg',
                       fit: BoxFit.contain,
-                      loadingBuilder: (_, child, progress) => progress == null ? child : const Center(child: CircularProgressIndicator(color: Color(0xFF388E3C), strokeWidth: 2)),
+                      loadingBuilder: (_, child, progress) => progress == null ? child : const Center(child: CircularProgressIndicator(color: Color(0xFF4CAF50), strokeWidth: 2)),
                       errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.broken_image, size: 48, color: Colors.grey)),
                     ),
                   ),
@@ -188,7 +190,7 @@ class _BiologyLessonReadPageState extends State<BiologyLessonReadPage> {
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(_pages.length, (i) => AnimatedContainer(
               duration: const Duration(milliseconds: 200), margin: const EdgeInsets.symmetric(horizontal: 3),
               width: i == _currentPage ? 16 : 6, height: 6,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), color: i == _currentPage ? const Color(0xFF388E3C) : Colors.grey.shade300),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), color: i == _currentPage ? const Color(0xFF4CAF50) : Colors.grey.shade300),
             ))),
           ),
       ],
@@ -198,10 +200,11 @@ class _BiologyLessonReadPageState extends State<BiologyLessonReadPage> {
   Widget _arrow(IconData icon, bool active, VoidCallback onTap) {
     return GestureDetector(
       onTap: active ? onTap : null,
-      child: Container(width: 32, height: 32, decoration: BoxDecoration(color: Colors.white.withOpacity(active ? 0.9 : 0.3), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 4)]), child: Icon(icon, size: 20, color: active ? const Color(0xFF388E3C) : Colors.grey.shade300)),
+      child: Container(width: 32, height: 32, decoration: BoxDecoration(color: Colors.white.withOpacity(active ? 0.9 : 0.3), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 4)]), child: Icon(icon, size: 20, color: active ? const Color(0xFF4CAF50) : Colors.grey.shade300)),
     );
   }
 
+  // ==================== BOTTOM BUTTON ====================
   Widget _buildBottomButton() {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -217,9 +220,9 @@ class _BiologyLessonReadPageState extends State<BiologyLessonReadPage> {
           child: Container(
             width: double.infinity, height: 54,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF388E3C), Color(0xFF1B5E20)]),
+              gradient: const LinearGradient(colors: [Color(0xFF4CAF50), Color(0xFF388E3C)]),
               borderRadius: BorderRadius.circular(18),
-              boxShadow: [BoxShadow(color: const Color(0xFF388E3C).withOpacity(0.4), blurRadius: 16, offset: const Offset(0, 6))],
+              boxShadow: [BoxShadow(color: const Color(0xFF4CAF50).withOpacity(0.4), blurRadius: 16, offset: const Offset(0, 6))],
             ),
             child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(Icons.lightbulb_outline, color: Colors.white, size: 24),

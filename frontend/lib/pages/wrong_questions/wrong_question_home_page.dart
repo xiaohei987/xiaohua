@@ -24,32 +24,32 @@ class _WrongQuestionHomePageState extends State<WrongQuestionHomePage>
   late final AnimationController _trainingController;
 
   final List<_SubjectItem> _subjects = [
-    _SubjectItem(
+    const _SubjectItem(
         id: 'chinese',
         name: '语文',
         icon: Icons.menu_book_rounded,
         color: AppColors.subjectChinese),
-    _SubjectItem(
+    const _SubjectItem(
         id: 'math',
         name: '数学',
         icon: Icons.calculate_rounded,
         color: AppColors.subjectMath),
-    _SubjectItem(
+    const _SubjectItem(
         id: 'history',
         name: '历史',
         icon: Icons.history_edu_rounded,
         color: AppColors.subjectHistory),
-    _SubjectItem(
+    const _SubjectItem(
         id: 'geography',
         name: '地理',
         icon: Icons.public_rounded,
         color: AppColors.subjectGeography),
-    _SubjectItem(
+    const _SubjectItem(
         id: 'politics',
         name: '政治',
         icon: Icons.balance_rounded,
         color: AppColors.subjectPolitics),
-    _SubjectItem(
+    const _SubjectItem(
         id: 'biology',
         name: '生物',
         icon: Icons.biotech_rounded,
@@ -589,15 +589,13 @@ class _WrongQuestionHomePageState extends State<WrongQuestionHomePage>
                               final result = await WrongQuestionService.I
                                   .startTraining(_selectedTrainingSubject!);
                               final sessionId = result['sessionId'] as String;
-                              if (mounted) {
-                                context.push('/wrong-questions/training/$sessionId');
-                              }
+                              if (!context.mounted) return;
+                              context.push('/wrong-questions/training/$sessionId');
                             } catch (e) {
-                              if (mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('开始训练失败: $e')),
-                                );
-                              }
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('开始训练失败: $e')),
+                              );
                             } finally {
                               if (mounted) setState(() => _startingTraining = false);
                             }
@@ -724,7 +722,7 @@ class _SubjectCardState extends State<_SubjectCard> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.error_outline, size: 12, color: AppColors.error),
+                          const Icon(Icons.error_outline, size: 12, color: AppColors.error),
                           const SizedBox(width: 4),
                           Text(
                             '${widget.count}道',
