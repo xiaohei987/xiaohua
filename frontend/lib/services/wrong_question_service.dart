@@ -52,12 +52,18 @@ class WrongQuestionService {
   }
 
   /// 提交训练答案
+  ///
+  /// 该接口可能触发 AI 批改（DeepSeek），偶发较慢，故单独放宽到 120s
+  /// （与 [startTraining] 一致），避免被全局 15s receiveTimeout 误杀。
   Future<Map<String, dynamic>> submitAnswer(String sessionId, int questionOrder, String userAnswer) async {
-    final response = await ApiClient.I.dio.post('/wrong-questions/training/submit', data: {
-      'sessionId': sessionId,
-      'questionOrder': questionOrder,
-      'userAnswer': userAnswer,
-    });
+    final response = await ApiClient.I.dio.post('/wrong-questions/training/submit',
+      data: {
+        'sessionId': sessionId,
+        'questionOrder': questionOrder,
+        'userAnswer': userAnswer,
+      },
+      options: Options(receiveTimeout: const Duration(seconds: 120)),
+    );
     return response.data['data'] as Map<String, dynamic>;
   }
 
