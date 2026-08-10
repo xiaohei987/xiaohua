@@ -2,9 +2,12 @@ package com.xiaohua.classapp.config;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+
+import java.nio.charset.StandardCharsets;
 
 /**
  * 数据库自动升级：启动时检查并添加缺失的字段
@@ -34,10 +37,14 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             upgradeMathVideoTables();
             upgradeMathVideoGrade();
             createHistoryReciteTables();
+            seedRecitePointsIfEmpty("history_recite_points", "db/seed/history_recite_points_seed.sql");
             upgradeHistoryReciteFirstLearnDateNullable();
             createPoliticsReciteTables();
+            seedRecitePointsIfEmpty("politics_recite_points", "db/seed/politics_recite_points_seed.sql");
             createBiologyReciteTables();
+            seedRecitePointsIfEmpty("biology_recite_points", "db/seed/biology_recite_points_seed.sql");
             createGeographyReciteTables();
+            seedRecitePointsIfEmpty("geography_recite_points", "db/seed/geography_recite_points_seed.sql");
             upgradeChatConversationsAddLanguage();
         } catch (Exception e) {
             log.error("数据库自动升级失败", e);
@@ -367,6 +374,41 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             return true;
         } catch (EmptyResultDataAccessException e) {
             return false;
+        }
+    }
+
+    /**
+     * 背诵知识点 seed：表为空时从 classpath 导入种子数据（幂等）。
+     * <p>修复「本地手动导过 seed、云端/新环境漏导导致科目内容空白、加载不了」的反复踩坑：
+     * 历史/政治/生物/地理背诵知识点表的数据以前只能靠手动 {@code 导入数据.bat} 灌入，
+     * 生产环境从未导入，对应接口返回空 → 前端显示「加载不了」。
+     * <p>安全保证：
+     * <ul>
+     *   <li>仅在表为空时执行，绝不 TRUNCATE、DELETE；</li>
+     *   <li>完全不触碰 *_recite_records 用户进度表；</li>
+     *   <li>seed 文件本身用 INSERT IGNORE，重复执行也安全；</li>
+     *   <li>导入失败只记日志、不中断其他迁移，下次启动会重试。</li>
+     * </ul>
+     */
+    private void seedRecitePointsIfEmpty(String tableName, String classpathResource) {
+        Integer count;
+        try {
+            count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM " + tableName, Integer.class);
+        } catch (Exception e) {
+            log.warn("数据库升级：检查 {} 行数失败，跳过 seed: {}", tableName, e.getMessage());
+            return;
+        }
+        if (count == null || count == 0) {
+            try {
+                ClassPathResource res = new ClassPathResource(classpathResource);
+                String sql = new String(res.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+                jdbcTemplate.execute(sql);
+                log.info("数据库升级：{} 表为空，已从 {} 导入种子数据", tableName, classpathResource);
+            } catch (Exception e) {
+                log.error("数据库升级：导入 {} 种子数据失败", classpathResource, e);
+            }
+        } else {
+            log.info("数据库升级：{} 表已有 {} 条数据，跳过 seed", tableName, count);
         }
     }
 
