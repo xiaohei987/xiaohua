@@ -47,6 +47,9 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             createGeographyReciteTables();
             seedRecitePointsIfEmpty("geography_recite_points", "db/seed/geography_recite_points_seed.sql");
             upgradeChatConversationsAddLanguage();
+            upgradeTaskSystemV2();
+            seedCoinSetting("task_daily_reward", 2, "每日任务单项完成奖励金币数");
+            seedCoinSetting("task_weekly_reward", 10, "每周试炼完成奖励金币数");
         } catch (Exception e) {
             log.error("数据库自动升级失败", e);
         }
@@ -538,6 +541,23 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         seedCoinSetting("geography_recite_fill_threshold", "100", "地理背诵填空达标正确率阈值(%)");
         seedCoinSetting("geography_recite_dictation_threshold", "100", "地理背诵默写达标正确率阈值(%)");
         seedCoinSetting("geography_recite_recite_threshold", "70", "地理背诵背诵达标正确率阈值(%)");
+    }
+
+    /**
+     * 任务系统 v2：每日任务三槽位（mainline / practice / review）。
+     * task_definitions 与 user_tasks 各加 task_slot 列；
+     * 槽位数据由 TaskDefinitionInitializer 启动时同步，此处只负责建列。
+     * 幂等：列已存在则跳过。
+     */
+    private void upgradeTaskSystemV2() {
+        if (tableExists("task_definitions") && !columnExists("task_definitions", "task_slot")) {
+            jdbcTemplate.execute("ALTER TABLE task_definitions ADD COLUMN task_slot VARCHAR(20) DEFAULT NULL COMMENT '每日任务槽位: mainline/practice/review'");
+            log.info("数据库升级：task_definitions 新增 task_slot 字段");
+        }
+        if (tableExists("user_tasks") && !columnExists("user_tasks", "task_slot")) {
+            jdbcTemplate.execute("ALTER TABLE user_tasks ADD COLUMN task_slot VARCHAR(20) DEFAULT NULL COMMENT '每日任务槽位快照'");
+            log.info("数据库升级：user_tasks 新增 task_slot 字段");
+        }
     }
 
     private void seedCoinSetting(String key, String value, String description) {
