@@ -56,8 +56,8 @@ class XiaohuaKeyboard extends StatefulWidget {
   ///
   /// 如果提供此参数，将使用自定义内容替代内置模式切换键盘。
   /// 新代码建议不提供此参数，使用内置模式切换栏。
-  final Widget Function(BuildContext context, XiaohuaKeyboardController controller)?
-      builder;
+  final Widget Function(
+      BuildContext context, XiaohuaKeyboardController controller)? builder;
 
   /// 键盘面板高度（可见时）。
   final double height;
@@ -245,7 +245,8 @@ class _XiaohuaKeyboardState extends State<XiaohuaKeyboard>
             if (_useBuiltIn) _buildModeSwitcher(),
             // 键盘内容区
             Expanded(
-              child: _useBuiltIn ? _buildKeyboardByMode() : _buildCustomContent(),
+              child:
+                  _useBuiltIn ? _buildKeyboardByMode() : _buildCustomContent(),
             ),
           ],
         ),
@@ -302,7 +303,8 @@ class _XiaohuaKeyboardState extends State<XiaohuaKeyboard>
 
   /// 顶部模式切换栏：手写 | 9键 | 26键 | 英文 | 数字 | 数学
   Widget _buildModeSwitcher() {
-    const modes = InputMode.values; // [pinyin, t9, handwriting, english, numeric, math]
+    const modes =
+        InputMode.values; // [pinyin, t9, handwriting, english, numeric, math]
 
     return Container(
       height: 30,
@@ -324,8 +326,7 @@ class _XiaohuaKeyboardState extends State<XiaohuaKeyboard>
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: isActive
-                        ? const BorderSide(
-                            color: AppColors.primary, width: 2)
+                        ? const BorderSide(color: AppColors.primary, width: 2)
                         : BorderSide.none,
                   ),
                 ),

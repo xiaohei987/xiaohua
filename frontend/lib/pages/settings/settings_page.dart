@@ -51,6 +51,7 @@ class _SettingsPageState extends State<SettingsPage>
   Sensitivity _sensitivity = Sensitivity.medium;
   bool _vibration = false;
   bool _wordInput = false;
+  bool _useCustomKeyboard = false;
 
   // 学生端 — 我的通知人
   bool _loadingMyNotifier = false;
@@ -100,11 +101,11 @@ class _SettingsPageState extends State<SettingsPage>
   };
   bool _savingStore = false;
   final Map<String, String> _labels = {
+    'task_ebbinghaus_reward': '艾宾浩斯任务完成奖励',
     'challenge_first_reward': '闯关首次完成奖励',
     'practice_reward': '练习达标每次奖励',
     'practice_daily_limit': '练习每日金币上限',
     'task_daily_reward': '每日任务完成奖励',
-    'task_weekly_reward': '每周任务完成奖励',
     'checkin_screenshot_reward': '每日截图打卡奖励金币',
     'exam_reward': '考试试炼达标奖励',
     'exam_accuracy_threshold': '考试达标正确率阈值(%)',
@@ -133,56 +134,67 @@ class _SettingsPageState extends State<SettingsPage>
   final List<_AvatarOption> _avatarOptions = [
     const _AvatarOption(color: Color(0xFF6366F1), icon: Icons.person),
     const _AvatarOption(color: Color(0xFFEC4899), icon: Icons.face),
-    const _AvatarOption(color: Color(0xFF10B981), icon: Icons.sentiment_satisfied),
+    const _AvatarOption(
+        color: Color(0xFF10B981), icon: Icons.sentiment_satisfied),
     const _AvatarOption(color: Color(0xFFF59E0B), icon: Icons.emoji_emotions),
     const _AvatarOption(color: Color(0xFF3B82F6), icon: Icons.smart_toy),
     const _AvatarOption(color: Color(0xFF8B5CF6), icon: Icons.star),
   ];
 
   List<_ConfigGroup> get _configGroups => const [
-    _ConfigGroup(
-      title: '闯关与练习',
-      icon: Icons.school_rounded,
-      color: AppColors.primary,
-      keys: ['challenge_first_reward', 'practice_reward', 'practice_daily_limit', 'math_calc_accuracy_threshold', 'challenge_accuracy_threshold'],
-    ),
-    _ConfigGroup(
-      title: '任务奖励',
-      icon: Icons.task_alt_rounded,
-      color: AppColors.subjectEnglish,
-      keys: ['task_daily_reward', 'task_weekly_reward', 'checkin_screenshot_reward'],
-    ),
-    _ConfigGroup(
-      title: '考试试炼',
-      icon: Icons.assignment_turned_in_rounded,
-      color: AppColors.subjectHistory,
-      keys: ['exam_reward', 'exam_accuracy_threshold'],
-    ),
-    _ConfigGroup(
-      title: '错题训练',
-      icon: Icons.psychology_alt_rounded,
-      color: Color(0xFFE65100),
-      keys: ['wrong_training_reward', 'wrong_training_accuracy_threshold'],
-    ),
-    _ConfigGroup(
-      title: '背诵与默写',
-      icon: Icons.auto_stories_rounded,
-      color: AppColors.typeRecitation,
-      keys: [
-        'practice_accuracy_threshold',
-        'recite_select_reward',
-        'recite_random_reward',
-        'recite_accuracy_threshold',
-        'poem_recite_accuracy_threshold',
-        'poem_dictation_accuracy_threshold',
-        'sentence_display_seconds',
-        'history_recite_daily_new',
-        'history_recite_fill_threshold',
-        'history_recite_recite_threshold',
-        'history_recite_dictation_threshold',
-      ],
-    ),
-  ];
+        _ConfigGroup(
+          title: '闯关与练习',
+          icon: Icons.school_rounded,
+          color: AppColors.primary,
+          keys: [
+            'challenge_first_reward',
+            'practice_reward',
+            'practice_daily_limit',
+            'math_calc_accuracy_threshold',
+            'challenge_accuracy_threshold'
+          ],
+        ),
+        _ConfigGroup(
+          title: '任务奖励',
+          icon: Icons.task_alt_rounded,
+          color: AppColors.subjectEnglish,
+          keys: [
+            'task_daily_reward',
+            'task_ebbinghaus_reward',
+            'checkin_screenshot_reward',
+          ],
+        ),
+        _ConfigGroup(
+          title: '考试试炼',
+          icon: Icons.assignment_turned_in_rounded,
+          color: AppColors.subjectHistory,
+          keys: ['exam_reward', 'exam_accuracy_threshold'],
+        ),
+        _ConfigGroup(
+          title: '错题训练',
+          icon: Icons.psychology_alt_rounded,
+          color: Color(0xFFE65100),
+          keys: ['wrong_training_reward', 'wrong_training_accuracy_threshold'],
+        ),
+        _ConfigGroup(
+          title: '背诵与默写',
+          icon: Icons.auto_stories_rounded,
+          color: AppColors.typeRecitation,
+          keys: [
+            'practice_accuracy_threshold',
+            'recite_select_reward',
+            'recite_random_reward',
+            'recite_accuracy_threshold',
+            'poem_recite_accuracy_threshold',
+            'poem_dictation_accuracy_threshold',
+            'sentence_display_seconds',
+            'history_recite_daily_new',
+            'history_recite_fill_threshold',
+            'history_recite_recite_threshold',
+            'history_recite_dictation_threshold',
+          ],
+        ),
+      ];
 
   @override
   void initState() {
@@ -227,6 +239,7 @@ class _SettingsPageState extends State<SettingsPage>
         _sensitivity = ks.sensitivity;
         _vibration = ks.vibration;
         _wordInput = ks.wordInput;
+        _useCustomKeyboard = ks.useCustomKeyboard;
       });
       if (_isAdmin) {
         _loadSettings();
@@ -250,6 +263,7 @@ class _SettingsPageState extends State<SettingsPage>
         _sensitivity = ks.sensitivity;
         _vibration = ks.vibration;
         _wordInput = ks.wordInput;
+        _useCustomKeyboard = ks.useCustomKeyboard;
       });
       _animCtl.forward();
     }
@@ -259,7 +273,11 @@ class _SettingsPageState extends State<SettingsPage>
     // 先给所有配置项填入默认值，防止新 key 在数据库无记录时控制器为 null
     for (final key in _labels.keys) {
       if (!_controllers.containsKey(key)) {
-        _controllers[key] = TextEditingController(text: '60');
+        final defaultValue = key == 'task_daily_reward' ||
+                key == 'task_ebbinghaus_reward'
+            ? '2'
+            : '60';
+        _controllers[key] = TextEditingController(text: defaultValue);
       }
     }
     try {
@@ -428,7 +446,9 @@ class _SettingsPageState extends State<SettingsPage>
     setState(() => _loadingTaskUsers = true);
     try {
       final response = await ApiClient.I.dio.get('/admin/coin-settings/users');
-      final list = (response.data['data'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ?? [];
+      final list = (response.data['data'] as List<dynamic>?)
+              ?.cast<Map<String, dynamic>>() ??
+          [];
       setState(() {
         _taskUsers = list.where((u) => u['role'] != 'teacher').toList();
         _loadingTaskUsers = false;
@@ -440,7 +460,8 @@ class _SettingsPageState extends State<SettingsPage>
       if (mounted) {
         setState(() => _loadingTaskUsers = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('加载用户列表失败: $e'), backgroundColor: AppColors.error),
+          SnackBar(
+              content: Text('加载用户列表失败: $e'), backgroundColor: AppColors.error),
         );
       }
     }
@@ -450,7 +471,8 @@ class _SettingsPageState extends State<SettingsPage>
     if (_selectedTaskUserId == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('请先选择用户'), backgroundColor: AppColors.error),
+          const SnackBar(
+              content: Text('请先选择用户'), backgroundColor: AppColors.error),
         );
       }
       return;
@@ -480,7 +502,9 @@ class _SettingsPageState extends State<SettingsPage>
     setState(() => _loadingNotifierConfig = true);
     try {
       final response = await ApiClient.I.dio.get('/admin/users/wecom/notifier');
-      final list = (response.data['data'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ?? [];
+      final list = (response.data['data'] as List<dynamic>?)
+              ?.cast<Map<String, dynamic>>() ??
+          [];
       setState(() {
         // 显示所有用户（含学生/管理员/老师），按通知人数降序排列（有通知人的排在前面）
         _notifierUsers = list.toList()
@@ -495,7 +519,8 @@ class _SettingsPageState extends State<SettingsPage>
       if (mounted) {
         setState(() => _loadingNotifierConfig = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('加载通知人配置失败: $e'), backgroundColor: AppColors.error),
+          SnackBar(
+              content: Text('加载通知人配置失败: $e'), backgroundColor: AppColors.error),
         );
       }
     }
@@ -506,7 +531,9 @@ class _SettingsPageState extends State<SettingsPage>
     setState(() => _loadingTestUsers = true);
     try {
       final response = await ApiClient.I.dio.get('/admin/coin-settings/users');
-      final list = (response.data['data'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ?? [];
+      final list = (response.data['data'] as List<dynamic>?)
+              ?.cast<Map<String, dynamic>>() ??
+          [];
       setState(() {
         _testUsers = list;
         _loadingTestUsers = false;
@@ -524,7 +551,8 @@ class _SettingsPageState extends State<SettingsPage>
     setState(() => _sendingTestMessage = true);
     try {
       if (_testMessageUserId != null) {
-        await ApiClient.I.dio.get('/admin/users/wecom/test/$_testMessageUserId');
+        await ApiClient.I.dio
+            .get('/admin/users/wecom/test/$_testMessageUserId');
       } else {
         await ApiClient.I.dio.post('/admin/users/wecom/test');
       }
@@ -599,8 +627,11 @@ class _SettingsPageState extends State<SettingsPage>
   Future<void> _loadAvailableNotifiers() async {
     setState(() => _loadingAvailableNotifiers = true);
     try {
-      final response = await ApiClient.I.dio.get('/admin/users/wecom/available-notifiers');
-      final list = (response.data['data'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ?? [];
+      final response =
+          await ApiClient.I.dio.get('/admin/users/wecom/available-notifiers');
+      final list = (response.data['data'] as List<dynamic>?)
+              ?.cast<Map<String, dynamic>>() ??
+          [];
       if (mounted) {
         setState(() {
           _availableNotifiers = list;
@@ -631,7 +662,9 @@ class _SettingsPageState extends State<SettingsPage>
     final isAdmin = role == 'admin';
     final isTeacher = role == 'teacher';
     final label = isAdmin ? '管理员' : (isTeacher ? '老师' : '学生');
-    final color = isAdmin ? AppColors.error : (isTeacher ? AppColors.subjectEnglish : AppColors.primary);
+    final color = isAdmin
+        ? AppColors.error
+        : (isTeacher ? AppColors.subjectEnglish : AppColors.primary);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
       decoration: BoxDecoration(
@@ -640,7 +673,8 @@ class _SettingsPageState extends State<SettingsPage>
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: color),
+        style:
+            TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: color),
       ),
     );
   }
@@ -655,8 +689,9 @@ class _SettingsPageState extends State<SettingsPage>
         setState(() {
           _myNotifierCount = (data['notifierCount'] as num?)?.toInt() ?? 0;
           _myNotifierList = (data['notifierList'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ?? [];
+                  ?.map((e) => e.toString())
+                  .toList() ??
+              [];
         });
       }
     } catch (e) {
@@ -672,7 +707,8 @@ class _SettingsPageState extends State<SettingsPage>
   Future<void> _saveSingleNotifier(int userId, String notifier) async {
     if (notifier.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('请输入企业微信 UserID'), backgroundColor: AppColors.error),
+        const SnackBar(
+            content: Text('请输入企业微信 UserID'), backgroundColor: AppColors.error),
       );
       return;
     }
@@ -686,7 +722,8 @@ class _SettingsPageState extends State<SettingsPage>
       setState(() => _editingStudentId = null);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('✅ 通知人设置成功'), backgroundColor: AppColors.success),
+          const SnackBar(
+              content: Text('✅ 通知人设置成功'), backgroundColor: AppColors.success),
         );
       }
     } catch (e) {
@@ -709,7 +746,8 @@ class _SettingsPageState extends State<SettingsPage>
       setState(() => _editingStudentId = null);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('✅ 已清除通知人'), backgroundColor: AppColors.success),
+          const SnackBar(
+              content: Text('✅ 已清除通知人'), backgroundColor: AppColors.success),
         );
       }
     } catch (e) {
@@ -730,13 +768,15 @@ class _SettingsPageState extends State<SettingsPage>
     final notifier = _batchNotifierChips.join('|').trim();
     if (notifier.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('请输入企业微信 UserID'), backgroundColor: AppColors.error),
+        const SnackBar(
+            content: Text('请输入企业微信 UserID'), backgroundColor: AppColors.error),
       );
       return;
     }
     if (_batchSelectedIds.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('请至少选择一个用户'), backgroundColor: AppColors.error),
+        const SnackBar(
+            content: Text('请至少选择一个用户'), backgroundColor: AppColors.error),
       );
       return;
     }
@@ -777,7 +817,8 @@ class _SettingsPageState extends State<SettingsPage>
   Future<void> _batchClearNotifier() async {
     if (_batchSelectedIds.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('请至少选择一个用户'), backgroundColor: AppColors.error),
+        const SnackBar(
+            content: Text('请至少选择一个用户'), backgroundColor: AppColors.error),
       );
       return;
     }
@@ -794,7 +835,11 @@ class _SettingsPageState extends State<SettingsPage>
           // 单个失败不中断，但收集失败的用户名用于提示
           final u = _notifierUsers.firstWhere(
             (x) => x['userId'] == userId,
-            orElse: () => <String, dynamic>{'userId': userId, 'realName': null, 'username': null},
+            orElse: () => <String, dynamic>{
+              'userId': userId,
+              'realName': null,
+              'username': null
+            },
           );
           failedNames.add((u['realName'] as String?)?.isNotEmpty == true
               ? u['realName'] as String
@@ -812,7 +857,8 @@ class _SettingsPageState extends State<SettingsPage>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(msg),
-            backgroundColor: failedNames.isEmpty ? AppColors.success : AppColors.error,
+            backgroundColor:
+                failedNames.isEmpty ? AppColors.success : AppColors.error,
           ),
         );
       }
@@ -826,7 +872,6 @@ class _SettingsPageState extends State<SettingsPage>
       if (mounted) setState(() => _savingStudentId = null);
     }
   }
-
 
   Future<void> _saveSettings() async {
     setState(() => _saving = true);
@@ -908,7 +953,8 @@ class _SettingsPageState extends State<SettingsPage>
   Future<void> _updateAvatar(String avatar) async {
     setState(() => _updatingAvatar = true);
     try {
-      final response = await ApiClient.I.dio.put('/auth/avatar', data: {'avatar': avatar});
+      final response =
+          await ApiClient.I.dio.put('/auth/avatar', data: {'avatar': avatar});
       final user = User.fromJson(response.data['data'] as Map<String, dynamic>);
       await TokenStorage.I.writeUser(user.toJson());
       if (mounted) {
@@ -1105,7 +1151,10 @@ class _SettingsPageState extends State<SettingsPage>
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text(
           '修改名字',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textDark),
+          style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textDark),
         ),
         content: TextField(
           controller: controller,
@@ -1119,13 +1168,15 @@ class _SettingsPageState extends State<SettingsPage>
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
             ),
-            contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+            contentPadding:
+                const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('取消', style: TextStyle(color: AppColors.textGrey)),
+            child:
+                const Text('取消', style: TextStyle(color: AppColors.textGrey)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -1136,7 +1187,8 @@ class _SettingsPageState extends State<SettingsPage>
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
               elevation: 0,
             ),
             child: const Text('确定'),
@@ -1157,7 +1209,8 @@ class _SettingsPageState extends State<SettingsPage>
 
     setState(() => _updatingRealName = true);
     try {
-      final response = await ApiClient.I.dio.put('/auth/profile', data: {'realName': realName});
+      final response = await ApiClient.I.dio
+          .put('/auth/profile', data: {'realName': realName});
       final user = User.fromJson(response.data['data'] as Map<String, dynamic>);
       await TokenStorage.I.writeUser(user.toJson());
       if (mounted) {
@@ -1186,7 +1239,8 @@ class _SettingsPageState extends State<SettingsPage>
       backgroundColor: AppColors.scaffoldBg,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text('设置', style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+        title: const Text('设置',
+            style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1.5)),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textDark,
         elevation: 0,
@@ -1222,9 +1276,11 @@ class _SettingsPageState extends State<SettingsPage>
                                     ? const SizedBox(
                                         width: 20,
                                         height: 20,
-                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2),
                                       )
-                                    : UserAvatar(user: _user, size: 40, circular: true),
+                                    : UserAvatar(
+                                        user: _user, size: 40, circular: true),
                                 onTap: _showAvatarPicker,
                               ),
                               const SizedBox(height: 12),
@@ -1237,7 +1293,8 @@ class _SettingsPageState extends State<SettingsPage>
                                     ? const SizedBox(
                                         width: 20,
                                         height: 20,
-                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2),
                                       )
                                     : Icon(Icons.chevron_right_rounded,
                                         size: 20, color: Colors.grey.shade400),
@@ -1253,7 +1310,8 @@ class _SettingsPageState extends State<SettingsPage>
                                     ? const SizedBox(
                                         width: 20,
                                         height: 20,
-                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2),
                                       )
                                     : Icon(Icons.chevron_right_rounded,
                                         size: 20, color: Colors.grey.shade400),
@@ -1327,11 +1385,13 @@ class _SettingsPageState extends State<SettingsPage>
                                 const SizedBox(height: 12),
                                 _buildTaskTestCard(),
                                 const SizedBox(height: 24),
-                                _buildSectionTitle('企业微信应用配置', '配置企业微信自建应用的凭证和全局接收人'),
+                                _buildSectionTitle(
+                                    '企业微信应用配置', '配置企业微信自建应用的凭证和全局接收人'),
                                 const SizedBox(height: 12),
                                 _buildWeComConfigCard(),
                                 const SizedBox(height: 24),
-                                _buildSectionTitle('企业微信通知', '为学生指定通知人，接收任务完成报告'),
+                                _buildSectionTitle(
+                                    '企业微信通知', '为学生指定通知人，接收任务完成报告'),
                                 const SizedBox(height: 12),
                                 _buildNotifierConfigCard(),
                                 const SizedBox(height: 24),
@@ -1426,7 +1486,8 @@ class _SettingsPageState extends State<SettingsPage>
               Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white.withOpacity(0.35), width: 2),
+                  border: Border.all(
+                      color: Colors.white.withOpacity(0.35), width: 2),
                 ),
                 child: UserAvatar(user: _user, size: 56, circular: true),
               ),
@@ -1445,11 +1506,13 @@ class _SettingsPageState extends State<SettingsPage>
                     ),
                     const SizedBox(height: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 3),
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.15),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.white.withOpacity(0.10)),
+                        border:
+                            Border.all(color: Colors.white.withOpacity(0.10)),
                       ),
                       child: Text(
                         _roleLabel(role),
@@ -1564,7 +1627,8 @@ class _SettingsPageState extends State<SettingsPage>
                   color: kbColor.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.keyboard_alt_outlined, size: 18, color: kbColor),
+                child: const Icon(Icons.keyboard_alt_outlined,
+                    size: 18, color: kbColor),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -1590,6 +1654,19 @@ class _SettingsPageState extends State<SettingsPage>
             ],
           ),
           const SizedBox(height: 16),
+          // 系统/自定义键盘
+          _buildKeyboardSettingRow(
+            label: '使用自定义键盘',
+            child: Switch(
+              value: _useCustomKeyboard,
+              activeColor: kbColor,
+              onChanged: (v) {
+                setState(() => _useCustomKeyboard = v);
+                KeyboardSettings.I.useCustomKeyboard = v;
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
           // 默认输入模式
           _buildKeyboardSettingRow(
             label: '默认输入模式',
@@ -1605,20 +1682,25 @@ class _SettingsPageState extends State<SettingsPage>
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                     margin: const EdgeInsets.only(left: 6),
                     decoration: BoxDecoration(
-                      color: selected ? kbColor.withOpacity(0.12) : Colors.grey.shade100,
+                      color: selected
+                          ? kbColor.withOpacity(0.12)
+                          : Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(10),
                       border: selected
-                          ? Border.all(color: kbColor.withOpacity(0.4), width: 1.5)
+                          ? Border.all(
+                              color: kbColor.withOpacity(0.4), width: 1.5)
                           : null,
                     ),
                     child: Text(
                       mode.settingsLabel,
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight:
+                            selected ? FontWeight.w700 : FontWeight.w500,
                         color: selected ? kbColor : AppColors.textGrey,
                       ),
                     ),
@@ -1643,20 +1725,25 @@ class _SettingsPageState extends State<SettingsPage>
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                     margin: const EdgeInsets.only(left: 6),
                     decoration: BoxDecoration(
-                      color: selected ? kbColor.withOpacity(0.12) : Colors.grey.shade100,
+                      color: selected
+                          ? kbColor.withOpacity(0.12)
+                          : Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(10),
                       border: selected
-                          ? Border.all(color: kbColor.withOpacity(0.4), width: 1.5)
+                          ? Border.all(
+                              color: kbColor.withOpacity(0.4), width: 1.5)
                           : null,
                     ),
                     child: Text(
                       s.label,
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight:
+                            selected ? FontWeight.w700 : FontWeight.w500,
                         color: selected ? kbColor : AppColors.textGrey,
                       ),
                     ),
@@ -1696,7 +1783,8 @@ class _SettingsPageState extends State<SettingsPage>
     );
   }
 
-  Widget _buildKeyboardSettingRow({required String label, required Widget child}) {
+  Widget _buildKeyboardSettingRow(
+      {required String label, required Widget child}) {
     return Row(
       children: [
         Expanded(
@@ -1724,7 +1812,8 @@ class _SettingsPageState extends State<SettingsPage>
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
+              border:
+                  Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
               boxShadow: [
                 BoxShadow(
                   color: group.color.withOpacity(0.08),
@@ -1769,9 +1858,12 @@ class _SettingsPageState extends State<SettingsPage>
                 ),
                 subtitle: Text(
                   '${group.keys.length} 项配置',
-                  style: const TextStyle(fontSize: 11, color: AppColors.textGrey),
+                  style:
+                      const TextStyle(fontSize: 11, color: AppColors.textGrey),
                 ),
-                children: group.keys.map((key) => _buildConfigRow(key, group.color)).toList(),
+                children: group.keys
+                    .map((key) => _buildConfigRow(key, group.color))
+                    .toList(),
               ),
             ),
           ),
@@ -1811,7 +1903,8 @@ class _SettingsPageState extends State<SettingsPage>
                       color: accentColor,
                     ),
                     decoration: InputDecoration(
-                      contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                      contentPadding: const EdgeInsets.symmetric(
+                          vertical: 8, horizontal: 6),
                       filled: true,
                       fillColor: accentColor.withOpacity(0.06),
                       border: OutlineInputBorder(
@@ -1871,7 +1964,8 @@ class _SettingsPageState extends State<SettingsPage>
                   color: bankColor.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.account_balance_rounded, size: 18, color: bankColor),
+                child: const Icon(Icons.account_balance_rounded,
+                    size: 18, color: bankColor),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -1920,7 +2014,8 @@ class _SettingsPageState extends State<SettingsPage>
                         ),
                         Text(
                           hint,
-                          style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
+                          style: TextStyle(
+                              fontSize: 10, color: Colors.grey.shade500),
                         ),
                       ],
                     ),
@@ -1931,7 +2026,8 @@ class _SettingsPageState extends State<SettingsPage>
                     child: controller != null
                         ? TextField(
                             controller: controller,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               fontSize: 14,
@@ -1939,7 +2035,8 @@ class _SettingsPageState extends State<SettingsPage>
                               color: bankColor,
                             ),
                             decoration: InputDecoration(
-                              contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 8, horizontal: 6),
                               filled: true,
                               fillColor: bankColor.withOpacity(0.06),
                               border: OutlineInputBorder(
@@ -1955,7 +2052,8 @@ class _SettingsPageState extends State<SettingsPage>
                               child: SizedBox(
                                 width: 16,
                                 height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
                               ),
                             ),
                           ),
@@ -2003,7 +2101,8 @@ class _SettingsPageState extends State<SettingsPage>
                   color: storeColor.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.storefront_rounded, size: 18, color: storeColor),
+                child: const Icon(Icons.storefront_rounded,
+                    size: 18, color: storeColor),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -2059,7 +2158,8 @@ class _SettingsPageState extends State<SettingsPage>
                               color: storeColor,
                             ),
                             decoration: InputDecoration(
-                              contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 8, horizontal: 6),
                               filled: true,
                               fillColor: storeColor.withOpacity(0.06),
                               border: OutlineInputBorder(
@@ -2075,7 +2175,8 @@ class _SettingsPageState extends State<SettingsPage>
                               child: SizedBox(
                                 width: 16,
                                 height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
                               ),
                             ),
                           ),
@@ -2099,17 +2200,20 @@ class _SettingsPageState extends State<SettingsPage>
           Row(
             children: [
               Container(
-                width: 36, height: 36,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
                   color: AppColors.primary.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.science_rounded, size: 20, color: AppColors.primary),
+                child: const Icon(Icons.science_rounded,
+                    size: 20, color: AppColors.primary),
               ),
               const SizedBox(width: 12),
               const Expanded(
-                child: Text('点击按钮刷新选中用户今天的全部任务\n（任务将重新随机生成，打卡记录和通知记录一并重置）',
+                child: Text(
+                  '点击按钮刷新选中用户今天的全部任务\n（任务将重新随机生成，打卡记录和通知记录一并重置）',
                   style: TextStyle(fontSize: 12, color: AppColors.textGrey),
                 ),
               ),
@@ -2119,28 +2223,37 @@ class _SettingsPageState extends State<SettingsPage>
           // 用户选择器
           Row(
             children: [
-              const Text('选择用户：', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              const Text('选择用户：',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               const SizedBox(width: 12),
               Expanded(
                 child: _loadingTaskUsers
                     ? const SizedBox(
-                        width: 16, height: 16,
+                        width: 16,
+                        height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : DropdownButtonFormField<int>(
                         value: _selectedTaskUserId,
                         isExpanded: true,
                         decoration: const InputDecoration(
-                          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
+                          contentPadding:
+                              EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          border: OutlineInputBorder(
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(10))),
                         ),
-                        items: _taskUsers.map((u) => DropdownMenuItem(
-                          value: u['id'] as int,
-                          child: Text('${u['realName'] ?? u['username']} (${u['role']})',
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        )).toList(),
-                        onChanged: (v) => setState(() => _selectedTaskUserId = v),
+                        items: _taskUsers
+                            .map((u) => DropdownMenuItem(
+                                  value: u['id'] as int,
+                                  child: Text(
+                                    '${u['realName'] ?? u['username']} (${u['role']})',
+                                    style: const TextStyle(fontSize: 13),
+                                  ),
+                                ))
+                            .toList(),
+                        onChanged: (v) =>
+                            setState(() => _selectedTaskUserId = v),
                         onTap: () {
                           if (_taskUsers.isEmpty) _loadTaskUsers();
                         },
@@ -2172,17 +2285,20 @@ class _SettingsPageState extends State<SettingsPage>
           Row(
             children: [
               Container(
-                width: 36, height: 36,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
                   color: wecomColor.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.settings_applications_rounded, size: 20, color: wecomColor),
+                child: const Icon(Icons.settings_applications_rounded,
+                    size: 20, color: wecomColor),
               ),
               const SizedBox(width: 12),
               const Expanded(
-                child: Text('配置企业微信自建应用的 corpId、agentId、secret',
+                child: Text(
+                  '配置企业微信自建应用的 corpId、agentId、secret',
                   style: TextStyle(fontSize: 12, color: AppColors.textGrey),
                 ),
               ),
@@ -2193,15 +2309,20 @@ class _SettingsPageState extends State<SettingsPage>
             const Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
-                child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5)),
+                child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2.5)),
               ),
             )
           else ...[
             _buildWeComTextField('Corp ID', _weComCorpIdCtrl, wecomColor),
             const SizedBox(height: 10),
-            _buildWeComTextField('Agent ID', _weComAgentIdCtrl, wecomColor, isNumber: true),
+            _buildWeComTextField('Agent ID', _weComAgentIdCtrl, wecomColor,
+                isNumber: true),
             const SizedBox(height: 10),
-            _buildWeComTextField('Secret', _weComSecretCtrl, wecomColor, isSecret: true),
+            _buildWeComTextField('Secret', _weComSecretCtrl, wecomColor,
+                isSecret: true),
             const SizedBox(height: 10),
             const SizedBox(height: 16),
             _AdminPrimaryButton(
@@ -2216,7 +2337,9 @@ class _SettingsPageState extends State<SettingsPage>
     );
   }
 
-  Widget _buildWeComTextField(String label, TextEditingController controller, Color color, {bool isNumber = false, bool isSecret = false, String? hint}) {
+  Widget _buildWeComTextField(
+      String label, TextEditingController controller, Color color,
+      {bool isNumber = false, bool isSecret = false, String? hint}) {
     return TextField(
       controller: controller,
       keyboardType: isNumber ? TextInputType.number : TextInputType.text,
@@ -2231,7 +2354,8 @@ class _SettingsPageState extends State<SettingsPage>
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide.none,
         ),
-        contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
         isDense: true,
       ),
     );
@@ -2248,17 +2372,20 @@ class _SettingsPageState extends State<SettingsPage>
           Row(
             children: [
               Container(
-                width: 36, height: 36,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
                   color: wecomColor.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.contacts_rounded, size: 20, color: wecomColor),
+                child: const Icon(Icons.contacts_rounded,
+                    size: 20, color: wecomColor),
               ),
               const SizedBox(width: 12),
               const Expanded(
-                child: Text('为企业微信用户指定通知人\n通知完成报告将发送给对应的通知人',
+                child: Text(
+                  '为企业微信用户指定通知人\n通知完成报告将发送给对应的通知人',
                   style: TextStyle(fontSize: 12, color: AppColors.textGrey),
                 ),
               ),
@@ -2289,7 +2416,8 @@ class _SettingsPageState extends State<SettingsPage>
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: SizedBox(
-                  width: 20, height: 20,
+                  width: 20,
+                  height: 20,
                   child: CircularProgressIndicator(strokeWidth: 2.5),
                 ),
               ),
@@ -2298,7 +2426,8 @@ class _SettingsPageState extends State<SettingsPage>
             const Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
-                child: Text('暂无用户数据', style: TextStyle(color: AppColors.textGrey)),
+                child:
+                    Text('暂无用户数据', style: TextStyle(color: AppColors.textGrey)),
               ),
             )
           else
@@ -2306,14 +2435,17 @@ class _SettingsPageState extends State<SettingsPage>
             ...List.generate(_notifierUsers.length, (index) {
               final user = _notifierUsers[index];
               final userId = user['userId'] as int;
-              final name = (user['realName'] as String?) ?? (user['username'] as String?) ?? '未知';
+              final name = (user['realName'] as String?) ??
+                  (user['username'] as String?) ??
+                  '未知';
               final role = user['role'] as String? ?? '';
               final notifier = user['wecomNotifier'] as String?;
               final count = _notifierCount(notifier);
               final list = _notifierList(notifier);
               final hasNotifier = count > 0;
 
-              return _buildNotifierRow(userId, name, role, notifier, count, list, hasNotifier, wecomColor, index);
+              return _buildNotifierRow(userId, name, role, notifier, count,
+                  list, hasNotifier, wecomColor, index);
             }),
         ],
       ),
@@ -2335,23 +2467,32 @@ class _SettingsPageState extends State<SettingsPage>
         decoration: BoxDecoration(
           color: wecomColor.withOpacity(_showBatchSection ? 0.12 : 0.06),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: wecomColor.withOpacity(_showBatchSection ? 0.3 : 0.08), width: 1),
+          border: Border.all(
+              color: wecomColor.withOpacity(_showBatchSection ? 0.3 : 0.08),
+              width: 1),
         ),
         child: Row(
           children: [
             Icon(
-              _showBatchSection ? Icons.expand_less : Icons.dashboard_customize_rounded,
-              size: 16, color: wecomColor,
+              _showBatchSection
+                  ? Icons.expand_less
+                  : Icons.dashboard_customize_rounded,
+              size: 16,
+              color: wecomColor,
             ),
             const SizedBox(width: 6),
             Text(
               _showBatchSection ? '收起批量设置' : '批量设置通知人',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: wecomColor),
+              style: TextStyle(
+                  fontSize: 13, fontWeight: FontWeight.w600, color: wecomColor),
             ),
             const Spacer(),
             Text(
-              _batchSelectedIds.isNotEmpty ? '已选 ${_batchSelectedIds.length} 人' : '',
-              style: TextStyle(fontSize: 11, color: wecomColor.withOpacity(0.7)),
+              _batchSelectedIds.isNotEmpty
+                  ? '已选 ${_batchSelectedIds.length} 人'
+                  : '',
+              style:
+                  TextStyle(fontSize: 11, color: wecomColor.withOpacity(0.7)),
             ),
           ],
         ),
@@ -2371,8 +2512,12 @@ class _SettingsPageState extends State<SettingsPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('统一设置通知人给所选用户',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark),
+          const Text(
+            '统一设置通知人给所选用户',
+            style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textDark),
           ),
           const SizedBox(height: 10),
           _NotifierChipInput(
@@ -2394,7 +2539,9 @@ class _SettingsPageState extends State<SettingsPage>
               child: Column(
                 children: _notifierUsers.map((u) {
                   final uid = u['userId'] as int;
-                  final uName = (u['realName'] as String?) ?? (u['username'] as String?) ?? '未知';
+                  final uName = (u['realName'] as String?) ??
+                      (u['username'] as String?) ??
+                      '未知';
                   final uRole = u['role'] as String? ?? '';
                   final selected = _batchSelectedIds.contains(uid);
                   return CheckboxListTile(
@@ -2403,7 +2550,9 @@ class _SettingsPageState extends State<SettingsPage>
                     contentPadding: EdgeInsets.zero,
                     title: Row(
                       children: [
-                        Flexible(child: Text(uName, style: const TextStyle(fontSize: 13))),
+                        Flexible(
+                            child: Text(uName,
+                                style: const TextStyle(fontSize: 13))),
                         if (uRole.isNotEmpty) ...[
                           const SizedBox(width: 6),
                           _buildRoleBadge(uRole),
@@ -2460,11 +2609,15 @@ class _SettingsPageState extends State<SettingsPage>
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline, size: 14, color: wecomColor.withOpacity(0.7)),
+          Icon(Icons.info_outline,
+              size: 14, color: wecomColor.withOpacity(0.7)),
           const SizedBox(width: 6),
           Text(
             '已设置 $setCount / $total 名用户',
-            style: TextStyle(fontSize: 12, color: wecomColor.withOpacity(0.8), fontWeight: FontWeight.w600),
+            style: TextStyle(
+                fontSize: 12,
+                color: wecomColor.withOpacity(0.8),
+                fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -2487,27 +2640,38 @@ class _SettingsPageState extends State<SettingsPage>
             children: [
               Icon(Icons.person_search_outlined, size: 16, color: wecomColor),
               const SizedBox(width: 6),
-              const Text('选择测试用户：', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              const Text('选择测试用户：',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               const Spacer(),
               SizedBox(
                 width: 160,
                 child: _loadingTestUsers
-                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2))
                     : DropdownButtonFormField<int>(
                         value: _testMessageUserId,
                         isExpanded: true,
                         decoration: const InputDecoration(
-                          contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
+                          contentPadding:
+                              EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          border: OutlineInputBorder(
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(8))),
                           isDense: true,
                         ),
-                        items: _testUsers.map((u) => DropdownMenuItem(
-                          value: u['id'] as int,
-                          child: Text('${u['realName'] ?? u['username']}',
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        )).toList(),
-                        onChanged: (v) => setState(() => _testMessageUserId = v),
+                        items: _testUsers
+                            .map((u) => DropdownMenuItem(
+                                  value: u['id'] as int,
+                                  child: Text(
+                                    '${u['realName'] ?? u['username']}',
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                ))
+                            .toList(),
+                        onChanged: (v) =>
+                            setState(() => _testMessageUserId = v),
                       ),
               ),
             ],
@@ -2526,14 +2690,20 @@ class _SettingsPageState extends State<SettingsPage>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   _sendingTestMessage
-                      ? SizedBox(width: 16, height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: wecomColor),
+                      ? SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: wecomColor),
                         )
                       : Icon(Icons.send_rounded, size: 16, color: wecomColor),
                   const SizedBox(width: 8),
                   Text(
                     _sendingTestMessage ? '发送中...' : '📨 发送测试消息',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: wecomColor),
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: wecomColor),
                   ),
                 ],
               ),
@@ -2562,18 +2732,26 @@ class _SettingsPageState extends State<SettingsPage>
               const SizedBox(width: 6),
               Text(
                 '可用通知人（点击即添加）',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: wecomColor),
+                style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: wecomColor),
               ),
             ],
           ),
           const SizedBox(height: 8),
           if (_loadingAvailableNotifiers)
-            const Center(child: Padding(
+            const Center(
+                child: Padding(
               padding: EdgeInsets.all(8),
-              child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+              child: SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2)),
             ))
           else if (_availableNotifiers.isEmpty)
-            const Text('暂无用户绑定企业微信', style: TextStyle(fontSize: 11, color: AppColors.textGrey))
+            const Text('暂无用户绑定企业微信',
+                style: TextStyle(fontSize: 11, color: AppColors.textGrey))
           else
             Wrap(
               spacing: 6,
@@ -2582,7 +2760,8 @@ class _SettingsPageState extends State<SettingsPage>
                 final name = (u['realName'] as String?) ?? '未知';
                 final role = u['role'] as String? ?? '';
                 final wecomUserid = u['wecomUserid'] as String? ?? '';
-                final roleLabel = role == 'admin' ? '管理员' : (role == 'teacher' ? '老师' : '学生');
+                final roleLabel =
+                    role == 'admin' ? '管理员' : (role == 'teacher' ? '老师' : '学生');
                 return GestureDetector(
                   onTap: () {
                     if (_batchNotifierChips.contains(wecomUserid)) {
@@ -2604,14 +2783,18 @@ class _SettingsPageState extends State<SettingsPage>
                     );
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: wecomColor.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       '$name($roleLabel)',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: wecomColor),
+                      style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: wecomColor),
                     ),
                   ),
                 );
@@ -2623,8 +2806,16 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   /// 单个用户通知人行（含行内编辑 + 批量勾选）
-  Widget _buildNotifierRow(int userId, String name, String role, String? notifier, int count,
-      List<String> notifierList, bool hasNotifier, Color wecomColor, int index) {
+  Widget _buildNotifierRow(
+      int userId,
+      String name,
+      String role,
+      String? notifier,
+      int count,
+      List<String> notifierList,
+      bool hasNotifier,
+      Color wecomColor,
+      int index) {
     final isEditing = _editingStudentId == userId;
     final isSaving = _savingStudentId == userId;
     final isBatchMode = _showBatchSection;
@@ -2654,7 +2845,8 @@ class _SettingsPageState extends State<SettingsPage>
               // 批量模式显示勾选框
               if (isBatchMode) ...[
                 SizedBox(
-                  width: 24, height: 24,
+                  width: 24,
+                  height: 24,
                   child: Checkbox(
                     value: isSelected,
                     activeColor: wecomColor,
@@ -2672,7 +2864,8 @@ class _SettingsPageState extends State<SettingsPage>
                 const SizedBox(width: 4),
               ],
               Container(
-                width: 28, height: 28,
+                width: 28,
+                height: 28,
                 decoration: BoxDecoration(
                   color: wecomColor.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(8),
@@ -2680,7 +2873,10 @@ class _SettingsPageState extends State<SettingsPage>
                 alignment: Alignment.center,
                 child: Text(
                   name.isNotEmpty ? name[0] : '?',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: wecomColor),
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: wecomColor),
                 ),
               ),
               const SizedBox(width: 10),
@@ -2691,7 +2887,9 @@ class _SettingsPageState extends State<SettingsPage>
                       child: Text(
                         name,
                         style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textDark,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textDark,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -2706,26 +2904,34 @@ class _SettingsPageState extends State<SettingsPage>
               if (!isBatchMode) ...[
                 if (hasNotifier)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: wecomColor.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       '🔔 $count 位',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: wecomColor),
+                      style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: wecomColor),
                     ),
                   )
                 else
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: AppColors.textGrey.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Text(
                       '未设置',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textGrey),
+                      style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textGrey),
                     ),
                   ),
                 const SizedBox(width: 6),
@@ -2761,25 +2967,30 @@ class _SettingsPageState extends State<SettingsPage>
           if (!isBatchMode && hasNotifier && notifierList.isNotEmpty) ...[
             const SizedBox(height: 8),
             ...notifierList.map((n) => Padding(
-              padding: const EdgeInsets.only(left: 38, bottom: 3),
-              child: Row(
-                children: [
-                  Icon(Icons.subdirectory_arrow_right_rounded, size: 14, color: wecomColor.withOpacity(0.4)),
-                  const SizedBox(width: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: wecomColor.withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      n.trim(),
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: wecomColor),
-                    ),
+                  padding: const EdgeInsets.only(left: 38, bottom: 3),
+                  child: Row(
+                    children: [
+                      Icon(Icons.subdirectory_arrow_right_rounded,
+                          size: 14, color: wecomColor.withOpacity(0.4)),
+                      const SizedBox(width: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: wecomColor.withOpacity(0.08),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          n.trim(),
+                          style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: wecomColor),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            )),
+                )),
           ],
           // 行内编辑 chip 输入
           if (isEditing) ...[
@@ -2800,7 +3011,8 @@ class _SettingsPageState extends State<SettingsPage>
                   label: '保存',
                   color: AppColors.success,
                   isLoading: isSaving,
-                  onTap: () => _saveSingleNotifier(userId, _editNotifierChips.join('|')),
+                  onTap: () =>
+                      _saveSingleNotifier(userId, _editNotifierChips.join('|')),
                 ),
                 const SizedBox(width: 4),
                 _SmallActionButton(
@@ -2846,19 +3058,24 @@ class _SettingsPageState extends State<SettingsPage>
           Row(
             children: [
               Container(
-                width: 36, height: 36,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
                   color: wecomColor.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.contacts_rounded, size: 20, color: wecomColor),
+                child: const Icon(Icons.contacts_rounded,
+                    size: 20, color: wecomColor),
               ),
               const SizedBox(width: 12),
               const Expanded(
                 child: Text(
                   '我的通知人',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textDark),
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textDark),
                 ),
               ),
             ],
@@ -2869,7 +3086,8 @@ class _SettingsPageState extends State<SettingsPage>
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: SizedBox(
-                  width: 20, height: 20,
+                  width: 20,
+                  height: 20,
                   child: CircularProgressIndicator(strokeWidth: 2.5),
                 ),
               ),
@@ -2880,7 +3098,8 @@ class _SettingsPageState extends State<SettingsPage>
               alignment: Alignment.center,
               child: Column(
                 children: [
-                  Icon(Icons.info_outline, size: 32, color: Colors.grey.shade300),
+                  Icon(Icons.info_outline,
+                      size: 32, color: Colors.grey.shade300),
                   const SizedBox(height: 8),
                   const Text(
                     '暂未设置通知人',
@@ -2898,30 +3117,38 @@ class _SettingsPageState extends State<SettingsPage>
               ),
               child: Text(
                 '共 $_myNotifierCount 位通知人',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: wecomColor),
+                style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: wecomColor),
               ),
             ),
             const SizedBox(height: 12),
             ..._myNotifierList.map((n) => Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(
-                children: [
-                  Icon(Icons.subdirectory_arrow_right_rounded, size: 14, color: wecomColor.withOpacity(0.4)),
-                  const SizedBox(width: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: wecomColor.withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      n.trim(),
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: wecomColor),
-                    ),
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    children: [
+                      Icon(Icons.subdirectory_arrow_right_rounded,
+                          size: 14, color: wecomColor.withOpacity(0.4)),
+                      const SizedBox(width: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: wecomColor.withOpacity(0.08),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          n.trim(),
+                          style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: wecomColor),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            )),
+                )),
           ],
         ],
       ),
@@ -2936,7 +3163,8 @@ class _SettingsPageState extends State<SettingsPage>
         children: [
           _loadingUsers
               ? Container(
-                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                   decoration: BoxDecoration(
                     color: Colors.grey.shade100,
                     borderRadius: BorderRadius.circular(12),
@@ -2966,8 +3194,8 @@ class _SettingsPageState extends State<SettingsPage>
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
                     ),
-                    contentPadding:
-                        const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                        vertical: 14, horizontal: 16),
                   ),
                   items: _users.map((u) {
                     final username = u['username'] as String;
@@ -3001,7 +3229,8 @@ class _SettingsPageState extends State<SettingsPage>
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
               ),
-              contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+              contentPadding:
+                  const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
             ),
           ),
         ],
@@ -3333,7 +3562,8 @@ class _ClayButtonState extends State<_ClayButton> {
           decoration: BoxDecoration(
             color: Colors.grey.shade100,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
+            border:
+                Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.04),
@@ -3400,11 +3630,14 @@ class _SmallActionButtonState extends State<_SmallActionButton> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: widget.isLoading ? null : widget.onTap,
-      onTapDown: widget.isLoading ? null : (_) => setState(() => _pressed = true),
+      onTapDown:
+          widget.isLoading ? null : (_) => setState(() => _pressed = true),
       onTapCancel: () => setState(() => _pressed = false),
-      onTapUp: widget.isLoading ? null : (_) {
-        setState(() => _pressed = false);
-      },
+      onTapUp: widget.isLoading
+          ? null
+          : (_) {
+              setState(() => _pressed = false);
+            },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -3414,7 +3647,8 @@ class _SmallActionButtonState extends State<_SmallActionButton> {
         ),
         child: widget.isLoading
             ? const SizedBox(
-                width: 14, height: 14,
+                width: 14,
+                height: 14,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : Row(
@@ -3464,7 +3698,8 @@ class _RemovableChip extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             label,
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+            style: TextStyle(
+                fontSize: 12, fontWeight: FontWeight.w600, color: color),
           ),
           const SizedBox(width: 2),
           GestureDetector(
@@ -3599,14 +3834,16 @@ class _NotifierChipInputState extends State<_NotifierChipInput> {
                 focusNode: _focusNode,
                 decoration: InputDecoration(
                   hintText: widget.hintText,
-                  prefixIcon: Icon(Icons.person_outline, size: 18, color: widget.chipColor),
+                  prefixIcon: Icon(Icons.person_outline,
+                      size: 18, color: widget.chipColor),
                   filled: true,
                   fillColor: AppColors.secondarySoftBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide.none,
                   ),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                  contentPadding:
+                      const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
                   isDense: true,
                 ),
                 style: const TextStyle(fontSize: 13),
@@ -3623,7 +3860,8 @@ class _NotifierChipInputState extends State<_NotifierChipInput> {
                   color: widget.chipColor.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(Icons.add_rounded, size: 18, color: widget.chipColor),
+                child:
+                    Icon(Icons.add_rounded, size: 18, color: widget.chipColor),
               ),
             ),
           ],

@@ -140,13 +140,6 @@ public class GeographyReciteServiceImpl implements GeographyReciteService {
                     record.setDueDate(today.plusDays(GeographyReciteSchedule.daysForStage(stage)));
                 }
             }
-            // 发金币（同题同日防重）
-            if (record.getLastCoinDate() == null || !record.getLastCoinDate().equals(today)) {
-                int reward = threshold("geography_recite_reward", 5);
-                earnedCoins = coinService.addCoins(userId.intValue(), reward, "geography_recite",
-                        String.valueOf(pointId), "历史背诵达标奖励");
-                record.setLastCoinDate(today);
-            }
         } else {
             if (record.getStage() == 0) {
                 // 新学未掌握：保持 stage=0，留在「今日新学」继续学，不进复习队列
@@ -158,6 +151,8 @@ public class GeographyReciteServiceImpl implements GeographyReciteService {
             record.setLastAccuracy(avg);
         }
         recordMapper.updateById(record);
+        int taskRewardCoins = passed ? rewardEbbinghausTaskIfComplete(userId, today) : 0;
+        earnedCoins = taskRewardCoins;
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("passed", passed);
@@ -165,9 +160,26 @@ public class GeographyReciteServiceImpl implements GeographyReciteService {
         result.put("dueDate", record.getDueDate().toString());
         result.put("graduated", "graduated".equals(record.getStatus()));
         result.put("earnedCoins", earnedCoins);
+        result.put("taskRewardCoins", taskRewardCoins);
         result.put("lastAccuracy", avg);
         result.put("isFirst", isFirst);
         return result;
+    }
+
+    private int rewardEbbinghausTaskIfComplete(Long userId, LocalDate today) {
+        Map<String, Object> todayData = getToday(userId);
+        if (!isEmptyList(todayData.get("newPoints")) || !isEmptyList(todayData.get("reviewPoints"))) {
+            return 0;
+        }
+        String sourceId = "geography-" + today;
+        if (coinService.hasReward(userId.intValue(), "task_ebbinghaus", sourceId)) return 0;
+        int reward = threshold("task_ebbinghaus_reward", 2);
+        coinService.addCoins(userId.intValue(), reward, "task_ebbinghaus", sourceId, "地理艾宾浩斯任务完成奖励");
+        return reward;
+    }
+
+    private boolean isEmptyList(Object value) {
+        return !(value instanceof List<?> list) || list.isEmpty();
     }
 
     @Override

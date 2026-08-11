@@ -101,6 +101,7 @@ class _XiaohuaAppState extends State<XiaohuaApp> with WidgetsBindingObserver {
   DateTime? _lastTrackTime;
   Timer? _reportTimer;
   Timer? _updateCheckTimer;
+  bool _updateCheckInProgress = false;
 
   @override
   void initState() {
@@ -162,27 +163,35 @@ class _XiaohuaAppState extends State<XiaohuaApp> with WidgetsBindingObserver {
   }
 
   Future<void> _checkUpdate() async {
-    if (AppUpdateService.I.dialogShowing) return;
-    final updateInfo = await AppUpdateService.I.checkUpdate();
-    if (updateInfo == null || !mounted) return;
-    if (AppUpdateService.I.dialogShowing) return;
+    if (_updateCheckInProgress || AppUpdateService.I.dialogShowing) return;
+    _updateCheckInProgress = true;
+    try {
+      final updateInfo = await AppUpdateService.I.checkUpdate();
+      if (updateInfo == null || !mounted) return;
+      if (AppUpdateService.I.dialogShowing) return;
 
-    final navContext = _navigatorKey.currentContext;
-    if (navContext == null || !navContext.mounted) return;
+      final navContext = _navigatorKey.currentContext;
+      if (navContext == null || !navContext.mounted) return;
 
-    AppUpdateService.I.dialogShowing = true;
-    await showAppUpdateDialog(
-      navContext,
-      versionName: updateInfo.versionName,
-      changelog: updateInfo.changelog,
-      forceUpdate: updateInfo.forceUpdate,
-      onDownload: (onProgress) => AppUpdateService.I.downloadApk(
-        updateInfo.downloadUrl,
-        onProgress: onProgress,
-      ),
-      onInstall: (filePath) => AppUpdateService.I.installApk(filePath),
-    );
-    AppUpdateService.I.dialogShowing = false;
+      AppUpdateService.I.dialogShowing = true;
+      try {
+        await showAppUpdateDialog(
+          navContext,
+          versionName: updateInfo.versionName,
+          changelog: updateInfo.changelog,
+          forceUpdate: updateInfo.forceUpdate,
+          onDownload: (onProgress) => AppUpdateService.I.downloadApk(
+            updateInfo.downloadUrl,
+            onProgress: onProgress,
+          ),
+          onInstall: (filePath) => AppUpdateService.I.installApk(filePath),
+        );
+      } finally {
+        AppUpdateService.I.dialogShowing = false;
+      }
+    } finally {
+      _updateCheckInProgress = false;
+    }
   }
 
   @override

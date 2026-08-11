@@ -14,7 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -45,7 +44,6 @@ public class WeComReminderService {
     public void dailyReport() {
         log.info("开始执行每日任务完成情况检查...");
         LocalDate yesterday = LocalDate.now().minusDays(1);
-        LocalDate weekStart = yesterday.with(DayOfWeek.MONDAY);
 
         // 只检查学生（role=student），排除管理员和老师，避免把非学生用户算进未完成名单
         List<User> users = userMapper.selectList(
@@ -67,7 +65,7 @@ public class WeComReminderService {
 
         for (User user : users) {
             try {
-                boolean allDone = checkStudentCompletion(user, yesterday, weekStart);
+                boolean allDone = checkStudentCompletion(user, yesterday);
                 String name = user.getRealName() != null ? user.getRealName() : ("用户" + user.getId());
                 String notifier = user.getWecomNotifier();
                 boolean hasNotifier = notifier != null && !notifier.isBlank();
@@ -134,20 +132,16 @@ public class WeComReminderService {
      * 检查单个学生前一天是否全部完成任务。
      * 只检查实际拥有的任务类型。
      */
-    private boolean checkStudentCompletion(User student, LocalDate date, LocalDate weekStart) {
+    private boolean checkStudentCompletion(User student, LocalDate date) {
         Integer userId = student.getId().intValue();
 
-        // 查询每日任务
-        List<UserTask> dailyTasks = userTaskMapper.selectByUserAndDate(userId, date, 1);
-        boolean dailyDone = dailyTasks.isEmpty()
-            || dailyTasks.stream().allMatch(t -> t.getStatus() != null && t.getStatus() == 2);
+        List<UserTask> dailyTasks = userTaskMapper.selectCurrentDailyTasks(userId, date);
+        List<UserTask> availableTasks = dailyTasks.stream()
+            .filter(task -> task.getTargetValue() != null && task.getTargetValue() > 0)
+            .toList();
+        boolean dailyDone = availableTasks.isEmpty()
+            || availableTasks.stream().allMatch(t -> t.getStatus() != null && t.getStatus() == 2);
         if (!dailyDone) return false;
-
-        // 查询每周任务
-        List<UserTask> weeklyTasks = userTaskMapper.selectByUserAndWeek(userId, weekStart, 2);
-        boolean weeklyDone = weeklyTasks.isEmpty()
-            || weeklyTasks.stream().allMatch(t -> t.getStatus() != null && t.getStatus() == 2);
-        if (!weeklyDone) return false;
 
         // 检查截图打卡
         for (String type : CHECKIN_TYPES) {
@@ -204,25 +198,20 @@ public class WeComReminderService {
      */
     private String buildReminderMessage(User student, LocalDate date) {
         Integer userId = student.getId().intValue();
-        LocalDate weekStart = date.with(DayOfWeek.MONDAY);
         String name = student.getRealName() != null ? student.getRealName() : ("用户" + userId);
 
-        List<UserTask> dailyTasks = userTaskMapper.selectByUserAndDate(userId, date, 1);
-        List<UserTask> weeklyTasks = userTaskMapper.selectByUserAndWeek(userId, weekStart, 2);
-
+        List<UserTask> dailyTasks = userTaskMapper.selectCurrentDailyTasks(userId, date);
+        List<UserTask> availableTasks = dailyTasks.stream()
+            .filter(task -> task.getTargetValue() != null && task.getTargetValue() > 0)
+            .toList();
         StringBuilder sb = new StringBuilder();
         sb.append("⚠️ 昨日任务提醒\n\n");
         sb.append(name).append("同学，你昨天还有任务没完成哦：\n");
 
-        if (!dailyTasks.isEmpty()) {
-            long done = dailyTasks.stream().filter(t -> t.getStatus() != null && t.getStatus() == 2).count();
-            long total = dailyTasks.size();
+        if (!availableTasks.isEmpty()) {
+            long done = availableTasks.stream().filter(t -> t.getStatus() != null && t.getStatus() == 2).count();
+            long total = availableTasks.size();
             sb.append("❌ 每日任务：").append(done).append("/").append(total).append(" 未完成\n");
-        }
-        if (!weeklyTasks.isEmpty()) {
-            long done = weeklyTasks.stream().filter(t -> t.getStatus() != null && t.getStatus() == 2).count();
-            long total = weeklyTasks.size();
-            sb.append("❌ 每周任务：").append(done).append("/").append(total).append(" 未完成\n");
         }
         for (String type : CHECKIN_TYPES) {
             long count = dailyCheckinMapper.selectCount(

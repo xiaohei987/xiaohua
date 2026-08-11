@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -7,18 +5,17 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../config/app_colors.dart';
 import '../../config/app_config.dart';
-import '../../data/poems/poem_data.dart';
+import '../../models/task/ebbinghaus_task.dart';
 import '../../models/task/task.dart';
 import '../../services/api_client.dart';
 import '../../services/coin_service.dart';
-import '../../services/chat_service.dart';
-import '../../services/knowledge/knowledge_repository.dart';
 import '../../services/task/task_service.dart';
 import '../../services/task/task_tracker.dart';
-import '../../services/unlock_service.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
 import '../../widgets/gradient_background.dart';
+import 'widgets/ebbinghaus_task_card.dart';
 import 'widgets/task_card.dart';
+import 'widgets/weekly_task_card.dart';
 
 class TaskPage extends StatefulWidget {
   const TaskPage({super.key});
@@ -30,6 +27,7 @@ class TaskPage extends StatefulWidget {
 class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
   List<Task> _dailyTasks = [];
   List<Task> _weeklyTasks = [];
+  List<EbbinghausTask> _ebbinghausTasks = [];
   bool _loading = true;
 
   // 打卡状态 — 多邻国
@@ -58,11 +56,14 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
       await CoinService.I.flushBackfills();
       final data = await TaskService.I.getTodayTasks();
       setState(() {
-        _dailyTasks = (data['daily'] as List)
+        _dailyTasks = (data['daily'] as List? ?? [])
             .map((e) => Task.fromJson(e as Map<String, dynamic>))
             .toList();
-        _weeklyTasks = (data['weekly'] as List)
+        _weeklyTasks = (data['weekly'] as List? ?? [])
             .map((e) => Task.fromJson(e as Map<String, dynamic>))
+            .toList();
+        _ebbinghausTasks = (data['ebbinghaus'] as List? ?? [])
+            .map((e) => EbbinghausTask.fromJson(e as Map<String, dynamic>))
             .toList();
         _loading = false;
       });
@@ -175,48 +176,18 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
   }
 
   Future<void> _onTaskTap(Task task) async {
-    if (task.isCompleted) return;
+    if (task.isCompleted || !task.isAvailable) return;
 
     switch (task.taskType) {
       case 'challenge':
-      case 'random_module':
         await context.push('/challenge/subject');
         break;
       case 'poem_dictation':
       case 'poem_recite':
         await context.push('/poem/grade');
         break;
-      case 'poem_random_recite':
-      case 'poem_random_dictation': {
-        final type = task.taskType.endsWith('_dictation') ? 'dictation' : 'recite';
-        await _startPoemRandom(type);
-        break;
-      }
       case 'math_calc':
         await context.push('/math-calc/grade');
-        break;
-      case 'knowledge_recite':
-      case 'knowledge_dictation': {
-        // 任务按科目均衡派送，携带 subjectId 时直接进入对应科目（驱动该科目解锁）
-        final subjectId = task.params?['subjectId'] as String?;
-        if (subjectId != null && subjectId.isNotEmpty) {
-          await context.push('/knowledge/grade', extra: {'subjectId': subjectId});
-        } else {
-          await context.push('/knowledge/subjects');
-        }
-        break;
-      }
-      case 'knowledge_random_recite':
-      case 'knowledge_random_dictation': {
-        final type = task.taskType.endsWith('_dictation') ? 'dictation' : 'recite';
-        await _startKnowledgeRandom(type, subjectId: task.params?['subjectId'] as String?);
-        break;
-      }
-      case 'ai_chat':
-        await _startAiChat();
-        break;
-      case 'weekly_exam':
-        await context.push('/exam');
         break;
       case 'wrong_question':
         await context.push('/wrong-questions');
@@ -225,7 +196,6 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
       case 'accuracy':
       case 'correct_count':
       default:
-        // 这类任务需要在任意学习模块中完成，默认跳转到学习闯关
         await context.push('/challenge/subject');
         break;
     }
@@ -233,74 +203,29 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
     _loadTasks();
   }
 
-  Future<void> _startAiChat() async {
-    try {
-      final conv = await ChatService.I.createConversation();
-      if (mounted) context.push('/chat/${conv.conversationId}');
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('创建对话失败: $e')),
-        );
-      }
-    }
+  Future<void> _onEbbinghausTap(EbbinghausTask task) async {
+    if (task.completed) return;
+    final routes = <String, String>{
+      'history': '/challenge/history-recite',
+      'geography': '/challenge/geography-recite',
+      'biology': '/challenge/biology-recite',
+      'politics': '/challenge/politics-recite',
+    };
+    final route = routes[task.subjectId];
+    if (route == null) return;
+    await context.push(route);
+    if (mounted) _loadTasks();
   }
 
-  /// 随机知识点任务：从已通过的知识点池随机抽 1 题，直进背诵/默写页（mode=random），
-  /// 使提交时必走 knowledge_random 事件上报通路完成任务。
-  /// [subjectId] 为任务绑定的科目，非空时限定在该科目内抽题（描述写哪个科就进哪个科）。
-  Future<void> _startKnowledgeRandom(String type, {String? subjectId}) async {
-    try {
-      final pointId = await KnowledgeRepository.I.getRandomPassedPointId(subjectId: subjectId);
-      if (!mounted) return;
-      if (pointId == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('还没有已通过的知识点，先去复习模式通过几个再来随机挑战吧～')),
-        );
-        return;
-      }
-      await context.push(
-        '/knowledge/${type == 'recite' ? 'recite' : 'dictation'}/$pointId',
-        extra: {'mode': 'random'},
-      );
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('抽题失败: $e')),
-        );
-      }
+  Future<void> _onWeeklyTaskTap(Task task) async {
+    if (task.isCompleted || !task.isAvailable || task.isLocked) return;
+    final subjectId = task.subjectId;
+    if (subjectId == null || subjectId.isEmpty) {
+      await context.push('/exam');
+    } else {
+      await context.push('/exam/subject/$subjectId');
     }
-  }
-
-  /// 随机古诗任务：从已解锁的古诗池随机抽 1 首，直进背诵/默写页（mode=random），
-  /// 使提交时必走 poem_random 事件上报通路完成任务。
-  Future<void> _startPoemRandom(String type) async {
-    try {
-      final isAdmin = await UnlockService.I.isAdmin();
-      final allPoems = PoemData.I.allPoems;
-      final unlockedIds = await UnlockService.I.getUnlockedPoemIds('all', type);
-      final pool = isAdmin
-          ? allPoems
-          : allPoems.where((p) => unlockedIds.contains(p.id)).toList();
-      if (!mounted) return;
-      if (pool.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('还没有已解锁的古诗，先去背诵解锁几首再来随机挑战吧～')),
-        );
-        return;
-      }
-      final poem = pool[Random().nextInt(pool.length)];
-      await context.push(
-        '/poem/${type == 'recite' ? 'recite' : 'dictation'}/${poem.id}',
-        extra: {'mode': 'random'},
-      );
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('抽题失败: $e')),
-        );
-      }
-    }
+    if (mounted) _loadTasks();
   }
 
   @override
@@ -310,7 +235,7 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text(
-          '每日任务',
+          '任务中心',
           style: TextStyle(
             fontWeight: FontWeight.w700,
             color: AppColors.textDark,
@@ -335,6 +260,8 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
                       children: [
                         _buildProgressHeader(),
                         const SizedBox(height: 16),
+                        _buildSectionTitle('每日打卡', '完成外部学习记录，保持连续学习'),
+                        const SizedBox(height: 12),
                         _buildTypeCheckinCard(
                           type: 'duolingo',
                           title: '每日多邻国打卡',
@@ -345,8 +272,14 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
                           screenshotUrl: _duolingoScreenshotUrl,
                           rewardCoins: _duolingoRewardCoins,
                           isUploading: _duolingoUploading,
-                          gradient: const [Color(0xFF8B5CF6), Color(0xFFA78BFA)],
-                          doneGradient: const [AppColors.success, Color(0xFF34D399)],
+                          gradient: const [
+                            Color(0xFF8B5CF6),
+                            Color(0xFFA78BFA)
+                          ],
+                          doneGradient: const [
+                            AppColors.success,
+                            Color(0xFF34D399)
+                          ],
                         ),
                         const SizedBox(height: 12),
                         _buildTypeCheckinCard(
@@ -359,15 +292,21 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
                           screenshotUrl: _beiwordsScreenshotUrl,
                           rewardCoins: _beiwordsRewardCoins,
                           isUploading: _beiwordsUploading,
-                          gradient: const [Color(0xFF3B82F6), Color(0xFF60A5FA)],
-                          doneGradient: const [AppColors.success, Color(0xFF34D399)],
+                          gradient: const [
+                            Color(0xFF3B82F6),
+                            Color(0xFF60A5FA)
+                          ],
+                          doneGradient: const [
+                            AppColors.success,
+                            Color(0xFF34D399)
+                          ],
                         ),
                         const SizedBox(height: 24),
                         _buildDailySection(),
                         const SizedBox(height: 24),
                         _buildWeeklySection(),
                         const SizedBox(height: 24),
-                        _buildLimitedSection(),
+                        _buildEbbinghausSection(),
                       ],
                     ),
                   ),
@@ -378,9 +317,21 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
   }
 
   Widget _buildProgressHeader() {
-    final completed = _dailyTasks.where((t) => t.isCompleted).length;
-    final total = _dailyTasks.length;
-    final ratio = total > 0 ? completed / total : 0.0;
+    final dailyAvailable = _dailyTasks.where((t) => t.isAvailable).length;
+    final dailyCompleted =
+        _dailyTasks.where((t) => t.isAvailable && t.isCompleted).length;
+    final dailySlots = _dailyTasks.length;
+    final dailyUnavailable = dailySlots - dailyAvailable;
+    final dailyTotal = dailyAvailable;
+    final dailyRatio = dailyTotal > 0 ? dailyCompleted / dailyTotal : 0.0;
+    final weeklyTask = _weeklyTasks.isEmpty ? null : _weeklyTasks.first;
+    final weeklyCompleted = weeklyTask?.isCompleted == true ? 1 : 0;
+    final weeklyAvailable = weeklyTask?.isAvailable == true ? 1 : 0;
+    final ebbinghausCompleted =
+        _ebbinghausTasks.where((t) => t.completed).length;
+    final ebbinghausTotal = _ebbinghausTasks.length;
+    final ebbinghausRatio =
+        ebbinghausTotal > 0 ? ebbinghausCompleted / ebbinghausTotal : 0.0;
 
     return Container(
       padding: const EdgeInsets.all(24),
@@ -405,7 +356,7 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                '今日进度',
+                '今日学习进度',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 16,
@@ -413,10 +364,10 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
                 ),
               ),
               Text(
-                '$completed/$total',
+                '每日任务 $dailyCompleted/$dailyTotal',
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 20,
+                  fontSize: 13,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -426,10 +377,88 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
-              value: ratio,
+              value: dailyRatio,
               backgroundColor: Colors.white.withOpacity(0.2),
               valueColor: const AlwaysStoppedAnimation(Colors.white),
               minHeight: 8,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              dailyUnavailable > 0 ? '$dailyUnavailable 个槽位今日免做' : '三个槽位都已安排',
+              style: TextStyle(
+                  color: Colors.white.withOpacity(0.78), fontSize: 11),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              const Text(
+                '每周试炼',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700),
+              ),
+              const Spacer(),
+              Text(
+                weeklyAvailable == 0 ? '待解锁' : '$weeklyCompleted/1',
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: weeklyCompleted.toDouble(),
+              backgroundColor: Colors.white.withOpacity(0.2),
+              valueColor: const AlwaysStoppedAnimation(Color(0xFFFDE68A)),
+              minHeight: 7,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              const Text(
+                '艾宾浩斯四科必做',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700),
+              ),
+              const Spacer(),
+              Text(
+                '$ebbinghausCompleted/$ebbinghausTotal',
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: ebbinghausRatio,
+              backgroundColor: Colors.white.withOpacity(0.2),
+              valueColor: const AlwaysStoppedAnimation(Color(0xFFBBF7D0)),
+              minHeight: 7,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '历史 · 地理 · 生物 · 政治',
+              style: TextStyle(
+                  color: Colors.white.withOpacity(0.78), fontSize: 11),
             ),
           ),
         ],
@@ -469,8 +498,7 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: (isDone ? AppColors.success : gradient[0])
-                .withOpacity(0.3),
+            color: (isDone ? AppColors.success : gradient[0]).withOpacity(0.3),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -562,7 +590,8 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
             GestureDetector(
               onTap: () => _doCheckin(type),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.25),
                   borderRadius: BorderRadius.circular(14),
@@ -627,16 +656,38 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('每日任务', '每天3个，完成领取奖励'),
+        _buildSectionTitle('每日任务', '主线学习 · 练习巩固 · 复盘成长'),
         const SizedBox(height: 14),
         if (_dailyTasks.isEmpty)
-          _buildEmptyState('暂无每日任务')
+          _buildEmptyState('今日任务正在准备中，请下拉刷新')
         else
           ..._dailyTasks.map((task) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: TaskCard(
                   task: task,
-                  onTap: () => _onTaskTap(task),
+                  onTap: task.isAvailable && !task.isCompleted
+                      ? () => _onTaskTap(task)
+                      : null,
+                ),
+              )),
+      ],
+    );
+  }
+
+  Widget _buildEbbinghausSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle('艾宾浩斯任务', '历史、地理、生物、政治均为必做科目'),
+        const SizedBox(height: 14),
+        if (_ebbinghausTasks.isEmpty)
+          _buildEmptyState('艾宾浩斯任务暂时没有数据，请下拉刷新')
+        else
+          ..._ebbinghausTasks.map((task) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: EbbinghausTaskCard(
+                  task: task,
+                  onTap: () => _onEbbinghausTap(task),
                 ),
               )),
       ],
@@ -647,83 +698,20 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('每周试炼', '每周一刷新'),
+        _buildSectionTitle('每周试炼', '每周完成一次指定科目考试，独立获得奖励'),
         const SizedBox(height: 14),
         if (_weeklyTasks.isEmpty)
-          _buildEmptyState('请先解锁考试试炼后开启每周任务')
+          _buildEmptyState('本周试炼正在准备中，请下拉刷新')
         else
           ..._weeklyTasks.map((task) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: TaskCard(
+                child: WeeklyTaskCard(
                   task: task,
-                  onTap: () => _onTaskTap(task),
+                  onTap: task.isAvailable && !task.isCompleted && !task.isLocked
+                      ? () => _onWeeklyTaskTap(task)
+                      : null,
                 ),
               )),
-      ],
-    );
-  }
-
-  Widget _buildLimitedSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionTitle('限时任务', '特殊活动'),
-        const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.92),
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.04),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.greyLight,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.lock_clock,
-                  color: AppColors.greyDisabled,
-                ),
-              ),
-              const SizedBox(width: 16),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '限时挑战',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textDark,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      '即将开放，敬请期待~',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textGrey,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }

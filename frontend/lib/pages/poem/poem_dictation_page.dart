@@ -21,7 +21,8 @@ class PoemDictationPage extends StatefulWidget {
   final String poemId;
   final String mode;
 
-  const PoemDictationPage({super.key, required this.poemId, this.mode = 'select'});
+  const PoemDictationPage(
+      {super.key, required this.poemId, this.mode = 'select'});
 
   @override
   State<PoemDictationPage> createState() => _PoemDictationPageState();
@@ -54,7 +55,9 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
 
   void _loadDisplayConfig() {
     CoinService.I.fetchThresholds().then((t) {
-      if (mounted) setState(() => _displaySeconds = t['sentence_display_seconds'] ?? 60);
+      if (mounted) {
+        setState(() => _displaySeconds = t['sentence_display_seconds'] ?? 60);
+      }
     }).catchError((_) {});
   }
 
@@ -83,7 +86,10 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
     });
     _timerActive = true;
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted || !_timerActive) { _timerActive = false; return; }
+      if (!mounted || !_timerActive) {
+        _timerActive = false;
+        return;
+      }
       if (_remainingSeconds <= 1) {
         _timerActive = false;
         _countdownTimer?.cancel();
@@ -108,7 +114,8 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
 
     // 保存结果以触发解锁
     PoemStorage.I.saveResult(_poem.id, 'dictation', _result!.charAccuracy);
-    ProgressSyncService.I.savePoemProgress(_poem.id, 'dictation', _result!.charAccuracy);
+    ProgressSyncService.I
+        .savePoemProgress(_poem.id, 'dictation', _result!.charAccuracy);
 
     // 上报任务进度
     if (_result != null) {
@@ -128,7 +135,8 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
         final threshold =
             (thresholds['poem_dictation_accuracy_threshold'] ?? 60) / 100.0;
         if (_result!.charAccuracy >= threshold && mounted) {
-          CoinService.I.rewardPractice('poem_dictation', _result!.charAccuracy)
+          CoinService.I
+              .rewardPractice('poem_dictation', _result!.charAccuracy)
               .then((earned) {
             if (earned > 0 && mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -186,7 +194,7 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
       if (!mounted) return;
       // 生成提示：每行首字
       final hint = _poem.lines.map((line) {
-        final clean = line.replaceAll(RegExp(r'[，。、！？：；""''（）《》s]'), '');
+        final clean = line.replaceAll(RegExp(r'[，。、！？：；""' '（）《》s]'), '');
         return clean.isNotEmpty ? '${clean[0]}...' : '';
       }).join('\n');
       setState(() => _hintText = hint);
@@ -290,7 +298,8 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.visibility, color: AppColors.primary, size: 18),
+                child: const Icon(Icons.visibility,
+                    color: AppColors.primary, size: 18),
               ),
               const SizedBox(width: 10),
               const Text(
@@ -426,7 +435,8 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.menu_book, color: AppColors.primary, size: 18),
+                child: const Icon(Icons.menu_book,
+                    color: AppColors.primary, size: 18),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -442,7 +452,8 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
               // 倒计时徽章
               if (_displaySeconds > 0)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: _remainingSeconds <= 10
                         ? AppColors.error.withOpacity(0.12)
@@ -455,7 +466,9 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
                       Icon(
                         _sentenceVisible ? Icons.timer : Icons.visibility_off,
                         size: 16,
-                        color: _remainingSeconds <= 10 ? AppColors.error : AppColors.primary,
+                        color: _remainingSeconds <= 10
+                            ? AppColors.error
+                            : AppColors.primary,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -463,7 +476,9 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: _remainingSeconds <= 10 ? AppColors.error : AppColors.primary,
+                          color: _remainingSeconds <= 10
+                              ? AppColors.error
+                              : AppColors.primary,
                         ),
                       ),
                     ],
@@ -535,7 +550,8 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
               ),
               child: Column(
                 children: [
-                  Icon(Icons.visibility_off, size: 36, color: Colors.grey.shade400),
+                  Icon(Icons.visibility_off,
+                      size: 36, color: Colors.grey.shade400),
                   const SizedBox(height: 8),
                   Text(
                     '内容已隐藏，请凭记忆默写',
@@ -557,67 +573,83 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
             behavior: HitTestBehavior.translucent,
             onTap: () => _keyboardController.collapse(),
             child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildPoemInfoCard(),
-                  const SizedBox(height: 20),
-                  _buildSentenceCard(),
-                  const SizedBox(height: 20),
-                  _buildInputArea(),
-                  if (_hintText != null) ...[
-                    const SizedBox(height: 12),
-                    Container(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildPoemInfoCard(),
+                    const SizedBox(height: 20),
+                    _buildSentenceCard(),
+                    const SizedBox(height: 20),
+                    _buildInputArea(),
+                    if (_hintText != null) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.amber.shade50,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.amber.shade200),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Row(
+                              children: [
+                                Icon(Icons.lightbulb_rounded,
+                                    size: 16, color: AppColors.warning),
+                                SizedBox(width: 6),
+                                Text('提示',
+                                    style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.warning)),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Text(_hintText!,
+                                style: const TextStyle(
+                                    fontSize: 15,
+                                    height: 1.8,
+                                    color: AppColors.textDark)),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    SizedBox(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.amber.shade50,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.amber.shade200),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Row(
-                            children: [
-                              Icon(Icons.lightbulb_rounded, size: 16, color: AppColors.warning),
-                              SizedBox(width: 6),
-                              Text('提示', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.warning)),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(_hintText!, style: const TextStyle(fontSize: 15, height: 1.8, color: AppColors.textDark)),
-                        ],
+                      height: 44,
+                      child: OutlinedButton.icon(
+                        onPressed: _usingHint ? null : _useHintCard,
+                        icon: _usingHint
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.lightbulb_outline, size: 18),
+                        label: const Text('使用提示卡',
+                            style: TextStyle(fontWeight: FontWeight.w600)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.warning,
+                          side: const BorderSide(
+                              color: AppColors.warning, width: 1.2),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                        ),
                       ),
                     ),
+                    const SizedBox(height: 24),
+                    _buildSubmitButton(),
+                    const SizedBox(height: 16),
                   ],
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 44,
-                    child: OutlinedButton.icon(
-                      onPressed: _usingHint ? null : _useHintCard,
-                      icon: _usingHint
-                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.lightbulb_outline, size: 18),
-                      label: const Text('使用提示卡', style: TextStyle(fontWeight: FontWeight.w600)),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.warning,
-                        side: const BorderSide(color: AppColors.warning, width: 1.2),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  _buildSubmitButton(),
-                  const SizedBox(height: 16),
-                ],
+                ),
               ),
             ),
-          ),
           ),
         ),
         // 自定义键盘面板
@@ -720,7 +752,8 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.edit_note, color: AppColors.primary, size: 18),
+                child: const Icon(Icons.edit_note,
+                    color: AppColors.primary, size: 18),
               ),
               const SizedBox(width: 10),
               const Text(
@@ -737,7 +770,7 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
           TextField(
             controller: _controller,
             focusNode: _focusNode,
-            readOnly: true,
+            readOnly: XiaohuaKeyboardScope.of(context).enabled,
             showCursor: true,
             maxLines: null,
             minLines: 10,
@@ -762,7 +795,8 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
+                borderSide:
+                    const BorderSide(color: AppColors.primary, width: 1.8),
               ),
               contentPadding: const EdgeInsets.all(18),
             ),
@@ -841,7 +875,8 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
                     const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.monetization_on_rounded, size: 18, color: AppColors.warning),
+                        Icon(Icons.monetization_on_rounded,
+                            size: 18, color: AppColors.warning),
                         SizedBox(width: 4),
                         Text(
                           '+2 金币',
@@ -1177,14 +1212,16 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
                   onPressed: () => context.pop(),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.secondary,
-                    side: const BorderSide(color: AppColors.secondary, width: 1.4),
+                    side: const BorderSide(
+                        color: AppColors.secondary, width: 1.4),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                   child: const Text(
                     '返回',
-                    style: TextStyle(fontWeight: FontWeight.w600, letterSpacing: 1),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600, letterSpacing: 1),
                   ),
                 ),
               ),
@@ -1205,7 +1242,8 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
                   ),
                   child: const Text(
                     '再写一次',
-                    style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700, letterSpacing: 1),
                   ),
                 ),
               ),

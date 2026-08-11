@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -187,18 +186,15 @@ public class AdminWeComController {
         }
 
         LocalDate today = LocalDate.now();
-        LocalDate weekStart = today.with(DayOfWeek.MONDAY);
         Integer userId = user.getId().intValue();
         String name = user.getRealName() != null ? user.getRealName() : ("用户" + userId);
         String role = user.getRole() != null ? user.getRole() : "unknown";
 
         // 查询每日任务
-        List<UserTask> dailyTasks = userTaskMapper.selectByUserAndDate(userId, today, 1);
+        List<UserTask> dailyTasks = userTaskMapper.selectCurrentDailyTasks(userId, today).stream()
+            .filter(task -> task.getTargetValue() != null && task.getTargetValue() > 0)
+            .toList();
         long dailyDone = dailyTasks.stream().filter(t -> t.getStatus() != null && t.getStatus() == 2).count();
-
-        // 查询每周任务
-        List<UserTask> weeklyTasks = userTaskMapper.selectByUserAndWeek(userId, weekStart, 2);
-        long weeklyDone = weeklyTasks.stream().filter(t -> t.getStatus() != null && t.getStatus() == 2).count();
 
         // 查询截图打卡
         boolean checkinAllDone = true;
@@ -229,14 +225,6 @@ public class AdminWeComController {
             sb.append(status).append(" 每日任务：").append(dailyDone).append("/").append(dailyTasks.size()).append("\n");
         } else {
             sb.append("ℹ️ 每日任务：今日无任务\n");
-        }
-
-        // 每周任务
-        if (!weeklyTasks.isEmpty()) {
-            String status = weeklyDone == weeklyTasks.size() ? "✅" : "❌";
-            sb.append(status).append(" 每周任务：").append(weeklyDone).append("/").append(weeklyTasks.size()).append("\n");
-        } else {
-            sb.append("ℹ️ 每周任务：本周无任务\n");
         }
 
         // 截图打卡

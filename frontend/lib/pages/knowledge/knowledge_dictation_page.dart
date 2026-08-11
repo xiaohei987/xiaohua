@@ -59,7 +59,8 @@ class _DictationResult {
     this.charAccuracy = 0,
   });
 
-  double get accuracy => charTotalCount > 0 ? charMatchCount / charTotalCount : 0;
+  double get accuracy =>
+      charTotalCount > 0 ? charMatchCount / charTotalCount : 0;
 
   int get starCount {
     if (accuracy >= 1.0) return 3;
@@ -68,7 +69,8 @@ class _DictationResult {
     return 0;
   }
 
-  static final _punctuation = RegExp('[，。、！？：；""''（）《》\\s,.!?:;\'"()()<>[\\]{}]');
+  static final _punctuation =
+      RegExp('[，。、！？：；""' '（）《》\\s,.!?:;\'"()()<>[\\]{}]');
 
   static String normalize(String s) {
     return s.replaceAll(_punctuation, '').trim();
@@ -84,8 +86,8 @@ class _DictationResult {
         .where((l) => l.isNotEmpty)
         .toList();
 
-    final tm = TextMatcher.lineByLineCompare(userLines, point.lines,
-        usePinyin: false);
+    final tm =
+        TextMatcher.lineByLineCompare(userLines, point.lines, usePinyin: false);
 
     final lineResults = tm.lineResults
         .map((m) => _LineResult(
@@ -115,7 +117,8 @@ class KnowledgeDictationPage extends StatefulWidget {
   final String pointId;
   final String mode;
 
-  const KnowledgeDictationPage({super.key, required this.pointId, this.mode = 'select'});
+  const KnowledgeDictationPage(
+      {super.key, required this.pointId, this.mode = 'select'});
 
   @override
   State<KnowledgeDictationPage> createState() => _KnowledgeDictationPageState();
@@ -157,7 +160,9 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
       final point = await KnowledgeRepository.I.getPointDetail(widget.pointId);
       // 后台加载显示时长配置
       CoinService.I.fetchThresholds().then((t) {
-        if (mounted) setState(() => _displaySeconds = t['sentence_display_seconds'] ?? 60);
+        if (mounted) {
+          setState(() => _displaySeconds = t['sentence_display_seconds'] ?? 60);
+        }
       }).catchError((_) {});
       if (mounted) {
         setState(() {
@@ -210,7 +215,10 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
     if (_displaySeconds <= 0) return; // 0 表示始终显示
     _timerActive = true;
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted || !_timerActive) { _timerActive = false; return; }
+      if (!mounted || !_timerActive) {
+        _timerActive = false;
+        return;
+      }
       if (_remainingSeconds <= 1) {
         _timerActive = false;
         _countdownTimer?.cancel();
@@ -262,15 +270,18 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
 
     if (_result != null) {
       // 保存结果以触发解锁
-      KnowledgeProgressStorage.I.saveResult(_point!.pointId, 'dictation', _result!.charAccuracy);
-      KnowledgeReciteService.I.submitRecite(
-        pointId: widget.pointId,
-        mode: 'dictation',
-        userSpeech: fullInput.trim(),
-        matchedChars: _result!.charMatchCount,
-        totalChars: _result!.charTotalCount,
-        accuracy: _result!.charAccuracy,
-      ).catchError((_) => <String, dynamic>{});
+      KnowledgeProgressStorage.I
+          .saveResult(_point!.pointId, 'dictation', _result!.charAccuracy);
+      KnowledgeReciteService.I
+          .submitRecite(
+            pointId: widget.pointId,
+            mode: 'dictation',
+            userSpeech: fullInput.trim(),
+            matchedChars: _result!.charMatchCount,
+            totalChars: _result!.charTotalCount,
+            accuracy: _result!.charAccuracy,
+          )
+          .catchError((_) => <String, dynamic>{});
 
       TaskTracker.I.onPracticeComplete(
         'knowledge_dictation',
@@ -292,7 +303,8 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
         final threshold =
             (thresholds['practice_accuracy_threshold'] ?? 60) / 100.0;
         if (_result!.charAccuracy >= threshold) {
-          CoinService.I.rewardPractice('knowledge_dictation', _result!.charAccuracy)
+          CoinService.I
+              .rewardPractice('knowledge_dictation', _result!.charAccuracy)
               .then((earned) {
             if (earned > 0 && mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -344,8 +356,10 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
       await StoreService.I.useItem('hint_pack');
       if (!mounted) return;
       final line = _lines[_currentIndex];
-      final clean = line.replaceAll(RegExp(r'[，。、！？：；""''（）《》s]'), '');
-      setState(() => _hintText = clean.isNotEmpty ? '首字提示：${clean[0]}${clean.length > 1 ? clean[1] : ''}...' : '');
+      final clean = line.replaceAll(RegExp(r'[，。、！？：；""' '（）《》s]'), '');
+      setState(() => _hintText = clean.isNotEmpty
+          ? '首字提示：${clean[0]}${clean.length > 1 ? clean[1] : ''}...'
+          : '');
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('使用1张提示卡'),
@@ -381,22 +395,24 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
           foregroundColor: AppColors.secondary,
           elevation: 0,
         ),
-      body: GradientBackground(
-        child: SafeArea(
-          child: _loading
-              ? const Center(child: CircularProgressIndicator())
-              : _error != null
-                  ? Center(child: Text('加载失败: $_error', style: const TextStyle(color: AppColors.error)))
-                  : _point == null
-                      ? const Center(child: Text('知识点不存在'))
-                      : _pageMode == 'preview'
-                          ? _buildPreviewView()
-                          : _pageMode == 'writing'
-                              ? _buildWritingView()
-                              : _buildResultView(),
+        body: GradientBackground(
+          child: SafeArea(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : _error != null
+                    ? Center(
+                        child: Text('加载失败: $_error',
+                            style: const TextStyle(color: AppColors.error)))
+                    : _point == null
+                        ? const Center(child: Text('知识点不存在'))
+                        : _pageMode == 'preview'
+                            ? _buildPreviewView()
+                            : _pageMode == 'writing'
+                                ? _buildWritingView()
+                                : _buildResultView(),
+          ),
         ),
       ),
-    ),
     );
   }
 
@@ -448,7 +464,8 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.visibility, color: AppColors.primary, size: 18),
+                child: const Icon(Icons.visibility,
+                    color: AppColors.primary, size: 18),
               ),
               const SizedBox(width: 10),
               const Text(
@@ -562,64 +579,76 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
             behavior: HitTestBehavior.translucent,
             onTap: () => _keyboardController.collapse(),
             child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildPointInfoCard(),
-                  const SizedBox(height: 20),
-                  if (isMultiLine) ...[
-                    _buildSentenceProgressCard(),
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildPointInfoCard(),
                     const SizedBox(height: 20),
-                  ],
-                  _buildSentenceCard(),
-                  const SizedBox(height: 24),
-                  _buildInputArea(),
-                  if (_hintText != null) ...[
+                    if (isMultiLine) ...[
+                      _buildSentenceProgressCard(),
+                      const SizedBox(height: 20),
+                    ],
+                    _buildSentenceCard(),
+                    const SizedBox(height: 24),
+                    _buildInputArea(),
+                    if (_hintText != null) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.amber.shade50,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.amber.shade200),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.lightbulb_rounded,
+                                size: 16, color: AppColors.warning),
+                            const SizedBox(width: 6),
+                            Text(_hintText!,
+                                style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.warning)),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 12),
-                    Container(
+                    SizedBox(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.amber.shade50,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.amber.shade200),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.lightbulb_rounded, size: 16, color: AppColors.warning),
-                          const SizedBox(width: 6),
-                          Text(_hintText!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.warning)),
-                        ],
+                      height: 44,
+                      child: OutlinedButton.icon(
+                        onPressed: _usingHint ? null : _useHintCard,
+                        icon: _usingHint
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.lightbulb_outline, size: 18),
+                        label: const Text('使用提示卡',
+                            style: TextStyle(fontWeight: FontWeight.w600)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.warning,
+                          side: const BorderSide(
+                              color: AppColors.warning, width: 1.2),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                        ),
                       ),
                     ),
+                    const SizedBox(height: 24),
+                    _buildActionButton(isLastLine),
+                    const SizedBox(height: 16),
                   ],
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 44,
-                    child: OutlinedButton.icon(
-                      onPressed: _usingHint ? null : _useHintCard,
-                      icon: _usingHint
-                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.lightbulb_outline, size: 18),
-                      label: const Text('使用提示卡', style: TextStyle(fontWeight: FontWeight.w600)),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.warning,
-                        side: const BorderSide(color: AppColors.warning, width: 1.2),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  _buildActionButton(isLastLine),
-                  const SizedBox(height: 16),
-                ],
+                ),
               ),
             ),
-          ),
           ),
         ),
         // 自定义键盘面板
@@ -741,7 +770,8 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.menu_book, color: AppColors.primary, size: 18),
+                child: const Icon(Icons.menu_book,
+                    color: AppColors.primary, size: 18),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -757,7 +787,8 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
               // 倒计时徽章（displaySeconds=0 时不显示）
               if (_displaySeconds > 0)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: _remainingSeconds <= 10
                         ? AppColors.error.withOpacity(0.12)
@@ -770,7 +801,9 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
                       Icon(
                         _sentenceVisible ? Icons.timer : Icons.visibility_off,
                         size: 16,
-                        color: _remainingSeconds <= 10 ? AppColors.error : AppColors.primary,
+                        color: _remainingSeconds <= 10
+                            ? AppColors.error
+                            : AppColors.primary,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -778,7 +811,9 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: _remainingSeconds <= 10 ? AppColors.error : AppColors.primary,
+                          color: _remainingSeconds <= 10
+                              ? AppColors.error
+                              : AppColors.primary,
                         ),
                       ),
                     ],
@@ -840,7 +875,8 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
               ),
               child: Column(
                 children: [
-                  Icon(Icons.visibility_off, size: 36, color: Colors.grey.shade400),
+                  Icon(Icons.visibility_off,
+                      size: 36, color: Colors.grey.shade400),
                   const SizedBox(height: 8),
                   Text(
                     '句子已隐藏，请凭记忆默写',
@@ -882,7 +918,8 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.edit_note, color: AppColors.primary, size: 18),
+                child: const Icon(Icons.edit_note,
+                    color: AppColors.primary, size: 18),
               ),
               const SizedBox(width: 10),
               const Text(
@@ -899,7 +936,7 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
           TextField(
             controller: _controller,
             focusNode: _focusNode,
-            readOnly: true,
+            readOnly: XiaohuaKeyboardScope.of(context).enabled,
             showCursor: true,
             maxLines: null,
             minLines: 4,
@@ -924,7 +961,8 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
+                borderSide:
+                    const BorderSide(color: AppColors.primary, width: 1.8),
               ),
               contentPadding: const EdgeInsets.all(18),
             ),
@@ -939,9 +977,7 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
     return SizedBox(
       height: 52,
       child: ElevatedButton(
-        onPressed: enabled
-            ? (isLastLine ? _submit : _nextSentence)
-            : null,
+        onPressed: enabled ? (isLastLine ? _submit : _nextSentence) : null,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
@@ -1007,7 +1043,8 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
                     const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.monetization_on_rounded, size: 18, color: AppColors.warning),
+                        Icon(Icons.monetization_on_rounded,
+                            size: 18, color: AppColors.warning),
                         SizedBox(width: 4),
                         Text(
                           '+2 金币',
@@ -1343,14 +1380,16 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
                   onPressed: () => context.pop(),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.secondary,
-                    side: const BorderSide(color: AppColors.secondary, width: 1.4),
+                    side: const BorderSide(
+                        color: AppColors.secondary, width: 1.4),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                   child: const Text(
                     '返回',
-                    style: TextStyle(fontWeight: FontWeight.w600, letterSpacing: 1),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600, letterSpacing: 1),
                   ),
                 ),
               ),
@@ -1371,7 +1410,8 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
                   ),
                   child: const Text(
                     '再写一次',
-                    style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700, letterSpacing: 1),
                   ),
                 ),
               ),

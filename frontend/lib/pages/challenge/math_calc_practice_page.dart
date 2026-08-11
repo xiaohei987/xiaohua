@@ -68,11 +68,18 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
     });
     await TokenStorage.I.bootstrap();
     for (int i = 0; i < 30; i++) {
-      if (TokenStorage.I.token != null && TokenStorage.I.token!.isNotEmpty) break;
+      if (TokenStorage.I.token != null && TokenStorage.I.token!.isNotEmpty) {
+        break;
+      }
       await Future.delayed(const Duration(milliseconds: 200));
     }
     if (TokenStorage.I.token == null || TokenStorage.I.token!.isEmpty) {
-      if (mounted) setState(() { _loading = false; _error = '请先登录再使用数学计算功能'; });
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _error = '请先登录再使用数学计算功能';
+        });
+      }
       return;
     }
     try {
@@ -273,7 +280,8 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
           children: [
             const Icon(Icons.wifi_off, size: 48, color: AppColors.warning),
             const SizedBox(height: 12),
-            Text(_error!, textAlign: TextAlign.center,
+            Text(_error!,
+                textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.textGrey)),
             const SizedBox(height: 16),
             ElevatedButton.icon(
@@ -295,7 +303,8 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.inbox_outlined, size: 48, color: AppColors.textGrey),
+            const Icon(Icons.inbox_outlined,
+                size: 48, color: AppColors.textGrey),
             const SizedBox(height: 12),
             const Text('该年级暂未收录计算题',
                 style: TextStyle(color: AppColors.textGrey, fontSize: 15)),
@@ -337,27 +346,28 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
             behavior: HitTestBehavior.translucent,
             onTap: () => _keyboardController.collapse(),
             child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildQuestionHeader(problem),
-                const SizedBox(height: 16),
-                _buildQuestionContent(problem),
-                if (problem.figure != null && (problem.figure as Map).isNotEmpty) ...[
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildQuestionHeader(problem),
                   const SizedBox(height: 16),
-                  _buildFigure(problem.figure!),
+                  _buildQuestionContent(problem),
+                  if (problem.figure != null &&
+                      (problem.figure as Map).isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    _buildFigure(problem.figure!),
+                  ],
+                  const SizedBox(height: 24),
+                  _buildAnswerArea(problem, isSubmitted),
+                  if (isSubmitted) ...[
+                    const SizedBox(height: 16),
+                    _buildFeedback(problem),
+                  ],
+                  const SizedBox(height: 32),
                 ],
-                const SizedBox(height: 24),
-                _buildAnswerArea(problem, isSubmitted),
-                if (isSubmitted) ...[
-                  const SizedBox(height: 16),
-                  _buildFeedback(problem),
-                ],
-                const SizedBox(height: 32),
-              ],
-            ),
+              ),
             ),
           ),
         ),
@@ -550,7 +560,8 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
           children: [
             Icon(Icons.broken_image, color: AppColors.textGrey, size: 20),
             SizedBox(width: 8),
-            Text('图形渲染失败', style: TextStyle(color: AppColors.textGrey, fontSize: 13)),
+            Text('图形渲染失败',
+                style: TextStyle(color: AppColors.textGrey, fontSize: 13)),
           ],
         ),
       );
@@ -569,7 +580,7 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
         TextField(
           controller: _answerController,
           focusNode: _focusNode,
-          readOnly: true,
+          readOnly: XiaohuaKeyboardScope.of(context).enabled,
           showCursor: true,
           enabled: !isSubmitted,
           autofocus: !isSubmitted,
@@ -587,9 +598,11 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.secondary, width: 2),
+              borderSide:
+                  const BorderSide(color: AppColors.secondary, width: 2),
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           ),
           style: const TextStyle(fontSize: 18),
           onSubmitted: isSubmitted ? null : (_) => _submitAnswer(),
@@ -607,9 +620,7 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: correct
-            ? AppColors.successBg
-            : AppColors.errorLight,
+        color: correct ? AppColors.successBg : AppColors.errorLight,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: correct
@@ -760,9 +771,7 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
               : null,
           color: isPrimary ? null : Colors.white.withOpacity(0.7),
           borderRadius: BorderRadius.circular(30),
-          border: isPrimary
-              ? null
-              : Border.all(color: AppColors.greyBorder),
+          border: isPrimary ? null : Border.all(color: AppColors.greyBorder),
           boxShadow: isPrimary
               ? [
                   BoxShadow(

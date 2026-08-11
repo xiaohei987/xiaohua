@@ -31,8 +31,11 @@ public class UserTask {
     /** 任务描述快照（生成时记录） */
     private String description;
 
-    /** 1-每日 2-每周 */
+    /** 1-每日 2-历史每周记录 */
     private Integer category;
+
+    /** 每日任务槽位快照: mainline / practice / review */
+    private String taskSlot;
 
     /** 任务参数JSON: {targetValue, targetModule, subjectId, ...} */
     private String paramsJson;
@@ -49,7 +52,7 @@ public class UserTask {
     /** 任务所属日期（每日任务） */
     private LocalDate taskDate;
 
-    /** 任务所属周开始日期（每周任务） */
+    /** 历史每周任务记录的所属周开始日期 */
     private LocalDate taskWeekStart;
 
     private LocalDateTime createdAt;

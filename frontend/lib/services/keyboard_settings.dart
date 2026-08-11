@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 输入法设置服务 — 通过 SharedPreferences 持久化。
@@ -6,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// - 默认输入模式（拼音/手写）
 /// - 手写识别灵敏度（快/中/慢 → strokeTimeout）
 /// - 按键振动反馈开关
+/// - 使用自定义键盘开关（关闭时使用系统/电脑键盘）
 class KeyboardSettings {
   KeyboardSettings._();
 
@@ -15,6 +17,11 @@ class KeyboardSettings {
   static const _kSensitivity = 'keyboard_sensitivity';
   static const _kVibration = 'keyboard_vibration';
   static const _kWordInput = 'keyboard_word_input';
+  static const _kUseCustomKeyboard = 'keyboard_use_custom';
+
+  /// 页面级键盘作用域监听此 notifier，切换设置后立即刷新输入框。
+  static final ValueNotifier<bool> customKeyboardNotifier =
+      ValueNotifier<bool>(false);
 
   SharedPreferences? _prefs;
 
@@ -23,6 +30,7 @@ class KeyboardSettings {
   Sensitivity _sensitivityValue = Sensitivity.medium;
   bool _vibrationValue = false;
   bool _wordInputValue = true;
+  bool _useCustomKeyboardValue = false;
 
   /// 默认输入模式。
   InputMode get defaultMode => _defaultModeValue;
@@ -59,6 +67,15 @@ class KeyboardSettings {
     _prefs?.setBool(_kWordInput, v);
   }
 
+  /// 是否使用项目自定义键盘；关闭后使用 Android/电脑直接输入键盘。
+  bool get useCustomKeyboard => _useCustomKeyboardValue;
+
+  set useCustomKeyboard(bool v) {
+    _useCustomKeyboardValue = v;
+    customKeyboardNotifier.value = v;
+    _prefs?.setBool(_kUseCustomKeyboard, v);
+  }
+
   /// 是否为单字模式（wordInput 的反向）。
   bool get singleCharOnly => !wordInput;
 
@@ -81,63 +98,65 @@ class KeyboardSettings {
     };
     _vibrationValue = p.getBool(_kVibration) ?? false;
     _wordInputValue = p.getBool(_kWordInput) ?? true;
+    _useCustomKeyboardValue = p.getBool(_kUseCustomKeyboard) ?? false;
+    customKeyboardNotifier.value = _useCustomKeyboardValue;
   }
 }
 
 /// 输入模式枚举。
 enum InputMode {
-  pinyin,      // 26键拼音
-  t9,          // 9键拼音
+  pinyin, // 26键拼音
+  t9, // 9键拼音
   handwriting, // 手写
-  english,     // 英文
-  numeric,     // 数字
-  math;        // 数学符号
+  english, // 英文
+  numeric, // 数字
+  math; // 数学符号
 
   /// 中文标签（用于模式切换栏和设置页）。
   String get label => switch (this) {
-    InputMode.pinyin => '26键',
-    InputMode.t9 => '9键',
-    InputMode.handwriting => '手写',
-    InputMode.english => '英文',
-    InputMode.numeric => '数字',
-    InputMode.math => '数学',
-  };
+        InputMode.pinyin => '26键',
+        InputMode.t9 => '9键',
+        InputMode.handwriting => '手写',
+        InputMode.english => '英文',
+        InputMode.numeric => '数字',
+        InputMode.math => '数学',
+      };
 
   /// 设置页显示的默认模式选项（仅拼音/9键/手写）。
   static List<InputMode> get defaultOptions => [
-    InputMode.pinyin,
-    InputMode.t9,
-    InputMode.handwriting,
-  ];
+        InputMode.pinyin,
+        InputMode.t9,
+        InputMode.handwriting,
+      ];
 
   /// 设置页标签。
   String get settingsLabel => switch (this) {
-    InputMode.pinyin => '拼音',
-    InputMode.t9 => '9键拼音',
-    InputMode.handwriting => '手写',
-    InputMode.english => '英文',
-    InputMode.numeric => '数字',
-    InputMode.math => '数学符号',
-  };
+        InputMode.pinyin => '拼音',
+        InputMode.t9 => '9键拼音',
+        InputMode.handwriting => '手写',
+        InputMode.english => '英文',
+        InputMode.numeric => '数字',
+        InputMode.math => '数学符号',
+      };
 }
 
 /// 手写灵敏度枚举。
 enum Sensitivity {
-  fast,   // 快：500ms
+  fast, // 快：500ms
   medium, // 中：800ms
-  slow;   // 慢：1200ms
+  slow; // 慢：1200ms
 
   /// 对应的笔画超时毫秒数。
   int get timeoutMs => switch (this) {
-    Sensitivity.fast => 800,
-    Sensitivity.medium => 1200,
-    Sensitivity.slow => 1800,
-  };
+        Sensitivity.fast => 800,
+        Sensitivity.medium => 1200,
+        Sensitivity.slow => 1800,
+      };
 
   /// 中文标签。
   String get label => switch (this) {
-    Sensitivity.fast => '快',
-    Sensitivity.medium => '中',
-    Sensitivity.slow => '慢',
-  };
+        Sensitivity.fast => '快',
+        Sensitivity.medium => '中',
+        Sensitivity.slow => '慢',
+      };
 }

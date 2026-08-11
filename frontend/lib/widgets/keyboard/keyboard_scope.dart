@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../services/keyboard_settings.dart';
 import 'keyboard_controller.dart';
 
 /// 页面级别的自定义键盘控制作用域。
@@ -21,19 +22,23 @@ import 'keyboard_controller.dart';
 ///   ),
 /// )
 /// ```
-class XiaohuaKeyboardScope extends InheritedWidget {
-  /// 是否启用自定义输入法。
-  final bool enabled;
+class XiaohuaKeyboardScope extends InheritedNotifier<ValueNotifier<bool>> {
+  /// 页面是否允许使用自定义输入法。
+  final bool _requestedEnabled;
 
   /// 键盘控制器。
   final XiaohuaKeyboardController controller;
 
-  const XiaohuaKeyboardScope({
+  XiaohuaKeyboardScope({
     super.key,
-    required this.enabled,
+    required bool enabled,
     required this.controller,
     required super.child,
-  });
+  })  : _requestedEnabled = enabled,
+        super(notifier: KeyboardSettings.customKeyboardNotifier);
+
+  /// 只有页面允许且全局设置开启时才拦截系统键盘。
+  bool get enabled => _requestedEnabled && notifier!.value;
 
   /// 获取最近的 [XiaohuaKeyboardScope] 祖先节点。
   /// 如果未找到会抛出异常。
@@ -51,6 +56,7 @@ class XiaohuaKeyboardScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(XiaohuaKeyboardScope oldWidget) {
-    return enabled != oldWidget.enabled || controller != oldWidget.controller;
+    return _requestedEnabled != oldWidget._requestedEnabled ||
+        controller != oldWidget.controller;
   }
 }

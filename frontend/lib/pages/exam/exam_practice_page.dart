@@ -17,6 +17,7 @@ import '../../widgets/mixed_math_text.dart';
 import '../../widgets/keyboard/keyboard_controller.dart';
 import '../../widgets/keyboard/keyboard_scope.dart';
 import '../../widgets/keyboard/xiaohua_keyboard.dart';
+
 /// 考试答题页面
 class ExamPracticePage extends StatefulWidget {
   final String paperId;
@@ -112,7 +113,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
         final ongoingPaperId = ongoingData['result']['paperId'] as String?;
         if (ongoingPaperId == widget.paperId) {
           // 恢复已有考试
-          result = ExamResult.fromJson(ongoingData['result'] as Map<String, dynamic>);
+          result = ExamResult.fromJson(
+              ongoingData['result'] as Map<String, dynamic>);
           _restoreAnswers(ongoingData['answers'] as List<dynamic>);
         }
       }
@@ -218,7 +220,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
     }
   }
 
-  List<Map<String, dynamic>> _buildSections(List<ExamQuestion> questions, ExamPaper paper) {
+  List<Map<String, dynamic>> _buildSections(
+      List<ExamQuestion> questions, ExamPaper paper) {
     // 数学试卷：按题型分组
     if (paper.subjectId == 'math') {
       return _buildMathSections(questions);
@@ -242,8 +245,12 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
     // 语文试卷：按固定模块分组
     final sectionMap = <String, List<ExamQuestion>>{};
     final sectionOrder = [
-      'jiyu', 'recitation', 'poem_appreciation',
-      'classical_reading', 'modern_reading', 'classic_literature'
+      'jiyu',
+      'recitation',
+      'poem_appreciation',
+      'classical_reading',
+      'modern_reading',
+      'classic_literature'
     ];
     final sectionNames = {
       'jiyu': '一、积累与运用',
@@ -278,11 +285,10 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
     return sections;
   }
 
-  List<Map<String, dynamic>> _buildHistorySections(List<ExamQuestion> questions) {
+  List<Map<String, dynamic>> _buildHistorySections(
+      List<ExamQuestion> questions) {
     final sectionMap = <String, List<ExamQuestion>>{};
-    const sectionOrder = [
-      'history_choice', 'history_fill', 'history_material'
-    ];
+    const sectionOrder = ['history_choice', 'history_fill', 'history_material'];
     const sectionNames = {
       'history_choice': '一、选择题',
       'history_fill': '二、填空题',
@@ -314,10 +320,13 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
     return sections;
   }
 
-  List<Map<String, dynamic>> _buildPoliticsSections(List<ExamQuestion> questions) {
+  List<Map<String, dynamic>> _buildPoliticsSections(
+      List<ExamQuestion> questions) {
     final sectionMap = <String, List<ExamQuestion>>{};
     const sectionOrder = [
-      'politics_choice', 'politics_fill', 'politics_material'
+      'politics_choice',
+      'politics_fill',
+      'politics_material'
     ];
     const sectionNames = {
       'politics_choice': '一、选择题',
@@ -350,10 +359,13 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
     return sections;
   }
 
-  List<Map<String, dynamic>> _buildGeographySections(List<ExamQuestion> questions) {
+  List<Map<String, dynamic>> _buildGeographySections(
+      List<ExamQuestion> questions) {
     final sectionMap = <String, List<ExamQuestion>>{};
     const sectionOrder = [
-      'geography_choice', 'geography_fill', 'geography_map'
+      'geography_choice',
+      'geography_fill',
+      'geography_map'
     ];
     const sectionNames = {
       'geography_choice': '一、选择题',
@@ -413,7 +425,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
         final score = qs.fold<int>(0, (sum, q) => sum + q.score);
         sections.add({
           'category': 'math_type_$type',
-          'name': '${_numberToChinese(sectionIndex)}、${typeNames[type] ?? '综合题'}',
+          'name':
+              '${_numberToChinese(sectionIndex)}、${typeNames[type] ?? '综合题'}',
           'questions': qs,
           'count': qs.length,
           'score': score,
@@ -430,7 +443,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
         final score = qs.fold<int>(0, (sum, q) => sum + q.score);
         sections.add({
           'category': 'math_type_${entry.key}',
-          'name': '${_numberToChinese(sectionIndex)}、${typeNames[entry.key] ?? '综合题'}',
+          'name':
+              '${_numberToChinese(sectionIndex)}、${typeNames[entry.key] ?? '综合题'}',
           'questions': qs,
           'count': qs.length,
           'score': score,
@@ -450,16 +464,31 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
   }
 
   /// 从题目列表中提取阅读材料（文章/原文）
-  String? _extractReadingMaterial(List<ExamQuestion> questions, String category) {
+  String? _extractReadingMaterial(
+      List<ExamQuestion> questions, String category) {
     // 积累题、默写题、古诗词鉴赏、名著阅读、地理综合分析题不需要阅读材料
-    if (category == 'jiyu' || category == 'recitation' || category == 'poem_appreciation' || category == 'classic_literature' || category == 'geography_map') return null;
+    if (category == 'jiyu' ||
+        category == 'recitation' ||
+        category == 'poem_appreciation' ||
+        category == 'classic_literature' ||
+        category == 'geography_map') return null;
 
     final articleKeywords = [
-      '阅读下列文段', '阅读下面文章', '阅读下面文字',
-      '阅读下面的文章', '阅读下面的文字', '阅读下面',
-      '（选自', '有删改', '原文：', '原文:', '文言文阅读',
-      '阅读下面的', '阅读选段',
-      '阅读下面的文言文', '阅读下面的文章，完成题目',
+      '阅读下列文段',
+      '阅读下面文章',
+      '阅读下面文字',
+      '阅读下面的文章',
+      '阅读下面的文字',
+      '阅读下面',
+      '（选自',
+      '有删改',
+      '原文：',
+      '原文:',
+      '文言文阅读',
+      '阅读下面的',
+      '阅读选段',
+      '阅读下面的文言文',
+      '阅读下面的文章，完成题目',
     ];
 
     // 优先找包含文章特征关键词的题目
@@ -474,8 +503,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
 
     // 没找到则取 content 最长的作为阅读材料（如果够长）
     if (questions.isNotEmpty) {
-      final longest = questions.reduce((a, b) =>
-          a.content.length > b.content.length ? a : b);
+      final longest = questions
+          .reduce((a, b) => a.content.length > b.content.length ? a : b);
       if (longest.content.length > 80) {
         return longest.content;
       }
@@ -549,7 +578,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
         answer,
       );
 
-      final bool pendingAiGrading = result['pendingAiGrading'] as bool? ?? false;
+      final bool pendingAiGrading =
+          result['pendingAiGrading'] as bool? ?? false;
 
       if (pendingAiGrading && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -580,9 +610,11 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: const Text('确认交卷'),
-          content: Text('已答 ${_submitted.length} / ${_questions.length} 题，确定要交卷吗？'),
+          content:
+              Text('已答 ${_submitted.length} / ${_questions.length} 题，确定要交卷吗？'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -704,93 +736,95 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
       enabled: true,
       controller: _keyboardController,
       child: Scaffold(
-      backgroundColor: AppColors.scaffoldBg,
-      appBar: AppBar(
-        title: Text(
-          paper.title,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-        ),
         backgroundColor: AppColors.scaffoldBg,
-        foregroundColor: AppColors.textDark,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => _showQuitConfirm(),
-        ),
-        actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: Text(
-                _formatTime(_remainingSeconds),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: _remainingSeconds <= 300 ? AppColors.error : AppColors.textDark,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+        appBar: AppBar(
+          title: Text(
+            paper.title,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          ),
+          backgroundColor: AppColors.scaffoldBg,
+          foregroundColor: AppColors.textDark,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.close),
+            onPressed: () => _showQuitConfirm(),
+          ),
+          actions: [
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: Text(
+                  _formatTime(_remainingSeconds),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: _remainingSeconds <= 300
+                        ? AppColors.error
+                        : AppColors.textDark,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // 进度条
-          _buildProgressBar(),
-          // 大题模块导航
-          if (_sections.length > 1) _buildSectionNav(),
-          // 题目导航
-          _buildQuestionNav(),
-          // 题目内容
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: () => _keyboardController.collapse(),
-              child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ...() {
-                    final material = _buildReadingMaterial();
-                    if (material == null) return <Widget>[];
-                    return <Widget>[material, const SizedBox(height: 16)];
-                  }(),
-                  _buildQuestionHeader(q),
-                  const SizedBox(height: 16),
-                  _buildQuestionContent(q),
-                  _buildRecitationHint(q),
-                  if (q.imageUrls != null && q.imageUrls!.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    ...q.imageUrls!.map((url) => _buildImage(url)),
-                  ],
-                  if (q.figureJson != null && q.figureJson!.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    _buildFigure(q.figureJson!),
-                  ],
-                  if (q.svgContent != null && q.svgContent!.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    _buildSvg(q.svgContent!),
-                  ],
-                  const SizedBox(height: 24),
-                  _buildAnswerArea(q, isSubmitted),
-                  const SizedBox(height: 32),
-                ],
+          ],
+        ),
+        body: Column(
+          children: [
+            // 进度条
+            _buildProgressBar(),
+            // 大题模块导航
+            if (_sections.length > 1) _buildSectionNav(),
+            // 题目导航
+            _buildQuestionNav(),
+            // 题目内容
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () => _keyboardController.collapse(),
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ...() {
+                        final material = _buildReadingMaterial();
+                        if (material == null) return <Widget>[];
+                        return <Widget>[material, const SizedBox(height: 16)];
+                      }(),
+                      _buildQuestionHeader(q),
+                      const SizedBox(height: 16),
+                      _buildQuestionContent(q),
+                      _buildRecitationHint(q),
+                      if (q.imageUrls != null && q.imageUrls!.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        ...q.imageUrls!.map((url) => _buildImage(url)),
+                      ],
+                      if (q.figureJson != null && q.figureJson!.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        _buildFigure(q.figureJson!),
+                      ],
+                      if (q.svgContent != null && q.svgContent!.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        _buildSvg(q.svgContent!),
+                      ],
+                      const SizedBox(height: 24),
+                      _buildAnswerArea(q, isSubmitted),
+                      const SizedBox(height: 32),
+                    ],
+                  ),
+                ),
               ),
             ),
+            // 底部导航
+            _buildBottomNav(hasPrev, hasNext, isSubmitted),
+            // 自定义键盘面板
+            XiaohuaKeyboard(
+              controller: _keyboardController,
             ),
-          ),
-          // 底部导航
-          _buildBottomNav(hasPrev, hasNext, isSubmitted),
-          // 自定义键盘面板
-          XiaohuaKeyboard(
-            controller: _keyboardController,
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
     );
   }
 
@@ -833,7 +867,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
               final qs = section['questions'] as List<ExamQuestion>;
               if (qs.isNotEmpty) {
                 final firstQ = qs.first;
-                final targetIndex = _questions.indexWhere((q) => q.questionId == firstQ.questionId);
+                final targetIndex = _questions
+                    .indexWhere((q) => q.questionId == firstQ.questionId);
                 if (targetIndex >= 0) {
                   _goToQuestion(targetIndex);
                   setState(() => _currentSectionIndex = index);
@@ -928,9 +963,9 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
     final isExpanded = _readingMaterialExpanded;
     final label = switch (cat) {
       'classical_reading' => '文言文材料',
-      'modern_reading'    => '阅读材料',
-      'reading'           => '阅读材料',
-      _                   => '阅读材料',
+      'modern_reading' => '阅读材料',
+      'reading' => '阅读材料',
+      _ => '阅读材料',
     };
 
     return Container(
@@ -963,7 +998,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.menu_book_rounded, size: 18, color: AppColors.secondary),
+                  const Icon(Icons.menu_book_rounded,
+                      size: 18, color: AppColors.secondary),
                   const SizedBox(width: 8),
                   Text(
                     label,
@@ -976,11 +1012,14 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
                   const Spacer(),
                   Text(
                     isExpanded ? '收起' : '展开',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
+                    style: const TextStyle(
+                        fontSize: 12, color: AppColors.textGrey),
                   ),
                   const SizedBox(width: 4),
                   Icon(
-                    isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                    isExpanded
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
                     size: 18,
                     color: AppColors.textGrey,
                   ),
@@ -1098,7 +1137,9 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
   }
 
   Widget _buildRecitationHint(ExamQuestion q) {
-    if (q.category != 'recitation' || q.previousLine == null || q.previousLine!.isEmpty) {
+    if (q.category != 'recitation' ||
+        q.previousLine == null ||
+        q.previousLine!.isEmpty) {
       return const SizedBox.shrink();
     }
     return Container(
@@ -1132,7 +1173,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
   String _resolveImageUrl(String url) {
     if (url.startsWith('http')) return url;
     const base = AppConfig.apiBase;
-    final serverBase = base.endsWith('/api') ? base.substring(0, base.length - 4) : base;
+    final serverBase =
+        base.endsWith('/api') ? base.substring(0, base.length - 4) : base;
     if (url.startsWith('/')) {
       return '$serverBase$url';
     }
@@ -1164,7 +1206,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
                   Expanded(
                     child: Text(
                       '图片加载失败\n$resolvedUrl',
-                      style: const TextStyle(color: AppColors.textGrey, fontSize: 12),
+                      style: const TextStyle(
+                          color: AppColors.textGrey, fontSize: 12),
                     ),
                   ),
                 ],
@@ -1222,7 +1265,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
           children: [
             Icon(Icons.broken_image, color: AppColors.textGrey, size: 20),
             SizedBox(width: 8),
-            Text('图形渲染失败', style: TextStyle(color: AppColors.textGrey, fontSize: 13)),
+            Text('图形渲染失败',
+                style: TextStyle(color: AppColors.textGrey, fontSize: 13)),
           ],
         ),
       );
@@ -1246,7 +1290,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
       // 确保SVG有命名空间
       if (!cleaned.contains('xmlns="http://www.w3.org/2000/svg"') &&
           !cleaned.contains("xmlns='http://www.w3.org/2000/svg'")) {
-        cleaned = cleaned.replaceFirst('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+        cleaned = cleaned.replaceFirst(
+            '<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
       }
 
       return Container(
@@ -1299,7 +1344,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
           children: [
             Icon(Icons.broken_image, color: AppColors.textGrey, size: 20),
             SizedBox(width: 8),
-            Text('图表渲染失败', style: TextStyle(color: AppColors.textGrey, fontSize: 13)),
+            Text('图表渲染失败',
+                style: TextStyle(color: AppColors.textGrey, fontSize: 13)),
           ],
         ),
       );
@@ -1337,7 +1383,7 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
           q.questionId,
           () => _createKeyboardFocus(_textAreaControllers[q.questionId]!),
         ),
-        readOnly: true,
+        readOnly: XiaohuaKeyboardScope.of(context).enabled,
         showCursor: true,
         enabled: !isSubmitted,
         onChanged: (val) => _answers[q.questionId] = val,
@@ -1395,9 +1441,11 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
         return Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: GestureDetector(
-            onTap: isSubmitted ? null : () {
-              setState(() => _answers[q.questionId] = option);
-            },
+            onTap: isSubmitted
+                ? null
+                : () {
+                    setState(() => _answers[q.questionId] = option);
+                  },
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -1456,7 +1504,7 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
           TextField(
             controller: _fillControllers[i],
             focusNode: i < _fillFocusNodes.length ? _fillFocusNodes[i] : null,
-            readOnly: true,
+            readOnly: XiaohuaKeyboardScope.of(context).enabled,
             showCursor: true,
             enabled: !isSubmitted,
             decoration: InputDecoration(
@@ -1473,7 +1521,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                borderSide:
+                    const BorderSide(color: AppColors.primary, width: 2),
               ),
             ),
           ),
@@ -1495,7 +1544,7 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
         q.questionId,
         () => _createKeyboardFocus(_textAreaControllers[q.questionId]!),
       ),
-      readOnly: true,
+      readOnly: XiaohuaKeyboardScope.of(context).enabled,
       showCursor: true,
       enabled: !isSubmitted,
       maxLines: 5,
@@ -1585,14 +1634,15 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
         decoration: BoxDecoration(
           gradient: isPrimary
               ? LinearGradient(
-                  colors: [color ?? AppColors.primary, (color ?? AppColors.primary).withOpacity(0.8)],
+                  colors: [
+                    color ?? AppColors.primary,
+                    (color ?? AppColors.primary).withOpacity(0.8)
+                  ],
                 )
               : null,
           color: isPrimary ? null : Colors.white.withOpacity(0.7),
           borderRadius: BorderRadius.circular(30),
-          border: isPrimary
-              ? null
-              : Border.all(color: AppColors.greyBorder),
+          border: isPrimary ? null : Border.all(color: AppColors.greyBorder),
           boxShadow: isPrimary
               ? [
                   BoxShadow(

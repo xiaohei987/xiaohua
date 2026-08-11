@@ -16,7 +16,8 @@ class WrongQuestionTrainingPage extends StatefulWidget {
   const WrongQuestionTrainingPage({super.key, required this.sessionId});
 
   @override
-  State<WrongQuestionTrainingPage> createState() => _WrongQuestionTrainingPageState();
+  State<WrongQuestionTrainingPage> createState() =>
+      _WrongQuestionTrainingPageState();
 }
 
 class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
@@ -73,7 +74,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
 
   Future<void> _loadQuestions() async {
     try {
-      final questions = await WrongQuestionService.I.getTrainingQuestions(widget.sessionId);
+      final questions =
+          await WrongQuestionService.I.getTrainingQuestions(widget.sessionId);
       if (mounted) {
         setState(() {
           _questions = questions;
@@ -156,7 +158,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
   Future<void> _finishTraining() async {
     setState(() => _submitting = true);
     try {
-      final result = await WrongQuestionService.I.finishTraining(widget.sessionId);
+      final result =
+          await WrongQuestionService.I.finishTraining(widget.sessionId);
       if (mounted) {
         setState(() {
           _finished = true;
@@ -187,7 +190,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
       child: Scaffold(
         backgroundColor: AppColors.scaffoldBg,
         appBar: AppBar(
-          title: const Text('错题训练', style: TextStyle(fontWeight: FontWeight.w700)),
+          title:
+              const Text('错题训练', style: TextStyle(fontWeight: FontWeight.w700)),
           backgroundColor: Colors.transparent,
           foregroundColor: AppColors.textDark,
           elevation: 0,
@@ -226,168 +230,177 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
             behavior: HitTestBehavior.translucent,
             onTap: () => _keyboardController.collapse(),
             child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) {
-              return FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0.05, 0),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
-              );
-            },
-            child: SingleChildScrollView(
-              key: ValueKey(_currentIndex),
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // 题目类型标签 + 题号
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [AppColors.primary, AppColors.primaryLight],
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primary.withOpacity(0.2),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: Text(
-                          _typeLabel(question['type'] as int),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          '第 ${_currentIndex + 1} / ${_questions.length} 题',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textGrey.withOpacity(0.8),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
+              duration: const Duration(milliseconds: 300),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) {
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0.05, 0),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
                   ),
-                  const SizedBox(height: 20),
-                  // 题目内容
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.grey.shade100, width: 1.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.shadowOuter.withOpacity(0.3),
-                          blurRadius: 16,
-                          spreadRadius: -2,
-                          offset: const Offset(0, 6),
+                );
+              },
+              child: SingleChildScrollView(
+                key: ValueKey(_currentIndex),
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 题目类型标签 + 题号
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [
+                                AppColors.primary,
+                                AppColors.primaryLight
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.primary.withOpacity(0.2),
+                                blurRadius: 8,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Text(
+                            _typeLabel(question['type'] as int),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
-                        const BoxShadow(
-                          color: AppColors.innerHighlight,
-                          blurRadius: 2,
-                          offset: Offset(0, -1),
+                        const SizedBox(width: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade100,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            '第 ${_currentIndex + 1} / ${_questions.length} 题',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textGrey.withOpacity(0.8),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                    child: Text(
-                      question['content'] as String,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: AppColors.textDark,
-                        fontWeight: FontWeight.w700,
-                        height: 1.7,
+                    const SizedBox(height: 20),
+                    // 题目内容
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border:
+                            Border.all(color: Colors.grey.shade100, width: 1.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.shadowOuter.withOpacity(0.3),
+                            blurRadius: 16,
+                            spreadRadius: -2,
+                            offset: const Offset(0, 6),
+                          ),
+                          const BoxShadow(
+                            color: AppColors.innerHighlight,
+                            blurRadius: 2,
+                            offset: Offset(0, -1),
+                          ),
+                        ],
+                      ),
+                      child: Text(
+                        question['content'] as String,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: AppColors.textDark,
+                          fontWeight: FontWeight.w700,
+                          height: 1.7,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  if (!_showingFeedback) ...[
-                    // 选项或输入框
-                    if (options != null && options.isNotEmpty)
-                      ...options.asMap().entries.map((entry) {
-                        final index = entry.key;
-                        final option = entry.value;
-                        final letter = String.fromCharCode(65 + index);
-                        final isSelected = _answers[questionOrder] == letter;
-                        return _OptionCard(
-                          label: letter,
-                          text: option,
-                          isSelected: isSelected,
-                          index: index,
-                          onTap: () => setState(() => _answers[questionOrder] = letter),
-                        );
-                      })
-                    else
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: Colors.grey.shade200, width: 1.5),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.shadowOuter.withOpacity(0.3),
-                              blurRadius: 12,
-                              spreadRadius: -2,
-                              offset: const Offset(0, 4),
-                            ),
-                            const BoxShadow(
-                              color: AppColors.innerHighlight,
-                              blurRadius: 1,
-                              offset: Offset(0, -1),
-                            ),
-                          ],
-                        ),
-                        child: TextField(
-                          controller: _answerController,
-                          focusNode: _focusNode,
-                          readOnly: true,
-                          showCursor: true,
-                          maxLines: 5,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            color: AppColors.textDark,
-                            fontWeight: FontWeight.w600,
+                    const SizedBox(height: 24),
+                    if (!_showingFeedback) ...[
+                      // 选项或输入框
+                      if (options != null && options.isNotEmpty)
+                        ...options.asMap().entries.map((entry) {
+                          final index = entry.key;
+                          final option = entry.value;
+                          final letter = String.fromCharCode(65 + index);
+                          final isSelected = _answers[questionOrder] == letter;
+                          return _OptionCard(
+                            label: letter,
+                            text: option,
+                            isSelected: isSelected,
+                            index: index,
+                            onTap: () => setState(
+                                () => _answers[questionOrder] = letter),
+                          );
+                        })
+                      else
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                                color: Colors.grey.shade200, width: 1.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.shadowOuter.withOpacity(0.3),
+                                blurRadius: 12,
+                                spreadRadius: -2,
+                                offset: const Offset(0, 4),
+                              ),
+                              const BoxShadow(
+                                color: AppColors.innerHighlight,
+                                blurRadius: 1,
+                                offset: Offset(0, -1),
+                              ),
+                            ],
                           ),
-                          decoration: InputDecoration(
-                            hintText: '请输入你的答案...',
-                            contentPadding: const EdgeInsets.all(18),
-                            border: InputBorder.none,
-                            hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 15),
+                          child: TextField(
+                            controller: _answerController,
+                            focusNode: _focusNode,
+                            readOnly: XiaohuaKeyboardScope.of(context).enabled,
+                            showCursor: true,
+                            maxLines: 5,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              color: AppColors.textDark,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: '请输入你的答案...',
+                              contentPadding: const EdgeInsets.all(18),
+                              border: InputBorder.none,
+                              hintStyle: TextStyle(
+                                  color: Colors.grey.shade400, fontSize: 15),
+                            ),
                           ),
                         ),
-                      ),
-                  ] else ...[
-                    _buildFeedbackCard(),
+                    ] else ...[
+                      _buildFeedbackCard(),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-          ),
           ),
         ),
         // 底部按钮
@@ -479,7 +492,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
     return AnimatedBuilder(
       animation: _resultController,
       builder: (context, child) {
-        final mainFade = Tween<double>(begin: 0, end: 1).animate(CurvedAnimation(
+        final mainFade =
+            Tween<double>(begin: 0, end: 1).animate(CurvedAnimation(
           parent: _resultController,
           curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
         ));
@@ -490,13 +504,15 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
           parent: _resultController,
           curve: const Interval(0.0, 0.5, curve: Curves.easeOutCubic),
         ));
-        final ringProgress = Tween<double>(begin: 0, end: accuracy / 100).animate(
+        final ringProgress =
+            Tween<double>(begin: 0, end: accuracy / 100).animate(
           CurvedAnimation(
             parent: _resultController,
             curve: const Interval(0.2, 0.8, curve: Curves.easeOutCubic),
           ),
         );
-        final statsFade = Tween<double>(begin: 0, end: 1).animate(CurvedAnimation(
+        final statsFade =
+            Tween<double>(begin: 0, end: 1).animate(CurvedAnimation(
           parent: _resultController,
           curve: const Interval(0.5, 0.8, curve: Curves.easeOut),
         ));
@@ -611,7 +627,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
                             icon: Icons.percent_rounded,
                             value: '${accuracy.toStringAsFixed(0)}%',
                             label: '正确率',
-                            color: passed ? AppColors.success : AppColors.warning,
+                            color:
+                                passed ? AppColors.success : AppColors.warning,
                           ),
                         ),
                     ],
@@ -623,7 +640,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
                 FadeTransition(
                   opacity: statsFade,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 12),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
@@ -632,7 +650,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
                         ],
                       ),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.amber.withOpacity(0.2), width: 1.5),
+                      border: Border.all(
+                          color: Colors.amber.withOpacity(0.2), width: 1.5),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -668,7 +687,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
     );
   }
 
-  Widget _buildResultRing(Animation<double> progress, double accuracy, bool passed) {
+  Widget _buildResultRing(
+      Animation<double> progress, double accuracy, bool passed) {
     return AnimatedBuilder(
       animation: progress,
       builder: (context, child) {
@@ -695,7 +715,9 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
                 strokeWidth: 10,
                 backgroundColor: Colors.grey.shade200,
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  passed ? AppColors.primary : AppColors.textGrey.withOpacity(0.5),
+                  passed
+                      ? AppColors.primary
+                      : AppColors.textGrey.withOpacity(0.5),
                 ),
               ),
             ),
@@ -706,7 +728,9 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
                 Icon(
                   passed ? Icons.emoji_events_rounded : Icons.school_rounded,
                   size: 32,
-                  color: passed ? AppColors.primaryLight : AppColors.textGrey.withOpacity(0.5),
+                  color: passed
+                      ? AppColors.primaryLight
+                      : AppColors.textGrey.withOpacity(0.5),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -736,7 +760,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
     return AnimatedBuilder(
       animation: _feedbackController,
       builder: (context, child) {
-        final fadeAnim = Tween<double>(begin: 0, end: 1).animate(CurvedAnimation(
+        final fadeAnim =
+            Tween<double>(begin: 0, end: 1).animate(CurvedAnimation(
           parent: _feedbackController,
           curve: const Interval(0.0, 0.5, curve: Curves.easeOut),
         ));
@@ -802,9 +827,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
                         alignment: Alignment.center,
                         child: Icon(
                           isCorrect ? Icons.check_rounded : Icons.close_rounded,
-                          color: isCorrect
-                              ? AppColors.success
-                              : AppColors.error,
+                          color:
+                              isCorrect ? AppColors.success : AppColors.error,
                           size: 24,
                         ),
                       ),
@@ -814,9 +838,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: isCorrect
-                              ? AppColors.success
-                              : AppColors.error,
+                          color:
+                              isCorrect ? AppColors.success : AppColors.error,
                         ),
                       ),
                     ],
@@ -826,7 +849,9 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
                     '你的答案',
                     userAnswer,
                     isCorrect ? AppColors.success : AppColors.error,
-                    isCorrect ? Icons.check_circle_outline : Icons.cancel_outlined,
+                    isCorrect
+                        ? Icons.check_circle_outline
+                        : Icons.cancel_outlined,
                   ),
                   const SizedBox(height: 10),
                   _buildFeedbackRow(
@@ -889,7 +914,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
     );
   }
 
-  Widget _buildFeedbackRow(String label, String value, Color valueColor, IconData icon) {
+  Widget _buildFeedbackRow(
+      String label, String value, Color valueColor, IconData icon) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -946,7 +972,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: const Text(
           '确认退出',
-          style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.textDark),
+          style:
+              TextStyle(fontWeight: FontWeight.w800, color: AppColors.textDark),
         ),
         content: const Text(
           '退出后训练进度将丢失，确定要退出吗？',
@@ -956,7 +983,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             style: TextButton.styleFrom(foregroundColor: AppColors.textGrey),
-            child: const Text('取消', style: TextStyle(fontWeight: FontWeight.w600)),
+            child:
+                const Text('取消', style: TextStyle(fontWeight: FontWeight.w600)),
           ),
           TextButton(
             onPressed: () {
@@ -964,7 +992,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
               context.go('/wrong-questions');
             },
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('退出', style: TextStyle(fontWeight: FontWeight.w700)),
+            child:
+                const Text('退出', style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -1041,9 +1070,8 @@ class _OptionCardState extends State<_OptionCard>
                 : Colors.white,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: widget.isSelected
-                  ? AppColors.primary
-                  : Colors.grey.shade200,
+              color:
+                  widget.isSelected ? AppColors.primary : Colors.grey.shade200,
               width: widget.isSelected ? 2 : 1.5,
             ),
             boxShadow: [
@@ -1051,9 +1079,8 @@ class _OptionCardState extends State<_OptionCard>
                 color: (widget.isSelected
                         ? AppColors.primary
                         : AppColors.shadowOuter)
-                    .withOpacity(_pressed
-                        ? 0.1
-                        : (widget.isSelected ? 0.12 : 0.35)),
+                    .withOpacity(
+                        _pressed ? 0.1 : (widget.isSelected ? 0.12 : 0.35)),
                 blurRadius: _pressed ? 6 : (widget.isSelected ? 12 : 14),
                 spreadRadius: -2,
                 offset: Offset(0, _pressed ? 2 : (widget.isSelected ? 5 : 6)),

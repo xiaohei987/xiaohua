@@ -31,6 +31,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             createDailyCheckinsTable();
             upgradeDailyCheckinsAddType();
             seedCheckinRewardSetting();
+            seedCoinSetting("task_ebbinghaus_reward", 2, "艾宾浩斯任务完成奖励金币数");
             createWeComSettingsTable();
             upgradeUserBankAccounts();
             upgradeTaskEventsEventType();

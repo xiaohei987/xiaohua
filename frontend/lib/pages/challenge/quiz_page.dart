@@ -56,6 +56,7 @@ class QuizPage extends StatefulWidget {
     r = r.replaceAll(RegExp(r'\\(?=[a-zA-Z])'), '');
     return r;
   }
+
   final QuizPreset? preset;
   const QuizPage({super.key, required this.lessonId, this.preset});
 
@@ -172,11 +173,24 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   /// Look up lesson metadata across all local knowledge maps.
-  ({String title, String description, LessonType type})? _getLocalLessonMeta(String id) {
+  ({String title, String description, LessonType type})? _getLocalLessonMeta(
+      String id) {
     final h = historyLessons[id];
-    if (h != null) return (title: h.title, description: h.description, type: LessonType.history);
+    if (h != null) {
+      return (
+        title: h.title,
+        description: h.description,
+        type: LessonType.history
+      );
+    }
     final p = politicsLessons[id];
-    if (p != null) return (title: p.title, description: p.description, type: LessonType.politics);
+    if (p != null) {
+      return (
+        title: p.title,
+        description: p.description,
+        type: LessonType.politics
+      );
+    }
     return null;
   }
 
@@ -190,15 +204,20 @@ class _QuizPageState extends State<QuizPage> {
     if (q.type != QuestionType.fillBlank) return 1;
     final parts = q.content.split(_blankPattern);
     if (parts.length > 1) return parts.length - 1;
-    final answers = q.correctAnswer.split(' ').where((s) => s.trim().isNotEmpty).toList();
+    final answers =
+        q.correctAnswer.split(' ').where((s) => s.trim().isNotEmpty).toList();
     return answers.length > 1 ? answers.length : 1;
   }
 
   void _initTextControllers(int count) {
     // 切换题目时收起键盘，避免旧 FocusNode dispose 后键盘残留
     _keyboardController.collapse();
-    for (final c in _textControllers) { c.dispose(); }
-    for (final fn in _focusNodes) { fn.dispose(); }
+    for (final c in _textControllers) {
+      c.dispose();
+    }
+    for (final fn in _focusNodes) {
+      fn.dispose();
+    }
     _textControllers = List.generate(count, (_) => TextEditingController());
     _focusNodes = List.generate(count, (i) {
       final fn = FocusNode();
@@ -218,7 +237,8 @@ class _QuizPageState extends State<QuizPage> {
     if (question == null) return;
 
     String answer;
-    if (question.type == QuestionType.choice || question.type == QuestionType.trueFalse) {
+    if (question.type == QuestionType.choice ||
+        question.type == QuestionType.trueFalse) {
       answer = _selectedAnswer ?? '';
       if (answer.isEmpty && _textControllers.isNotEmpty) {
         answer = _textControllers.first.text.trim();
@@ -233,7 +253,8 @@ class _QuizPageState extends State<QuizPage> {
       }
       answer = parts.join(' ');
     } else {
-      answer = _textControllers.isNotEmpty ? _textControllers.first.text.trim() : '';
+      answer =
+          _textControllers.isNotEmpty ? _textControllers.first.text.trim() : '';
     }
 
     if (answer.isEmpty || answer.split(' ').every((s) => s.isEmpty)) return;
@@ -294,7 +315,8 @@ class _QuizPageState extends State<QuizPage> {
     final normalizedUser = _normalize(answer);
     final normalizedCorrect = _normalize(question.correctAnswer);
 
-    if (question.type == QuestionType.fillBlank || question.type == QuestionType.recitation) {
+    if (question.type == QuestionType.fillBlank ||
+        question.type == QuestionType.recitation) {
       // 去掉末尾标点后再比较，避免因漏打句号/逗号等被判错
       final strippedUser = _stripTrailingPunctuation(normalizedUser);
       final strippedCorrect = _stripTrailingPunctuation(normalizedCorrect);
@@ -308,12 +330,20 @@ class _QuizPageState extends State<QuizPage> {
           : strippedCorrect;
 
       // 多空题：用空格或逗号分词后逐空比较
-      final correctParts = compareCorrect.split(RegExp(r'[\s,，；;]+')).where((s) => s.isNotEmpty).toList();
-      final userParts = compareUser.split(RegExp(r'[\s,，；;]+')).where((s) => s.isNotEmpty).toList();
+      final correctParts = compareCorrect
+          .split(RegExp(r'[\s,，；;]+'))
+          .where((s) => s.isNotEmpty)
+          .toList();
+      final userParts = compareUser
+          .split(RegExp(r'[\s,，；;]+'))
+          .where((s) => s.isNotEmpty)
+          .toList();
 
       if (correctParts.length > 1) {
         if (userParts.length != correctParts.length) return false;
-        return List.generate(correctParts.length, (i) => userParts[i] == correctParts[i]).every((v) => v);
+        return List.generate(
+                correctParts.length, (i) => userParts[i] == correctParts[i])
+            .every((v) => v);
       }
 
       // 单空题：去掉末尾标点后匹配
@@ -337,9 +367,18 @@ class _QuizPageState extends State<QuizPage> {
     var result = s;
     while (result.isNotEmpty) {
       final last = result.runes.last;
-      if (last == 0x2E || last == 0x2C || last == 0x21 || last == 0x3F ||
-          last == 0x3B || last == 0x3A || last == 0x3002 || last == 0x3001 ||
-          last == 0xFF01 || last == 0xFF1F || last == 0xFF0C || last == 0xFF1B ||
+      if (last == 0x2E ||
+          last == 0x2C ||
+          last == 0x21 ||
+          last == 0x3F ||
+          last == 0x3B ||
+          last == 0x3A ||
+          last == 0x3002 ||
+          last == 0x3001 ||
+          last == 0xFF01 ||
+          last == 0xFF1F ||
+          last == 0xFF0C ||
+          last == 0xFF1B ||
           last == 0xFF1A) {
         result = String.fromCharCodes(result.runes.toList()..removeLast());
       } else {
@@ -359,21 +398,51 @@ class _QuizPageState extends State<QuizPage> {
         ch = c - 0xFEE0;
       } else {
         switch (c) {
-          case 0xFF0C: ch = 0x2C; break;
-          case 0x3002: ch = 0x2E; break;
-          case 0x3001: ch = 0x2C; break;
-          case 0xFF1B: ch = 0x3B; break;
-          case 0xFF1A: ch = 0x3A; break;
-          case 0xFF01: ch = 0x21; break;
-          case 0xFF1F: ch = 0x3F; break;
-          case 0xFF08: ch = 0x28; break;
-          case 0xFF09: ch = 0x29; break;
-          case 0x201C: ch = 0x22; break;
-          case 0x201D: ch = 0x22; break;
-          case 0x2018: ch = 0x27; break;
-          case 0x2019: ch = 0x27; break;
-          case 0x2014: ch = 0x2D; break;
-          case 0x3000: ch = 0x20; break;
+          case 0xFF0C:
+            ch = 0x2C;
+            break;
+          case 0x3002:
+            ch = 0x2E;
+            break;
+          case 0x3001:
+            ch = 0x2C;
+            break;
+          case 0xFF1B:
+            ch = 0x3B;
+            break;
+          case 0xFF1A:
+            ch = 0x3A;
+            break;
+          case 0xFF01:
+            ch = 0x21;
+            break;
+          case 0xFF1F:
+            ch = 0x3F;
+            break;
+          case 0xFF08:
+            ch = 0x28;
+            break;
+          case 0xFF09:
+            ch = 0x29;
+            break;
+          case 0x201C:
+            ch = 0x22;
+            break;
+          case 0x201D:
+            ch = 0x22;
+            break;
+          case 0x2018:
+            ch = 0x27;
+            break;
+          case 0x2019:
+            ch = 0x27;
+            break;
+          case 0x2014:
+            ch = 0x2D;
+            break;
+          case 0x3000:
+            ch = 0x20;
+            break;
           case 0x2026:
             sb.writeCharCode(0x2E);
             sb.writeCharCode(0x2E);
@@ -421,7 +490,8 @@ class _QuizPageState extends State<QuizPage> {
     var passed = false;
     try {
       final thresholds = await CoinService.I.fetchThresholds();
-      final threshold = (thresholds['challenge_accuracy_threshold'] ?? 70) / 100.0;
+      final threshold =
+          (thresholds['challenge_accuracy_threshold'] ?? 70) / 100.0;
       passed = accuracy >= threshold;
     } catch (_) {
       passed = accuracy >= 0.7;
@@ -435,7 +505,8 @@ class _QuizPageState extends State<QuizPage> {
       earnedScore: earnedScore,
       completedAt: DateTime.now(),
       answers: Map.from(_allAnswers),
-      questionCorrect: lesson.questions.map((q) => _allCorrect[q.id] ?? false).toList(),
+      questionCorrect:
+          lesson.questions.map((q) => _allCorrect[q.id] ?? false).toList(),
       passed: passed,
     );
 
@@ -451,7 +522,8 @@ class _QuizPageState extends State<QuizPage> {
 
     // 领取闯关金币奖励
     try {
-      final earned = await CoinService.I.rewardChallenge(widget.lessonId, accuracy);
+      final earned =
+          await CoinService.I.rewardChallenge(widget.lessonId, accuracy);
       if (mounted) setState(() => _earnedCoins = earned);
     } catch (e) {
       // 静默失败，不影响主流程
@@ -464,8 +536,12 @@ class _QuizPageState extends State<QuizPage> {
 
   @override
   void dispose() {
-    for (final c in _textControllers) { c.dispose(); }
-    for (final fn in _focusNodes) { fn.dispose(); }
+    for (final c in _textControllers) {
+      c.dispose();
+    }
+    for (final fn in _focusNodes) {
+      fn.dispose();
+    }
     _keyboardController.dispose();
     super.dispose();
   }
@@ -506,7 +582,8 @@ class _QuizPageState extends State<QuizPage> {
                       color: Colors.red.shade50,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Icon(Icons.error_outline, size: 40, color: Colors.red.shade300),
+                    child: Icon(Icons.error_outline,
+                        size: 40, color: Colors.red.shade300),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -521,7 +598,8 @@ class _QuizPageState extends State<QuizPage> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.secondary,
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                   ),
                 ],
@@ -559,122 +637,136 @@ class _QuizPageState extends State<QuizPage> {
       enabled: true,
       controller: _keyboardController,
       child: Scaffold(
-      backgroundColor: AppColors.scaffoldBg,
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(
-          lesson.title,
-          style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1.5),
-        ),
-        backgroundColor: Colors.transparent,
-        foregroundColor: AppColors.secondary,
-        elevation: 0,
-        actions: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: Text(
-                '${_currentIndex + 1}/${lesson.questions.length}',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.secondary,
+        backgroundColor: AppColors.scaffoldBg,
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          title: Text(
+            lesson.title,
+            style: const TextStyle(
+                fontWeight: FontWeight.w700, letterSpacing: 1.5),
+          ),
+          backgroundColor: Colors.transparent,
+          foregroundColor: AppColors.secondary,
+          elevation: 0,
+          actions: [
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: Text(
+                  '${_currentIndex + 1}/${lesson.questions.length}',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.secondary,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-      body: GradientBackground(
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            child: Column(
-              children: [
-                LinearProgressIndicator(
-                  value: progress,
-                  backgroundColor: Colors.grey.shade200,
-                  valueColor: const AlwaysStoppedAnimation(AppColors.primary),
-                  borderRadius: BorderRadius.circular(4),
-                  minHeight: 6,
-                ),
-                const SizedBox(height: 24),
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    onTap: () => _keyboardController.collapse(),
-                    child: SingleChildScrollView(
-                      child: _QuestionCard(
-                        question: question,
-                        selectedAnswer: _selectedAnswer,
-                        hasSubmitted: _hasSubmitted,
-                        isCorrect: _isCorrect,
-                        aiAccuracy: _aiAccuracy[question.id],
-                        aiComment: _aiComment[question.id],
-                        textControllers: _textControllers,
-                        focusNodes: _focusNodes,
-                        keyboardController: _keyboardController,
-                        onSelectChoice: _hasSubmitted
-                            ? null
-                            : (value) => setState(() => _selectedAnswer = value),
+          ],
+        ),
+        body: GradientBackground(
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              child: Column(
+                children: [
+                  LinearProgressIndicator(
+                    value: progress,
+                    backgroundColor: Colors.grey.shade200,
+                    valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+                    borderRadius: BorderRadius.circular(4),
+                    minHeight: 6,
+                  ),
+                  const SizedBox(height: 24),
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: () => _keyboardController.collapse(),
+                      child: SingleChildScrollView(
+                        child: _QuestionCard(
+                          question: question,
+                          selectedAnswer: _selectedAnswer,
+                          hasSubmitted: _hasSubmitted,
+                          isCorrect: _isCorrect,
+                          aiAccuracy: _aiAccuracy[question.id],
+                          aiComment: _aiComment[question.id],
+                          textControllers: _textControllers,
+                          focusNodes: _focusNodes,
+                          keyboardController: _keyboardController,
+                          onSelectChoice: _hasSubmitted
+                              ? null
+                              : (value) =>
+                                  setState(() => _selectedAnswer = value),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: _isAiGrading ? null : (_hasSubmitted ? _nextQuestion : _submitAnswer),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: AppColors.primary.withOpacity(0.6),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: ElevatedButton(
+                      onPressed: _isAiGrading
+                          ? null
+                          : (_hasSubmitted ? _nextQuestion : _submitAnswer),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor:
+                            AppColors.primary.withOpacity(0.6),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        elevation: 0,
+                        shadowColor: AppColors.primary.withOpacity(0.30),
+                      ).copyWith(
+                        shadowColor: WidgetStateProperty.all(
+                          AppColors.primary.withOpacity(0.30),
+                        ),
                       ),
-                      elevation: 0,
-                      shadowColor: AppColors.primary.withOpacity(0.30),
-                    ).copyWith(
-                      shadowColor: WidgetStateProperty.all(
-                        AppColors.primary.withOpacity(0.30),
-                      ),
-                    ),
-                    child: _isAiGrading
-                        ? const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  valueColor: AlwaysStoppedAnimation(Colors.white),
+                      child: _isAiGrading
+                          ? const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    valueColor:
+                                        AlwaysStoppedAnimation(Colors.white),
+                                  ),
                                 ),
-                              ),
-                              SizedBox(width: 10),
-                              Text('AI 批改中...', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                            ],
-                          )
-                        : Text(
-                            _hasSubmitted
-                                ? (_currentIndex < lesson.questions.length - 1 ? '下一题' : '查看结果')
-                                : '提交答案',
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: 1),
-                          ),
+                                SizedBox(width: 10),
+                                Text('AI 批改中...',
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700)),
+                              ],
+                            )
+                          : Text(
+                              _hasSubmitted
+                                  ? (_currentIndex < lesson.questions.length - 1
+                                      ? '下一题'
+                                      : '查看结果')
+                                  : '提交答案',
+                              style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1),
+                            ),
+                    ),
                   ),
-                ),
-                // 自定义键盘面板
-                XiaohuaKeyboard(
-                  controller: _keyboardController,
-                ),
-              ],
+                  // 自定义键盘面板
+                  XiaohuaKeyboard(
+                    controller: _keyboardController,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 }
@@ -780,7 +872,7 @@ class _QuestionCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 20),
-          _buildAnswerArea(),
+          _buildAnswerArea(context),
           if (hasSubmitted) ...[
             const SizedBox(height: 20),
             _buildResultFeedback(),
@@ -807,15 +899,17 @@ class _QuestionCard extends StatelessWidget {
     }
   }
 
-  Widget _buildAnswerArea() {
+  Widget _buildAnswerArea(BuildContext context) {
     // 判断题始终显示正确/错误选项
     if (question.type == QuestionType.trueFalse) {
       const tfOptions = ['正确', '错误'];
       return Column(
         children: tfOptions.map((option) {
           final isSelected = selectedAnswer == option;
-          final isCorrectAnswer = hasSubmitted && option == question.correctAnswer;
-          final isWrongAnswer = hasSubmitted && isSelected && option != question.correctAnswer;
+          final isCorrectAnswer =
+              hasSubmitted && option == question.correctAnswer;
+          final isWrongAnswer =
+              hasSubmitted && isSelected && option != question.correctAnswer;
 
           Color bgColor = Colors.white;
           Color borderColor = Colors.grey.shade300;
@@ -831,7 +925,8 @@ class _QuestionCard extends StatelessWidget {
           }
 
           return GestureDetector(
-            onTap: onSelectChoice != null ? () => onSelectChoice!(option) : null,
+            onTap:
+                onSelectChoice != null ? () => onSelectChoice!(option) : null,
             child: Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(14),
@@ -861,7 +956,8 @@ class _QuestionCard extends StatelessWidget {
                     child: isCorrectAnswer
                         ? const Icon(Icons.check, size: 14, color: Colors.white)
                         : isWrongAnswer
-                            ? const Icon(Icons.close, size: 14, color: Colors.white)
+                            ? const Icon(Icons.close,
+                                size: 14, color: Colors.white)
                             : isSelected
                                 ? Container(
                                     width: 10,
@@ -879,7 +975,9 @@ class _QuestionCard extends StatelessWidget {
                       option,
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: isSelected || isCorrectAnswer ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: isSelected || isCorrectAnswer
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                         color: AppColors.textDark,
                       ),
                     ),
@@ -895,13 +993,17 @@ class _QuestionCard extends StatelessWidget {
     // 选择题：有 options 则显示选项，无 options 则退化为文本框
     if (question.type == QuestionType.choice) {
       if (question.options != null) {
-        final validOptions = question.options!.where((o) => o.trim().isNotEmpty).toList();
+        final validOptions =
+            question.options!.where((o) => o.trim().isNotEmpty).toList();
         if (validOptions.isNotEmpty) {
           return Column(
             children: validOptions.map((option) {
               final isSelected = selectedAnswer == option;
-              final isCorrectAnswer = hasSubmitted && option == question.correctAnswer;
-              final isWrongAnswer = hasSubmitted && isSelected && option != question.correctAnswer;
+              final isCorrectAnswer =
+                  hasSubmitted && option == question.correctAnswer;
+              final isWrongAnswer = hasSubmitted &&
+                  isSelected &&
+                  option != question.correctAnswer;
 
               Color bgColor = Colors.white;
               Color borderColor = Colors.grey.shade300;
@@ -917,7 +1019,9 @@ class _QuestionCard extends StatelessWidget {
               }
 
               return GestureDetector(
-                onTap: onSelectChoice != null ? () => onSelectChoice!(option) : null,
+                onTap: onSelectChoice != null
+                    ? () => onSelectChoice!(option)
+                    : null,
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(14),
@@ -934,9 +1038,10 @@ class _QuestionCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: isSelected || isCorrectAnswer || isWrongAnswer
-                                ? borderColor
-                                : Colors.grey.shade400,
+                            color:
+                                isSelected || isCorrectAnswer || isWrongAnswer
+                                    ? borderColor
+                                    : Colors.grey.shade400,
                             width: 2,
                           ),
                           color: isSelected || isCorrectAnswer || isWrongAnswer
@@ -945,9 +1050,11 @@ class _QuestionCard extends StatelessWidget {
                         ),
                         alignment: Alignment.center,
                         child: isCorrectAnswer
-                            ? const Icon(Icons.check, size: 14, color: Colors.white)
+                            ? const Icon(Icons.check,
+                                size: 14, color: Colors.white)
                             : isWrongAnswer
-                                ? const Icon(Icons.close, size: 14, color: Colors.white)
+                                ? const Icon(Icons.close,
+                                    size: 14, color: Colors.white)
                                 : isSelected
                                     ? Container(
                                         width: 10,
@@ -965,7 +1072,9 @@ class _QuestionCard extends StatelessWidget {
                           text: option,
                           style: TextStyle(
                             fontSize: 15,
-                            fontWeight: isSelected || isCorrectAnswer ? FontWeight.w600 : FontWeight.w400,
+                            fontWeight: isSelected || isCorrectAnswer
+                                ? FontWeight.w600
+                                : FontWeight.w400,
                             color: AppColors.textDark,
                           ),
                         ),
@@ -980,7 +1089,8 @@ class _QuestionCard extends StatelessWidget {
       }
       // 无 options 的选择题，用文本框输入
       if (textControllers.isNotEmpty) {
-        return _buildTextField(textControllers.first, focusNode: focusNodes.isNotEmpty ? focusNodes.first : null);
+        return _buildTextField(context, textControllers.first,
+            focusNode: focusNodes.isNotEmpty ? focusNodes.first : null);
       }
       return const SizedBox.shrink();
     }
@@ -995,7 +1105,8 @@ class _QuestionCard extends StatelessWidget {
             padding: const EdgeInsets.only(top: 4, bottom: 4),
             child: MixedMathText(
               text: part,
-              style: const TextStyle(fontSize: 16, color: Color(0xFF6B6B6B), height: 1.6),
+              style: const TextStyle(
+                  fontSize: 16, color: Color(0xFF6B6B6B), height: 1.6),
             ),
           ));
         }
@@ -1007,7 +1118,8 @@ class _QuestionCard extends StatelessWidget {
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
                       color: AppColors.primary.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(6),
@@ -1022,27 +1134,33 @@ class _QuestionCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Expanded(child: _buildTextField(ctrl, focusNode: i < focusNodes.length ? focusNodes[i] : null)),
+                  Expanded(
+                      child: _buildTextField(context, ctrl,
+                          focusNode:
+                              i < focusNodes.length ? focusNodes[i] : null)),
                 ],
               ),
             ));
           }
         }
       }
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: widgets);
+      return Column(
+          crossAxisAlignment: CrossAxisAlignment.start, children: widgets);
     }
 
     if (textControllers.isNotEmpty) {
-      return _buildTextField(textControllers.first, focusNode: focusNodes.isNotEmpty ? focusNodes.first : null);
+      return _buildTextField(context, textControllers.first,
+          focusNode: focusNodes.isNotEmpty ? focusNodes.first : null);
     }
     return const SizedBox.shrink();
   }
 
-  Widget _buildTextField(TextEditingController controller, {FocusNode? focusNode}) {
+  Widget _buildTextField(BuildContext context, TextEditingController controller,
+      {FocusNode? focusNode}) {
     return TextField(
       controller: controller,
       focusNode: focusNode,
-      readOnly: true,
+      readOnly: XiaohuaKeyboardScope.of(context).enabled,
       showCursor: true,
       enabled: !hasSubmitted,
       maxLines: question.type == QuestionType.shortAnswer ? 4 : 1,
@@ -1108,7 +1226,8 @@ class _QuestionCard extends StatelessWidget {
             children: [
               Icon(
                 isCorrect == true ? Icons.check_circle : Icons.cancel,
-                color: isCorrect == true ? AppColors.secondary : AppColors.error,
+                color:
+                    isCorrect == true ? AppColors.secondary : AppColors.error,
                 size: 20,
               ),
               const SizedBox(width: 6),
@@ -1117,13 +1236,15 @@ class _QuestionCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: isCorrect == true ? AppColors.secondary : AppColors.error,
+                  color:
+                      isCorrect == true ? AppColors.secondary : AppColors.error,
                 ),
               ),
               if (isAiGraded) ...[
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: _accuracyColor(aiAccuracy!).withOpacity(0.15),
                     borderRadius: BorderRadius.circular(8),
@@ -1131,7 +1252,8 @@ class _QuestionCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.psychology, size: 14, color: _accuracyColor(aiAccuracy!)),
+                      Icon(Icons.psychology,
+                          size: 14, color: _accuracyColor(aiAccuracy!)),
                       const SizedBox(width: 4),
                       Text(
                         'AI 评判：$aiAccuracy%',
@@ -1160,12 +1282,16 @@ class _QuestionCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.auto_awesome, size: 16, color: Colors.amber.shade700),
+                  Icon(Icons.auto_awesome,
+                      size: 16, color: Colors.amber.shade700),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       aiComment!,
-                      style: TextStyle(fontSize: 13, color: Colors.grey.shade800, height: 1.5),
+                      style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.grey.shade800,
+                          height: 1.5),
                     ),
                   ),
                 ],
@@ -1188,7 +1314,8 @@ class _QuestionCard extends StatelessWidget {
             const SizedBox(height: 8),
             MixedMathText(
               text: '解析：${question.explanation}',
-              style: TextStyle(fontSize: 13, color: Colors.grey.shade700, height: 1.5),
+              style: TextStyle(
+                  fontSize: 13, color: Colors.grey.shade700, height: 1.5),
             ),
           ],
         ],
@@ -1268,7 +1395,10 @@ class _ResultView extends StatelessWidget {
                           height: 120,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [AppColors.primaryLight, AppColors.primary],
+                              colors: [
+                                AppColors.primaryLight,
+                                AppColors.primary
+                              ],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
@@ -1319,7 +1449,9 @@ class _ResultView extends StatelessWidget {
                           children: List.generate(3, (index) {
                             return Icon(
                               index < stars ? Icons.star : Icons.star_border,
-                              color: index < stars ? AppColors.primary : Colors.grey.shade300,
+                              color: index < stars
+                                  ? AppColors.primary
+                                  : Colors.grey.shade300,
                               size: 36,
                             );
                           }),
@@ -1329,7 +1461,8 @@ class _ResultView extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.monetization_on_rounded, size: 20, color: AppColors.warning),
+                              const Icon(Icons.monetization_on_rounded,
+                                  size: 20, color: AppColors.warning),
                               const SizedBox(width: 4),
                               Text(
                                 '+$earnedCoins 金币',
@@ -1403,10 +1536,13 @@ class _ResultView extends StatelessWidget {
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 12),
                                   child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Icon(
-                                        isCorrect ? Icons.check_circle : Icons.cancel,
+                                        isCorrect
+                                            ? Icons.check_circle
+                                            : Icons.cancel,
                                         color: isCorrect
                                             ? AppColors.secondary
                                             : AppColors.error,
@@ -1415,10 +1551,12 @@ class _ResultView extends StatelessWidget {
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             MixedMathText(
-                                              text: '${q.id.split('-').last}. ${q.content}',
+                                              text:
+                                                  '${q.id.split('-').last}. ${q.content}',
                                               style: const TextStyle(
                                                 fontSize: 13,
                                                 color: AppColors.textDark,
@@ -1430,13 +1568,17 @@ class _ResultView extends StatelessWidget {
                                               const SizedBox(height: 2),
                                               Row(
                                                 children: [
-                                                  Icon(Icons.psychology, size: 12, color: Colors.amber.shade700),
+                                                  Icon(Icons.psychology,
+                                                      size: 12,
+                                                      color: Colors
+                                                          .amber.shade700),
                                                   const SizedBox(width: 3),
                                                   Text(
                                                     'AI: $acc%',
                                                     style: TextStyle(
                                                       fontSize: 12,
-                                                      fontWeight: FontWeight.w600,
+                                                      fontWeight:
+                                                          FontWeight.w600,
                                                       color: acc >= 80
                                                           ? AppColors.secondary
                                                           : acc >= 60
@@ -1451,7 +1593,10 @@ class _ResultView extends StatelessWidget {
                                               const SizedBox(height: 2),
                                               Text(
                                                 '你的答案：${allAnswers[q.id] ?? '未作答'}',
-                                                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                                                style: TextStyle(
+                                                    fontSize: 12,
+                                                    color:
+                                                        Colors.grey.shade600),
                                               ),
                                               MixedMathText(
                                                 text: '参考答案：${q.correctAnswer}',
@@ -1462,11 +1607,16 @@ class _ResultView extends StatelessWidget {
                                                 ),
                                               ),
                                             ],
-                                            if (hasAi && comment != null && comment.isNotEmpty) ...[
+                                            if (hasAi &&
+                                                comment != null &&
+                                                comment.isNotEmpty) ...[
                                               const SizedBox(height: 2),
                                               Text(
                                                 comment,
-                                                style: TextStyle(fontSize: 11, color: Colors.grey.shade500, height: 1.4),
+                                                style: TextStyle(
+                                                    fontSize: 11,
+                                                    color: Colors.grey.shade500,
+                                                    height: 1.4),
                                                 maxLines: 2,
                                                 overflow: TextOverflow.ellipsis,
                                               ),

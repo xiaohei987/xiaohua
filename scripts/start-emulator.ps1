@@ -51,6 +51,15 @@ if (-not $adb -or -not $emulatorExe) {
     exit 0
 }
 
+$startupMutex = New-Object -TypeName System.Threading.Mutex -ArgumentList @($false, "XiaohuaEmulatorStartup")
+$startupMutexAcquired = $false
+try {
+$startupMutexAcquired = $startupMutex.WaitOne([TimeSpan]::FromMinutes(2))
+if (-not $startupMutexAcquired) {
+    Write-Host "[emulator] another emulator startup is already in progress, skip."
+    exit 0
+}
+
 # Starting the ADB server before qemu avoids paying the server cold-start cost
 # while the emulator is already trying to register its transport.
 & $adb start-server | Out-Null
@@ -72,6 +81,10 @@ $running = & tasklist.exe 2>$null | Select-String -Pattern 'qemu-system-x86_64\.
 if ($running) {
     $online = & $adb devices | Select-String -Pattern "\bdevice\s*$"
     if ($online) {
+        # F5 will launch the app exactly once after this task. Stop any stale
+        # instance left by a previous debug session before Flutter attaches.
+        & $adb shell am force-stop com.example.frontend 2>$null | Out-Null
+        & $adb shell input keyevent KEYCODE_HOME 2>$null | Out-Null
         Write-Host "[emulator] emulator already running and online, skip launch."
     } else {
         Write-Host "[emulator] qemu process running but adb shows no 'device' (offline / booting)."
@@ -83,9 +96,11 @@ if ($running) {
 }
 
 Write-Host "[emulator] no device online, launching AVD '$emulatorId' via $emulatorExe ..."
-# Load the known-good clean Quick Boot snapshot, but never overwrite it on exit
-# with the app in the foreground. This keeps startup fast without restoring the
-# app once from a snapshot and then launching it again after installation.
+# Do not restore the Quick Boot snapshot. A snapshot can contain the app in the
+# foreground, so restoring it makes the emulator show one app before Flutter
+# starts the current debug session. That looks like a double launch and can
+# leave the old Flutter engine wedged underneath the new session. A full boot
+# is slower, but it gives F5 exactly one app owner.
 # This AVD has hw.gpu.enabled=no in config.ini. The explicit host GPU override
 # was measured on this machine: ADB attached in about 3s instead of timing out
 # after 120s. Disabling the boot animation also shortens readiness time.
@@ -93,6 +108,7 @@ Start-Process -FilePath $emulatorExe -ArgumentList @(
     "-avd", $emulatorId,
     "-gpu", "host",
     "-no-boot-anim",
+    "-no-snapshot-load",
     "-no-snapshot-save"
 ) -WindowStyle Minimized | Out-Null
 
@@ -137,3 +153,7 @@ if ($booted) {
     Write-Host "[emulator] attached but boot_completed not set within timeout; continuing anyway."
 }
 & $adb devices
+} finally {
+    if ($startupMutexAcquired) { $startupMutex.ReleaseMutex() }
+    $startupMutex.Dispose()
+}

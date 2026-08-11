@@ -10,6 +10,15 @@ class Task {
   final String taskName;
   final String description;
   final TaskCategory category;
+  final String slot;
+  final String slotName;
+  final bool isAvailable;
+  final bool isFallback;
+  final bool isLocked;
+  final String? subjectId;
+  final String? subjectName;
+  final DateTime? weekStart;
+  final DateTime? weekEnd;
   final int currentValue;
   final int targetValue;
   final int rewardCoins;
@@ -23,6 +32,15 @@ class Task {
     required this.taskName,
     required this.description,
     required this.category,
+    this.slot = '',
+    this.slotName = '每日任务',
+    this.isAvailable = true,
+    this.isFallback = false,
+    this.isLocked = false,
+    this.subjectId,
+    this.subjectName,
+    this.weekStart,
+    this.weekEnd,
     this.currentValue = 0,
     required this.targetValue,
     this.rewardCoins = 4,
@@ -55,7 +73,8 @@ class Task {
     Map<String, dynamic>? params;
     if (json['paramsJson'] != null) {
       try {
-        params = jsonDecode(json['paramsJson'] as String) as Map<String, dynamic>;
+        params =
+            jsonDecode(json['paramsJson'] as String) as Map<String, dynamic>;
       } catch (_) {
         params = null;
       }
@@ -67,10 +86,20 @@ class Task {
       taskName: json['taskName'] as String? ?? '',
       description: json['description'] as String? ?? '',
       category: cat,
+      slot: json['slot'] as String? ?? '',
+      slotName: json['slotName'] as String? ?? '每日任务',
+      isAvailable: json['isAvailable'] as bool? ??
+          ((json['targetValue'] as num?)?.toInt() ?? 1) > 0,
+      isFallback: json['isFallback'] as bool? ?? false,
+      isLocked: json['isLocked'] as bool? ?? false,
+      subjectId: json['subjectId'] as String?,
+      subjectName: json['subjectName'] as String?,
+      weekStart: _parseDate(json['weekStart'] ?? json['taskWeekStart']),
+      weekEnd: _parseDate(json['weekEnd']),
       currentValue: (json['currentValue'] as num?)?.toInt() ?? 0,
       targetValue: (json['targetValue'] as num?)?.toInt() ?? 1,
-      rewardCoins: (json['rewardCoins'] as num?)?.toInt() ??
-          (categoryInt == 2 ? 10 : 4),
+      rewardCoins:
+          (json['rewardCoins'] as num?)?.toInt() ?? (categoryInt == 2 ? 10 : 4),
       status: st,
       completedAt: json['completedAt'] != null
           ? DateTime.tryParse(json['completedAt'] as String)
@@ -79,12 +108,17 @@ class Task {
     );
   }
 
+  static DateTime? _parseDate(Object? value) {
+    return value == null ? null : DateTime.tryParse(value.toString());
+  }
+
   double get progressRatio =>
       targetValue > 0 ? (currentValue / targetValue).clamp(0.0, 1.0) : 0.0;
 
   bool get isCompleted => status == TaskStatus.completed;
 
   String get progressText {
+    if (!isAvailable) return '今日无需完成';
     switch (taskType) {
       case 'duration':
         final minutes = currentValue ~/ 60;

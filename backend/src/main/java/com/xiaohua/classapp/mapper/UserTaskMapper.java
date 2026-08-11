@@ -18,6 +18,11 @@ public interface UserTaskMapper extends BaseMapper<UserTask> {
                            @Param("date") LocalDate date,
                            @Param("category") Integer category);
 
+    @Select("SELECT COUNT(*) FROM user_tasks WHERE user_id = #{userId} AND task_date = #{date} " +
+            "AND category = 1 AND task_slot IS NOT NULL")
+    int countCurrentDailyTasks(@Param("userId") Integer userId,
+                               @Param("date") LocalDate date);
+
     @Select("SELECT COUNT(*) FROM user_tasks WHERE user_id = #{userId} AND task_week_start = #{weekStart} AND category = #{category}")
     int countByUserAndWeek(@Param("userId") Integer userId,
                            @Param("weekStart") LocalDate weekStart,
@@ -28,15 +33,25 @@ public interface UserTaskMapper extends BaseMapper<UserTask> {
                                        @Param("date") LocalDate date,
                                        @Param("category") Integer category);
 
+    @Select("SELECT * FROM user_tasks WHERE user_id = #{userId} AND task_date = #{date} " +
+            "AND category = 1 AND task_slot IS NOT NULL ORDER BY id")
+    List<UserTask> selectCurrentDailyTasks(@Param("userId") Integer userId,
+                                           @Param("date") LocalDate date);
+
     @Select("SELECT * FROM user_tasks WHERE user_id = #{userId} AND task_week_start = #{weekStart} AND category = #{category} ORDER BY id")
     List<UserTask> selectByUserAndWeek(@Param("userId") Integer userId,
                                        @Param("weekStart") LocalDate weekStart,
                                        @Param("category") Integer category);
 
-    @Select("SELECT * FROM user_tasks WHERE user_id = #{userId} AND (task_date = #{date} OR task_week_start = #{weekStart}) AND status < 2 ORDER BY id")
+    @Select("SELECT * FROM user_tasks WHERE user_id = #{userId} " +
+            "AND task_date = #{date} AND category = 1 AND task_slot IS NOT NULL AND status < 2 ORDER BY id")
     List<UserTask> selectActiveTasks(@Param("userId") Integer userId,
-                                     @Param("date") LocalDate date,
-                                     @Param("weekStart") LocalDate weekStart);
+                                     @Param("date") LocalDate date);
+
+    @Select("SELECT * FROM user_tasks WHERE user_id = #{userId} " +
+            "AND task_week_start = #{weekStart} AND category = 2 AND status < 2 ORDER BY id")
+    List<UserTask> selectActiveWeeklyTasks(@Param("userId") Integer userId,
+                                           @Param("weekStart") LocalDate weekStart);
 
     /**
      * 条件更新：仅当任务未完成（status != 2）时标记为已完成。
