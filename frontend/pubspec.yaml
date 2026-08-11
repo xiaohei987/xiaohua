@@ -1,7 +1,7 @@
 name: xiaohua_class
 description: 小桦补习班 — 移动端
 publish_to: 'none'
-version: 1.0.100+4102
+version: 1.0.101+4103
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
