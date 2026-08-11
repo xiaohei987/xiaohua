@@ -131,3 +131,34 @@ tools/import_sql.py
 scripts/transcripts/
 scripts/create_release.py
 scripts/update_version_db.py
+
+# ===== 轻量清理:防止无关产物再次混入 =====
+
+# AI/agent 工具配置(本地工具,非源码)
+.agents/
+
+# Windows 系统缓存
+/Microsoft/
+
+# 临时状态/报告文件
+ALL_DONE.txt
+FINAL_STATUS.txt
+STATUS.txt
+QUICK_COMPLETE.txt
+RECOMMENDATION.txt
+DATA_UPDATE_COMPLETE.md
+NEW_DATA_COMPLETE.md
+README_NEW_SUBJECTS.md
+view_p01_full.png
+导入数据.bat
+
+# 根目录一次性数据生成产物(规范 seed 在 database/)
+/biology_7a_seed.sql
+/biology_7b_seed.sql
+/history_recite_seed.sql
+/generate_politics_knowledge.py
+/generate_history_sql.py
+
+# superpowers 流程产物
+/tasks/
+/docs/superpowers/
