@@ -51,6 +51,8 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             seedCoinSetting("task_daily_reward", 2, "每日任务单项完成奖励金币数");
             seedCoinSetting("task_weekly_reward", 10, "每周试炼完成奖励金币数");
             createWithdrawTables();
+            createLoanTables();
+            seedLoanSettings();
         } catch (Exception e) {
             log.error("数据库自动升级失败", e);
         }
@@ -612,6 +614,117 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                 ) COMMENT '提现申请'
                 """);
             log.info("数据库升级：创建 withdraw_requests 表");
+        }
+    }
+
+    /**
+     * 贷款功能：贷款主表 + 分期计划表 + 用户信用额度表。
+     * <p>贷款配置（利率/期限/额度/罚息/惩罚期）走 app_settings 表，由 seedLoanSettings 初始化默认值，
+     * 管理员通过 AdminLoanSettingController 调整。withdraw_coin_rate 复用提现配置。
+     */
+    private void createLoanTables() {
+        if (!tableExists("loans")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE loans (
+                  id INT AUTO_INCREMENT PRIMARY KEY,
+                  loan_no VARCHAR(64) NOT NULL UNIQUE COMMENT '业务单号 LN{userId}{ms},兼作Vmq订单号',
+                  user_id INT NOT NULL,
+                  principal DECIMAL(12,2) NOT NULL COMMENT '本金(元)',
+                  weekly_rate DECIMAL(6,4) NOT NULL COMMENT '周利率快照(0.02=2%)',
+                  term_days INT NOT NULL COMMENT '期限天数 7/14/30',
+                  total_interest DECIMAL(12,2) NOT NULL DEFAULT 0 COMMENT '总利息(元)',
+                  total_repayable DECIMAL(12,2) NOT NULL DEFAULT 0 COMMENT '应还总额(元)=本金+总利息',
+                  pay_amount DECIMAL(12,2) NULL COMMENT '实际放款金额(带唯一尾数,供Vmq精确匹配)',
+                  qrcode_url VARCHAR(500) NULL,
+                  channel VARCHAR(16) NULL,
+                  notifier_userid VARCHAR(128) NULL,
+                  vmq_order_created TINYINT NOT NULL DEFAULT 0,
+                  status VARCHAR(16) NOT NULL DEFAULT 'pending' COMMENT 'pending待放款/active计息中/repaid已结清/overdue逾期/cancelled取消',
+                  applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  disburse_expire_at DATETIME NOT NULL COMMENT '放款超时时间(applied_at+loan_disburse_timeout_hours)',
+                  disbursed_at DATETIME NULL COMMENT '放款到账时间(计息起点)',
+                  due_date DATETIME NULL COMMENT '到期日(disbursed_at+term_days)',
+                  first_overdue_at DATETIME NULL COMMENT '首次逾期时刻(结清算提现惩罚期用)',
+                  repaid_at DATETIME NULL,
+                  cancelled_at DATETIME NULL,
+                  fail_reason VARCHAR(255) NULL,
+                  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                  INDEX idx_user (user_id),
+                  INDEX idx_status (status),
+                  INDEX idx_disburse_status_expire (status, disburse_expire_at),
+                  INDEX idx_loan_no (loan_no)
+                ) COMMENT '贷款主表(反向提现式借款)'
+                """);
+            log.info("数据库升级：创建 loans 表");
+        }
+
+        if (!tableExists("loan_installments")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE loan_installments (
+                  id INT AUTO_INCREMENT PRIMARY KEY,
+                  loan_id INT NOT NULL,
+                  user_id INT NOT NULL,
+                  installment_no INT NOT NULL COMMENT '期序号 1..N',
+                  due_at DATETIME NOT NULL COMMENT '本期到期日',
+                  principal_due DECIMAL(12,2) NOT NULL COMMENT '本期应还本金(元)',
+                  interest_due DECIMAL(12,2) NOT NULL COMMENT '本期应还利息(元)',
+                  penalty_due DECIMAL(12,2) NOT NULL DEFAULT 0 COMMENT '累计罚息(元)',
+                  rmb_total_due DECIMAL(12,2) NOT NULL COMMENT '本期应还总额(元)=本金+利息+罚息',
+                  coin_amount INT NOT NULL COMMENT '本期应扣金币数=ceil(rmb_total_due*withdraw_coin_rate)',
+                  paid_coin_amount INT NOT NULL DEFAULT 0,
+                  status VARCHAR(16) NOT NULL DEFAULT 'pending' COMMENT 'pending/paid/overdue',
+                  paid_at DATETIME NULL,
+                  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                  UNIQUE KEY uk_loan_installment (loan_id, installment_no),
+                  INDEX idx_user_status_due (user_id, status, due_at),
+                  INDEX idx_loan (loan_id)
+                ) COMMENT '贷款分期计划'
+                """);
+            log.info("数据库升级：创建 loan_installments 表");
+        }
+
+        if (!tableExists("user_credit_limits")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE user_credit_limits (
+                  id INT AUTO_INCREMENT PRIMARY KEY,
+                  user_id INT NOT NULL UNIQUE,
+                  credit_limit DECIMAL(12,2) NOT NULL DEFAULT 0 COMMENT '信用额度(元)',
+                  used_limit DECIMAL(12,2) NOT NULL DEFAULT 0 COMMENT '已用额度(元)=进行中贷款本金之和',
+                  base_limit DECIMAL(12,2) NOT NULL DEFAULT 0 COMMENT '初始基础额度快照',
+                  level INT NOT NULL DEFAULT 0 COMMENT '额度等级(按时还清一笔+1)',
+                  withdraw_ban_until DATETIME NULL COMMENT '提现惩罚到期时间(逾期还清后限制提现至此时)',
+                  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                  INDEX idx_user (user_id)
+                ) COMMENT '用户信用额度'
+                """);
+            log.info("数据库升级：创建 user_credit_limits 表");
+        }
+    }
+
+    private void seedLoanSettings() {
+        seedAppSetting("loan_weekly_rate", "0.02", "贷款周利率(0.02=2%)");
+        seedAppSetting("loan_terms", "7,14,30", "贷款期限选项(天,逗号分隔)");
+        seedAppSetting("loan_initial_credit_limit", "100", "初始信用额度(元)");
+        seedAppSetting("loan_credit_step", "20", "按时还清一笔额度提升(元)");
+        seedAppSetting("loan_overdue_credit_penalty", "30", "逾期额度降低(元)");
+        seedAppSetting("loan_penalty_daily_rate", "0.005", "逾期日罚息率(0.005=0.5%/天,基于未还本金)");
+        seedAppSetting("loan_disburse_timeout_hours", "24", "放款超时小时数(超时取消释放额度)");
+        seedAppSetting("loan_max_credit_limit", "500", "信用额度上限(元)");
+        seedAppSetting("loan_withdraw_ban_enabled", "1", "逾期还清后提现惩罚期开关(1=开)");
+    }
+
+    private void seedAppSetting(String key, String value, String desc) {
+        try {
+            jdbcTemplate.queryForObject(
+                "SELECT 1 FROM app_settings WHERE setting_key = ?", Integer.class, key);
+        } catch (EmptyResultDataAccessException e) {
+            jdbcTemplate.update(
+                "INSERT INTO app_settings (setting_key, setting_value, description, updated_at) VALUES (?, ?, ?, NOW())",
+                key, value, desc);
+            log.info("数据库升级：插入 app_settings 默认配置 {} = '{}'", key, value);
         }
     }
 }

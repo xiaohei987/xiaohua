@@ -60,6 +60,7 @@ import 'pages/practice/targeted_practice_page.dart';
 import 'pages/register_page.dart';
 import 'pages/settings/settings_page.dart';
 import 'pages/bank/bank_page.dart';
+import 'pages/bank/loan_page.dart';
 import 'pages/bank/withdraw_page.dart';
 import 'pages/store/store_page.dart';
 import 'pages/task/task_page.dart';
@@ -731,6 +732,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/bank',
       pageBuilder: (context, state) => _buildPage(const BankPage(), state),
+    ),
+    GoRoute(
+      path: '/loan',
+      pageBuilder: (context, state) => _buildPage(const LoanPage(), state),
     ),
     GoRoute(
       path: '/withdraw',

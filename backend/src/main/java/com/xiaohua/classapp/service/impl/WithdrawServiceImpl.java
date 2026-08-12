@@ -3,14 +3,17 @@ package com.xiaohua.classapp.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.xiaohua.classapp.common.BusinessException;
+import com.xiaohua.classapp.entity.Loan;
 import com.xiaohua.classapp.entity.User;
 import com.xiaohua.classapp.entity.UserPayQrcode;
 import com.xiaohua.classapp.entity.WithdrawRequest;
+import com.xiaohua.classapp.mapper.LoanMapper;
 import com.xiaohua.classapp.mapper.UserMapper;
 import com.xiaohua.classapp.mapper.UserPayQrcodeMapper;
 import com.xiaohua.classapp.mapper.WithdrawRequestMapper;
 import com.xiaohua.classapp.service.AppSettingService;
 import com.xiaohua.classapp.service.CoinService;
+import com.xiaohua.classapp.service.LoanService;
 import com.xiaohua.classapp.service.VmqClient;
 import com.xiaohua.classapp.service.WeComAppService;
 import com.xiaohua.classapp.service.WithdrawService;
@@ -50,6 +53,8 @@ public class WithdrawServiceImpl implements WithdrawService {
     private final VmqClient vmqClient;
     private final UserMapper userMapper;
     private final PlatformTransactionManager transactionManager;
+    private final LoanService loanService;
+    private final LoanMapper loanMapper;
 
     @Value("${xiaohua.file.upload-dir:uploads}")
     private String uploadDir;
@@ -139,6 +144,11 @@ public class WithdrawServiceImpl implements WithdrawService {
 
     @Override
     public Map<String, Object> apply(Integer userId, int coinAmount, String channel) {
+        // 贷款风控：有逾期贷款或处于提现惩罚期时禁止提现
+        String block = loanService.checkWithdrawBlock(userId);
+        if (block != null) {
+            throw new BusinessException(400, block);
+        }
         if (!"alipay".equals(channel) && !"wechat".equals(channel)) {
             throw new BusinessException(400, "渠道错误，仅支持 alipay/wechat");
         }
@@ -250,6 +260,16 @@ public class WithdrawServiceImpl implements WithdrawService {
                 used.add(r.getPayAmount());
             }
         }
+        // 贷款放款金额也参与去重，避免与借款撞金额导致 Vmq 金额匹配歧义
+        List<Loan> pendingLoans = loanMapper.selectList(
+                new LambdaQueryWrapper<Loan>()
+                        .eq(Loan::getStatus, "pending")
+                        .select(Loan::getPayAmount));
+        for (Loan l : pendingLoans) {
+            if (l.getPayAmount() != null) {
+                used.add(l.getPayAmount());
+            }
+        }
         for (int k = 1; k <= MAX_SUFFIX; k++) {
             BigDecimal candidate = baseAmount.add(CENT.multiply(BigDecimal.valueOf(k)));
             boolean taken = false;
@@ -358,6 +378,10 @@ public class WithdrawServiceImpl implements WithdrawService {
 
     @Override
     public boolean markPaid(String orderId, String payAmount) {
+        // 贷款放款回调：LN 前缀委托贷款服务（与提现 WD 前缀共用 /api/withdraw/notify 端点）
+        if (orderId != null && orderId.startsWith("LN")) {
+            return loanService.markDisbursed(orderId);
+        }
         WithdrawRequest req = withdrawMapper.selectOne(
                 new LambdaQueryWrapper<WithdrawRequest>().eq(WithdrawRequest::getOrderId, orderId));
         if (req == null) {

@@ -659,6 +659,8 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
           ),
           const SizedBox(height: 16),
           _buildWithdrawButton(),
+          const SizedBox(height: 16),
+          _buildLoanButton(),
         ],
       ),
     );
@@ -771,6 +773,46 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
               label: const Text('申请提现'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoanButton() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.92),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('借款', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textDark)),
+          const SizedBox(height: 4),
+          const Text('凭信用额度借款，按周分期用金币偿还', style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => context.push('/loan'),
+              icon: const Icon(Icons.credit_score_rounded),
+              label: const Text('申请借款'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF7B5EA7),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

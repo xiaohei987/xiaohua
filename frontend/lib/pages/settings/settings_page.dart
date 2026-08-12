@@ -136,6 +136,19 @@ class _SettingsPageState extends State<SettingsPage>
     'bank_fixed_weekly_rate': '定期存款周利率',
   };
   bool _savingBank = false;
+  final Map<String, TextEditingController> _loanControllers = {};
+  final Map<String, String> _loanLabels = {
+    'loan_weekly_rate': '贷款周利率（0.02=2%）',
+    'loan_terms': '贷款期限选项（天，逗号分隔）',
+    'loan_initial_credit_limit': '初始信用额度（元）',
+    'loan_credit_step': '按时还清提额（元）',
+    'loan_overdue_credit_penalty': '逾期降额（元）',
+    'loan_penalty_daily_rate': '逾期日罚息率（0.005=0.5%/天）',
+    'loan_disburse_timeout_hours': '放款超时（小时）',
+    'loan_max_credit_limit': '信用额度上限（元）',
+    'loan_withdraw_ban_enabled': '逾期还清后提现惩罚期（1=开 0=关）',
+  };
+  bool _savingLoan = false;
 
   final List<_AvatarOption> _avatarOptions = [
     const _AvatarOption(color: Color(0xFF6366F1), icon: Icons.person),
@@ -260,6 +273,7 @@ class _SettingsPageState extends State<SettingsPage>
         _loadTestUsers();
         _loadWeComSettings();
         _loadWithdrawSettings();
+        _loadLoanSettings();
       } else {
         _loadMyNotifier();
       }
@@ -366,6 +380,81 @@ class _SettingsPageState extends State<SettingsPage>
       }
     } finally {
       if (mounted) setState(() => _savingBank = false);
+    }
+  }
+
+  Future<void> _loadLoanSettings() async {
+    const defaults = <String, String>{
+      'loan_weekly_rate': '0.02',
+      'loan_terms': '7,14,30',
+      'loan_initial_credit_limit': '100',
+      'loan_credit_step': '20',
+      'loan_overdue_credit_penalty': '30',
+      'loan_penalty_daily_rate': '0.005',
+      'loan_disburse_timeout_hours': '24',
+      'loan_max_credit_limit': '500',
+      'loan_withdraw_ban_enabled': '1',
+    };
+    for (final entry in defaults.entries) {
+      if (!_loanControllers.containsKey(entry.key)) {
+        _loanControllers[entry.key] = TextEditingController(text: entry.value);
+      }
+    }
+    try {
+      final response = await ApiClient.I.dio.get('/admin/loan-settings');
+      final data = response.data['data'] as Map<String, dynamic>;
+      if (mounted) {
+        setState(() {
+          for (final entry in data.entries) {
+            _loanControllers[entry.key] =
+                TextEditingController(text: entry.value.toString());
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('加载贷款配置失败: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _saveLoanSettings() async {
+    setState(() => _savingLoan = true);
+    try {
+      final settings = <String, String>{};
+      for (final entry in _loanControllers.entries) {
+        final text = entry.value.text.trim();
+        if (text.isEmpty) {
+          throw FormatException('${_loanLabels[entry.key]} 不能为空');
+        }
+        // loan_terms 为逗号分隔整数列表、loan_withdraw_ban_enabled 为 0/1，单独放行
+        if (entry.key != 'loan_terms' && entry.key != 'loan_withdraw_ban_enabled') {
+          final value = double.tryParse(text);
+          if (value == null || value < 0) {
+            throw FormatException('${_loanLabels[entry.key]} 必须为非负数');
+          }
+        }
+        settings[entry.key] = text;
+      }
+      await ApiClient.I.dio.post('/admin/loan-settings', data: settings);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('贷款配置保存成功'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('保存失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingLoan = false);
     }
   }
 
@@ -1484,6 +1573,16 @@ class _SettingsPageState extends State<SettingsPage>
                                   onPressed: _saveWithdrawSettings,
                                 ),
                                 const SizedBox(height: 20),
+                                _buildSectionTitle('贷款配置', '借款利率、期限、信用额度与逾期惩罚'),
+                                const SizedBox(height: 12),
+                                _buildLoanConfigCard(),
+                                const SizedBox(height: 12),
+                                _AdminPrimaryButton(
+                                  label: '保存贷款配置',
+                                  loading: _savingLoan,
+                                  onPressed: _saveLoanSettings,
+                                ),
+                                const SizedBox(height: 20),
                                 _buildSectionTitle('用户金币管理', '给予或修改用户金币'),
                                 const SizedBox(height: 12),
                                 _buildUserCoinsField(),
@@ -2168,6 +2267,132 @@ class _SettingsPageState extends State<SettingsPage>
                                   vertical: 8, horizontal: 6),
                               filled: true,
                               fillColor: bankColor.withOpacity(0.06),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide.none,
+                              ),
+                              isDense: true,
+                            ),
+                          )
+                        : const SizedBox(
+                            height: 34,
+                            child: Center(
+                              child: SizedBox(
+                                width: 16,
+                                height: 16,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  // ── 贷款配置卡片 ─────────────────────────────────────
+  Widget _buildLoanConfigCard() {
+    const loanColor = Color(0xFF7B5EA7);
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: loanColor.withOpacity(0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+          const BoxShadow(
+            color: AppColors.innerHighlight,
+            blurRadius: 1.5,
+            offset: Offset(0, -1),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: loanColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.credit_score_rounded,
+                    size: 18, color: loanColor),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '贷款配置',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      '9 项配置',
+                      style: TextStyle(fontSize: 11, color: AppColors.textGrey),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ..._loanLabels.entries.map((entry) {
+            final controller = _loanControllers[entry.key];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      entry.value,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 110,
+                    child: controller != null
+                        ? TextField(
+                            controller: controller,
+                            keyboardType: entry.key == 'loan_terms'
+                                ? TextInputType.text
+                                : const TextInputType.numberWithOptions(
+                                    decimal: true),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: loanColor,
+                            ),
+                            decoration: InputDecoration(
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 8, horizontal: 6),
+                              filled: true,
+                              fillColor: loanColor.withOpacity(0.06),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(10),
                                 borderSide: BorderSide.none,
