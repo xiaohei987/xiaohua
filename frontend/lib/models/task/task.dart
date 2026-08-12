@@ -120,6 +120,7 @@ class Task {
   String get progressText {
     if (!isAvailable) return '今日无需完成';
     switch (taskType) {
+      case 'focus_session':
       case 'duration':
         final minutes = currentValue ~/ 60;
         final targetMinutes = targetValue ~/ 60;

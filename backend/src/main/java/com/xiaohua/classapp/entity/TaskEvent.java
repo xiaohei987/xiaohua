@@ -21,7 +21,7 @@ public class TaskEvent {
 
     private Integer userId;
 
-    /** 事件类型: challenge_complete/practice_complete/exam_complete/ai_chat/study_time/question_answer */
+    /** 事件类型: challenge_complete/practice_complete/learning_session/exam_complete/ai_chat/study_time/question_answer */
     private String eventType;
 
     private LocalDate eventDate;

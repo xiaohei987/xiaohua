@@ -179,12 +179,27 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
     if (task.isCompleted || !task.isAvailable) return;
 
     switch (task.taskType) {
+      case 'lesson_learning':
       case 'challenge':
-        await context.push('/challenge/subject');
+        await context.push(task.taskType == 'lesson_learning'
+            ? '/challenge/course-subject'
+            : '/challenge/subject');
         break;
+      case 'special_practice':
+        if (task.params?['practiceType'] == 'math') {
+          await context.push('/math-calc/grade');
+        } else {
+          await context.push('/poem/grade');
+        }
+        break;
+      case 'mistake_replay':
       case 'poem_dictation':
       case 'poem_recite':
-        await context.push('/poem/grade');
+        if (task.taskType == 'mistake_replay') {
+          await context.push('/wrong-questions');
+        } else {
+          await context.push('/poem/grade');
+        }
         break;
       case 'math_calc':
         await context.push('/math-calc/grade');
@@ -656,7 +671,7 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('每日任务', '主线学习 · 练习巩固 · 复盘成长'),
+        _buildSectionTitle('每日任务', '今日学习 · 专项练习 · 复盘巩固'),
         const SizedBox(height: 14),
         if (_dailyTasks.isEmpty)
           _buildEmptyState('今日任务正在准备中，请下拉刷新')

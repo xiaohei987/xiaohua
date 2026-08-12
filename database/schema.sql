@@ -338,14 +338,10 @@ CREATE TABLE IF NOT EXISTS task_events (
 -- 任务定义初始化数据
 INSERT INTO task_definitions (task_type, task_name, description, icon, category, task_slot, sort_order) VALUES
 ('weekly_exam', '每周试炼', '完成一次{subject}科目试炼', 'emoji_events', 2, NULL, 1),
-('challenge', '主线闯关', '完成一次{subject}课文闯关', 'school', 1, 'mainline', 1),
-('poem_dictation', '古诗默写', '完成一次古诗默写练习', 'edit_note', 1, 'practice', 1),
-('poem_recite', '古诗背诵', '完成一次古诗背诵练习', 'record_voice_over', 1, 'practice', 2),
-('math_calc', '数学计算', '完成一次数学计算练习', 'calculate', 1, 'practice', 3),
-('wrong_question', '错题训练', '完成一次错题训练', 'error_outline', 1, 'practice', 4),
-('duration', '学习时长', '累计学习达到{target}分钟', 'timer', 1, 'review', 1),
-('correct_count', '答题巩固', '当天累计答对{target}道题目', 'check_circle', 1, 'review', 2),
-('accuracy', '正确率达标', '学习正确率达到{target}%', 'military_tech', 1, 'review', 3);
+('lesson_learning', '今日课文', '完成一次语文或数学课文练习', 'auto_stories', 1, 'mainline', 1),
+('special_practice', '今日专项', '完成一次指定专项练习', 'auto_awesome', 1, 'practice', 1),
+('mistake_replay', '错题回炉', '完成一次错题训练', 'restart_alt', 1, 'review', 1),
+('focus_session', '专注时段', '累计专注学习达到15分钟', 'timer', 1, 'review', 2);
 
 -- ==========================================================
 -- 金币系统表（2025-05-19）

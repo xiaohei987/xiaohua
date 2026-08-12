@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 @Data
 public class TaskProgressEventDTO {
 
-    /** 事件类型: challenge_complete/practice_complete/exam_complete/ai_chat/study_time/question_answer */
+    /** 事件类型: challenge_complete/practice_complete/learning_session/exam_complete/ai_chat/study_time/question_answer */
     private String eventType;
 
     /** 事件数值（秒/题数/次数） */

@@ -17,7 +17,7 @@ public class TaskDefinition {
     @TableId(type = IdType.AUTO)
     private Integer id;
 
-    /** 任务类型: challenge/poem_dictation/poem_recite/math_calc/wrong_question/duration/accuracy/correct_count */
+    /** 任务类型: lesson_learning/special_practice/mistake_replay/focus_session/weekly_exam */
     private String taskType;
 
     private String taskName;

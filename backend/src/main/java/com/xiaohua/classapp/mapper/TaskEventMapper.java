@@ -6,6 +6,8 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
+import java.time.LocalDate;
+
 @Mapper
 public interface TaskEventMapper extends BaseMapper<TaskEvent> {
 
@@ -13,4 +15,11 @@ public interface TaskEventMapper extends BaseMapper<TaskEvent> {
     @Select("SELECT COUNT(*) FROM task_events WHERE user_id = #{userId} "
             + "AND event_type IN ('challenge_complete', 'practice_complete', 'ai_chat')")
     int countLearningActivities(@Param("userId") Integer userId);
+
+    /** 统计用户当天完成过的不同学习模块数量，用于多样练习任务。 */
+    @Select("SELECT COUNT(DISTINCT ref_id) FROM task_events "
+            + "WHERE user_id = #{userId} AND event_date = #{eventDate} "
+            + "AND event_type = 'learning_session' AND ref_id IS NOT NULL")
+    int countDistinctLearningModules(@Param("userId") Integer userId,
+                                     @Param("eventDate") LocalDate eventDate);
 }

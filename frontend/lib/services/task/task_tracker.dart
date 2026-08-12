@@ -54,11 +54,14 @@ class TaskTracker {
       accuracy: pct,
       subjectId: subjectId,
     ));
-    _report(TaskProgressEvent(
-      eventType: 'question_answer',
-      value: correctCount,
-      isCorrect: true,
-    ));
+    if (!_isEbbinghausPractice(practiceType)) {
+      // 艾宾浩斯任务完全独立，不推进每日任务的答题进度。
+      _report(TaskProgressEvent(
+        eventType: 'question_answer',
+        value: correctCount,
+        isCorrect: true,
+      ));
+    }
   }
 
   /// 考试完成
@@ -113,6 +116,11 @@ class TaskTracker {
       eventType: 'wrong_question_training_complete',
       value: 1,
     ));
+  }
+
+  bool _isEbbinghausPractice(String practiceType) {
+    return practiceType == 'knowledge_recite' ||
+        practiceType == 'knowledge_dictation';
   }
 
   /// 学习时长

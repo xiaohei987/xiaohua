@@ -9,7 +9,9 @@ import '../../widgets/gradient_background.dart';
 
 class SubjectSelectPage extends StatefulWidget {
   final String? gradeId;
-  const SubjectSelectPage({super.key, this.gradeId});
+  final bool courseOnly;
+
+  const SubjectSelectPage({super.key, this.gradeId, this.courseOnly = false});
 
   @override
   State<SubjectSelectPage> createState() => _SubjectSelectPageState();
@@ -25,7 +27,7 @@ class _SubjectSelectPageState extends State<SubjectSelectPage>
   void initState() {
     super.initState();
     _checkAdmin();
-    final subjects = LessonRepository.I.getSubjects();
+    final subjects = _subjects;
     _listController = AnimationController(
       vsync: this,
       duration: Duration(milliseconds: 400 + subjects.length * 80),
@@ -60,7 +62,7 @@ class _SubjectSelectPageState extends State<SubjectSelectPage>
 
   @override
   Widget build(BuildContext context) {
-    final subjects = LessonRepository.I.getSubjects();
+    final subjects = _subjects;
     final gradeName = widget.gradeId == null ? null : _gradeName(widget.gradeId!);
 
     return Scaffold(
@@ -123,6 +125,12 @@ class _SubjectSelectPageState extends State<SubjectSelectPage>
         ),
       ),
     );
+  }
+
+  List<Subject> get _subjects {
+    final subjects = LessonRepository.I.getSubjects();
+    if (!widget.courseOnly) return subjects;
+    return subjects.where((subject) => subject.id == 'chinese' || subject.id == 'math').toList();
   }
 
   Widget _buildBgDecorations() {

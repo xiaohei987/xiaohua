@@ -205,22 +205,27 @@ class TaskCard extends StatelessWidget {
 
   IconData _getIcon() {
     switch (task.taskType) {
+      case 'lesson_learning':
       case 'challenge':
         return Icons.school_rounded;
+      case 'special_practice':
+        return Icons.auto_awesome_rounded;
+      case 'mistake_replay':
+      case 'wrong_question':
+        return Icons.restart_alt_rounded;
       case 'poem_dictation':
         return Icons.edit_note_rounded;
       case 'poem_recite':
         return Icons.record_voice_over_rounded;
       case 'math_calc':
         return Icons.calculate_rounded;
+      case 'focus_session':
       case 'duration':
         return Icons.timer_rounded;
       case 'accuracy':
         return Icons.military_tech_rounded;
       case 'correct_count':
         return Icons.check_circle_rounded;
-      case 'wrong_question':
-        return Icons.error_outline_rounded;
       default:
         return Icons.task_alt_rounded;
     }

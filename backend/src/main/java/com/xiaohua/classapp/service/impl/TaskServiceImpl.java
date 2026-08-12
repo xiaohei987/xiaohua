@@ -98,6 +98,13 @@ public class TaskServiceImpl implements TaskService {
         "practice", "练习巩固",
         "review", "复盘成长"
     );
+    private static final Set<String> CURRENT_DAILY_TASK_TYPES = Set.of(
+        "daily_unavailable",
+        "lesson_learning",
+        "special_practice",
+        "mistake_replay",
+        "focus_session"
+    );
 
     /** 艾宾浩斯任务独立于每日任务，不再从每日任务池中抽取知识点背诵任务。 */
     private static final Set<String> EBBINGHAUS_TASK_TYPES = Set.of(
@@ -384,6 +391,29 @@ public class TaskServiceImpl implements TaskService {
         Random random = new Random(date.toEpochDay() + userId + def.getTaskType().hashCode());
 
         switch (def.getTaskType()) {
+            case "lesson_learning":
+                task.setTargetValue(1);
+                task.setDescription(def.getDescription());
+                return;
+            case "special_practice":
+                applySpecialPracticeDefaults(task, random, false);
+                return;
+            case "question_sprint":
+                task.setTargetValue(5);
+                task.setDescription(def.getDescription());
+                return;
+            case "practice_variety":
+                task.setTargetValue(2);
+                task.setDescription(def.getDescription());
+                return;
+            case "mistake_replay":
+                task.setTargetValue(1);
+                task.setDescription(def.getDescription());
+                return;
+            case "focus_session":
+                task.setTargetValue(15 * 60);
+                task.setDescription(def.getDescription());
+                return;
             case "duration":
                 int minutes = 5 + random.nextInt(6);
                 task.setTargetValue(minutes * 60);
@@ -450,10 +480,14 @@ public class TaskServiceImpl implements TaskService {
 
     /** 从任务 paramsJson 中解析 subjectId，解析失败或无值返回 null */
     private String extractSubjectId(String paramsJson) {
+        return extractTaskParam(paramsJson, "subjectId");
+    }
+
+    private String extractTaskParam(String paramsJson, String key) {
         if (paramsJson == null || paramsJson.isBlank()) return null;
         try {
             Map<String, Object> params = objectMapper.readValue(paramsJson, new TypeReference<Map<String, Object>>() {});
-            Object v = params.get("subjectId");
+            Object v = params.get(key);
             return v != null ? v.toString() : null;
         } catch (Exception e) {
             log.warn("解析任务 paramsJson 失败: {}", e.getMessage());
@@ -585,7 +619,24 @@ public class TaskServiceImpl implements TaskService {
     // ============================================================
 
     private void ensureDailyTasks(Integer userId, LocalDate date) {
-        int count = userTaskMapper.countCurrentDailyTasks(userId, date);
+        List<UserTask> currentTasks = userTaskMapper.selectCurrentDailyTasks(userId, date);
+        boolean hasLegacyCurrentTask = currentTasks.stream()
+            .anyMatch(task -> task.getCategory() != null
+                && task.getCategory() == 1
+                && task.getTaskSlot() != null
+                && !CURRENT_DAILY_TASK_TYPES.contains(task.getTaskType()));
+        if (hasLegacyCurrentTask) {
+            // 只重建发布切换当天的旧任务，历史日期的任务记录完整保留。
+            userTaskMapper.delete(new LambdaQueryWrapper<UserTask>()
+                .eq(UserTask::getUserId, userId)
+                .eq(UserTask::getTaskDate, date)
+                .eq(UserTask::getCategory, 1)
+                .isNotNull(UserTask::getTaskSlot)
+                .notIn(UserTask::getTaskType, CURRENT_DAILY_TASK_TYPES));
+            currentTasks = userTaskMapper.selectCurrentDailyTasks(userId, date);
+        }
+
+        int count = currentTasks.size();
         log.info("ensureDailyTasks userId={}, date={}, currentVersionCount={}", userId, date, count);
         if (count >= DAILY_SLOTS.size()) return;
 
@@ -596,7 +647,7 @@ public class TaskServiceImpl implements TaskService {
 
         List<UserTask> yesterday = userTaskMapper.selectCurrentDailyTasks(userId, date.minusDays(1));
         for (String slot : DAILY_SLOTS) {
-            if (userTaskMapper.selectCurrentDailyTasks(userId, date).stream()
+            if (currentTasks.stream()
                     .anyMatch(task -> slot.equals(task.getTaskSlot()))) {
                 continue;
             }
@@ -616,20 +667,44 @@ public class TaskServiceImpl implements TaskService {
                 .findFirst()
                 .orElse(candidates.isEmpty() ? null : candidates.get(0));
 
+            // 复盘槽位优先使用错题回炉；用户没有错题时，候选池只会剩下专注时段。
+            // 如果昨天已经使用过错题回炉且专注时段可用，则仍允许轮换，避免任务长期完全不变。
+            if ("review".equals(slot)) {
+                TaskDefinition mistakeReplay = candidates.stream()
+                    .filter(def -> "mistake_replay".equals(def.getTaskType()))
+                    .findFirst()
+                    .orElse(null);
+                TaskDefinition focusSession = candidates.stream()
+                    .filter(def -> "focus_session".equals(def.getTaskType()))
+                    .findFirst()
+                    .orElse(null);
+                if (mistakeReplay != null && !yesterdayTypes.contains("mistake_replay")) {
+                    selected = mistakeReplay;
+                } else if (focusSession != null && !yesterdayTypes.contains("focus_session")) {
+                    selected = focusSession;
+                } else if (mistakeReplay != null) {
+                    selected = mistakeReplay;
+                } else if (focusSession != null) {
+                    selected = focusSession;
+                }
+            }
+
             if (selected == null) {
                 userTaskMapper.insert(createUnavailableTask(userId, date, slot));
             } else {
                 boolean fallback = !yesterdayTypes.isEmpty() && yesterdayTypes.contains(selected.getTaskType());
-                userTaskMapper.insert(createDailyTask(userId, selected, date, fallback));
+                UserTask created = createDailyTask(userId, selected, date, fallback);
+                userTaskMapper.insert(created);
+                currentTasks.add(created);
             }
         }
     }
 
     private boolean isDailyDefinitionAvailable(Integer userId, TaskDefinition def) {
-        if ("wrong_question".equals(def.getTaskType()) && wrongQuestionMapper.countByUserId(userId) == 0) {
-            return false;
+        if ("mistake_replay".equals(def.getTaskType())) {
+            return wrongQuestionMapper.countByUserId(userId) > 0;
         }
-        return !("challenge".equals(def.getTaskType()) && isAllChallengesUnlocked(userId));
+        return !("lesson_learning".equals(def.getTaskType()) && isAllChallengesUnlocked(userId));
     }
 
     private int stableTaskSeed(LocalDate date, Integer userId, String slot, String taskType) {
@@ -669,6 +744,29 @@ public class TaskServiceImpl implements TaskService {
         task.setParamsJson("{\"slot\":\"" + def.getTaskSlot() + "\",\"isFallback\":" + fallback + "}");
 
         switch (def.getTaskType()) {
+            case "lesson_learning":
+                task.setTargetValue(1);
+                task.setDescription(def.getDescription());
+                break;
+            case "special_practice":
+                applySpecialPracticeDefaults(task, random, fallback);
+                break;
+            case "question_sprint":
+                task.setTargetValue(5);
+                task.setDescription(def.getDescription());
+                break;
+            case "practice_variety":
+                task.setTargetValue(2);
+                task.setDescription(def.getDescription());
+                break;
+            case "mistake_replay":
+                task.setTargetValue(1);
+                task.setDescription(def.getDescription());
+                break;
+            case "focus_session":
+                task.setTargetValue(15 * 60);
+                task.setDescription(def.getDescription());
+                break;
             case "duration":
                 int minutes = 5 + random.nextInt(6); // 5-10分钟
                 task.setTargetValue(minutes * 60);
@@ -698,6 +796,15 @@ public class TaskServiceImpl implements TaskService {
         }
 
         return task;
+    }
+
+    private void applySpecialPracticeDefaults(UserTask task, Random random, boolean fallback) {
+        String practiceType = random.nextBoolean() ? "poem" : "math";
+        task.setTargetValue(1);
+        task.setParamsJson("{\"slot\":\"practice\",\"practiceType\":\"" + practiceType + "\",\"isFallback\":" + fallback + "}");
+        task.setDescription("poem".equals(practiceType)
+            ? "今日专项：完成一次古诗练习"
+            : "今日专项：完成一次数学计算");
     }
 
     /**
@@ -764,6 +871,7 @@ public class TaskServiceImpl implements TaskService {
         boolean progressed = false;
 
         switch (task.getTaskType()) {
+            case "lesson_learning":
             case "challenge":
                 if ("challenge_complete".equals(eventType) && isPassing(task.getTaskType(), event)) {
                     task.setCurrentValue(task.getCurrentValue() + 1);
@@ -822,6 +930,7 @@ public class TaskServiceImpl implements TaskService {
                 }
                 break;
             case "correct_count":
+            case "question_sprint":
                 if ("question_answer".equals(eventType)
                         && event.getIsCorrect() != null
                         && event.getIsCorrect() == 1) {
@@ -831,15 +940,48 @@ public class TaskServiceImpl implements TaskService {
                     progressed = true;
                 }
                 break;
+            case "special_practice": {
+                String practiceType = extractTaskParam(task.getParamsJson(), "practiceType");
+                boolean poemCompleted = "poem".equals(practiceType)
+                    && ("poem_recite".equals(event.getRefId()) || "poem_dictation".equals(event.getRefId()));
+                boolean mathCompleted = "math".equals(practiceType)
+                    && "math_calc".equals(event.getRefId());
+                if ("practice_complete".equals(eventType)
+                        && (poemCompleted || mathCompleted)
+                        && isPassing(task.getTaskType(), event)) {
+                    task.setCurrentValue(1);
+                    progressed = true;
+                }
+                break;
+            }
+            case "practice_variety":
+                if ("learning_session".equals(eventType)
+                        && event.getRefId() != null
+                        && !event.getRefId().isBlank()) {
+                    LocalDate taskDate = task.getTaskDate() != null ? task.getTaskDate() : LocalDate.now();
+                    int moduleCount = taskEventMapper.countDistinctLearningModules(task.getUserId(), taskDate);
+                    if (moduleCount > task.getCurrentValue()) {
+                        task.setCurrentValue(moduleCount);
+                        progressed = true;
+                    }
+                }
+                break;
             case "ai_chat":
                 if ("ai_chat".equals(eventType)) {
                     task.setCurrentValue(1);
                     progressed = true;
                 }
                 break;
+            case "mistake_replay":
             case "wrong_question":
                 if ("wrong_question_training_complete".equals(eventType)) {
                     task.setCurrentValue(1);
+                    progressed = true;
+                }
+                break;
+            case "focus_session":
+                if ("study_time".equals(eventType) && event.getValue() != null) {
+                    task.setCurrentValue(task.getCurrentValue() + event.getValue());
                     progressed = true;
                 }
                 break;
@@ -957,6 +1099,7 @@ public class TaskServiceImpl implements TaskService {
 
     private int getAccuracyThreshold(String taskType) {
         return switch (taskType) {
+            case "lesson_learning", "challenge" -> coinSettingService.getValue("challenge_accuracy_threshold", 70);
             case "poem_recite", "poem_random_recite" -> coinSettingService.getValue("poem_recite_accuracy_threshold", 60);
             case "poem_dictation", "poem_random_dictation" -> coinSettingService.getValue("poem_dictation_accuracy_threshold", 60);
             case "knowledge_recite", "knowledge_dictation", "knowledge_random_recite", "knowledge_random_dictation" -> coinSettingService.getValue("recite_accuracy_threshold", 80);

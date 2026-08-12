@@ -266,6 +266,11 @@ final appRouter = GoRouter(
           _buildPage(const SubjectSelectPage(), state),
     ),
     GoRoute(
+      path: '/challenge/course-subject',
+      pageBuilder: (context, state) =>
+          _buildPage(const SubjectSelectPage(courseOnly: true), state),
+    ),
+    GoRoute(
       path: '/challenge/subject/:subjectId/grade',
       pageBuilder: (context, state) => _buildPage(
         GradeSelectPage(subjectId: state.pathParameters['subjectId']!),

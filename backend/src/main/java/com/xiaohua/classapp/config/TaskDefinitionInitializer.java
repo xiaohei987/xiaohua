@@ -28,14 +28,10 @@ public class TaskDefinitionInitializer implements CommandLineRunner {
         try {
             List<TaskDefinition> defs = List.of(
                     buildWeekly("weekly_exam", "\u6bcf\u5468\u8bd5\u70bc", "\u5b8c\u6210\u4e00\u6b21{subject}\u79d1\u76ee\u8bd5\u9a8c", "emoji_events", 1),
-                    build("challenge", "主线闯关", "完成一次{subject}课文闯关", "school", "mainline", 1),
-                    build("poem_dictation", "古诗默写", "完成一次古诗默写练习", "edit_note", "practice", 1),
-                    build("poem_recite", "古诗背诵", "完成一次古诗背诵练习", "record_voice_over", "practice", 2),
-                    build("math_calc", "数学计算", "完成一次数学计算练习", "calculate", "practice", 3),
-                    build("wrong_question", "错题训练", "完成一次错题训练", "error_outline", "practice", 4),
-                    build("duration", "学习时长", "累计学习达到{target}分钟", "timer", "review", 1),
-                    build("correct_count", "答题巩固", "当天累计答对{target}道题目", "check_circle", "review", 2),
-                    build("accuracy", "正确率达标", "学习正确率达到{target}%", "military_tech", "review", 3)
+                    build("lesson_learning", "今日课文", "完成一次语文或数学课文练习", "auto_stories", "mainline", 1),
+                    build("special_practice", "今日专项", "完成一次指定专项练习", "auto_awesome", "practice", 1),
+                    build("mistake_replay", "错题回炉", "完成一次错题训练", "restart_alt", "review", 1),
+                    build("focus_session", "专注时段", "累计专注学习达到15分钟", "timer", "review", 2)
             );
 
             // 查询已存在的定义，按 task_type 幂等同步

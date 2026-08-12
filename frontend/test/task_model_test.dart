@@ -5,9 +5,9 @@ void main() {
   test('每日任务解析槽位和可用状态', () {
     final task = Task.fromJson({
       'taskId': 'ut-1',
-      'taskType': 'challenge',
-      'taskName': '主线闯关',
-      'description': '完成一次闯关',
+      'taskType': 'lesson_learning',
+      'taskName': '今日课文',
+      'description': '完成一次语文或数学课文练习',
       'category': 1,
       'slot': 'mainline',
       'slotName': '主线学习',
@@ -23,6 +23,25 @@ void main() {
     expect(task.isAvailable, isTrue);
     expect(task.isFallback, isFalse);
     expect(task.progressText, '0/1');
+  });
+
+  test('新任务类型显示正确的进度文本', () {
+    final task = Task.fromJson({
+      'taskId': 'ut-3',
+      'taskType': 'focus_session',
+      'taskName': '专注时段',
+      'description': '累计专注学习达到15分钟',
+      'category': 1,
+      'slot': 'review',
+      'slotName': '复盘成长',
+      'isAvailable': true,
+      'currentValue': 300,
+      'targetValue': 900,
+      'status': 1,
+    });
+
+    expect(task.progressText, '5/15 分钟');
+    expect(task.progressRatio, closeTo(1 / 3, 0.001));
   });
 
   test('免做槽位不会被当作可完成任务', () {
