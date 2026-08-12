@@ -136,6 +136,10 @@ scripts/update_version_db.py
 
 # AI/agent 工具配置(本地工具,非源码)
 .agents/
+.codex/
+AGENTS.md
+CLAUDE.md
+**/CLAUDE.md
 
 # Windows 系统缓存
 /Microsoft/
