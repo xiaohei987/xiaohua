@@ -69,6 +69,7 @@ public class AiService {
     /** 在多个位置查找 ai_teacher_config.json */
     private Path findConfigFile() {
         String[] candidates = {
+            "config/ai_teacher_config.json",
             "ai_teacher_config.json",                     // 项目根目录（mvn spring-boot:run 时）
             "../ai_teacher_config.json",                  // backend/ 子目录运行时
             System.getProperty("user.home") + "/ai_teacher_config.json", // 用户目录兜底

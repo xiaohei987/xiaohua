@@ -185,7 +185,7 @@ class MathFormulaRenderer extends StatelessWidget {
       (m) => '${m.group(1)}\\frac${m.group(2)}',
     );
     result = result.replaceAllMapped(
-      RegExp(r'ight(\)|\]|\})'),
+      RegExp(r'(?<!r)ight(\)|\]|\})'),
       (m) => '\\right${m.group(1)}',
     );
 

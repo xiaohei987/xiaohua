@@ -53,11 +53,27 @@ public class AppSettingServiceImpl implements AppSettingService {
 
     @Override
     public void updateSettings(Map<String, String> settings) {
+        if (settings == null || settings.isEmpty()) {
+            return;
+        }
         for (Map.Entry<String, String> entry : settings.entrySet()) {
-            LambdaUpdateWrapper<AppSetting> wrapper = new LambdaUpdateWrapper<>();
-            wrapper.eq(AppSetting::getSettingKey, entry.getKey())
-                   .set(AppSetting::getSettingValue, entry.getValue());
-            appSettingMapper.update(wrapper);
+            AppSetting existing = appSettingMapper.selectOne(
+                new LambdaQueryWrapper<AppSetting>()
+                    .eq(AppSetting::getSettingKey, entry.getKey())
+                    .last("LIMIT 1")
+            );
+            if (existing == null) {
+                AppSetting created = new AppSetting();
+                created.setSettingKey(entry.getKey());
+                created.setSettingValue(entry.getValue());
+                created.setDescription("管理后台配置项: " + entry.getKey());
+                appSettingMapper.insert(created);
+            } else {
+                LambdaUpdateWrapper<AppSetting> wrapper = new LambdaUpdateWrapper<>();
+                wrapper.eq(AppSetting::getSettingKey, entry.getKey())
+                       .set(AppSetting::getSettingValue, entry.getValue());
+                appSettingMapper.update(wrapper);
+            }
         }
         log.info("应用配置已更新: {}", settings);
     }

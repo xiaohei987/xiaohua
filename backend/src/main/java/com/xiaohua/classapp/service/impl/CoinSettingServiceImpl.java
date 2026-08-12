@@ -37,11 +37,23 @@ public class CoinSettingServiceImpl implements CoinSettingService {
 
     @Override
     public void updateSettings(Map<String, Integer> settings) {
+        if (settings == null || settings.isEmpty()) {
+            return;
+        }
         for (Map.Entry<String, Integer> entry : settings.entrySet()) {
-            LambdaUpdateWrapper<CoinSetting> wrapper = new LambdaUpdateWrapper<>();
-            wrapper.eq(CoinSetting::getSettingKey, entry.getKey())
-                   .set(CoinSetting::getSettingValue, entry.getValue());
-            coinSettingMapper.update(wrapper);
+            CoinSetting existing = coinSettingMapper.selectByKey(entry.getKey());
+            if (existing == null) {
+                CoinSetting created = new CoinSetting();
+                created.setSettingKey(entry.getKey());
+                created.setSettingValue(entry.getValue());
+                created.setDescription("管理后台配置项: " + entry.getKey());
+                coinSettingMapper.insert(created);
+            } else {
+                LambdaUpdateWrapper<CoinSetting> wrapper = new LambdaUpdateWrapper<>();
+                wrapper.eq(CoinSetting::getSettingKey, entry.getKey())
+                       .set(CoinSetting::getSettingValue, entry.getValue());
+                coinSettingMapper.update(wrapper);
+            }
         }
         log.info("金币配置已更新: {}", settings);
     }
