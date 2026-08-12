@@ -198,7 +198,14 @@ public class LoanServiceImpl implements LoanService {
         boolean hasPending = active.stream().anyMatch(l -> "pending".equals(l.getStatus()));
         boolean hasOverdue = active.stream().anyMatch(l -> "overdue".equals(l.getStatus()));
 
+        // 用户已上传的收款码（放款渠道依赖：未上传某渠道收款码则不能选该渠道借款）
+        List<UserPayQrcode> qrcodes = qrcodeMapper.selectList(
+                new LambdaQueryWrapper<UserPayQrcode>()
+                        .eq(UserPayQrcode::getUserId, userId)
+                        .orderByDesc(UserPayQrcode::getId));
+
         Map<String, Object> info = new LinkedHashMap<>();
+        info.put("qrcodes", qrcodes);
         info.put("creditLimit", cl.getCreditLimit().setScale(2, RoundingMode.HALF_UP));
         info.put("usedLimit", cl.getUsedLimit().setScale(2, RoundingMode.HALF_UP));
         info.put("available", available.setScale(2, RoundingMode.HALF_UP));

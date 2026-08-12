@@ -1,11 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../config/app_colors.dart';
+import '../../config/app_config.dart';
 import '../../models/loan.dart';
 import '../../services/api_client.dart';
 import '../../services/loan_service.dart';
+import '../../services/withdraw_service.dart';
 import '../../widgets/gradient_background.dart';
 
 /// 借款页：申请借款（平台放款到收款码）→ 按周分期用金币偿还。
@@ -26,6 +29,8 @@ class _LoanPageState extends State<LoanPage> {
   final _amountController = TextEditingController();
   int _termDays = 7;
   String _channel = 'alipay';
+  final Map<String, String> _qrcodes = {}; // channel -> imageUrl
+  bool _uploading = false;
   Timer? _tick;
 
   @override
@@ -89,10 +94,17 @@ class _LoanPageState extends State<LoanPage> {
         history = r['list'] as List<Loan>;
       } catch (_) {}
       if (mounted) {
+        final qs = info['qrcodes'] as List<dynamic>? ?? [];
         setState(() {
           _info = info;
           _active = active;
           _history = history.where((l) => l.isRepaid || l.isCancelled).toList();
+          _qrcodes
+            ..clear()
+            ..addEntries(qs.map((e) {
+              final m = e as Map<String, dynamic>;
+              return MapEntry(m['channel'] as String, m['imageUrl'] as String);
+            }));
         });
       }
     } catch (e) {
@@ -131,6 +143,9 @@ class _LoanPageState extends State<LoanPage> {
 
   Future<void> _apply() async {
     final p = _inputPrincipal;
+    if (!_hasQrcode(_channel)) {
+      return _snack('请先上传${_channel == 'alipay' ? '支付宝' : '微信'}收款码');
+    }
     if (p < 1) return _snack('借款金额最低 1 元');
     if (p > _available) {
       return _snack('超出可用额度，最多可借 ${_available.toStringAsFixed(2)} 元');
@@ -241,6 +256,58 @@ class _LoanPageState extends State<LoanPage> {
     return '$h:$m:$s';
   }
 
+  bool _hasQrcode(String c) => _qrcodes[c] != null && _qrcodes[c]!.isNotEmpty;
+
+  String _imgUrl(String path) {
+    final p = path.startsWith('/api/') ? path.substring(4) : path;
+    return '${AppConfig.apiBase}$p';
+  }
+
+  Future<void> _pickAndUpload(String channel) async {
+    if (_uploading) return;
+    try {
+      final image = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
+      if (image == null) return;
+      setState(() => _uploading = true);
+      final bytes = await image.readAsBytes();
+      final url = await WithdrawService.I.uploadImage(bytes, image.name);
+      await WithdrawService.I.uploadQrcode(channel, url);
+      if (mounted) _snack('${channel == 'alipay' ? '支付宝' : '微信'}收款码已上传');
+      await _loadData();
+    } catch (e) {
+      if (mounted) _snack('上传失败: ${describeError(e)}');
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  /// 放款渠道选择器：只列出已上传收款码的渠道；都没传则提示先上传
+  List<Widget> _buildChannelSelector() {
+    final available = <String>['alipay', 'wechat'].where(_hasQrcode).toList();
+    if (available.isEmpty) {
+      return [
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.red.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: const Text('请先在上方上传支付宝或微信收款码', style: TextStyle(fontSize: 12, color: Colors.red)),
+        ),
+      ];
+    }
+    final selected = available.contains(_channel) ? _channel : available.first;
+    return [
+      SegmentedButton<String>(
+        segments: available
+            .map((c) => ButtonSegment(value: c, label: Text(c == 'alipay' ? '支付宝' : '微信')))
+            .toList(),
+        selected: {selected},
+        onSelectionChanged: (s) => setState(() => _channel = s.first),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -262,6 +329,8 @@ class _LoanPageState extends State<LoanPage> {
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     children: [
                       _buildCreditCard(),
+                      const SizedBox(height: 12),
+                      _buildQrcodeCard(),
                       const SizedBox(height: 12),
                       ..._active.where((l) => l.isPending).map(_buildPendingCard),
                       if (_active.any((l) => l.isPending)) const SizedBox(height: 12),
@@ -344,6 +413,79 @@ class _LoanPageState extends State<LoanPage> {
           ],
         ],
       ),
+    );
+  }
+
+  Widget _buildQrcodeCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.92),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('放款收款码', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          const Text('放款前必须上传，通知人将扫码向你放款', style: TextStyle(fontSize: 12, color: Colors.grey)),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                  child: _qrcodeSlot('alipay', '支付宝', Icons.account_balance_wallet_outlined, Colors.blue)),
+              const SizedBox(width: 12),
+              Expanded(child: _qrcodeSlot('wechat', '微信', Icons.chat_rounded, Colors.green)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _qrcodeSlot(String channel, String label, IconData icon, Color color) {
+    final has = _hasQrcode(channel);
+    return Column(
+      children: [
+        AspectRatio(
+          aspectRatio: 1,
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: color.withOpacity(0.3)),
+            ),
+            child: has
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(_imgUrl(_qrcodes[channel]!), fit: BoxFit.cover),
+                  )
+                : Center(child: Icon(icon, size: 36, color: Colors.grey.shade400)),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Icon(icon, size: 14, color: color),
+            const SizedBox(width: 4),
+            Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          ],
+        ),
+        const SizedBox(height: 6),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: _uploading ? null : () => _pickAndUpload(channel),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: has ? Colors.grey.shade200 : color,
+              foregroundColor: has ? Colors.grey.shade700 : Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: Text(_uploading ? '上传中' : (has ? '替换' : '上传'), style: const TextStyle(fontSize: 12)),
+          ),
+        ),
+      ],
     );
   }
 
@@ -470,14 +612,7 @@ class _LoanPageState extends State<LoanPage> {
           const SizedBox(height: 12),
           const Text('放款渠道', style: TextStyle(fontSize: 12, color: Colors.grey)),
           const SizedBox(height: 6),
-          SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'alipay', label: Text('支付宝')),
-              ButtonSegment(value: 'wechat', label: Text('微信')),
-            ],
-            selected: {_channel},
-            onSelectionChanged: (s) => setState(() => _channel = s.first),
-          ),
+          ..._buildChannelSelector(),
           if (p > 0) ...[
             const SizedBox(height: 12),
             Container(
