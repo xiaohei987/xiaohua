@@ -50,6 +50,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             upgradeTaskSystemV2();
             seedCoinSetting("task_daily_reward", 2, "每日任务单项完成奖励金币数");
             seedCoinSetting("task_weekly_reward", 10, "每周试炼完成奖励金币数");
+            createWithdrawTables();
         } catch (Exception e) {
             log.error("数据库自动升级失败", e);
         }
@@ -564,6 +565,53 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         if (jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM coin_settings WHERE setting_key = ?", Integer.class, key) == 0) {
             jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('" + key + "', '" + value + "', '" + description + "')");
+        }
+    }
+
+    /**
+     * 提现功能：用户个人收款码表 + 提现申请表。
+     * <p>提现配置（兑换比例/超时/Vmq 地址密钥）走 app_settings 表，由 AppSettingService 带默认值读取，
+     * 无需在此 seed；管理员通过 AdminWithdrawController 写入。
+     */
+    private void createWithdrawTables() {
+        if (!tableExists("user_pay_qrcodes")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE user_pay_qrcodes (
+                  id INT AUTO_INCREMENT PRIMARY KEY,
+                  user_id INT NOT NULL,
+                  channel VARCHAR(16) NOT NULL COMMENT 'alipay/wechat',
+                  image_url VARCHAR(500) NOT NULL COMMENT '/api/file/download/xxx',
+                  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                  UNIQUE KEY uk_user_channel (user_id, channel)
+                ) COMMENT '用户个人收款码'
+                """);
+            log.info("数据库升级：创建 user_pay_qrcodes 表");
+        }
+
+        if (!tableExists("withdraw_requests")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE withdraw_requests (
+                  id INT AUTO_INCREMENT PRIMARY KEY,
+                  user_id INT NOT NULL,
+                  coin_amount INT NOT NULL COMMENT '提现金币数',
+                  base_amount DECIMAL(10,2) NOT NULL COMMENT '基础应付金额(整数元)',
+                  pay_amount DECIMAL(10,2) NOT NULL COMMENT '实际应付金额(带唯一尾数,供Vmq精确匹配)',
+                  order_id VARCHAR(64) NOT NULL UNIQUE COMMENT 'Vmq订单号',
+                  qrcode_url VARCHAR(500) NOT NULL,
+                  channel VARCHAR(16) NOT NULL,
+                  status VARCHAR(16) NOT NULL DEFAULT 'pending' COMMENT 'pending/paid/failed/cancelled',
+                  notifier_userid VARCHAR(128) NULL COMMENT '通知人企业微信userid快照',
+                  vmq_order_created TINYINT NOT NULL DEFAULT 0 COMMENT '是否成功在Vmq建单',
+                  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                  expire_at DATETIME NOT NULL COMMENT 'created_at + 超时小时数',
+                  paid_at DATETIME NULL,
+                  fail_reason VARCHAR(255) NULL,
+                  INDEX idx_status_expire (status, expire_at),
+                  INDEX idx_user (user_id)
+                ) COMMENT '提现申请'
+                """);
+            log.info("数据库升级：创建 withdraw_requests 表");
         }
     }
 }

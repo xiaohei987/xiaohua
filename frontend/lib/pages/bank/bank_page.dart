@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../config/app_colors.dart';
 import '../../models/bank_account.dart';
 import '../../models/bank_transaction.dart';
@@ -760,17 +761,17 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
         children: [
           const Text('提现', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textDark)),
           const SizedBox(height: 4),
-          const Text('将金币提现（即将开放）', style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
+          const Text('将金币提现到支付宝/微信', style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: () => _showSnackBar('提现功能即将开放，敬请期待~'),
+              onPressed: () => context.push('/withdraw'),
               icon: const Icon(Icons.account_balance_wallet_outlined),
               label: const Text('申请提现'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.grey.shade300,
-                foregroundColor: Colors.grey.shade700,
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),

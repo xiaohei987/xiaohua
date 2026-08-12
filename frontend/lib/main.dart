@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -59,6 +60,7 @@ import 'pages/practice/targeted_practice_page.dart';
 import 'pages/register_page.dart';
 import 'pages/settings/settings_page.dart';
 import 'pages/bank/bank_page.dart';
+import 'pages/bank/withdraw_page.dart';
 import 'pages/store/store_page.dart';
 import 'pages/task/task_page.dart';
 import 'pages/wrong_questions/wrong_question_home_page.dart';
@@ -76,8 +78,18 @@ final _navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await TokenStorage.I.bootstrap();
-  await KeyboardSettings.I.init();
+  // TokenStorage 决定首个路由，所以保留启动前初始化；但初始化失败时不能
+  // 让 Flutter 一直停留在原生启动页，至少应允许用户进入登录页重试。
+  try {
+    await TokenStorage.I.bootstrap();
+  } catch (e, stackTrace) {
+    debugPrint('TokenStorage bootstrap failed: $e\n$stackTrace');
+  }
+
+  // 键盘设置不是首屏渲染的前置条件。放到后台初始化，避免 SharedPreferences
+  // 或插件异常时阻塞整个应用启动。
+  unawaited(_initKeyboardSettings());
+
   ApiClient.I.setOnUnauthorized(() {
     TokenStorage.I.clear();
     final currentPath = appRouter.routerDelegate.currentConfiguration.uri.path;
@@ -88,6 +100,14 @@ void main() async {
     }
   });
   runApp(const XiaohuaApp());
+}
+
+Future<void> _initKeyboardSettings() async {
+  try {
+    await KeyboardSettings.I.init();
+  } catch (e, stackTrace) {
+    debugPrint('KeyboardSettings init failed: $e\n$stackTrace');
+  }
 }
 
 class XiaohuaApp extends StatefulWidget {
@@ -163,6 +183,9 @@ class _XiaohuaAppState extends State<XiaohuaApp> with WidgetsBindingObserver {
   }
 
   Future<void> _checkUpdate() async {
+    // Debug 启动由 Flutter/VS Code 管理 APK，不应再访问线上更新服务。
+    // 否则本地后端未启动或网络不可用时，每次调试都会额外等待更新请求。
+    if (kDebugMode) return;
     if (_updateCheckInProgress || AppUpdateService.I.dialogShowing) return;
     _updateCheckInProgress = true;
     try {
@@ -708,6 +731,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/bank',
       pageBuilder: (context, state) => _buildPage(const BankPage(), state),
+    ),
+    GoRoute(
+      path: '/withdraw',
+      pageBuilder: (context, state) => _buildPage(const WithdrawPage(), state),
     ),
     GoRoute(
       path: '/wrong-questions',

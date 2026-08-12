@@ -85,6 +85,12 @@ class _SettingsPageState extends State<SettingsPage>
   final _weComAgentIdCtrl = TextEditingController();
   final _weComSecretCtrl = TextEditingController();
 
+  // 提现配置（兑换比例 / 超时；Vmq 对接参数走后端配置，不在 UI 暴露）
+  bool _loadingWithdrawSettings = false;
+  bool _savingWithdrawSettings = false;
+  final _withdrawRateCtrl = TextEditingController();
+  final _withdrawTimeoutCtrl = TextEditingController();
+
   late AnimationController _animCtl;
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
@@ -220,6 +226,8 @@ class _SettingsPageState extends State<SettingsPage>
     _weComCorpIdCtrl.dispose();
     _weComAgentIdCtrl.dispose();
     _weComSecretCtrl.dispose();
+    _withdrawRateCtrl.dispose();
+    _withdrawTimeoutCtrl.dispose();
     super.dispose();
   }
 
@@ -251,6 +259,7 @@ class _SettingsPageState extends State<SettingsPage>
         _loadAvailableNotifiers();
         _loadTestUsers();
         _loadWeComSettings();
+        _loadWithdrawSettings();
       } else {
         _loadMyNotifier();
       }
@@ -621,6 +630,116 @@ class _SettingsPageState extends State<SettingsPage>
     } finally {
       if (mounted) setState(() => _savingWeComSettings = false);
     }
+  }
+
+  // ── 提现配置 ──────────────────────────────────────
+  /// 加载提现配置（兑换比例 / 超时 / Vmq 对接）
+  Future<void> _loadWithdrawSettings() async {
+    setState(() => _loadingWithdrawSettings = true);
+    try {
+      final response = await ApiClient.I.dio.get('/admin/withdraw/settings');
+      final data = response.data['data'] as Map<String, dynamic>?;
+      if (data != null && mounted) {
+        _withdrawRateCtrl.text = (data['withdraw_coin_rate'] ?? '10').toString();
+        _withdrawTimeoutCtrl.text = (data['withdraw_timeout_hours'] ?? '12').toString();
+      }
+    } catch (e) {
+      // 静默失败，非关键
+    } finally {
+      if (mounted) setState(() => _loadingWithdrawSettings = false);
+    }
+  }
+
+  /// 保存提现配置
+  Future<void> _saveWithdrawSettings() async {
+    final rate = num.tryParse(_withdrawRateCtrl.text.trim());
+    final timeout = num.tryParse(_withdrawTimeoutCtrl.text.trim());
+    if (rate == null || rate <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('兑换比例必须为正数'), backgroundColor: AppColors.error),
+      );
+      return;
+    }
+    if (timeout == null || timeout <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('超时时间必须为正数'), backgroundColor: AppColors.error),
+      );
+      return;
+    }
+    setState(() => _savingWithdrawSettings = true);
+    try {
+      await ApiClient.I.dio.put('/admin/withdraw/settings', data: {
+        'withdraw_coin_rate': _withdrawRateCtrl.text.trim(),
+        'withdraw_timeout_hours': _withdrawTimeoutCtrl.text.trim(),
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('✅ 提现配置保存成功'), backgroundColor: AppColors.success),
+        );
+        _loadWithdrawSettings();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('保存失败: $e'), backgroundColor: AppColors.error),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingWithdrawSettings = false);
+    }
+  }
+
+  /// 提现配置卡片
+  Widget _buildWithdrawConfigCard() {
+    const color = Color(0xFFE67E22);
+    return _ClayCard(
+      shadowColor: color.withOpacity(0.12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(Icons.account_balance_wallet_rounded,
+                    size: 20, color: color),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text(
+                  '金币兑换人民币比例与提现超时时间',
+                  style: TextStyle(fontSize: 12, color: AppColors.textGrey),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (_loadingWithdrawSettings)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2.5)),
+              ),
+            )
+          else ...[
+            _buildWeComTextField('金币兑换比例（多少金币=1元）', _withdrawRateCtrl, color,
+                isNumber: true, hint: '默认 10'),
+            const SizedBox(height: 10),
+            _buildWeComTextField('提现超时（小时）', _withdrawTimeoutCtrl, color,
+                isNumber: true, hint: '默认 12'),
+          ],
+        ],
+      ),
+    );
   }
 
   /// 加载所有有 wecom_userid 的用户（含管理员/老师）
@@ -1353,6 +1472,16 @@ class _SettingsPageState extends State<SettingsPage>
                                   label: '保存商店配置',
                                   loading: _savingStore,
                                   onPressed: _saveStoreSettings,
+                                ),
+                                const SizedBox(height: 20),
+                                _buildSectionTitle('提现配置', '金币兑换比例、超时与 Vmq 到账检测对接'),
+                                const SizedBox(height: 12),
+                                _buildWithdrawConfigCard(),
+                                const SizedBox(height: 12),
+                                _AdminPrimaryButton(
+                                  label: '保存提现配置',
+                                  loading: _savingWithdrawSettings,
+                                  onPressed: _saveWithdrawSettings,
                                 ),
                                 const SizedBox(height: 20),
                                 _buildSectionTitle('用户金币管理', '给予或修改用户金币'),
