@@ -15,12 +15,12 @@ class AppConfig {
   /// 发布 APK 前才改回云端：构建时临时填真实地址，构建后立即 `git checkout` 恢复
   /// localhost —— ⚠️ 永远不要把真实服务器 IP 写进注释或代码（会随 git 推送到公开仓库）。
   /// 域名（DNS 配置后）：`https://www.xiaohuabuxiban.cloud/api`
-  static const String apiBase = 'http://localhost:8080/api';
+  static const String apiBase = 'https://www.xiaohuabuxiban.cloud/api';
 
   /// 版本检查接口地址（与 apiBase 同一后端：本地用 localhost，发布用云端）
   /// 本地测试（含 Android 模拟器）：`http://localhost:8080/api/app/version`
   /// 发布 APK 前：构建时临时改成云端 `/api/app/version`，构建后立即恢复（勿写死真实 IP）
-  static const String versionCheckUrl = 'http://localhost:8080/api/app/version';
+  static const String versionCheckUrl = 'https://www.xiaohuabuxiban.cloud/api/app/version';
 
   /// SharedPreferences 键
   static const String kToken = 'auth.token';
