@@ -235,6 +235,11 @@ public class WithdrawServiceImpl implements WithdrawService {
      * 保证 Vmq 用金额精确匹配时不会撞单。
      */
     private BigDecimal allocatePayAmount(BigDecimal baseAmount) {
+        // Vmq 未启用（vmq_server_url/auth_key 未配置）时直接用整数元，避免出现 1.01 这种带尾数的奇怪金额；
+        // 启用后才做 base+0.01*k 唯一化，保证多用户金额精确匹配时不撞单。
+        if (!vmqClient.isConfigured()) {
+            return baseAmount;
+        }
         List<WithdrawRequest> pending = withdrawMapper.selectList(
                 new LambdaQueryWrapper<WithdrawRequest>()
                         .eq(WithdrawRequest::getStatus, "pending")
@@ -299,8 +304,7 @@ public class WithdrawServiceImpl implements WithdrawService {
         String channelName = "alipay".equals(req.getChannel()) ? "支付宝" : "微信";
         String payStr = req.getPayAmount().setScale(2, RoundingMode.HALF_UP).toPlainString();
         String text = "【提现申请】" + name + " 申请提现 " + req.getCoinAmount() + " 金币，应付 " + payStr + " 元。\n"
-                + "请在 " + formatTime(req.getExpireAt()) + " 前用" + channelName + "扫描下方收款码支付【" + payStr + " 元】"
-                + "（金额务必精确到分，否则系统无法识别到账）。";
+                + "请在 " + formatTime(req.getExpireAt()) + " 前，用" + channelName + "扫描下方收款码向 " + name + " 支付 " + payStr + " 元。";
         weComAppService.sendTextToUserAsync(text, notifier);
 
         byte[] img = readQrcodeBytes(req.getQrcodeUrl());
@@ -343,6 +347,7 @@ public class WithdrawServiceImpl implements WithdrawService {
         if (rows > 0) {
             coinService.addCoins(userId, req.getCoinAmount(), "withdraw_refund", req.getOrderId(),
                     "提现取消，退回 " + req.getCoinAmount() + " 金币");
+            notifyCancellation(req);
             log.info("用户取消提现: order={}, 退回 {} 金币", req.getOrderId(), req.getCoinAmount());
         }
     }
@@ -443,6 +448,19 @@ public class WithdrawServiceImpl implements WithdrawService {
         String name = displayName(user, req.getUserId());
         String text = "【提现已失败】" + name + " 的提现申请（" + req.getCoinAmount() + " 金币）因12小时内未完成付款已失败，"
                 + req.getCoinAmount() + " 金币已退回其账户。";
+        weComAppService.sendTextToUserAsync(text, notifier);
+    }
+
+    /** 用户主动取消：通知绑定人无需再为此单付款 */
+    private void notifyCancellation(WithdrawRequest req) {
+        String notifier = req.getNotifierUserid();
+        if (notifier == null || notifier.isBlank()) {
+            return;
+        }
+        User user = userMapper.selectById(req.getUserId());
+        String name = displayName(user, req.getUserId());
+        String text = "【提现已取消】" + name + " 已取消提现申请（" + req.getCoinAmount() + " 金币），"
+                + req.getCoinAmount() + " 金币已退回其账户，您无需再为此单付款。";
         weComAppService.sendTextToUserAsync(text, notifier);
     }
 
