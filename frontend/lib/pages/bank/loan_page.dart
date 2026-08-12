@@ -136,14 +136,15 @@ class _LoanPageState extends State<LoanPage> {
       return _snack('超出可用额度，最多可借 ${_available.toStringAsFixed(2)} 元');
     }
     final preview = _preview();
-    final totalInterest = preview[0] as double;
     final coins = preview[1] as List<int>;
+    final totalCoins = coins.fold<int>(0, (a, b) => a + b);
+    final interestCoins = totalCoins - (p * _coinRate).round();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('确认借款'),
         content: Text('借款 ${p.toStringAsFixed(2)} 元，分 $_termDays 天按周等额偿还。\n'
-            '总利息 ${totalInterest.toStringAsFixed(2)} 元，应还 ${(p + totalInterest).toStringAsFixed(2)} 元。\n'
+            '应还总额 $totalCoins 金币（含利息 $interestCoins 金币）。\n'
             '每期需还金币：${coins.join(' / ')}。\n\n'
             '放款后请按时还款，逾期将降低额度并暂停提现。'),
         actions: [
@@ -419,9 +420,11 @@ class _LoanPageState extends State<LoanPage> {
       );
     }
     final preview = _preview();
-    final totalInterest = preview[0] as double;
+    final coins = preview[1] as List<int>;
     final n = preview[2] as int;
     final p = _inputPrincipal;
+    final totalCoins = coins.fold<int>(0, (a, b) => a + b);
+    final interestCoins = totalCoins - (p * _coinRate).round();
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -488,9 +491,8 @@ class _LoanPageState extends State<LoanPage> {
                 children: [
                   _previewRow('借款本金', '${p.toStringAsFixed(2)} 元'),
                   _previewRow('总利息(周利率${(_weeklyRate * 100).toStringAsFixed(1)}%)',
-                      '${totalInterest.toStringAsFixed(2)} 元'),
-                  _previewRow('应还总额', '${(p + totalInterest).toStringAsFixed(2)} 元',
-                      highlight: true),
+                      '$interestCoins 金币'),
+                  _previewRow('应还总额', '$totalCoins 金币', highlight: true),
                   _previewRow('分期数', '$n 期（按周）'),
                 ],
               ),
@@ -591,7 +593,7 @@ class _LoanPageState extends State<LoanPage> {
             ],
           ),
           const SizedBox(height: 4),
-          Text('应还总额 ${loan.totalRepayable.toStringAsFixed(2)} 元 · ${loan.channelLabel} · ${loan.termDays}天',
+          Text('应还总额 ${loan.installments.fold<int>(0, (a, i) => a + i.coinAmount)} 金币 · ${loan.channelLabel} · ${loan.termDays}天',
               style: const TextStyle(fontSize: 12, color: Colors.grey)),
           if (loan.dueDate != null)
             Padding(
