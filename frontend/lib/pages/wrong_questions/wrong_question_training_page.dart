@@ -377,7 +377,7 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
                           child: TextField(
                             controller: _answerController,
                             focusNode: _focusNode,
-                            readOnly: XiaohuaKeyboardScope.of(context).enabled,
+                            readOnly: XiaohuaKeyboardScope.isEnabled(context),
                             showCursor: true,
                             maxLines: 5,
                             style: const TextStyle(

@@ -1160,7 +1160,7 @@ class _QuestionCard extends StatelessWidget {
     return TextField(
       controller: controller,
       focusNode: focusNode,
-      readOnly: XiaohuaKeyboardScope.of(context).enabled,
+      readOnly: XiaohuaKeyboardScope.isEnabled(context),
       showCursor: true,
       enabled: !hasSubmitted,
       maxLines: question.type == QuestionType.shortAnswer ? 4 : 1,

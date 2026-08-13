@@ -1383,7 +1383,7 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
           q.questionId,
           () => _createKeyboardFocus(_textAreaControllers[q.questionId]!),
         ),
-        readOnly: XiaohuaKeyboardScope.of(context).enabled,
+        readOnly: XiaohuaKeyboardScope.isEnabled(context),
         showCursor: true,
         enabled: !isSubmitted,
         onChanged: (val) => _answers[q.questionId] = val,
@@ -1504,7 +1504,7 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
           TextField(
             controller: _fillControllers[i],
             focusNode: i < _fillFocusNodes.length ? _fillFocusNodes[i] : null,
-            readOnly: XiaohuaKeyboardScope.of(context).enabled,
+            readOnly: XiaohuaKeyboardScope.isEnabled(context),
             showCursor: true,
             enabled: !isSubmitted,
             decoration: InputDecoration(
@@ -1544,7 +1544,7 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
         q.questionId,
         () => _createKeyboardFocus(_textAreaControllers[q.questionId]!),
       ),
-      readOnly: XiaohuaKeyboardScope.of(context).enabled,
+      readOnly: XiaohuaKeyboardScope.isEnabled(context),
       showCursor: true,
       enabled: !isSubmitted,
       maxLines: 5,

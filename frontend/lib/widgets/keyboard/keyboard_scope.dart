@@ -54,6 +54,17 @@ class XiaohuaKeyboardScope extends InheritedNotifier<ValueNotifier<bool>> {
     return context.dependOnInheritedWidgetOfExactType<XiaohuaKeyboardScope>();
   }
 
+  /// 判断当前页面是否应使用自定义键盘。
+  ///
+  /// 某些输入框由页面 State 的辅助方法构建，传入的 [BuildContext] 可能位于
+  /// Scope 上方。此时仍按页面允许使用自定义键盘的约定读取全局设置，避免
+  /// 因查找不到 Scope 而让整个页面构建失败。
+  static bool isEnabled(BuildContext context, {bool pageEnabled = true}) {
+    final scope = maybeOf(context);
+    return scope?.enabled ??
+        (pageEnabled && KeyboardSettings.customKeyboardNotifier.value);
+  }
+
   @override
   bool updateShouldNotify(XiaohuaKeyboardScope oldWidget) {
     return _requestedEnabled != oldWidget._requestedEnabled ||

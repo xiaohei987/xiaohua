@@ -936,7 +936,7 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
           TextField(
             controller: _controller,
             focusNode: _focusNode,
-            readOnly: XiaohuaKeyboardScope.of(context).enabled,
+            readOnly: XiaohuaKeyboardScope.isEnabled(context),
             showCursor: true,
             maxLines: null,
             minLines: 4,

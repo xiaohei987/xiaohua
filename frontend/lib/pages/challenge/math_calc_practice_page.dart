@@ -580,7 +580,7 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
         TextField(
           controller: _answerController,
           focusNode: _focusNode,
-          readOnly: XiaohuaKeyboardScope.of(context).enabled,
+          readOnly: XiaohuaKeyboardScope.isEnabled(context),
           showCursor: true,
           enabled: !isSubmitted,
           autofocus: !isSubmitted,

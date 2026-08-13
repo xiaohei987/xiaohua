@@ -770,7 +770,7 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
           TextField(
             controller: _controller,
             focusNode: _focusNode,
-            readOnly: XiaohuaKeyboardScope.of(context).enabled,
+            readOnly: XiaohuaKeyboardScope.isEnabled(context),
             showCursor: true,
             maxLines: null,
             minLines: 10,
