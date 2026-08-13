@@ -29,7 +29,7 @@ class _LoanPageState extends State<LoanPage> {
 
   final _amountController = TextEditingController();
   int _termDays = 7;
-  String _channel = 'alipay';
+  String _channel = 'wechat';
   final Map<String, String> _qrcodes = {}; // channel -> imageUrl
   bool _uploading = false;
   Timer? _tick;
@@ -152,6 +152,10 @@ class _LoanPageState extends State<LoanPage> {
   }
 
   Future<void> _apply() async {
+    if (_channel == 'alipay') {
+      _snack('支付宝转账暂未开放');
+      return;
+    }
     final p = _inputPrincipal;
     if (!_hasQrcode(_channel)) {
       return _snack('请先上传${_channel == 'alipay' ? '支付宝' : '微信'}收款码');
@@ -274,6 +278,10 @@ class _LoanPageState extends State<LoanPage> {
   }
 
   Future<void> _pickAndUpload(String channel) async {
+    if (channel == 'alipay') {
+      _snack('支付宝转账暂未开放');
+      return;
+    }
     if (_uploading) return;
     try {
       final image = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
@@ -293,7 +301,7 @@ class _LoanPageState extends State<LoanPage> {
 
   /// 放款渠道选择器：只列出已上传收款码的渠道；都没传则提示先上传
   List<Widget> _buildChannelSelector() {
-    final available = <String>['alipay', 'wechat'].where(_hasQrcode).toList();
+    final available = <String>['wechat'].where(_hasQrcode).toList();
     if (available.isEmpty) {
       return [
         Container(
@@ -439,6 +447,8 @@ class _LoanPageState extends State<LoanPage> {
           const Text('放款收款码', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           const Text('放款前必须上传，通知人将扫码向你放款', style: TextStyle(fontSize: 12, color: Colors.grey)),
+          const SizedBox(height: 4),
+          const Text('支付宝转账暂未开放，目前仅支持微信', style: TextStyle(fontSize: 12, color: Colors.orange)),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -455,6 +465,7 @@ class _LoanPageState extends State<LoanPage> {
 
   Widget _qrcodeSlot(String channel, String label, IconData icon, Color color) {
     final has = _hasQrcode(channel);
+    final disabled = channel == 'alipay';
     return Column(
       children: [
         AspectRatio(
@@ -465,7 +476,9 @@ class _LoanPageState extends State<LoanPage> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: color.withOpacity(0.3)),
             ),
-            child: has
+            child: disabled
+                ? const Center(child: Text('暂未开放', style: TextStyle(color: Colors.grey)))
+                : has
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.network(_imgUrl(_qrcodes[channel]!), fit: BoxFit.cover),
@@ -485,14 +498,14 @@ class _LoanPageState extends State<LoanPage> {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton(
-            onPressed: _uploading ? null : () => _pickAndUpload(channel),
+            onPressed: disabled || _uploading ? null : () => _pickAndUpload(channel),
             style: ElevatedButton.styleFrom(
-              backgroundColor: has ? Colors.grey.shade200 : color,
-              foregroundColor: has ? Colors.grey.shade700 : Colors.white,
+              backgroundColor: disabled ? Colors.grey.shade200 : (has ? Colors.grey.shade200 : color),
+              foregroundColor: disabled || has ? Colors.grey.shade700 : Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 6),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: Text(_uploading ? '上传中' : (has ? '替换' : '上传'), style: const TextStyle(fontSize: 12)),
+            child: Text(disabled ? '暂未开放' : (_uploading ? '上传中' : (has ? '替换' : '上传')), style: const TextStyle(fontSize: 12)),
           ),
         ),
       ],

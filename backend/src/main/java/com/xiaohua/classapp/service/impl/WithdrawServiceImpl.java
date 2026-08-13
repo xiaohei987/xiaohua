@@ -89,6 +89,9 @@ public class WithdrawServiceImpl implements WithdrawService {
 
     @Override
     public void uploadQrcode(Integer userId, String channel, String imageUrl) {
+        if ("alipay".equals(channel)) {
+            throw new BusinessException(400, "支付宝转账暂未开放");
+        }
         if (!"alipay".equals(channel) && !"wechat".equals(channel)) {
             throw new BusinessException(400, "渠道错误，仅支持 alipay/wechat");
         }
@@ -144,6 +147,9 @@ public class WithdrawServiceImpl implements WithdrawService {
 
     @Override
     public Map<String, Object> apply(Integer userId, int coinAmount, String channel) {
+        if ("alipay".equals(channel)) {
+            throw new BusinessException(400, "支付宝转账暂未开放");
+        }
         // 贷款风控：有逾期贷款或处于提现惩罚期时禁止提现
         String block = loanService.checkWithdrawBlock(userId);
         if (block != null) {

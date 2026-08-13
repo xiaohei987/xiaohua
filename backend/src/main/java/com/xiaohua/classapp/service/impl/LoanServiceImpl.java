@@ -227,6 +227,9 @@ public class LoanServiceImpl implements LoanService {
 
     @Override
     public Map<String, Object> apply(Integer userId, BigDecimal principal, int termDays, String channel) {
+        if ("alipay".equals(channel)) {
+            throw new BusinessException(400, "支付宝转账暂未开放");
+        }
         if (!"alipay".equals(channel) && !"wechat".equals(channel)) {
             throw new BusinessException(400, "渠道错误，仅支持 alipay/wechat");
         }

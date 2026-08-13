@@ -30,7 +30,7 @@ class _WithdrawPageState extends State<WithdrawPage> {
   bool _uploading = false;
 
   final _amountController = TextEditingController();
-  String _channel = 'alipay';
+  String _channel = 'wechat';
   Timer? _tick;
 
   @override
@@ -110,6 +110,10 @@ class _WithdrawPageState extends State<WithdrawPage> {
   }
 
   Future<void> _pickAndUpload(String channel) async {
+    if (channel == 'alipay') {
+      _snack('支付宝转账暂未开放');
+      return;
+    }
     if (_uploading) return;
     try {
       final image = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
@@ -140,6 +144,10 @@ class _WithdrawPageState extends State<WithdrawPage> {
   }
 
   Future<void> _apply() async {
+    if (_channel == 'alipay') {
+      _snack('支付宝转账暂未开放');
+      return;
+    }
     final coins = int.tryParse(_amountController.text) ?? 0;
     if (coins <= 0) return _snack('请输入有效的提现金币数');
     final step = _coinRate == 0 ? 1 : _coinRate.round();
@@ -353,6 +361,8 @@ class _WithdrawPageState extends State<WithdrawPage> {
           const Text('个人收款码', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           const Text('发起提现前必须上传，通知人将扫码向你付款', style: TextStyle(fontSize: 12, color: Colors.grey)),
+          const SizedBox(height: 4),
+          const Text('支付宝转账暂未开放，目前仅支持微信', style: TextStyle(fontSize: 12, color: Colors.orange)),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -368,6 +378,7 @@ class _WithdrawPageState extends State<WithdrawPage> {
 
   Widget _qrcodeSlot(String channel, String label, IconData icon, Color color) {
     final has = _hasQrcode(channel);
+    final disabled = channel == 'alipay';
     return Column(
       children: [
         AspectRatio(
@@ -378,7 +389,9 @@ class _WithdrawPageState extends State<WithdrawPage> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: color.withOpacity(0.3)),
             ),
-            child: has
+            child: disabled
+                ? const Center(child: Text('暂未开放', style: TextStyle(color: Colors.grey)))
+                : has
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.network(_imgUrl(_qrcodes[channel]!), fit: BoxFit.cover),
@@ -400,14 +413,14 @@ class _WithdrawPageState extends State<WithdrawPage> {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton(
-            onPressed: _uploading ? null : () => _pickAndUpload(channel),
+            onPressed: disabled || _uploading ? null : () => _pickAndUpload(channel),
             style: ElevatedButton.styleFrom(
-              backgroundColor: has ? Colors.grey.shade200 : color,
-              foregroundColor: has ? Colors.grey.shade700 : Colors.white,
+              backgroundColor: disabled ? Colors.grey.shade200 : (has ? Colors.grey.shade200 : color),
+              foregroundColor: disabled || has ? Colors.grey.shade700 : Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 6),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: Text(has ? '替换' : '上传', style: const TextStyle(fontSize: 12)),
+            child: Text(disabled ? '暂未开放' : (has ? '替换' : '上传'), style: const TextStyle(fontSize: 12)),
           ),
         ),
       ],
