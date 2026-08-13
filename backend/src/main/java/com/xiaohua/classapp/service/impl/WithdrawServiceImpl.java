@@ -64,7 +64,7 @@ public class WithdrawServiceImpl implements WithdrawService {
     /** 超时默认 12 小时 */
     private static final BigDecimal DEFAULT_TIMEOUT_HOURS = new BigDecimal("12");
     private static final BigDecimal CENT = new BigDecimal("0.01");
-    /** 金额尾数上限（base + 0.01*k，k≤99），即同基础金额最多 99 个并发申请 */
+    /** 金额尾数上限（base + 0.01*k，k≤99），即同基础金额最多 100 个并发申请 */
     private static final int MAX_SUFFIX = 99;
 
     // ============================================================
@@ -266,7 +266,8 @@ public class WithdrawServiceImpl implements WithdrawService {
                 used.add(l.getPayAmount());
             }
         }
-        for (int k = 1; k <= MAX_SUFFIX; k++) {
+        // 优先使用基础金额（例如 10 金币兑换 1 元时支付 1.00 元），仅在金额已被占用时追加分尾数。
+        for (int k = 0; k <= MAX_SUFFIX; k++) {
             BigDecimal candidate = baseAmount.add(CENT.multiply(BigDecimal.valueOf(k)));
             boolean taken = false;
             for (BigDecimal u : used) {
