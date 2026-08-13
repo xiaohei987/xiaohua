@@ -29,6 +29,7 @@
       "label": "backend: 编译",
       "type": "shell",
       "command": "mvn compile",
+      "windows": { "command": "& '${workspaceFolder}\\.tools\\apache-maven-3.9.15\\bin\\mvn.cmd' compile" },
       "options": { "cwd": "${workspaceFolder}/backend" },
       "group": "build"
     },
@@ -36,6 +37,7 @@
       "label": "backend: 运行测试",
       "type": "shell",
       "command": "mvn test",
+      "windows": { "command": "& '${workspaceFolder}\\.tools\\apache-maven-3.9.15\\bin\\mvn.cmd' test" },
       "options": { "cwd": "${workspaceFolder}/backend" },
       "group": "test"
     },
