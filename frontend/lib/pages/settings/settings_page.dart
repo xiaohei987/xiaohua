@@ -85,11 +85,14 @@ class _SettingsPageState extends State<SettingsPage>
   final _weComAgentIdCtrl = TextEditingController();
   final _weComSecretCtrl = TextEditingController();
 
-  // 提现配置（兑换比例 / 超时；Vmq 对接参数走后端配置，不在 UI 暴露）
+  // 提现配置（兑换比例 / 超时 / Vmq 对接）
   bool _loadingWithdrawSettings = false;
   bool _savingWithdrawSettings = false;
   final _withdrawRateCtrl = TextEditingController();
   final _withdrawTimeoutCtrl = TextEditingController();
+  final _vmqServerUrlCtrl = TextEditingController();
+  final _vmqAuthKeyCtrl = TextEditingController();
+  final _appPublicBaseUrlCtrl = TextEditingController();
 
   late AnimationController _animCtl;
   late Animation<double> _fadeAnim;
@@ -241,6 +244,9 @@ class _SettingsPageState extends State<SettingsPage>
     _weComSecretCtrl.dispose();
     _withdrawRateCtrl.dispose();
     _withdrawTimeoutCtrl.dispose();
+    _vmqServerUrlCtrl.dispose();
+    _vmqAuthKeyCtrl.dispose();
+    _appPublicBaseUrlCtrl.dispose();
     super.dispose();
   }
 
@@ -296,10 +302,10 @@ class _SettingsPageState extends State<SettingsPage>
     // 先给所有配置项填入默认值，防止新 key 在数据库无记录时控制器为 null
     for (final key in _labels.keys) {
       if (!_controllers.containsKey(key)) {
-        final defaultValue = key == 'task_daily_reward' ||
-                key == 'task_ebbinghaus_reward'
-            ? '2'
-            : '60';
+        final defaultValue =
+            key == 'task_daily_reward' || key == 'task_ebbinghaus_reward'
+                ? '2'
+                : '60';
         _controllers[key] = TextEditingController(text: defaultValue);
       }
     }
@@ -430,7 +436,8 @@ class _SettingsPageState extends State<SettingsPage>
           throw FormatException('${_loanLabels[entry.key]} 不能为空');
         }
         // loan_terms 为逗号分隔整数列表、loan_withdraw_ban_enabled 为 0/1，单独放行
-        if (entry.key != 'loan_terms' && entry.key != 'loan_withdraw_ban_enabled') {
+        if (entry.key != 'loan_terms' &&
+            entry.key != 'loan_withdraw_ban_enabled') {
           final value = double.tryParse(text);
           if (value == null || value < 0) {
             throw FormatException('${_loanLabels[entry.key]} 必须为非负数');
@@ -729,8 +736,14 @@ class _SettingsPageState extends State<SettingsPage>
       final response = await ApiClient.I.dio.get('/admin/withdraw/settings');
       final data = response.data['data'] as Map<String, dynamic>?;
       if (data != null && mounted) {
-        _withdrawRateCtrl.text = (data['withdraw_coin_rate'] ?? '10').toString();
-        _withdrawTimeoutCtrl.text = (data['withdraw_timeout_hours'] ?? '12').toString();
+        _withdrawRateCtrl.text =
+            (data['withdraw_coin_rate'] ?? '10').toString();
+        _withdrawTimeoutCtrl.text =
+            (data['withdraw_timeout_hours'] ?? '12').toString();
+        _vmqServerUrlCtrl.text = (data['vmq_server_url'] ?? '').toString();
+        _vmqAuthKeyCtrl.text = (data['vmq_auth_key'] ?? '').toString();
+        _appPublicBaseUrlCtrl.text =
+            (data['app_public_base_url'] ?? '').toString();
       }
     } catch (e) {
       // 静默失败，非关键
@@ -745,13 +758,33 @@ class _SettingsPageState extends State<SettingsPage>
     final timeout = num.tryParse(_withdrawTimeoutCtrl.text.trim());
     if (rate == null || rate <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('兑换比例必须为正数'), backgroundColor: AppColors.error),
+        const SnackBar(
+            content: Text('兑换比例必须为正数'), backgroundColor: AppColors.error),
       );
       return;
     }
     if (timeout == null || timeout <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('超时时间必须为正数'), backgroundColor: AppColors.error),
+        const SnackBar(
+            content: Text('超时时间必须为正数'), backgroundColor: AppColors.error),
+      );
+      return;
+    }
+    final vmqServerUrl = _vmqServerUrlCtrl.text.trim();
+    final vmqAuthKey = _vmqAuthKeyCtrl.text.trim();
+    final appPublicBaseUrl = _appPublicBaseUrlCtrl.text.trim();
+    final hasAnyVmqSetting = vmqServerUrl.isNotEmpty ||
+        vmqAuthKey.isNotEmpty ||
+        appPublicBaseUrl.isNotEmpty;
+    if (hasAnyVmqSetting &&
+        (vmqServerUrl.isEmpty ||
+            vmqAuthKey.isEmpty ||
+            appPublicBaseUrl.isEmpty)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('启用 Vmq 到账检测时，服务地址、通讯密钥和公网回调地址必须全部填写'),
+          backgroundColor: AppColors.error,
+        ),
       );
       return;
     }
@@ -760,10 +793,14 @@ class _SettingsPageState extends State<SettingsPage>
       await ApiClient.I.dio.put('/admin/withdraw/settings', data: {
         'withdraw_coin_rate': _withdrawRateCtrl.text.trim(),
         'withdraw_timeout_hours': _withdrawTimeoutCtrl.text.trim(),
+        'vmq_server_url': vmqServerUrl,
+        'vmq_auth_key': vmqAuthKey,
+        'app_public_base_url': appPublicBaseUrl,
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('✅ 提现配置保存成功'), backgroundColor: AppColors.success),
+          const SnackBar(
+              content: Text('✅ 提现配置保存成功'), backgroundColor: AppColors.success),
         );
         _loadWithdrawSettings();
       }
@@ -802,7 +839,7 @@ class _SettingsPageState extends State<SettingsPage>
               const SizedBox(width: 12),
               const Expanded(
                 child: Text(
-                  '金币兑换人民币比例与提现超时时间',
+                  '金币兑换比例、提现超时与 Vmq 自动到账检测',
                   style: TextStyle(fontSize: 12, color: AppColors.textGrey),
                 ),
               ),
@@ -825,6 +862,26 @@ class _SettingsPageState extends State<SettingsPage>
             const SizedBox(height: 10),
             _buildWeComTextField('提现超时（小时）', _withdrawTimeoutCtrl, color,
                 isNumber: true, hint: '默认 12'),
+            const SizedBox(height: 16),
+            const Divider(height: 1),
+            const SizedBox(height: 16),
+            _buildWeComTextField('Vmq 服务地址', _vmqServerUrlCtrl, color,
+                hint: '例如：https://vmq.example.com'),
+            const SizedBox(height: 10),
+            _buildWeComTextField('Vmq 通讯密钥', _vmqAuthKeyCtrl, color,
+                isSecret: true, hint: '填写 Vmq 后台的通讯密钥'),
+            const SizedBox(height: 10),
+            _buildWeComTextField('应用公网地址', _appPublicBaseUrlCtrl, color,
+                hint: '例如：https://app.example.com'),
+            const SizedBox(height: 10),
+            Text(
+              '三个 Vmq 配置必须同时填写；保存后，新提现单才会进入自动到账检测。',
+              style: TextStyle(
+                fontSize: 11,
+                height: 1.4,
+                color: AppColors.textGrey.withOpacity(0.9),
+              ),
+            ),
           ],
         ],
       ),
@@ -1563,7 +1620,8 @@ class _SettingsPageState extends State<SettingsPage>
                                   onPressed: _saveStoreSettings,
                                 ),
                                 const SizedBox(height: 20),
-                                _buildSectionTitle('提现配置', '金币兑换比例、超时与 Vmq 到账检测对接'),
+                                _buildSectionTitle(
+                                    '提现配置', '金币兑换比例、超时与 Vmq 到账检测对接'),
                                 const SizedBox(height: 12),
                                 _buildWithdrawConfigCard(),
                                 const SizedBox(height: 12),
