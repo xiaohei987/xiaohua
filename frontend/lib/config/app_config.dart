@@ -20,7 +20,7 @@ class AppConfig {
   static const String apiBase = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: kReleaseMode
-        ? 'https://www.xiaohuabuxiban.cloud/api'
+        ? 'http://134.175.173.109/api'
         : 'http://localhost:8080/api',
   );
 
@@ -28,7 +28,7 @@ class AppConfig {
   static const String versionCheckUrl = String.fromEnvironment(
     'VERSION_CHECK_URL',
     defaultValue: kReleaseMode
-        ? 'https://www.xiaohuabuxiban.cloud/api/app/version'
+        ? 'http://134.175.173.109/api/app/version'
         : 'http://localhost:8080/api/app/version',
   );
 

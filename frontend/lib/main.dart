@@ -72,6 +72,7 @@ import 'services/api_client.dart';
 import 'services/app_update_service.dart';
 import 'services/task/task_tracker.dart';
 import 'services/keyboard_settings.dart';
+import 'services/payment_monitor_service.dart';
 import 'services/token_storage.dart';
 import 'widgets/app_update_dialog.dart';
 
@@ -123,13 +124,17 @@ class _XiaohuaAppState extends State<XiaohuaApp> with WidgetsBindingObserver {
   Timer? _reportTimer;
   Timer? _updateCheckTimer;
   bool _updateCheckInProgress = false;
+  bool _paymentMonitorInitInProgress = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _startStudyTimeTracking();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdate());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkUpdate();
+      _ensurePaymentMonitor();
+    });
     // 每 6 小时定时检查更新
     _updateCheckTimer = Timer.periodic(
       const Duration(hours: 6),
@@ -151,8 +156,22 @@ class _XiaohuaAppState extends State<XiaohuaApp> with WidgetsBindingObserver {
       _pauseStudyTimeTracking();
     } else if (state == AppLifecycleState.resumed) {
       _startStudyTimeTracking();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _ensurePaymentMonitor());
       // APP 从后台恢复时检查更新
       WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdate());
+    }
+  }
+
+  Future<void> _ensurePaymentMonitor() async {
+    final token = TokenStorage.I.token;
+    if (_paymentMonitorInitInProgress || token == null || token.isEmpty) return;
+    _paymentMonitorInitInProgress = true;
+    try {
+      await PaymentMonitorService.I.ensureConfigured(requestPermission: true);
+    } catch (e, stackTrace) {
+      debugPrint('PaymentMonitor startup configuration failed: $e\n$stackTrace');
+    } finally {
+      _paymentMonitorInitInProgress = false;
     }
   }
 

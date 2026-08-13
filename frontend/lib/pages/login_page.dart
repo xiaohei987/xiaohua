@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../config/app_colors.dart';
 import '../services/api_client.dart';
 import '../services/auth_service.dart';
+import '../services/payment_monitor_service.dart';
 import '../services/token_storage.dart';
 import '../widgets/brand_logo.dart';
 import '../widgets/gradient_background.dart';
@@ -70,6 +73,7 @@ class _LoginPageState extends State<LoginPage>
         user: result.user.toJson(),
         remember: _remember,
       );
+      unawaited(_configurePaymentMonitor());
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -88,6 +92,14 @@ class _LoginPageState extends State<LoginPage>
       );
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _configurePaymentMonitor() async {
+    try {
+      await PaymentMonitorService.I.ensureConfigured(requestPermission: true);
+    } catch (e, stackTrace) {
+      debugPrint('PaymentMonitor login configuration failed: $e\n$stackTrace');
     }
   }
 
