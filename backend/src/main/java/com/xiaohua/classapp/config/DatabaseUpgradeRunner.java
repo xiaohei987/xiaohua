@@ -51,6 +51,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             seedCoinSetting("task_daily_reward", 2, "每日任务单项完成奖励金币数");
             seedCoinSetting("task_weekly_reward", 10, "每周试炼完成奖励金币数");
             createWithdrawTables();
+            createPaymentMonitorTables();
             createLoanTables();
             seedLoanSettings();
         } catch (Exception e) {
@@ -614,6 +615,43 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                 ) COMMENT '提现申请'
                 """);
             log.info("数据库升级：创建 withdraw_requests 表");
+        }
+    }
+
+    /** Android 通知监听设备及到账事件。设备密钥只在注册时返回，数据库仅保存摘要。 */
+    private void createPaymentMonitorTables() {
+        if (!tableExists("payment_monitor_devices")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE payment_monitor_devices (
+                  id INT AUTO_INCREMENT PRIMARY KEY,
+                  device_id VARCHAR(128) NOT NULL UNIQUE,
+                  user_id INT NOT NULL,
+                  device_name VARCHAR(128) NULL,
+                  secret_hash CHAR(64) NOT NULL,
+                  enabled TINYINT NOT NULL DEFAULT 1,
+                  last_seen_at DATETIME NULL,
+                  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                  INDEX idx_monitor_user (user_id)
+                ) COMMENT 'Android 到账通知监听设备'
+                """);
+        }
+        if (!tableExists("payment_monitor_events")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE payment_monitor_events (
+                  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                  event_id VARCHAR(128) NOT NULL UNIQUE,
+                  device_id VARCHAR(128) NOT NULL,
+                  user_id INT NOT NULL,
+                  channel VARCHAR(16) NOT NULL,
+                  amount DECIMAL(12,2) NOT NULL,
+                  notification_time BIGINT NOT NULL,
+                  status VARCHAR(24) NOT NULL,
+                  matched_order_id VARCHAR(64) NULL,
+                  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                  INDEX idx_monitor_event_user (user_id, created_at)
+                ) COMMENT 'Android 到账通知上报事件'
+                """);
         }
     }
 

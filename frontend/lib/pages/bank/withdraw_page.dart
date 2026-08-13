@@ -9,8 +9,9 @@ import '../../models/withdraw_request.dart';
 import '../../services/withdraw_service.dart';
 import '../../widgets/gradient_background.dart';
 import '../../services/api_client.dart';
+import '../../services/payment_monitor_service.dart';
 
-/// 提现页：上传个人收款码 → 发起提现（金币换人民币）→ 等待绑定人付款 → Vmq 自动到账确认。
+/// 提现页：上传个人收款码 → 发起提现（金币换人民币）→ 内置通知监听自动确认到账。
 class WithdrawPage extends StatefulWidget {
   const WithdrawPage({super.key});
 
@@ -36,9 +37,18 @@ class _WithdrawPageState extends State<WithdrawPage> {
   void initState() {
     super.initState();
     _loadData();
+    _initPaymentMonitor();
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted && _pending != null) setState(() {});
     });
+  }
+
+  Future<void> _initPaymentMonitor() async {
+    try {
+      await PaymentMonitorService.I.ensureConfigured(requestPermission: true);
+    } catch (e) {
+      if (mounted) _snack('到账监听自动初始化失败: ${describeError(e)}');
+    }
   }
 
   @override

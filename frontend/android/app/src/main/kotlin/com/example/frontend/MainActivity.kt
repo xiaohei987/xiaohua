@@ -10,6 +10,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.provider.Settings
+import android.content.ComponentName
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -21,6 +23,7 @@ class MainActivity : FlutterActivity() {
     private var downloadReceiver: BroadcastReceiver? = null
     private var pendingDownloadId: Long = -1
     private var pendingFileName: String = "xiaohua.apk"
+    private val paymentMonitorChannel = "com.example.frontend/payment_monitor"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -51,6 +54,37 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, paymentMonitorChannel)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getStatus" -> result.success(mapOf(
+                        "deviceId" to Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID),
+                        "permissionGranted" to isNotificationAccessGranted(),
+                        "configured" to getSharedPreferences("payment_monitor", MODE_PRIVATE)
+                            .getString("device_secret", "").orEmpty().isNotEmpty()
+                    ))
+                    "configure" -> {
+                        val prefs = getSharedPreferences("payment_monitor", MODE_PRIVATE).edit()
+                        prefs.putString("api_base", call.argument<String>("apiBase").orEmpty().trimEnd('/'))
+                        prefs.putString("device_id", call.argument<String>("deviceId").orEmpty())
+                        prefs.putString("device_secret", call.argument<String>("deviceSecret").orEmpty())
+                        prefs.apply()
+                        result.success(true)
+                    }
+                    "openNotificationAccess" -> {
+                        startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private fun isNotificationAccessGranted(): Boolean {
+        val enabled = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: return false
+        return enabled.split(':').any {
+            ComponentName.unflattenFromString(it)?.packageName == packageName
+        }
     }
 
     override fun onDestroy() {

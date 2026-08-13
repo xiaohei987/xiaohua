@@ -85,14 +85,11 @@ class _SettingsPageState extends State<SettingsPage>
   final _weComAgentIdCtrl = TextEditingController();
   final _weComSecretCtrl = TextEditingController();
 
-  // 提现配置（兑换比例 / 超时 / Vmq 对接）
+  // 提现配置（兑换比例 / 超时）
   bool _loadingWithdrawSettings = false;
   bool _savingWithdrawSettings = false;
   final _withdrawRateCtrl = TextEditingController();
   final _withdrawTimeoutCtrl = TextEditingController();
-  final _vmqServerUrlCtrl = TextEditingController();
-  final _vmqAuthKeyCtrl = TextEditingController();
-  final _appPublicBaseUrlCtrl = TextEditingController();
 
   late AnimationController _animCtl;
   late Animation<double> _fadeAnim;
@@ -244,9 +241,6 @@ class _SettingsPageState extends State<SettingsPage>
     _weComSecretCtrl.dispose();
     _withdrawRateCtrl.dispose();
     _withdrawTimeoutCtrl.dispose();
-    _vmqServerUrlCtrl.dispose();
-    _vmqAuthKeyCtrl.dispose();
-    _appPublicBaseUrlCtrl.dispose();
     super.dispose();
   }
 
@@ -729,7 +723,7 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   // ── 提现配置 ──────────────────────────────────────
-  /// 加载提现配置（兑换比例 / 超时 / Vmq 对接）
+  /// 加载提现配置（兑换比例 / 超时）
   Future<void> _loadWithdrawSettings() async {
     setState(() => _loadingWithdrawSettings = true);
     try {
@@ -740,10 +734,6 @@ class _SettingsPageState extends State<SettingsPage>
             (data['withdraw_coin_rate'] ?? '10').toString();
         _withdrawTimeoutCtrl.text =
             (data['withdraw_timeout_hours'] ?? '12').toString();
-        _vmqServerUrlCtrl.text = (data['vmq_server_url'] ?? '').toString();
-        _vmqAuthKeyCtrl.text = (data['vmq_auth_key'] ?? '').toString();
-        _appPublicBaseUrlCtrl.text =
-            (data['app_public_base_url'] ?? '').toString();
       }
     } catch (e) {
       // 静默失败，非关键
@@ -770,32 +760,11 @@ class _SettingsPageState extends State<SettingsPage>
       );
       return;
     }
-    final vmqServerUrl = _vmqServerUrlCtrl.text.trim();
-    final vmqAuthKey = _vmqAuthKeyCtrl.text.trim();
-    final appPublicBaseUrl = _appPublicBaseUrlCtrl.text.trim();
-    final hasAnyVmqSetting = vmqServerUrl.isNotEmpty ||
-        vmqAuthKey.isNotEmpty ||
-        appPublicBaseUrl.isNotEmpty;
-    if (hasAnyVmqSetting &&
-        (vmqServerUrl.isEmpty ||
-            vmqAuthKey.isEmpty ||
-            appPublicBaseUrl.isEmpty)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('启用 Vmq 到账检测时，服务地址、通讯密钥和公网回调地址必须全部填写'),
-          backgroundColor: AppColors.error,
-        ),
-      );
-      return;
-    }
     setState(() => _savingWithdrawSettings = true);
     try {
       await ApiClient.I.dio.put('/admin/withdraw/settings', data: {
         'withdraw_coin_rate': _withdrawRateCtrl.text.trim(),
         'withdraw_timeout_hours': _withdrawTimeoutCtrl.text.trim(),
-        'vmq_server_url': vmqServerUrl,
-        'vmq_auth_key': vmqAuthKey,
-        'app_public_base_url': appPublicBaseUrl,
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -839,7 +808,7 @@ class _SettingsPageState extends State<SettingsPage>
               const SizedBox(width: 12),
               const Expanded(
                 child: Text(
-                  '金币兑换比例、提现超时与 Vmq 自动到账检测',
+                  '金币兑换比例与提现超时时间',
                   style: TextStyle(fontSize: 12, color: AppColors.textGrey),
                 ),
               ),
@@ -862,26 +831,6 @@ class _SettingsPageState extends State<SettingsPage>
             const SizedBox(height: 10),
             _buildWeComTextField('提现超时（小时）', _withdrawTimeoutCtrl, color,
                 isNumber: true, hint: '默认 12'),
-            const SizedBox(height: 16),
-            const Divider(height: 1),
-            const SizedBox(height: 16),
-            _buildWeComTextField('Vmq 服务地址', _vmqServerUrlCtrl, color,
-                hint: '例如：https://vmq.example.com'),
-            const SizedBox(height: 10),
-            _buildWeComTextField('Vmq 通讯密钥', _vmqAuthKeyCtrl, color,
-                isSecret: true, hint: '填写 Vmq 后台的通讯密钥'),
-            const SizedBox(height: 10),
-            _buildWeComTextField('应用公网地址', _appPublicBaseUrlCtrl, color,
-                hint: '例如：https://app.example.com'),
-            const SizedBox(height: 10),
-            Text(
-              '三个 Vmq 配置必须同时填写；保存后，新提现单才会进入自动到账检测。',
-              style: TextStyle(
-                fontSize: 11,
-                height: 1.4,
-                color: AppColors.textGrey.withOpacity(0.9),
-              ),
-            ),
           ],
         ],
       ),
@@ -1621,7 +1570,7 @@ class _SettingsPageState extends State<SettingsPage>
                                 ),
                                 const SizedBox(height: 20),
                                 _buildSectionTitle(
-                                    '提现配置', '金币兑换比例、超时与 Vmq 到账检测对接'),
+                                    '提现配置', '金币兑换比例与超时时间'),
                                 const SizedBox(height: 12),
                                 _buildWithdrawConfigCard(),
                                 const SizedBox(height: 12),

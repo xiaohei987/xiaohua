@@ -324,13 +324,11 @@ public class LoanServiceImpl implements LoanService {
     }
 
     private void afterLoanCreated(Loan loan, User user) {
-        String notifyUrl = buildNotifyUrl();
         boolean created = false;
-        if (notifyUrl != null) {
+        String notifyUrl = buildNotifyUrl();
+        if (vmqClient.isConfigured() && notifyUrl != null) {
             created = vmqClient.createOrder(loan.getLoanNo(), loan.getChannel(),
                     loan.getPayAmount().setScale(2, RoundingMode.HALF_UP).toPlainString(), notifyUrl);
-        } else {
-            log.warn("未配置 app_public_base_url，跳过 Vmq 建单（借款仍可由管理员补单）: loanNo={}", loan.getLoanNo());
         }
         if (created) {
             Loan upd = new Loan();
@@ -365,7 +363,7 @@ public class LoanServiceImpl implements LoanService {
     /** 放款金额尾数唯一化（扫 loans + withdraw_requests 联合去重，避免与提现撞单） */
     private BigDecimal allocateLoanPayAmount(BigDecimal principal) {
         BigDecimal base = principal.setScale(2, RoundingMode.HALF_UP);
-        if (!vmqClient.isConfigured()) return base;
+        // 内置 Android 到账监听与 Vmq 都按金额匹配，因此始终分配唯一尾数。
         Set<BigDecimal> used = new HashSet<>();
         List<Loan> pendingLoans = loanMapper.selectList(
                 new LambdaQueryWrapper<Loan>().eq(Loan::getStatus, "pending").select(Loan::getPayAmount));

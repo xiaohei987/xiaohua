@@ -245,11 +245,7 @@ public class WithdrawServiceImpl implements WithdrawService {
      * 保证 Vmq 用金额精确匹配时不会撞单。
      */
     private BigDecimal allocatePayAmount(BigDecimal baseAmount) {
-        // Vmq 未启用（vmq_server_url/auth_key 未配置）时直接用整数元，避免出现 1.01 这种带尾数的奇怪金额；
-        // 启用后才做 base+0.01*k 唯一化，保证多用户金额精确匹配时不撞单。
-        if (!vmqClient.isConfigured()) {
-            return baseAmount;
-        }
+        // 内置 Android 到账监听与 Vmq 都按金额匹配，因此始终分配唯一尾数。
         List<WithdrawRequest> pending = withdrawMapper.selectList(
                 new LambdaQueryWrapper<WithdrawRequest>()
                         .eq(WithdrawRequest::getStatus, "pending")
@@ -288,13 +284,11 @@ public class WithdrawServiceImpl implements WithdrawService {
 
     /** 事务提交后：在 Vmq 建单 + 通知绑定人 */
     private void afterRequestCreated(WithdrawRequest req, User user) {
-        String notifyUrl = buildNotifyUrl();
         boolean created = false;
-        if (notifyUrl != null) {
+        String notifyUrl = buildNotifyUrl();
+        if (vmqClient.isConfigured() && notifyUrl != null) {
             created = vmqClient.createOrder(req.getOrderId(), req.getChannel(),
                     req.getPayAmount().setScale(2, RoundingMode.HALF_UP).toPlainString(), notifyUrl);
-        } else {
-            log.warn("未配置 app_public_base_url，跳过 Vmq 建单（提现仍可由管理员补单）: order={}", req.getOrderId());
         }
         if (created) {
             WithdrawRequest update = new WithdrawRequest();

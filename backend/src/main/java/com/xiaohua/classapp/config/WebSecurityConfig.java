@@ -67,6 +67,7 @@ public class WebSecurityConfig implements WebMvcConfigurer {
                 .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/reset-password").permitAll()
                 .requestMatchers("/api/file/download/**").permitAll()
                 .requestMatchers("/api/withdraw/notify").permitAll()
+                .requestMatchers("/api/payment-monitor/report").permitAll()
                 .requestMatchers("/chinese_pages/**").permitAll()
                 .requestMatchers("/biology_pages/**").permitAll()
                 .requestMatchers("/history_pages/**").permitAll()

@@ -9,6 +9,7 @@ import '../../models/loan.dart';
 import '../../services/api_client.dart';
 import '../../services/loan_service.dart';
 import '../../services/withdraw_service.dart';
+import '../../services/payment_monitor_service.dart';
 import '../../widgets/gradient_background.dart';
 
 /// 借款页：申请借款（平台放款到收款码）→ 按周分期用金币偿还。
@@ -37,9 +38,18 @@ class _LoanPageState extends State<LoanPage> {
   void initState() {
     super.initState();
     _loadData();
+    _initPaymentMonitor();
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted && _active.any((l) => l.isPending)) setState(() {});
     });
+  }
+
+  Future<void> _initPaymentMonitor() async {
+    try {
+      await PaymentMonitorService.I.ensureConfigured(requestPermission: true);
+    } catch (e) {
+      if (mounted) _snack('到账监听自动初始化失败: ${describeError(e)}');
+    }
   }
 
   @override
