@@ -380,7 +380,7 @@ public class WithdrawServiceImpl implements WithdrawService {
     public boolean markPaid(String orderId, String payAmount) {
         // 贷款放款回调：LN 前缀委托贷款服务（与提现 WD 前缀共用 /api/withdraw/notify 端点）
         if (orderId != null && orderId.startsWith("LN")) {
-            return loanService.markDisbursed(orderId);
+            return loanService.markDisbursed(orderId, payAmount);
         }
         WithdrawRequest req = withdrawMapper.selectOne(
                 new LambdaQueryWrapper<WithdrawRequest>().eq(WithdrawRequest::getOrderId, orderId));
@@ -397,7 +397,21 @@ public class WithdrawServiceImpl implements WithdrawService {
             log.warn("提现订单 {} 已是终态 {}，但收到到账回调，需人工核查", orderId, req.getStatus());
             return false;
         }
+        if (!sameAmount(req.getPayAmount(), payAmount)) {
+            log.warn("Vmq 提现回调金额不匹配: orderId={}, expected={}, actual={}",
+                    orderId, req.getPayAmount(), payAmount);
+            return false;
+        }
         return doMarkPaid(req);
+    }
+
+    private boolean sameAmount(BigDecimal expected, String actual) {
+        if (expected == null || actual == null || actual.isBlank()) return false;
+        try {
+            return expected.compareTo(new BigDecimal(actual.trim())) == 0;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     @Override

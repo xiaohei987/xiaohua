@@ -78,13 +78,14 @@ public class VmqClient {
             return false;
         }
         try {
+            String vmqType = toVmqType(type);
             String param = "";
-            String sign = md5(payId + param + type + price + authKey());
+            String sign = md5(payId + param + vmqType + price + authKey());
 
             MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
             form.add("payId", payId);
             form.add("param", param);
-            form.add("type", type);
+            form.add("type", vmqType);
             form.add("price", price);
             form.add("sign", sign);
             form.add("notifyUrl", notifyUrl);
@@ -130,12 +131,25 @@ public class VmqClient {
      */
     public boolean verifyNotify(String payId, String param, String type, String price,
                                 String reallyPrice, String sign) {
-        if (!isConfigured() || sign == null || sign.isBlank()) {
+        if (!isConfigured() || isBlank(payId) || isBlank(type) || isBlank(price)
+                || sign == null || sign.isBlank()) {
             return false;
         }
         String p = param == null ? "" : param;
-        String expected = md5(payId + p + type + price + reallyPrice + authKey());
+        String actualReallyPrice = reallyPrice == null ? "" : reallyPrice;
+        String expected = md5(payId + p + type + price + actualReallyPrice + authKey());
         return expected.equalsIgnoreCase(sign);
+    }
+
+    /** VMQ standard payment types: WeChat=1, Alipay=2. */
+    private String toVmqType(String type) {
+        if ("wechat".equalsIgnoreCase(type) || "1".equals(type)) return "1";
+        if ("alipay".equalsIgnoreCase(type) || "2".equals(type)) return "2";
+        throw new IllegalArgumentException("Unsupported VMQ payment type: " + type);
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     private boolean equalsAny(Object actual, Object... expected) {

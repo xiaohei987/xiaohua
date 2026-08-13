@@ -28,7 +28,7 @@ public interface LoanService {
     void cancelPending(Integer userId, Integer loanId);
 
     /** 放款到账回调：loanNo→CAS pending→active→生成分期计划（幂等） */
-    boolean markDisbursed(String loanNo);
+    boolean markDisbursed(String loanNo, String payAmount);
 
     /** 提现拦截检查：返回拒绝提示文案，null 表示不拦截（有逾期未还 / 处于提现惩罚期） */
     String checkWithdrawBlock(Integer userId);

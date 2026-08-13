@@ -385,13 +385,27 @@ public class LoanServiceImpl implements LoanService {
     // ============================================================
 
     @Override
-    public boolean markDisbursed(String loanNo) {
+    public boolean markDisbursed(String loanNo, String payAmount) {
         Loan loan = loanMapper.selectOne(new LambdaQueryWrapper<Loan>().eq(Loan::getLoanNo, loanNo));
         if (loan == null) {
             log.warn("放款回调贷款不存在: loanNo={}", loanNo);
             return false;
         }
+        if (!sameAmount(loan.getPayAmount(), payAmount)) {
+            log.warn("Vmq 贷款回调金额不匹配: loanNo={}, expected={}, actual={}",
+                    loanNo, loan.getPayAmount(), payAmount);
+            return false;
+        }
         return doDisburse(loan);
+    }
+
+    private boolean sameAmount(BigDecimal expected, String actual) {
+        if (expected == null || actual == null || actual.isBlank()) return false;
+        try {
+            return expected.compareTo(new BigDecimal(actual.trim())) == 0;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     @Override
