@@ -90,22 +90,27 @@ class _WrongQuestionHomePageState extends State<WrongQuestionHomePage>
           _stats = stats;
           _loading = false;
         });
-        _headerController.forward(from: 0);
-        Future.delayed(const Duration(milliseconds: 200), () {
-          if (mounted) _gridController.forward(from: 0);
-        });
-        Future.delayed(const Duration(milliseconds: 400), () {
-          if (mounted) _trainingController.forward(from: 0);
-        });
+        _playEntranceAnimations();
       }
     } catch (e) {
       if (mounted) {
         setState(() => _loading = false);
+        _playEntranceAnimations();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('加载统计失败: $e')),
         );
       }
     }
+  }
+
+  void _playEntranceAnimations() {
+    _headerController.forward(from: 0);
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (mounted) _gridController.forward(from: 0);
+    });
+    Future.delayed(const Duration(milliseconds: 400), () {
+      if (mounted) _trainingController.forward(from: 0);
+    });
   }
 
   int get _totalWrong => _stats.values.fold(0, (sum, c) => sum + c);

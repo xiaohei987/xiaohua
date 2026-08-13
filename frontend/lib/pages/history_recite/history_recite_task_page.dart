@@ -195,7 +195,11 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
 
   /// 进入背诵步骤：先展示原文，用户点「开始背诵」后再开始录音
   void _enterRecite() {
-    setState(() => _step = 'recite');
+    setState(() {
+      // 没有填空标记的知识点不适用填空环节，不能因默认 0 分导致后端判定失败。
+      if (_point?.blanks.isEmpty ?? false) _fillAccuracy = 100;
+      _step = 'recite';
+    });
   }
 
   Future<void> _startRecite() async {

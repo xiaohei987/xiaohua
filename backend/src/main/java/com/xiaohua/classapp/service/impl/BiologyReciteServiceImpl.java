@@ -69,10 +69,13 @@ public class BiologyReciteServiceImpl implements BiologyReciteService {
         }
 
         int dailyNew = threshold("biology_recite_daily_new", 1);
-        // 新学池：优先保留「学了但还没掌握」的（stage=0）；都没有才按 dailyNew 推下一批全新的
+        Map<String, Object> stats = getProgress(userId);
+        int learnedToday = numberValue(stats.get("learnedToday"));
+        int remainingNewQuota = Math.max(0, dailyNew - learnedToday);
+        // 新学池：优先保留「学了但还没掌握」的（stage=0）；只有当今日配额未完成时才补充全新的
         List<BiologyRecitePoint> newList = pointMapper.selectUnfinishedNew(userId);
-        if (newList.isEmpty()) {
-            newList = pointMapper.selectNewForUser(userId, dailyNew);
+        if (newList.isEmpty() && remainingNewQuota > 0) {
+            newList = pointMapper.selectNewForUser(userId, remainingNewQuota);
         }
         List<Map<String, Object>> newPoints = new ArrayList<>();
         for (BiologyRecitePoint p : newList) {
@@ -82,9 +85,13 @@ public class BiologyReciteServiceImpl implements BiologyReciteService {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("newPoints", newPoints);
         result.put("reviewPoints", reviewPoints);
-        result.put("stats", getProgress(userId));
+        result.put("stats", stats);
         result.put("settings", getSettings());
         return result;
+    }
+
+    private int numberValue(Object value) {
+        return value instanceof Number number ? number.intValue() : 0;
     }
 
     @Override
