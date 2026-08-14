@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -68,6 +69,7 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
             try {
                 List<GeneratedQuizQuestion> questions = doGenerate(prompt);
                 if (questions.size() == CHOICE_COUNT + FILL_BLANK_COUNT) {
+                    ensureImageQuestion(video, questions);
                     attachImages(video, questions);
                     return questions;
                 }
@@ -94,8 +96,11 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
     private String buildPrompt(MathVideo video) {
         boolean imageAllowed = MathVideoImagePolicy.supports(video.getVideoId());
         String imageInstruction = imageAllowed
-                ? "允许生成几何、坐标、函数图象或统计图表题。需要图片时将 needsImage 设为 true，并提供 imagePrompt；每套题最多 3 道图片题。图片只作示意，关键数字、字母、角度和答案必须写在题干中。"
+                ? "本视频属于图片题范围。10道题中至少生成1道、最多生成3道几何、坐标、函数图象或统计图表题；这些题必须将 needsImage 设为 true，并提供非空 imagePrompt。图片只作示意，关键数字、字母、角度和答案必须写在题干中。"
                 : "本视频不属于图片题范围，只生成纯文字或纯代数题，needsImage 必须为 false，imagePrompt 必须为 null。";
+        String imageExample = imageAllowed
+                ? "{\"content\": \"需要图形示意的题目内容\", \"options\": [\"A. ...\", \"B. ...\", \"C. ...\", \"D. ...\"], \"correctAnswer\": \"A. ...\", \"explanation\": \"详细解析\", \"knowledgePoint\": \"具体知识点\", \"needsImage\": true, \"imagePrompt\": \"只描述图形结构、位置和关系，不含数字字母\"}"
+                : "{\"content\": \"题目内容\", \"options\": [\"A. ...\", \"B. ...\", \"C. ...\", \"D. ...\"], \"correctAnswer\": \"A. ...\", \"explanation\": \"详细解析\", \"knowledgePoint\": \"具体知识点\", \"needsImage\": false, \"imagePrompt\": null}";
         return """
 你是一位资深的初中数学出题老师。下面是某节教学视频的完整文字稿，请基于这段文字稿，为刚学完该视频的学生生成%d道闯关题目（%d道单选题 + %d道填空题），用来检验学习效果。
 
@@ -116,12 +121,12 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
 请以JSON格式返回（不要添加任何额外说明文字）：
 {
   "questions": [
-    {"content": "题目内容", "options": ["A. ...", "B. ...", "C. ...", "D. ..."], "correctAnswer": "A. ...", "explanation": "详细解析", "knowledgePoint": "具体知识点", "needsImage": false, "imagePrompt": null},
+    %s,
     {"content": "填空题内容，含____", "correctAnswer": "答案", "explanation": "详细解析", "knowledgePoint": "具体知识点", "needsImage": false, "imagePrompt": null}
   ]
 }
 """.formatted(CHOICE_COUNT + FILL_BLANK_COUNT, CHOICE_COUNT, FILL_BLANK_COUNT,
-                video.getTitle(), video.getTranscript(), imageInstruction);
+                video.getTitle(), video.getTranscript(), imageInstruction, imageExample);
     }
 
     private List<GeneratedQuizQuestion> doGenerate(String prompt) throws Exception {
@@ -155,6 +160,86 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
             questions.add(q);
         }
         return questions;
+    }
+
+    /**
+     * 图片白名单视频至少补足一道图片题，避免模型因遗漏字段导致整套题完全不生图。
+     * 优先使用模型已有的 imagePrompt；没有时根据视频/题目主题生成不含答案数据的示意提示词。
+     */
+    private void ensureImageQuestion(MathVideo video, List<GeneratedQuizQuestion> questions) {
+        if (!MathVideoImagePolicy.supports(video.getVideoId())) {
+            return;
+        }
+
+        GeneratedQuizQuestion candidate = null;
+        int bestScore = -1;
+        for (GeneratedQuizQuestion question : questions) {
+            int score = visualKeywordScore(video.getTitle(), question);
+            if (question.isNeedsImage() && question.getImagePrompt() != null
+                    && !question.getImagePrompt().isBlank()) {
+                score += 100;
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                candidate = question;
+            }
+        }
+        if (candidate == null) {
+            return;
+        }
+
+        boolean hasImageQuestion = questions.stream()
+                .anyMatch(question -> question.isNeedsImage()
+                        && question.getImagePrompt() != null
+                        && !question.getImagePrompt().isBlank());
+        if (hasImageQuestion) {
+            return;
+        }
+
+        candidate.setNeedsImage(true);
+        if (candidate.getImagePrompt() == null || candidate.getImagePrompt().isBlank()) {
+            candidate.setImagePrompt(buildFallbackImagePrompt(video.getTitle(), candidate));
+        }
+        log.warn("[{}] 文本模型未返回图片题标记，已启用图片题兜底: questionId={}, score={}",
+                video.getVideoId(), candidate.getQuestionId(), bestScore);
+    }
+
+    private int visualKeywordScore(String title, GeneratedQuizQuestion question) {
+        String text = ((title == null ? "" : title) + " "
+                + (question.getContent() == null ? "" : question.getContent()) + " "
+                + (question.getKnowledgePoint() == null ? "" : question.getKnowledgePoint()))
+                .toLowerCase(Locale.ROOT);
+        String[] keywords = {"数轴", "坐标", "函数", "图象", "图像", "几何", "三角形", "四边形",
+                "多边形", "圆", "切线", "弦", "弧", "角", "线段", "平行", "垂直", "对称",
+                "平移", "旋转", "面积", "体积", "勾股", "相似", "投影", "三视图", "展开图",
+                "统计", "平均数", "中位数", "方差", "扇形"};
+        int score = 0;
+        for (String keyword : keywords) {
+            if (text.contains(keyword)) score++;
+        }
+        return score;
+    }
+
+    private String buildFallbackImagePrompt(String title, GeneratedQuizQuestion question) {
+        String text = ((title == null ? "" : title) + " "
+                + (question.getContent() == null ? "" : question.getContent()))
+                .toLowerCase(Locale.ROOT);
+        if (text.contains("数轴")) {
+            return "绘制一条水平数轴的结构示意，表现原点、正负方向和点的相对位置，不添加数字、字母、刻度或文字。";
+        }
+        if (text.contains("坐标")) {
+            return "绘制平面直角坐标系及点或图形的相对位置示意，不添加数字、字母、刻度或文字。";
+        }
+        if (text.contains("函数") || text.contains("图象") || text.contains("图像")) {
+            return "绘制坐标轴和函数曲线的结构示意，不添加数字、字母、刻度、公式或文字。";
+        }
+        if (text.contains("圆") || text.contains("切线") || text.contains("弦") || text.contains("弧")) {
+            return "绘制圆及相关线段、切线或弦的几何关系示意，不添加数字、字母、角度或文字。";
+        }
+        if (text.contains("三角形") || text.contains("四边形") || text.contains("多边形")) {
+            return "绘制相关多边形及必要辅助线的几何结构示意，不添加数字、字母、角度或文字。";
+        }
+        return "绘制题目涉及图形的简洁几何结构和空间关系示意，不添加数字、字母、角度、刻度或文字。";
     }
 
     private GeneratedQuizQuestion parseQuestion(JsonNode qNode) {
@@ -205,6 +290,11 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
         }
 
         int imageCount = 0;
+        int modelMarkedCount = (int) questions.stream()
+                .filter(question -> question.isNeedsImage()
+                        && question.getImagePrompt() != null
+                        && !question.getImagePrompt().isBlank())
+                .count();
         List<CompletableFuture<Void>> futures = new ArrayList<>();
         for (GeneratedQuizQuestion question : questions) {
             if (!question.isNeedsImage() || question.getImagePrompt() == null || imageCount >= MAX_IMAGE_QUESTIONS) {
@@ -224,6 +314,8 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
                 }
             }, imageExecutor));
         }
+        log.info("[{}] 图片题处理: 模型标记={}, 提交生图={}, 上限={}",
+                video.getVideoId(), modelMarkedCount, imageCount, MAX_IMAGE_QUESTIONS);
         futures.forEach(CompletableFuture::join);
     }
 

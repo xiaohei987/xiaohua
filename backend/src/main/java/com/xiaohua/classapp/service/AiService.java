@@ -216,6 +216,8 @@ public class AiService {
         RuntimeException lastError = null;
         for (int attempt = 1; attempt <= 2; attempt++) {
             try {
+                log.info("开始调用图片 API: endpoint={}, model={}, attempt={}/2",
+                        currentEndpoint, currentModel, attempt);
                 return doGenerateImage(prompt, currentEndpoint, currentApiKey, currentModel);
             } catch (RuntimeException e) {
                 lastError = e;
@@ -256,6 +258,7 @@ public class AiService {
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new RuntimeException("图片 API 错误: status=" + response.statusCode() + ", body=" + response.body());
             }
+            log.info("图片 API 返回成功: status={}, model={}", response.statusCode(), currentModel);
 
             JsonNode data = objectMapper.readTree(response.body()).path("data");
             if (!data.isArray() || data.isEmpty()) {

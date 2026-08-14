@@ -66,11 +66,14 @@ public class MathVideoImageServiceImpl implements MathVideoImageService {
         if (cached != null) {
             Path cachedPath = resolveSafePath(cached.getImagePath());
             if (Files.exists(cachedPath)) {
+                log.info("数学题图片命中30天缓存: videoId={}, path={}", videoId, cached.getImagePath());
                 return cached.getImagePath();
             }
             cacheMapper.deleteByIdValue(cached.getId());
         }
 
+        log.info("数学题图片未命中缓存，准备调用生图 API: videoId={}, questionHash={}",
+                videoId, questionHash);
         AiService.ImageResult result = aiService.generateImage(prompt);
         String extension = extensionFor(result.mimeType());
         String filename = cacheKey + extension;
@@ -101,6 +104,8 @@ public class MathVideoImageServiceImpl implements MathVideoImageService {
             // 并发请求可能同时生成同一张图；保留已保存文件，后续请求仍可复用。
             log.warn("数学题图片缓存写入失败，继续返回图片: {}", e.getMessage());
         }
+        log.info("数学题图片生成并保存成功: videoId={}, path={}, bytes={}",
+                videoId, imagePath, result.bytes().length);
         return imagePath;
     }
 
