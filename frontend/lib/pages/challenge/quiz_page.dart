@@ -20,6 +20,7 @@ import '../../widgets/mixed_math_text.dart';
 import '../../widgets/keyboard/keyboard_controller.dart';
 import '../../widgets/keyboard/keyboard_scope.dart';
 import '../../widgets/keyboard/xiaohua_keyboard.dart';
+import '../../utils/math_answer_matcher.dart';
 
 /// 填空占位符：连续 4 个及以上下划线。
 /// 兼容 AI 生成的 ____（数学视频闯关）与旧数据的 _________（9 个下划线）。
@@ -352,11 +353,7 @@ class _QuizPageState extends State<QuizPage> {
 
     // Numeric comparison for calculation questions
     if (question.type == QuestionType.calculation) {
-      final userNum = double.tryParse(normalizedUser);
-      final correctNum = double.tryParse(normalizedCorrect);
-      if (userNum != null && correctNum != null) {
-        return (userNum - correctNum).abs() < 1e-9;
-      }
+      return MathAnswerMatcher.isCorrect(answer, question.correctAnswer);
     }
 
     return normalizedUser == normalizedCorrect;

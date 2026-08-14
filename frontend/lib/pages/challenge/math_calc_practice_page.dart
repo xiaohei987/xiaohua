@@ -17,6 +17,7 @@ import '../../widgets/keyboard/keyboard_controller.dart';
 import '../../widgets/keyboard/keyboard_scope.dart';
 import '../../widgets/keyboard/xiaohua_keyboard.dart';
 import '../../services/keyboard_settings.dart';
+import '../../utils/math_answer_matcher.dart';
 
 class MathCalcPracticePage extends StatefulWidget {
   final String gradeSemester;
@@ -201,33 +202,7 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
   }
 
   bool _checkAnswer(String user, String correct) {
-    if (user == correct) return true;
-
-    if (user.replaceAll(' ', '') == correct.replaceAll(' ', '')) return true;
-
-    final userNum = double.tryParse(user);
-    final correctNum = double.tryParse(correct);
-    if (userNum != null && correctNum != null) {
-      if ((userNum - correctNum).abs() < 1e-6) return true;
-    }
-
-    if (correct.contains('/')) {
-      final parts = correct.split('/');
-      if (parts.length == 2) {
-        final num = double.tryParse(parts[0]);
-        final den = double.tryParse(parts[1]);
-        if (num != null && den != null && den != 0) {
-          if (userNum != null && (userNum - num / den).abs() < 1e-6) {
-            return true;
-          }
-        }
-      }
-    }
-
-    final userNeg = user.startsWith('-') ? user.substring(1) : '-$user';
-    if (userNeg == correct) return true;
-
-    return false;
+    return MathAnswerMatcher.isCorrect(user, correct);
   }
 
   String get _gradeDisplayName {
