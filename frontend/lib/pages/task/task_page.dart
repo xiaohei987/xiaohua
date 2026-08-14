@@ -180,10 +180,17 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
 
     switch (task.taskType) {
       case 'lesson_learning':
+        // 任务已按天绑定科目（偶数天语文、奇数天数学），直达对应科目的年级选择；
+        // 旧任务未绑定科目时回退到语文/数学选科页
+        final lessonSubject = task.params?['subjectId'] as String?;
+        await context.push(
+          lessonSubject == 'chinese' || lessonSubject == 'math'
+              ? '/challenge/subject/$lessonSubject/grade'
+              : '/challenge/course-subject',
+        );
+        break;
       case 'challenge':
-        await context.push(task.taskType == 'lesson_learning'
-            ? '/challenge/course-subject'
-            : '/challenge/subject');
+        await context.push('/challenge/subject');
         break;
       case 'special_practice':
         if (task.params?['practiceType'] == 'math') {

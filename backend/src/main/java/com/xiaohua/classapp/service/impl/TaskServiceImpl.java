@@ -8,9 +8,11 @@ import com.xiaohua.classapp.entity.DailyCheckin;
 import com.xiaohua.classapp.entity.ExamPaper;
 import com.xiaohua.classapp.entity.ExamRandomPaper;
 import com.xiaohua.classapp.entity.ExamUserResult;
+import com.xiaohua.classapp.entity.Lesson;
 import com.xiaohua.classapp.entity.TaskDefinition;
 import com.xiaohua.classapp.entity.TaskEvent;
 import com.xiaohua.classapp.entity.TaskNotification;
+import com.xiaohua.classapp.entity.Textbook;
 import com.xiaohua.classapp.entity.User;
 import com.xiaohua.classapp.entity.UserTask;
 import com.xiaohua.classapp.mapper.DailyCheckinMapper;
@@ -25,6 +27,7 @@ import com.xiaohua.classapp.mapper.PoemProgressMapper;
 import com.xiaohua.classapp.mapper.TaskDefinitionMapper;
 import com.xiaohua.classapp.mapper.TaskEventMapper;
 import com.xiaohua.classapp.mapper.TaskNotificationMapper;
+import com.xiaohua.classapp.mapper.TextbookMapper;
 import com.xiaohua.classapp.mapper.UserLessonCompletionMapper;
 import com.xiaohua.classapp.mapper.UserMapper;
 import com.xiaohua.classapp.mapper.UserTaskMapper;
@@ -60,6 +63,7 @@ public class TaskServiceImpl implements TaskService {
     private final WrongQuestionMapper wrongQuestionMapper;
     private final UserLessonCompletionMapper userLessonCompletionMapper;
     private final LessonMapper lessonMapper;
+    private final TextbookMapper textbookMapper;
     private final KnowledgePointMapper knowledgePointMapper;
     private final KnowledgeReciteRecordMapper knowledgeReciteRecordMapper;
     private final CoinService coinService;
@@ -391,10 +395,14 @@ public class TaskServiceImpl implements TaskService {
         Random random = new Random(date.toEpochDay() + userId + def.getTaskType().hashCode());
 
         switch (def.getTaskType()) {
-            case "lesson_learning":
+            case "lesson_learning": {
+                // 与 createDailyTask 一致：按任务日期交替绑定科目（偶数天语文、奇数天数学）
+                String lessonSubject = pickDailyLessonSubject(date);
                 task.setTargetValue(1);
-                task.setDescription(def.getDescription());
+                task.setParamsJson("{\"subjectId\":\"" + lessonSubject + "\"}");
+                task.setDescription(def.getDescription().replace("{subject}", getSubjectName(lessonSubject)));
                 return;
+            }
             case "special_practice":
                 applySpecialPracticeDefaults(task, random, false);
                 return;
@@ -500,6 +508,28 @@ public class TaskServiceImpl implements TaskService {
         String taskSubject = extractSubjectId(task.getParamsJson());
         if (taskSubject == null) return true;
         return taskSubject.equals(event.getSubjectId());
+    }
+
+    /**
+     * 今日课文科目绑定：任务指定了 subjectId 时，闯关课文所属科目须一致才计数。
+     * 旧任务未绑定科目、或课文科目无法识别（如视频 AI 出题的闯关不在 lessons 表）时不限制。
+     */
+    private boolean matchesLessonSubject(UserTask task, TaskProgressEventDTO event) {
+        String taskSubject = extractSubjectId(task.getParamsJson());
+        if (taskSubject == null) return true;
+        String actualSubject = resolveLessonSubject(event.getRefId());
+        return actualSubject == null || taskSubject.equals(actualSubject);
+    }
+
+    /** 通过课文ID反查所属科目：lesson → book → textbook.subjectId */
+    private String resolveLessonSubject(String lessonId) {
+        if (lessonId == null || lessonId.isBlank()) return null;
+        Lesson lesson = lessonMapper.selectOne(
+            new LambdaQueryWrapper<Lesson>().eq(Lesson::getLessonId, lessonId));
+        if (lesson == null || lesson.getBookId() == null) return null;
+        Textbook textbook = textbookMapper.selectOne(
+            new LambdaQueryWrapper<Textbook>().eq(Textbook::getBookId, lesson.getBookId()));
+        return textbook == null ? null : textbook.getSubjectId();
     }
 
     @Override
@@ -758,10 +788,15 @@ public class TaskServiceImpl implements TaskService {
         task.setParamsJson("{\"slot\":\"" + def.getTaskSlot() + "\",\"isFallback\":" + fallback + "}");
 
         switch (def.getTaskType()) {
-            case "lesson_learning":
+            case "lesson_learning": {
+                // 今日课文不再让学生两科选一科，按任务日期交替绑定科目：偶数天语文、奇数天数学
+                String lessonSubject = pickDailyLessonSubject(date);
                 task.setTargetValue(1);
-                task.setDescription(def.getDescription());
+                task.setParamsJson("{\"slot\":\"" + def.getTaskSlot()
+                    + "\",\"subjectId\":\"" + lessonSubject + "\",\"isFallback\":" + fallback + "}");
+                task.setDescription(def.getDescription().replace("{subject}", getSubjectName(lessonSubject)));
                 break;
+            }
             case "special_practice":
                 applySpecialPracticeDefaults(task, random, fallback);
                 break;
@@ -860,6 +895,11 @@ public class TaskServiceImpl implements TaskService {
         return passed.get(random.nextInt(passed.size()));
     }
 
+    /** 今日课文科目按任务日期交替：偶数天语文、奇数天数学（今天语文、明天数学轮换） */
+    private String pickDailyLessonSubject(LocalDate date) {
+        return date.toEpochDay() % 2 == 0 ? "chinese" : "math";
+    }
+
     private String getSubjectName(String subjectId) {
         return switch (subjectId) {
             case "chinese" -> "语文";
@@ -886,6 +926,12 @@ public class TaskServiceImpl implements TaskService {
 
         switch (task.getTaskType()) {
             case "lesson_learning":
+                // 科目绑定：任务指定了科目时，闯关课文所属科目须一致才计数
+                if ("challenge_complete".equals(eventType) && matchesLessonSubject(task, event) && isPassing(task.getTaskType(), event)) {
+                    task.setCurrentValue(task.getCurrentValue() + 1);
+                    progressed = true;
+                }
+                break;
             case "challenge":
                 if ("challenge_complete".equals(eventType) && isPassing(task.getTaskType(), event)) {
                     task.setCurrentValue(task.getCurrentValue() + 1);
