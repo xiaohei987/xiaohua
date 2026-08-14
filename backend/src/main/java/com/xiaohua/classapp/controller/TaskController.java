@@ -228,6 +228,9 @@ public class TaskController {
             log.warn("发送打卡通知失败: {}", notifyEx.getMessage());
         }
 
+        // 打卡可能是当天最后一个完成动作，补做一次今日全部任务检查
+        taskService.checkAndNotifyCompletion(userId);
+
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("checkedIn", true);
         result.put("screenshotUrl", screenshotUrl);

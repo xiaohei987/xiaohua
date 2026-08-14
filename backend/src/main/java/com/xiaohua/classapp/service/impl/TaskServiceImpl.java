@@ -533,6 +533,11 @@ public class TaskServiceImpl implements TaskService {
         checkAndNotifyCompletion(userId, today);
     }
 
+    @Override
+    public void checkAndNotifyCompletion(Integer userId) {
+        checkAndNotifyCompletion(userId, LocalDate.now());
+    }
+
     /**
      * 检查用户当天是否全部完成任务（只检查实际拥有的任务类型），
      * 全部完成则推送 🎉 通知到配置账号。
@@ -568,6 +573,9 @@ public class TaskServiceImpl implements TaskService {
                 // totalCount == 0: 从未用过此类型 → 跳过不要求
             }
 
+            // 艾宾浩斯四个学科的今日新学/复习内容也必须全部完成
+            if (!isEbbinghausComplete(userId.longValue())) return;
+
             // 防止重复发送
             if (taskNotificationMapper.exists(userId, "completion", today)) {
                 log.debug("用户 {} 今日已完成通知已发送过，跳过", userId);
@@ -589,6 +597,7 @@ public class TaskServiceImpl implements TaskService {
             if (!CHECKIN_TYPES.isEmpty()) {
                 sb.append("✅ 截图打卡：全部完成\n");
             }
+            sb.append("✅ 艾宾浩斯任务：全部完成\n");
             sb.append("💪 继续加油！");
 
             // 发送到用户的个人通知人
@@ -612,6 +621,11 @@ public class TaskServiceImpl implements TaskService {
         } catch (Exception e) {
             log.warn("检查任务完成状态失败: {}", e.getMessage());
         }
+    }
+
+    private boolean isEbbinghausComplete(Long userId) {
+        return buildEbbinghausTasks(userId).stream()
+            .allMatch(task -> Boolean.TRUE.equals(task.get("completed")));
     }
 
     // ============================================================

@@ -154,6 +154,9 @@ public class WeComReminderService {
             if (count == 0) return false;
         }
 
+        // 实时完成检查会在艾宾浩斯完成时记录 completion，按日期读取该记录，避免零点后误查到今天的数据
+        if (!taskNotificationMapper.exists(userId, "completion", date)) return false;
+
         return true;
     }
 
