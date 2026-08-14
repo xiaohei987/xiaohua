@@ -292,7 +292,7 @@ public class BankServiceImpl implements BankService {
     }
 
     /**
-     * 每周日 00:00 执行结息：将利息发放到用户金币账户，不滚入银行存款。
+     * 每周日 00:00 执行结息：利息整数部分发放到用户金币账户，零头滚入银行存款本金继续计息。
      */
     @Override
     @Scheduled(cron = "0 0 0 * * SUN")
@@ -354,21 +354,30 @@ public class BankServiceImpl implements BankService {
                     .multiply(currentRate)
                     .setScale(2, RoundingMode.HALF_UP);
             if (interest.compareTo(BigDecimal.ZERO) > 0) {
-                int coins = interest.setScale(0, RoundingMode.HALF_UP).intValue();
+                // 整数部分发金币，零头滚入存款本金继续计息（转出仅支持整数金额，零头攒够 1 自然可取）
+                int coins = interest.setScale(0, RoundingMode.FLOOR).intValue();
                 if (coins > 0) {
                     coinService.addCoins(userId, coins, "bank_interest", null,
                             "活期存款周利息 " + coins + " 金币");
+                }
+                BigDecimal remainder = interest.subtract(BigDecimal.valueOf(coins));
+                if (remainder.compareTo(BigDecimal.ZERO) > 0) {
+                    BigDecimal newBalance = account.getCurrentBalance().add(remainder);
+                    accountMapper.updateCurrentBalance(userId, newBalance);
+                    account.setCurrentBalance(newBalance);
                 }
 
                 BankTransaction tx = new BankTransaction();
                 tx.setUserId(userId);
                 tx.setTxType("interest_current");
                 tx.setAccountType("current");
-                tx.setAmount(BigDecimal.ZERO);
+                tx.setAmount(remainder);
                 tx.setFee(BigDecimal.ZERO);
                 tx.setInterestEarned(interest);
                 tx.setBalanceAfter(account.getCurrentBalance());
-                tx.setDescription("活期存款周利息 " + interest.setScale(2, RoundingMode.HALF_UP) + " 金币，已发放到金币账户");
+                tx.setDescription(coins > 0
+                        ? "活期存款周利息 " + interest + "，" + coins + " 金币已发放到金币账户，零头 " + remainder + " 转入存款本金"
+                        : "活期存款周利息 " + interest + "，零头转入存款本金继续计息");
                 transactionMapper.insert(tx);
                 paid = true;
             }
@@ -385,21 +394,30 @@ public class BankServiceImpl implements BankService {
                     .multiply(fixedRate)
                     .setScale(2, RoundingMode.HALF_UP);
             if (interest.compareTo(BigDecimal.ZERO) > 0) {
-                int coins = interest.setScale(0, RoundingMode.HALF_UP).intValue();
+                // 整数部分发金币，零头滚入存款本金继续计息（转出仅支持整数金额，零头攒够 1 自然可取）
+                int coins = interest.setScale(0, RoundingMode.FLOOR).intValue();
                 if (coins > 0) {
                     coinService.addCoins(userId, coins, "bank_interest", null,
                             "定期存款周利息 " + coins + " 金币");
+                }
+                BigDecimal remainder = interest.subtract(BigDecimal.valueOf(coins));
+                if (remainder.compareTo(BigDecimal.ZERO) > 0) {
+                    BigDecimal newBalance = account.getFixedBalance().add(remainder);
+                    accountMapper.updateFixedBalance(userId, newBalance);
+                    account.setFixedBalance(newBalance);
                 }
 
                 BankTransaction tx = new BankTransaction();
                 tx.setUserId(userId);
                 tx.setTxType("interest_fixed");
                 tx.setAccountType("fixed");
-                tx.setAmount(BigDecimal.ZERO);
+                tx.setAmount(remainder);
                 tx.setFee(BigDecimal.ZERO);
                 tx.setInterestEarned(interest);
                 tx.setBalanceAfter(account.getFixedBalance());
-                tx.setDescription("定期存款周利息 " + interest.setScale(2, RoundingMode.HALF_UP) + " 金币，已发放到金币账户");
+                tx.setDescription(coins > 0
+                        ? "定期存款周利息 " + interest + "，" + coins + " 金币已发放到金币账户，零头 " + remainder + " 转入存款本金"
+                        : "定期存款周利息 " + interest + "，零头转入存款本金继续计息");
                 transactionMapper.insert(tx);
                 paid = true;
             }

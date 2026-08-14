@@ -429,7 +429,7 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
               const Icon(Icons.monetization_on_rounded, size: 32, color: Colors.white),
               const SizedBox(width: 8),
               Text(
-                _account.totalAssets.toStringAsFixed(0),
+                _account.totalAssets.toStringAsFixed(2),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 36,
@@ -440,7 +440,7 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
           ),
           const SizedBox(height: 8),
           Text(
-            '持有金币: $_coins  |  银行存款: ${_account.currentBalance + _account.fixedBalance}',
+            '持有金币: $_coins  |  银行存款: ${(_account.currentBalance + _account.fixedBalance).toStringAsFixed(2)}',
             style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
         ],
@@ -481,7 +481,7 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
           ),
           const SizedBox(height: 12),
           Text(
-            balance.toStringAsFixed(0),
+            balance.toStringAsFixed(2),
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.textDark),
           ),
           const SizedBox(height: 4),
@@ -555,7 +555,7 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    hasPayout ? '每周日自动发放到金币账户' : '暂无可发放利息',
+                    hasPayout ? '每周日结息，整数发金币，零头转存款' : '暂无可发放利息',
                     style: const TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                 ],
@@ -607,7 +607,8 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
           const SizedBox(height: 8),
           _infoRow('活期存款', '周利率 0.1%，转出免手续费'),
           _infoRow('定期存款', '周利率 1%，转出收取 20% 手续费'),
-          _infoRow('利息发放', '每周日自动发放到金币账户，利息不滚入银行'),
+          _infoRow('利息发放', '每周日结息，整数部分发到金币账户，零头自动转入存款继续计息'),
+          _infoRow('转出规则', '转出仅支持整数金额，存款中的零头会继续计息，攒够 1 个即可转出'),
         ],
       ),
     );
