@@ -6,6 +6,7 @@ import '../../data/history/history_questions.dart';
 import '../../data/politics/politics_knowledge.dart';
 import '../../data/politics/politics_questions.dart';
 import '../../data/repositories/lesson_repository.dart';
+import '../../config/app_config.dart';
 import '../../models/challenge/lesson.dart';
 import '../../models/challenge/question.dart';
 import '../../models/challenge/quiz_preset.dart';
@@ -848,6 +849,10 @@ class _QuestionCard extends StatelessWidget {
               height: 1.6,
             ),
           ),
+          if (question.imageUrl != null && question.imageUrl!.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _buildQuestionImage(imageUrl: question.imageUrl!),
+          ],
           if (question.previousLine != null) ...[
             const SizedBox(height: 16),
             Container(
@@ -875,6 +880,50 @@ class _QuestionCard extends StatelessWidget {
             _buildResultFeedback(),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget _buildQuestionImage({required String imageUrl}) {
+    final resolvedUrl = imageUrl.startsWith('http://') || imageUrl.startsWith('https://')
+        ? imageUrl
+        : AppConfig.apiBase.replaceFirst(RegExp(r'/api$'), '') + imageUrl;
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxHeight: 320),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFAFAFA),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE0E0E0)),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.network(
+          resolvedUrl,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.medium,
+          loadingBuilder: (context, child, progress) {
+            if (progress == null) return child;
+            return const SizedBox(
+              height: 180,
+              child: Center(child: CircularProgressIndicator()),
+            );
+          },
+          errorBuilder: (context, error, stackTrace) => const SizedBox(
+            height: 120,
+            child: Center(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.image_not_supported_outlined, size: 20),
+                  SizedBox(width: 8),
+                  Text('图片加载失败，可根据题干答题'),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

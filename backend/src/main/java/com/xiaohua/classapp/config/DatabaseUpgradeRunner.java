@@ -37,6 +37,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             upgradeTaskEventsEventType();
             upgradeMathVideoTables();
             upgradeMathVideoGrade();
+            createMathVideoImageCacheTable();
             createHistoryReciteTables();
             seedRecitePointsIfEmpty("history_recite_points", "db/seed/history_recite_points_seed.sql");
             upgradeHistoryReciteFirstLearnDateNullable();
@@ -278,6 +279,29 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         if (!columnExists("math_videos", "grade")) {
             jdbcTemplate.execute("ALTER TABLE math_videos ADD COLUMN grade TINYINT NOT NULL DEFAULT 7 COMMENT '年级（7/8/9）'");
             log.info("数据库升级：math_videos 表新增 grade 字段");
+        }
+    }
+
+    /** 数学视频闯关题图片缓存，保存生成图片30天。 */
+    private void createMathVideoImageCacheTable() {
+        if (!tableExists("math_video_image_cache")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE math_video_image_cache (
+                  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                  cache_key CHAR(64) NOT NULL UNIQUE COMMENT '题目和图片提示词的缓存哈希',
+                  video_id VARCHAR(50) NOT NULL COMMENT '数学视频ID',
+                  question_hash CHAR(64) NOT NULL COMMENT '题干哈希',
+                  prompt_hash CHAR(64) NOT NULL COMMENT '最终图片提示词哈希',
+                  model VARCHAR(64) NOT NULL DEFAULT 'gpt-image-2',
+                  image_path VARCHAR(500) NOT NULL COMMENT '文件下载相对路径',
+                  mime_type VARCHAR(64) NOT NULL DEFAULT 'image/png',
+                  expires_at DATETIME NOT NULL,
+                  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  INDEX idx_math_video_image_expire (expires_at),
+                  INDEX idx_math_video_image_video (video_id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='数学视频闯关题图片缓存'
+                """);
+            log.info("数据库升级：创建 math_video_image_cache 表");
         }
     }
 

@@ -13,4 +13,7 @@ public class GeneratedQuizQuestion {
     private String correctAnswer;
     private String explanation;
     private String knowledgePoint;
+    private boolean needsImage;
+    private String imagePrompt;
+    private String imageUrl;
 }

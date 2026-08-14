@@ -19,6 +19,7 @@ class Question {
   final String? previousLine;
   final String? nextLine;
   final bool aiGrading;
+  final String? imageUrl;
 
   const Question({
     required this.id,
@@ -32,6 +33,7 @@ class Question {
     this.previousLine,
     this.nextLine,
     this.aiGrading = false,
+    this.imageUrl,
   });
 
   String get typeLabel {
@@ -87,6 +89,7 @@ class Question {
       explanation: json['explanation'] as String?,
       previousLine: json['previousLine'] as String?,
       nextLine: json['nextLine'] as String?,
+      imageUrl: json['imageUrl'] as String?,
     );
   }
 }

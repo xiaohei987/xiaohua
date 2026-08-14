@@ -11,7 +11,10 @@ import com.xiaohua.classapp.mapper.MathVideoMapper;
 import com.xiaohua.classapp.mapper.UserMapper;
 import com.xiaohua.classapp.mapper.UserVideoProgressMapper;
 import com.xiaohua.classapp.service.AiService;
+import com.xiaohua.classapp.service.MathVideoImageService;
+import com.xiaohua.classapp.service.MathVideoImagePolicy;
 import com.xiaohua.classapp.service.MathVideoQuizService;
+import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -20,6 +23,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 @Slf4j
 @Service
@@ -30,11 +36,14 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
     private final MathVideoMapper mathVideoMapper;
     private final UserVideoProgressMapper userVideoProgressMapper;
     private final UserMapper userMapper;
+    private final MathVideoImageService mathVideoImageService;
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ExecutorService imageExecutor = Executors.newFixedThreadPool(3);
 
     private static final int MAX_RETRIES = 5;
     private static final int CHOICE_COUNT = 7;
     private static final int FILL_BLANK_COUNT = 3;
+    private static final int MAX_IMAGE_QUESTIONS = 3;
 
     @Override
     public List<GeneratedQuizQuestion> generateQuiz(Integer userId, String videoId) {
@@ -59,6 +68,7 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
             try {
                 List<GeneratedQuizQuestion> questions = doGenerate(prompt);
                 if (questions.size() == CHOICE_COUNT + FILL_BLANK_COUNT) {
+                    attachImages(video, questions);
                     return questions;
                 }
                 log.warn("[{}] 第{}次生成题目数量不符：{}", videoId, attempt, questions.size());
@@ -82,6 +92,10 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
     }
 
     private String buildPrompt(MathVideo video) {
+        boolean imageAllowed = MathVideoImagePolicy.supports(video.getVideoId());
+        String imageInstruction = imageAllowed
+                ? "允许生成几何、坐标、函数图象或统计图表题。需要图片时将 needsImage 设为 true，并提供 imagePrompt；每套题最多 3 道图片题。图片只作示意，关键数字、字母、角度和答案必须写在题干中。"
+                : "本视频不属于图片题范围，只生成纯文字或纯代数题，needsImage 必须为 false，imagePrompt 必须为 null。";
         return """
 你是一位资深的初中数学出题老师。下面是某节教学视频的完整文字稿，请基于这段文字稿，为刚学完该视频的学生生成%d道闯关题目（%d道单选题 + %d道填空题），用来检验学习效果。
 
@@ -94,19 +108,20 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
 2. 单选题：每题4个选项（以 "A. "、"B. "、"C. "、"D. " 开头），只有1个正确答案，correctAnswer 必须是完整选项文本（如 "B. 5"）
 3. 填空题：填空位置用 ____ 表示（留1-2个空），答案应简洁（数值、表达式或概念，**不要用 LaTeX 格式写答案**，如直接写 7/10、x+1）
 4. 数学公式统一使用 LaTeX 格式表示，如 \\(2x+3\\)、\\((-3)^2\\)、\\(|a|\\)、\\(\\ge\\) 等
-5. 【重要】严禁生成任何需要画图的几何题，只生成纯代数题，所有题目 figure 字段必须设为 null
-6. 题目难度适中，符合初中生认知水平，涵盖视频中不同知识点，避免重复
-7. 【重要】explanation 解析要简洁（不超过60字），控制整体输出长度
+5. %s
+6. imagePrompt 只能描述图形的结构、位置和关系，不得包含数字、字母、角度、文字、答案或刻度。
+7. 题目难度适中，符合初中生认知水平，涵盖视频中不同知识点，避免重复
+8. 【重要】explanation 解析要简洁（不超过60字），控制整体输出长度
 
 请以JSON格式返回（不要添加任何额外说明文字）：
 {
   "questions": [
-    {"content": "题目内容", "options": ["A. ...", "B. ...", "C. ...", "D. ..."], "correctAnswer": "A. ...", "explanation": "详细解析", "knowledgePoint": "具体知识点"},
-    {"content": "填空题内容，含____", "correctAnswer": "答案", "explanation": "详细解析", "knowledgePoint": "具体知识点"}
+    {"content": "题目内容", "options": ["A. ...", "B. ...", "C. ...", "D. ..."], "correctAnswer": "A. ...", "explanation": "详细解析", "knowledgePoint": "具体知识点", "needsImage": false, "imagePrompt": null},
+    {"content": "填空题内容，含____", "correctAnswer": "答案", "explanation": "详细解析", "knowledgePoint": "具体知识点", "needsImage": false, "imagePrompt": null}
   ]
 }
 """.formatted(CHOICE_COUNT + FILL_BLANK_COUNT, CHOICE_COUNT, FILL_BLANK_COUNT,
-                video.getTitle(), video.getTranscript());
+                video.getTitle(), video.getTranscript(), imageInstruction);
     }
 
     private List<GeneratedQuizQuestion> doGenerate(String prompt) throws Exception {
@@ -171,11 +186,56 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
             q.setCorrectAnswer(correctAnswer);
             q.setExplanation(qNode.path("explanation").asText());
             q.setKnowledgePoint(qNode.path("knowledgePoint").asText());
+            q.setNeedsImage(qNode.path("needsImage").asBoolean(false));
+            String imagePrompt = qNode.path("imagePrompt").asText(null);
+            q.setImagePrompt(imagePrompt == null || imagePrompt.isBlank() ? null : imagePrompt.trim());
             return q;
         } catch (Exception e) {
             log.warn("解析数学视频题目失败: {}", e.getMessage());
             return null;
         }
+    }
+
+    private void attachImages(MathVideo video, List<GeneratedQuizQuestion> questions) {
+        if (!MathVideoImagePolicy.supports(video.getVideoId())) {
+            for (GeneratedQuizQuestion question : questions) {
+                clearImageFields(question);
+            }
+            return;
+        }
+
+        int imageCount = 0;
+        List<CompletableFuture<Void>> futures = new ArrayList<>();
+        for (GeneratedQuizQuestion question : questions) {
+            if (!question.isNeedsImage() || question.getImagePrompt() == null || imageCount >= MAX_IMAGE_QUESTIONS) {
+                clearImageFields(question);
+                continue;
+            }
+            imageCount++;
+            futures.add(CompletableFuture.runAsync(() -> {
+                try {
+                    String imageUrl = mathVideoImageService.getOrGenerate(
+                            video.getVideoId(), question.getContent(), question.getImagePrompt());
+                    question.setImageUrl(imageUrl);
+                } catch (Exception e) {
+                    log.warn("数学闯关题图片生成失败，保留无图题目: videoId={}, questionId={}, error={}",
+                            video.getVideoId(), question.getQuestionId(), e.getMessage());
+                    question.setImageUrl(null);
+                }
+            }, imageExecutor));
+        }
+        futures.forEach(CompletableFuture::join);
+    }
+
+    private void clearImageFields(GeneratedQuizQuestion question) {
+        question.setNeedsImage(false);
+        question.setImagePrompt(null);
+        question.setImageUrl(null);
+    }
+
+    @PreDestroy
+    public void shutdownImageExecutor() {
+        imageExecutor.shutdown();
     }
 
     private String extractJson(String response) {
