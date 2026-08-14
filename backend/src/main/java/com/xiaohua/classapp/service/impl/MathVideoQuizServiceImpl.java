@@ -20,9 +20,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -64,32 +66,58 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
             }
         }
 
-        String prompt = buildPrompt(video);
+        List<GeneratedQuizQuestion> choices = new ArrayList<>();
+        List<GeneratedQuizQuestion> fillBlanks = new ArrayList<>();
+        Set<String> acceptedContents = new HashSet<>();
         for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+            int missingChoices = CHOICE_COUNT - choices.size();
+            int missingFillBlanks = FILL_BLANK_COUNT - fillBlanks.size();
             try {
-                String attemptPrompt = attempt == 1
-                        ? prompt
-                        : buildRepairPrompt(prompt, attempt);
-                List<GeneratedQuizQuestion> questions = doGenerate(attemptPrompt);
-                if (questions.size() == CHOICE_COUNT + FILL_BLANK_COUNT) {
+                String prompt = buildPrompt(video, missingChoices, missingFillBlanks, attempt,
+                        choices, fillBlanks);
+                List<GeneratedQuizQuestion> batch = doGenerate(prompt);
+                mergeQuestions(batch, choices, fillBlanks, acceptedContents);
+                log.info("[{}] 第{}次生成后累计: 选择题={}/{}, 填空题={}/{}",
+                        videoId, attempt, choices.size(), CHOICE_COUNT,
+                        fillBlanks.size(), FILL_BLANK_COUNT);
+                if (choices.size() == CHOICE_COUNT && fillBlanks.size() == FILL_BLANK_COUNT) {
+                    List<GeneratedQuizQuestion> questions = new ArrayList<>(CHOICE_COUNT + FILL_BLANK_COUNT);
+                    questions.addAll(choices);
+                    questions.addAll(fillBlanks);
                     ensureImageQuestion(video, questions);
                     attachImages(video, questions);
                     return questions;
                 }
-                log.warn("[{}] 第{}次生成题目数量不符：{}", videoId, attempt, questions.size());
             } catch (Exception e) {
                 log.error("[{}] 第{}次生成失败: {}", videoId, attempt, e.getMessage());
             }
         }
+        log.error("[{}] AI出题最终未补齐: 选择题={}/{}, 填空题={}/{}",
+                videoId, choices.size(), CHOICE_COUNT, fillBlanks.size(), FILL_BLANK_COUNT);
         throw new BusinessException(500, "AI 出题失败，请稍后重试");
     }
 
-    private String buildRepairPrompt(String prompt, int attempt) {
-        return prompt + "\n\n【第" + attempt + "次修复要求】"
-                + "上一轮返回结果未通过后端校验。请重新完整返回10道题，必须是合法JSON对象，"
-                + "questions数组必须包含7道选择题和3道填空题；每道选择题必须有4个选项，"
-                + "correctAnswer必须填写对应的完整选项文本，不能只写A/B/C/D。"
-                + "不要输出Markdown代码块、解释文字或JSON之外的内容。";
+    private void mergeQuestions(List<GeneratedQuizQuestion> batch,
+                                List<GeneratedQuizQuestion> choices,
+                                List<GeneratedQuizQuestion> fillBlanks,
+                                Set<String> acceptedContents) {
+        for (GeneratedQuizQuestion question : batch) {
+            String contentKey = normalizeContent(question.getContent());
+            if (contentKey.isEmpty() || acceptedContents.contains(contentKey)) {
+                continue;
+            }
+            if (question.getQuestionType() == 1 && choices.size() < CHOICE_COUNT) {
+                choices.add(question);
+                acceptedContents.add(contentKey);
+            } else if (question.getQuestionType() == 2 && fillBlanks.size() < FILL_BLANK_COUNT) {
+                fillBlanks.add(question);
+                acceptedContents.add(contentKey);
+            }
+        }
+    }
+
+    private String normalizeContent(String content) {
+        return content == null ? "" : content.replaceAll("\\s+", "").trim();
     }
 
     private boolean isAdmin() {
@@ -104,19 +132,37 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
         }
     }
 
-    private String buildPrompt(MathVideo video) {
+    private String buildPrompt(MathVideo video, int choiceCount, int fillBlankCount, int attempt,
+                               List<GeneratedQuizQuestion> acceptedChoices,
+                               List<GeneratedQuizQuestion> acceptedFillBlanks) {
+        int totalCount = choiceCount + fillBlankCount;
+        List<String> acceptedContents = new ArrayList<>();
+        acceptedChoices.forEach(question -> acceptedContents.add(question.getContent()));
+        acceptedFillBlanks.forEach(question -> acceptedContents.add(question.getContent()));
+        String acceptedInstruction = acceptedContents.isEmpty()
+                ? ""
+                : "\n【已通过校验的题目】\n- " + String.join("\n- ", acceptedContents)
+                        + "\n本次生成不得与上述题目重复或仅改写数字。\n";
         boolean imageAllowed = MathVideoImagePolicy.supports(video.getVideoId());
         String imageInstruction = imageAllowed
-                ? "本视频属于图片题范围。10道题中至少生成1道、最多生成3道几何、坐标、函数图象或统计图表题；这些题必须将 needsImage 设为 true，并提供非空 imagePrompt。图片只作示意，关键数字、字母、角度和答案必须写在题干中。"
+                ? "本视频属于图片题范围。如果题目涉及几何、坐标、函数图象或统计图表，请将 needsImage 设为 true，并提供非空 imagePrompt。图片只作示意，关键数字、字母、角度和答案必须写在题干中。"
                 : "本视频不属于图片题范围，只生成纯文字或纯代数题，needsImage 必须为 false，imagePrompt 必须为 null。";
-        String imageExample = imageAllowed
+        String choiceExample = imageAllowed
                 ? "{\"content\": \"需要图形示意的题目内容\", \"options\": [\"A. ...\", \"B. ...\", \"C. ...\", \"D. ...\"], \"correctAnswer\": \"A. ...\", \"explanation\": \"详细解析\", \"knowledgePoint\": \"具体知识点\", \"needsImage\": true, \"imagePrompt\": \"只描述图形结构、位置和关系，不含数字字母\"}"
                 : "{\"content\": \"题目内容\", \"options\": [\"A. ...\", \"B. ...\", \"C. ...\", \"D. ...\"], \"correctAnswer\": \"A. ...\", \"explanation\": \"详细解析\", \"knowledgePoint\": \"具体知识点\", \"needsImage\": false, \"imagePrompt\": null}";
+        List<String> examples = new ArrayList<>();
+        if (choiceCount > 0) {
+            examples.add(choiceExample);
+        }
+        if (fillBlankCount > 0) {
+            examples.add("{\"content\": \"填空题内容，含____\", \"correctAnswer\": \"答案\", \"explanation\": \"详细解析\", \"knowledgePoint\": \"具体知识点\", \"needsImage\": false, \"imagePrompt\": null}");
+        }
         return """
 你是一位资深的初中数学出题老师。下面是某节教学视频的完整文字稿，请基于这段文字稿，为刚学完该视频的学生生成%d道闯关题目（%d道单选题 + %d道填空题），用来检验学习效果。
 
 【视频标题】%s
 【视频文字稿】
+%s
 %s
 
 要求：
@@ -128,16 +174,17 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
 6. imagePrompt 只能描述图形的结构、位置和关系，不得包含数字、字母、角度、文字、答案或刻度。
 7. 题目难度适中，符合初中生认知水平，涵盖视频中不同知识点，避免重复
 8. 【重要】explanation 解析要简洁（不超过60字），控制整体输出长度
+9. 本次是第%d次生成。严格生成上述数量和题型，不要用选项数量错误的题目凑数
 
 请以JSON格式返回（不要添加任何额外说明文字）：
 {
   "questions": [
-    %s,
-    {"content": "填空题内容，含____", "correctAnswer": "答案", "explanation": "详细解析", "knowledgePoint": "具体知识点", "needsImage": false, "imagePrompt": null}
+    %s
   ]
 }
-""".formatted(CHOICE_COUNT + FILL_BLANK_COUNT, CHOICE_COUNT, FILL_BLANK_COUNT,
-                video.getTitle(), video.getTranscript(), imageInstruction, imageExample);
+""".formatted(totalCount, choiceCount, fillBlankCount,
+                video.getTitle(), video.getTranscript(), acceptedInstruction,
+                imageInstruction, attempt, String.join(",\n    ", examples));
     }
 
     private List<GeneratedQuizQuestion> doGenerate(String prompt) throws Exception {
@@ -291,9 +338,12 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
                 correctAnswer = normalizedAnswer;
                 q.setQuestionType(1);
                 q.setOptions(options);
-            } else {
+            } else if (options.isEmpty()) {
                 q.setQuestionType(2);
                 q.setOptions(null);
+            } else {
+                log.warn("题目选项数量无效: options={}", options.size());
+                return null;
             }
             q.setQuestionId("ai-mv-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12));
             q.setContent(content);
@@ -319,12 +369,28 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
                 return option;
             }
         }
-        String letter = normalized.replaceAll("[.、：:）)\\s].*$", "").toUpperCase(Locale.ROOT);
+        String letter = normalized
+                .replaceFirst("(?i)^答案(?:是|为)?[：:]?\\s*", "")
+                .replaceAll("[.、：:）)\\s].*$", "")
+                .toUpperCase(Locale.ROOT);
         if (letter.length() == 1 && letter.charAt(0) >= 'A' && letter.charAt(0) <= 'D') {
             int index = letter.charAt(0) - 'A';
             return options.get(index);
         }
+        String answerText = stripOptionLabel(normalized);
+        for (String option : options) {
+            if (answerText.equals(stripOptionLabel(option))) {
+                return option;
+            }
+        }
         return null;
+    }
+
+    private String stripOptionLabel(String value) {
+        if (value == null) return "";
+        return value.trim()
+                .replaceFirst("(?i)^[A-D]\\s*[.、：:）)]\\s*", "")
+                .replaceAll("\\s+", "");
     }
 
     private void attachImages(MathVideo video, List<GeneratedQuizQuestion> questions) {

@@ -37,7 +37,9 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
   bool _quizCancelled = false;
   String _quizStatusText = 'AI 正在根据视频内容出题…';
   void Function(void Function())? _setDialogState;
-  static const int _quizMaxAttempts = 10;
+  // 后端已负责 AI 内容重试；这里只为偶发网络错误保留一次重试，避免同一用户
+  // 在服务端仍生成时连续提交大量重复任务。
+  static const int _quizMaxAttempts = 2;
 
   @override
   void initState() {

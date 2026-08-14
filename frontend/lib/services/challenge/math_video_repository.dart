@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../config/app_config.dart';
@@ -48,8 +49,13 @@ class MathVideoRepository {
 
   /// 出题（每次新生成 10 题：7 选择 + 3 填空）
   Future<List<Question>> generateQuiz(String videoId) async {
-    final response = await ApiClient.I.dio.post('/challenge/math/quiz/generate',
-        data: {'videoId': videoId});
+    // 文本题生成最长 120 秒，图片题还会继续并行生图；不能沿用全局 15 秒超时，
+    // 否则客户端会在后端仍正常生成时误判失败并重复提交请求。
+    final response = await ApiClient.I.dio.post(
+      '/challenge/math/quiz/generate',
+      data: {'videoId': videoId},
+      options: Options(receiveTimeout: const Duration(minutes: 6)),
+    );
     final data = response.data['data'] as List<dynamic>;
     return data.map((e) => Question.fromJson(e as Map<String, dynamic>)).toList();
   }
