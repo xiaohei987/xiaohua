@@ -436,10 +436,22 @@ public class LoanServiceImpl implements LoanService {
 
     private void notifyDisbursed(Loan loan) {
         User user = userMapper.selectById(loan.getUserId());
-        if (user == null || user.getWecomUserid() == null || user.getWecomUserid().isBlank()) return;
-        String text = "【借款已到账】您申请的 " + loan.getPrincipal().setScale(2, RoundingMode.HALF_UP).toPlainString()
-                + " 元借款已放款，分 " + loan.getTermDays() + " 天按周等额偿还。请按时还款，逾期将影响信用额度与提现。";
-        weComAppService.sendTextToUserAsync(text, user.getWecomUserid());
+        if (user != null && user.getWecomUserid() != null && !user.getWecomUserid().isBlank()) {
+            String text = "【借款已到账】您申请的 " + loan.getPrincipal().setScale(2, RoundingMode.HALF_UP).toPlainString()
+                    + " 元借款已放款，分 " + loan.getTermDays() + " 天按周等额偿还。请按时还款，逾期将影响信用额度与提现。";
+            weComAppService.sendTextToUserAsync(text, user.getWecomUserid());
+        }
+        notifyDisbursedToNotifier(loan, user);
+    }
+
+    /** 放款到账后提醒放款操作人：用户已收到款项，本单放款完成 */
+    private void notifyDisbursedToNotifier(Loan loan, User user) {
+        String notifier = loan.getNotifierUserid();
+        if (notifier == null || notifier.isBlank()) return;
+        String name = displayName(user, loan.getUserId());
+        String payStr = loan.getPayAmount().setScale(2, RoundingMode.HALF_UP).toPlainString();
+        String text = "【放款已到账】" + name + " 已收到您放款的 " + payStr + " 元，系统已开始计息，本单放款已完成。";
+        weComAppService.sendTextToUserAsync(text, notifier);
     }
 
     // ============================================================

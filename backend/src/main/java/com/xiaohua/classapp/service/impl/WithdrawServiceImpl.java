@@ -445,7 +445,21 @@ public class WithdrawServiceImpl implements WithdrawService {
             String text = "【提现成功】您的 " + req.getCoinAmount() + " 金币提现申请已完成，到账 " + payStr + " 元。";
             weComAppService.sendTextToUserAsync(text, user.getWecomUserid());
         }
+        notifyPaidToNotifier(req, user);
         return true;
+    }
+
+    /** 到账后提醒付款操作人：用户已收到款项，本单完成 */
+    private void notifyPaidToNotifier(WithdrawRequest req, User user) {
+        String notifier = req.getNotifierUserid();
+        if (notifier == null || notifier.isBlank()) {
+            return;
+        }
+        String name = displayName(user, req.getUserId());
+        String payStr = req.getPayAmount().setScale(2, RoundingMode.HALF_UP).toPlainString();
+        String text = "【提现已到账】" + name + " 已收到您支付的 " + payStr + " 元（" + req.getCoinAmount()
+                + " 金币提现），本单已完成。";
+        weComAppService.sendTextToUserAsync(text, notifier);
     }
 
     // ============================================================
