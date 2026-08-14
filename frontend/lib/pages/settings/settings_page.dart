@@ -8,6 +8,7 @@ import '../../config/app_colors.dart';
 import '../../models/user.dart';
 import '../../services/api_client.dart';
 import '../../services/app_update_service.dart';
+import '../../services/coin_service.dart';
 import '../../services/keyboard_settings.dart';
 import '../../services/token_storage.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
@@ -277,6 +278,7 @@ class _SettingsPageState extends State<SettingsPage>
       } else {
         _loadMyNotifier();
       }
+      _refreshCoins();
       _animCtl.forward();
     } else {
       setState(() {
@@ -289,6 +291,33 @@ class _SettingsPageState extends State<SettingsPage>
         _useCustomKeyboard = ks.useCustomKeyboard;
       });
       _animCtl.forward();
+    }
+  }
+
+  /// 头部金币显示登录时的快照，管理员改过金币后会对不上，
+  /// 这里用实时余额接口刷新（失败则保留本地快照）
+  Future<void> _refreshCoins() async {
+    final u = _user;
+    if (u == null) return;
+    try {
+      final balance = await CoinService.I.getBalance();
+      if (mounted && _user?.id == u.id && _user!.coins != balance) {
+        setState(() {
+          _user = User(
+            id: u.id,
+            username: u.username,
+            phone: u.phone,
+            realName: u.realName,
+            role: u.role,
+            avatar: u.avatar,
+            grade: u.grade,
+            status: u.status,
+            coins: balance,
+          );
+        });
+      }
+    } catch (_) {
+      // 网络失败时静默保留本地快照
     }
   }
 
@@ -1139,19 +1168,23 @@ class _SettingsPageState extends State<SettingsPage>
 
     setState(() => _settingUserCoins = true);
     try {
-      await ApiClient.I.dio.post(
+      final response = await ApiClient.I.dio.post(
         '/admin/coin-settings/user-coins',
         data: {'username': username, 'coins': coins, 'action': action},
       );
       if (mounted) {
+        final newBalance = ((response.data['data'] as num?) ?? 0).toInt();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(action == 'add' ? '给予金币成功' : '修改金币成功'),
+            content: Text(
+              '${action == 'add' ? '给予金币成功' : '修改金币成功'}，当前余额：$newBalance',
+            ),
             backgroundColor: AppColors.success,
           ),
         );
         setState(() => _selectedUsername = null);
         _setCoinsCtrl.clear();
+        _loadUsers();
       }
     } catch (e) {
       if (mounted) {

@@ -28,7 +28,7 @@ public class CoinServiceImpl implements CoinService {
     private final ActiveEffectMapper activeEffectMapper;
 
     private static final java.util.Set<String> NON_REWARD_SOURCES = java.util.Set.of(
-            "store_purchase", "admin_set", "bank_deposit", "bank_interest"
+            "store_purchase", "admin_add", "admin_set", "bank_deposit", "bank_interest"
     );
 
     @Override
