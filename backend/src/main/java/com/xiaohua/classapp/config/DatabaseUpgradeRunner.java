@@ -728,7 +728,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         seedAppSetting("loan_weekly_rate", "0.02", "贷款周利率(0.02=2%)");
         seedAppSetting("loan_terms", "7,14,30", "贷款期限选项(天,逗号分隔)");
         seedAppSetting("loan_initial_credit_limit", "100", "初始信用额度(元)");
-        seedAppSetting("loan_credit_step", "20", "按时还清一笔额度提升(元)");
+        seedAppSetting("loan_credit_increase_rate", "0.2", "按时还清一笔按借款本金比例提额(0.2=20%,小数进一取整到元)");
         seedAppSetting("loan_overdue_credit_penalty", "30", "逾期额度降低(元)");
         seedAppSetting("loan_penalty_daily_rate", "0.005", "逾期日罚息率(0.005=0.5%/天,基于未还本金)");
         seedAppSetting("loan_disburse_timeout_hours", "24", "放款超时小时数(超时取消释放额度)");

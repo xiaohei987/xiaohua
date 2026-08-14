@@ -34,7 +34,8 @@ public interface UserTaskMapper extends BaseMapper<UserTask> {
                                        @Param("category") Integer category);
 
     @Select("SELECT * FROM user_tasks WHERE user_id = #{userId} AND task_date = #{date} " +
-            "AND category = 1 AND task_slot IS NOT NULL ORDER BY id")
+            "AND category = 1 AND task_slot IS NOT NULL " +
+            "ORDER BY FIELD(task_slot, 'mainline', 'practice', 'review'), id")
     List<UserTask> selectCurrentDailyTasks(@Param("userId") Integer userId,
                                            @Param("date") LocalDate date);
 

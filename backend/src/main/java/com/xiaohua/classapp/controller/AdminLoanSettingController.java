@@ -32,7 +32,7 @@ public class AdminLoanSettingController {
         result.put("loan_weekly_rate", all.getOrDefault("loan_weekly_rate", "0.02"));
         result.put("loan_terms", all.getOrDefault("loan_terms", "7,14,30"));
         result.put("loan_initial_credit_limit", all.getOrDefault("loan_initial_credit_limit", "100"));
-        result.put("loan_credit_step", all.getOrDefault("loan_credit_step", "20"));
+        result.put("loan_credit_increase_rate", all.getOrDefault("loan_credit_increase_rate", "0.2"));
         result.put("loan_overdue_credit_penalty", all.getOrDefault("loan_overdue_credit_penalty", "30"));
         result.put("loan_penalty_daily_rate", all.getOrDefault("loan_penalty_daily_rate", "0.005"));
         result.put("loan_disburse_timeout_hours", all.getOrDefault("loan_disburse_timeout_hours", "24"));

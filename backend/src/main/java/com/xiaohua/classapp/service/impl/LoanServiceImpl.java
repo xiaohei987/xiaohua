@@ -67,7 +67,7 @@ public class LoanServiceImpl implements LoanService {
     private static final BigDecimal DEFAULT_WEEKLY_RATE = new BigDecimal("0.02");
     private static final BigDecimal DEFAULT_COIN_RATE = new BigDecimal("10");
     private static final BigDecimal DEFAULT_INITIAL_LIMIT = new BigDecimal("100");
-    private static final BigDecimal DEFAULT_CREDIT_STEP = new BigDecimal("20");
+    private static final BigDecimal DEFAULT_CREDIT_INCREASE_RATE = new BigDecimal("0.2");
     private static final BigDecimal DEFAULT_OVERDUE_PENALTY = new BigDecimal("30");
     private static final BigDecimal DEFAULT_PENALTY_DAILY_RATE = new BigDecimal("0.005");
     private static final BigDecimal DEFAULT_MAX_LIMIT = new BigDecimal("500");
@@ -82,7 +82,7 @@ public class LoanServiceImpl implements LoanService {
     private BigDecimal getWeeklyRate() { return appSettingService.getDecimal("loan_weekly_rate", DEFAULT_WEEKLY_RATE); }
     private BigDecimal getCoinRate() { return appSettingService.getDecimal("withdraw_coin_rate", DEFAULT_COIN_RATE); }
     private BigDecimal getInitialLimit() { return appSettingService.getDecimal("loan_initial_credit_limit", DEFAULT_INITIAL_LIMIT); }
-    private BigDecimal getCreditStep() { return appSettingService.getDecimal("loan_credit_step", DEFAULT_CREDIT_STEP); }
+    private BigDecimal getCreditIncreaseRate() { return appSettingService.getDecimal("loan_credit_increase_rate", DEFAULT_CREDIT_INCREASE_RATE); }
     private BigDecimal getOverduePenalty() { return appSettingService.getDecimal("loan_overdue_credit_penalty", DEFAULT_OVERDUE_PENALTY); }
     private BigDecimal getPenaltyDailyRate() { return appSettingService.getDecimal("loan_penalty_daily_rate", DEFAULT_PENALTY_DAILY_RATE); }
     private BigDecimal getMaxLimit() { return appSettingService.getDecimal("loan_max_credit_limit", DEFAULT_MAX_LIMIT); }
@@ -556,10 +556,12 @@ public class LoanServiceImpl implements LoanService {
         // 释放额度（整笔本金）
         creditLimitMapper.addUsedLimit(loan.getUserId(), loan.getPrincipal().negate());
 
-        // 提额判定：无任何一期曾产生罚息（penaltyDue>0 表示曾逾期）
+        // 提额判定：无任何一期曾产生罚息（penaltyDue>0 表示曾逾期）；
+        // 按时结清按借款本金的固定比例提额，小数进一取整到元（如借 10 元提 20% 即 +2 元）
         boolean hasPenalty = all.stream().anyMatch(i -> i.getPenaltyDue() != null && i.getPenaltyDue().compareTo(BigDecimal.ZERO) > 0);
-        if (!hasPenalty) {
-            creditLimitMapper.increaseLimit(loan.getUserId(), getCreditStep(), getMaxLimit());
+        BigDecimal step = loan.getPrincipal().multiply(getCreditIncreaseRate()).setScale(0, RoundingMode.CEILING);
+        if (!hasPenalty && step.compareTo(BigDecimal.ZERO) > 0) {
+            creditLimitMapper.increaseLimit(loan.getUserId(), step, getMaxLimit());
         }
 
         // 提现惩罚期：曾逾期（first_overdue_at 非空）则限制提现 逾期天数 天
@@ -570,7 +572,7 @@ public class LoanServiceImpl implements LoanService {
             creditLimitMapper.setWithdrawBanUntil(loan.getUserId(), banUntil);
             log.info("贷款结清并触发提现惩罚期: userId={}, 逾期{}天, 禁提现至{}", loan.getUserId(), overdueDays, banUntil);
         } else {
-            log.info("贷款按时结清: userId={}, 提额={}", loan.getUserId(), !hasPenalty);
+            log.info("贷款按时结清: userId={}, 提额={}", loan.getUserId(), !hasPenalty ? step.toPlainString() + "元" : "否(曾逾期)");
         }
         notifyRepaid(loanMapper.selectById(loan.getId()));
     }
