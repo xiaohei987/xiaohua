@@ -150,6 +150,25 @@ public class AiService {
      * @throws RuntimeException API 调用失败或返回错误时抛出
      */
     public String chatWithException(List<Map<String, String>> messages, int maxTokens) {
+        return chatWithException(messages, maxTokens, false);
+    }
+
+    /** 调用文本模型并要求返回 JSON；不支持 JSON 模式的兼容网关会自动降级。 */
+    public String chatWithJson(List<Map<String, String>> messages, int maxTokens) {
+        try {
+            return chatWithException(messages, maxTokens, true);
+        } catch (RuntimeException e) {
+            String message = e.getMessage();
+            if (message != null && message.contains("status=400")) {
+                log.warn("文本模型 JSON 输出模式不受支持，降级为普通请求: {}", message);
+                return chatWithException(messages, maxTokens, false);
+            }
+            throw e;
+        }
+    }
+
+    private String chatWithException(List<Map<String, String>> messages, int maxTokens,
+                                     boolean jsonMode) {
         String currentApiKey = getSetting(TEXT_API_KEY, apiKey);
         String currentEndpoint = getSetting(TEXT_ENDPOINT_KEY, endpoint);
         String currentModel = getSetting(TEXT_MODEL_KEY, model);
@@ -163,8 +182,11 @@ public class AiService {
             Map<String, Object> requestBody = new LinkedHashMap<>();
             requestBody.put("model", currentModel);
             requestBody.put("messages", messages);
-            requestBody.put("temperature", 0.7);
+            requestBody.put("temperature", jsonMode ? 0.2 : 0.7);
             requestBody.put("max_tokens", maxTokens);
+            if (jsonMode) {
+                requestBody.put("response_format", Map.of("type", "json_object"));
+            }
 
             String json = objectMapper.writeValueAsString(requestBody);
 

@@ -41,7 +41,7 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final ExecutorService imageExecutor = Executors.newFixedThreadPool(3);
 
-    private static final int MAX_RETRIES = 5;
+    private static final int MAX_RETRIES = 4;
     private static final int CHOICE_COUNT = 7;
     private static final int FILL_BLANK_COUNT = 3;
     private static final int MAX_IMAGE_QUESTIONS = 3;
@@ -67,7 +67,10 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
         String prompt = buildPrompt(video);
         for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
             try {
-                List<GeneratedQuizQuestion> questions = doGenerate(prompt);
+                String attemptPrompt = attempt == 1
+                        ? prompt
+                        : buildRepairPrompt(prompt, attempt);
+                List<GeneratedQuizQuestion> questions = doGenerate(attemptPrompt);
                 if (questions.size() == CHOICE_COUNT + FILL_BLANK_COUNT) {
                     ensureImageQuestion(video, questions);
                     attachImages(video, questions);
@@ -79,6 +82,14 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
             }
         }
         throw new BusinessException(500, "AI 出题失败，请稍后重试");
+    }
+
+    private String buildRepairPrompt(String prompt, int attempt) {
+        return prompt + "\n\n【第" + attempt + "次修复要求】"
+                + "上一轮返回结果未通过后端校验。请重新完整返回10道题，必须是合法JSON对象，"
+                + "questions数组必须包含7道选择题和3道填空题；每道选择题必须有4个选项，"
+                + "correctAnswer必须填写对应的完整选项文本，不能只写A/B/C/D。"
+                + "不要输出Markdown代码块、解释文字或JSON之外的内容。";
     }
 
     private boolean isAdmin() {
@@ -135,14 +146,25 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
                 Map.of("role", "user", "content", prompt)
         );
         // 10 题含选项/解析输出量大，用更大 max_tokens 防止 JSON 被截断（此前 8000 偶发截断导致解析失败）
-        String response = aiService.chatWithException(messages, 16000);
+        String response = aiService.chatWithJson(messages, 16000);
         if (response == null || response.isBlank()) {
             throw new RuntimeException("AI返回空响应");
         }
         String json = extractJson(response);
-        json = sanitizeJson(json);
-        JsonNode root = objectMapper.readTree(json);
-        JsonNode questionsNode = root.path("questions");
+        JsonNode root;
+        try {
+            root = objectMapper.readTree(json);
+        } catch (Exception firstError) {
+            try {
+                root = objectMapper.readTree(sanitizeJson(json));
+            } catch (Exception secondError) {
+                throw new RuntimeException("AI返回JSON解析失败，长度=" + response.length(), secondError);
+            }
+        }
+        JsonNode questionsNode = root.isArray() ? root : root.path("questions");
+        if (!questionsNode.isArray()) {
+            throw new RuntimeException("AI返回JSON缺少questions数组");
+        }
 
         List<GeneratedQuizQuestion> questions = new ArrayList<>();
         int choiceCount = 0;
@@ -159,6 +181,8 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
             }
             questions.add(q);
         }
+        log.info("AI数学题解析完成: 原始题目数={}, 有效题目数={}, 选择题={}, 填空题={}",
+                questionsNode.size(), questions.size(), choiceCount, fillBlankCount);
         return questions;
     }
 
@@ -259,7 +283,12 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
             if (correctAnswer == null || correctAnswer.isBlank()) return null;
 
             if (options.size() == 4) {
-                if (!options.contains(correctAnswer)) return null;
+                String normalizedAnswer = normalizeChoiceAnswer(options, correctAnswer);
+                if (normalizedAnswer == null) {
+                    log.warn("选择题正确答案无法匹配选项: answer={}", correctAnswer);
+                    return null;
+                }
+                correctAnswer = normalizedAnswer;
                 q.setQuestionType(1);
                 q.setOptions(options);
             } else {
@@ -279,6 +308,23 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
             log.warn("解析数学视频题目失败: {}", e.getMessage());
             return null;
         }
+    }
+
+    /** 兼容模型只返回 A/B/C/D 或带空格、括号的答案。 */
+    private String normalizeChoiceAnswer(List<String> options, String answer) {
+        if (answer == null || answer.isBlank()) return null;
+        String normalized = answer.trim();
+        for (String option : options) {
+            if (option != null && option.trim().equals(normalized)) {
+                return option;
+            }
+        }
+        String letter = normalized.replaceAll("[.、：:）)\\s].*$", "").toUpperCase(Locale.ROOT);
+        if (letter.length() == 1 && letter.charAt(0) >= 'A' && letter.charAt(0) <= 'D') {
+            int index = letter.charAt(0) - 'A';
+            return options.get(index);
+        }
+        return null;
     }
 
     private void attachImages(MathVideo video, List<GeneratedQuizQuestion> questions) {
@@ -341,9 +387,20 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
             trimmed = trimmed.substring(0, trimmed.length() - 3);
         }
         trimmed = trimmed.trim();
-        if (!trimmed.startsWith("{")) {
-            int start = trimmed.indexOf("{");
-            int end = trimmed.lastIndexOf("}");
+        if (!trimmed.startsWith("{") && !trimmed.startsWith("[")) {
+            int objectStart = trimmed.indexOf("{");
+            int arrayStart = trimmed.indexOf("[");
+            int start;
+            if (objectStart < 0) {
+                start = arrayStart;
+            } else if (arrayStart < 0) {
+                start = objectStart;
+            } else {
+                start = Math.min(objectStart, arrayStart);
+            }
+            int objectEnd = trimmed.lastIndexOf("}");
+            int arrayEnd = trimmed.lastIndexOf("]");
+            int end = Math.max(objectEnd, arrayEnd);
             if (start >= 0 && end > start) {
                 trimmed = trimmed.substring(start, end + 1);
             }
