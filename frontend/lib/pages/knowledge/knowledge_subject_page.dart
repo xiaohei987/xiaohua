@@ -69,7 +69,12 @@ class _KnowledgeSubjectPageState extends State<KnowledgeSubjectPage> {
 
   void _onSubjectTap(KnowledgeSubject subject) {
     if (!subject.isAvailable) return;
-    context.push('/knowledge/grade', extra: {'subjectId': subject.subjectId});
+    // 与学习闯关学科入口保持一致：语文/数学进年级选择，其余直达对应学科背诵页
+    final requiresGrade =
+        subject.subjectId == 'chinese' || subject.subjectId == 'math';
+    context.push(requiresGrade
+        ? '/challenge/subject/${subject.subjectId}/grade'
+        : '/challenge/${subject.subjectId}-recite');
   }
 
   @override
@@ -250,7 +255,7 @@ class _KnowledgeSubjectPageState extends State<KnowledgeSubjectPage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      available ? '七至八年级 · 点击选择教材' : '敬请期待',
+                      available ? '进入闯关背诵' : '敬请期待',
                       style: TextStyle(
                         fontSize: 13,
                         color: available ? AppColors.textGrey : Colors.grey.shade400,
