@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -20,9 +18,9 @@ import '../../services/keyboard_settings.dart';
 import '../../utils/math_answer_matcher.dart';
 
 class MathCalcPracticePage extends StatefulWidget {
-  final String gradeSemester;
+  final String grade;
 
-  const MathCalcPracticePage({super.key, required this.gradeSemester});
+  const MathCalcPracticePage({super.key, required this.grade});
 
   @override
   State<MathCalcPracticePage> createState() => _MathCalcPracticePageState();
@@ -84,14 +82,11 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
       return;
     }
     try {
-      final problems =
-          await MathCalcRepository.I.getProblems(widget.gradeSemester);
-      final shuffled = List<MathCalcProblem>.from(problems)..shuffle(Random());
-      final selected = shuffled.take(10).toList();
+      final problems = await MathCalcRepository.I.generateProblems(widget.grade);
 
       if (mounted) {
         setState(() {
-          _problems = selected;
+          _problems = problems;
           _loading = false;
         });
       }
@@ -206,13 +201,15 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
   }
 
   String get _gradeDisplayName {
-    switch (widget.gradeSemester) {
-      case '7a':
-        return '七年级上册';
-      case '7b':
-        return '七年级下册';
+    switch (widget.grade) {
+      case '7':
+        return '七年级';
+      case '8':
+        return '八年级';
+      case '9':
+        return '九年级';
       default:
-        return widget.gradeSemester;
+        return widget.grade;
     }
   }
 
@@ -244,7 +241,26 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
   Widget _buildBody() {
     if (_loading) {
       return const Center(
-        child: CircularProgressIndicator(color: AppColors.secondary),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(color: AppColors.secondary),
+            SizedBox(height: 20),
+            Text(
+              'AI 正在出题，请稍候…',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textDark,
+              ),
+            ),
+            SizedBox(height: 8),
+            Text(
+              '每次生成全新的 10 道计算题，通常需要十几秒',
+              style: TextStyle(fontSize: 12.5, color: AppColors.textGrey),
+            ),
+          ],
+        ),
       );
     }
 
@@ -281,10 +297,10 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
             const Icon(Icons.inbox_outlined,
                 size: 48, color: AppColors.textGrey),
             const SizedBox(height: 12),
-            const Text('该年级暂未收录计算题',
+            const Text('本次未生成题目',
                 style: TextStyle(color: AppColors.textGrey, fontSize: 15)),
             const SizedBox(height: 4),
-            const Text('敬请期待',
+            const Text('请返回重试',
                 style: TextStyle(color: AppColors.warning, fontSize: 13)),
             const SizedBox(height: 20),
             OutlinedButton(

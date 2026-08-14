@@ -668,10 +668,10 @@ final appRouter = GoRouter(
           _buildPage(const MathCalcGradeSelectPage(), state),
     ),
     GoRoute(
-      path: '/math-calc/practice/:gradeSemester',
+      path: '/math-calc/practice/:grade',
       pageBuilder: (context, state) => _buildPage(
         MathCalcPracticePage(
-          gradeSemester: state.pathParameters['gradeSemester']!,
+          grade: state.pathParameters['grade']!,
         ),
         state,
       ),
