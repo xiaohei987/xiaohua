@@ -68,7 +68,7 @@ public class HistoryReciteServiceImpl implements HistoryReciteService {
             reviewPoints.add(item);
         }
 
-        int dailyNew = threshold("history_recite_daily_new", 1);
+        int dailyNew = threshold("knowledge_recite_daily_new", 1);
         Map<String, Object> stats = getProgress(userId);
         int learnedToday = numberValue(stats.get("learnedToday"));
         int remainingNewQuota = Math.max(0, dailyNew - learnedToday);
@@ -118,10 +118,10 @@ public class HistoryReciteServiceImpl implements HistoryReciteService {
             recordMapper.insert(record);
         }
 
-        // 达标判定：三步阈值均可在设置中调整（历史背诵专用，不与其他模块共用）
-        int fillThreshold = threshold("history_recite_fill_threshold", 100);
-        int reciteThreshold = threshold("history_recite_recite_threshold", 70);
-        int dictationThreshold = threshold("history_recite_dictation_threshold", 100);
+        // 达标判定：三步阈值均可在设置中调整（历史/地理/政治/生物四科共用 knowledge_recite_* 一套配置）
+        int fillThreshold = threshold("knowledge_recite_fill_threshold", 100);
+        int reciteThreshold = threshold("knowledge_recite_recite_threshold", 70);
+        int dictationThreshold = threshold("knowledge_recite_dictation_threshold", 100);
         boolean passed = HistoryReciteSchedule.isPassed(fill, recite, dict,
                 fillThreshold, reciteThreshold, dictationThreshold);
         int earnedCoins = 0;
@@ -225,10 +225,10 @@ public class HistoryReciteServiceImpl implements HistoryReciteService {
     @Override
     public Map<String, Object> getSettings() {
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("dailyNew", threshold("history_recite_daily_new", 1));
-        m.put("fillThreshold", threshold("history_recite_fill_threshold", 100));
-        m.put("reciteThreshold", threshold("history_recite_recite_threshold", 70));
-        m.put("dictationThreshold", threshold("history_recite_dictation_threshold", 100));
+        m.put("dailyNew", threshold("knowledge_recite_daily_new", 1));
+        m.put("fillThreshold", threshold("knowledge_recite_fill_threshold", 100));
+        m.put("reciteThreshold", threshold("knowledge_recite_recite_threshold", 70));
+        m.put("dictationThreshold", threshold("knowledge_recite_dictation_threshold", 100));
         m.put("displaySeconds", threshold("sentence_display_seconds", 60));
         return m;
     }

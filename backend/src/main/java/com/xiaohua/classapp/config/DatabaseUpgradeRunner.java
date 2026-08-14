@@ -46,6 +46,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             seedRecitePointsIfEmpty("biology_recite_points", "db/seed/biology_recite_points_seed.sql");
             createGeographyReciteTables();
             seedRecitePointsIfEmpty("geography_recite_points", "db/seed/geography_recite_points_seed.sql");
+            migrateKnowledgeReciteSettings();
             upgradeChatConversationsAddLanguage();
             upgradeTaskSystemV2();
             seedCoinSetting("task_daily_reward", 2, "每日任务单项完成奖励金币数");
@@ -155,6 +156,44 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                 "INSERT INTO coin_settings (setting_key, setting_value, description, updated_at) " +
                 "VALUES ('" + key + "', " + value + ", '" + desc + "', NOW())");
             log.info("数据库升级：插入 {} 默认配置（{} 金币）", key, value);
+        }
+    }
+
+    /**
+     * 四科背诵（历史/地理/政治/生物）改用共用配置 knowledge_recite_*：
+     * 首次迁移时继承 history_recite_* 的现值（设置页此前只开放历史），并清理不再读取的按科目旧键。
+     */
+    private void migrateKnowledgeReciteSettings() {
+        String[][] items = {
+                {"daily_new", "1", "历史/地理/政治/生物四科共用：每日新学量"},
+                {"fill_threshold", "100", "历史/地理/政治/生物四科共用：填空达标正确率阈值(%)"},
+                {"recite_threshold", "70", "历史/地理/政治/生物四科共用：背诵达标正确率阈值(%)"},
+                {"dictation_threshold", "100", "历史/地理/政治/生物四科共用：默写达标正确率阈值(%)"},
+        };
+        for (String[] item : items) {
+            String key = "knowledge_recite_" + item[0];
+            if (jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM coin_settings WHERE setting_key = ?", Integer.class, key) == 0) {
+                String value = item[1];
+                try {
+                    value = jdbcTemplate.queryForObject(
+                            "SELECT setting_value FROM coin_settings WHERE setting_key = ?",
+                            String.class, "history_recite_" + item[0]);
+                } catch (EmptyResultDataAccessException ignored) {
+                    // 旧键不存在时用默认值
+                }
+                jdbcTemplate.update(
+                        "INSERT INTO coin_settings (setting_key, setting_value, description, updated_at) VALUES (?, ?, ?, NOW())",
+                        key, value, item[2]);
+                log.info("数据库升级：插入四科共用背诵配置 {} = {}", key, value);
+            }
+        }
+        for (String subject : new String[]{"history", "geography", "politics", "biology"}) {
+            for (String[] item : items) {
+                jdbcTemplate.update("DELETE FROM coin_settings WHERE setting_key = ?",
+                        subject + "_recite_" + item[0]);
+            }
+            jdbcTemplate.update("DELETE FROM coin_settings WHERE setting_key = ?", subject + "_recite_reward");
         }
     }
 
@@ -275,27 +314,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                     "UNIQUE KEY uk_user_point (user_id, point_id)) COMMENT '历史背诵进度'");
             log.info("数据库升级：创建 history_recite_records 表");
         }
-        // 初始化配置（幂等）
-        if (jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'history_recite_daily_new'", Integer.class) == 0) {
-            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('history_recite_daily_new', '1', '历史背诵每日新学量')");
-        }
-        if (jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'history_recite_reward'", Integer.class) == 0) {
-            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('history_recite_reward', '5', '历史背诵达标奖励')");
-        }
-        if (jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'history_recite_fill_threshold'", Integer.class) == 0) {
-            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('history_recite_fill_threshold', '100', '历史背诵填空达标正确率阈值(%)')");
-        }
-        if (jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'history_recite_dictation_threshold'", Integer.class) == 0) {
-            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('history_recite_dictation_threshold', '100', '历史背诵默写达标正确率阈值(%)')");
-        }
-        if (jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'history_recite_recite_threshold'", Integer.class) == 0) {
-            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('history_recite_recite_threshold', '70', '历史背诵背诵达标正确率阈值(%)')");
-        }
+        // 背诵配置已改为四科共用 knowledge_recite_*，播种见 migrateKnowledgeReciteSettings()
     }
 
     /**
@@ -352,27 +371,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                     "UNIQUE KEY uk_user_point (user_id, point_id)) COMMENT '政治背诵进度'");
             log.info("数据库升级：创建 politics_recite_records 表");
         }
-        // 初始化配置（幂等）
-        if (jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'politics_recite_daily_new'", Integer.class) == 0) {
-            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('politics_recite_daily_new', '1', '政治背诵每日新学量')");
-        }
-        if (jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'politics_recite_reward'", Integer.class) == 0) {
-            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('politics_recite_reward', '5', '政治背诵达标奖励')");
-        }
-        if (jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'politics_recite_fill_threshold'", Integer.class) == 0) {
-            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('politics_recite_fill_threshold', '100', '政治背诵填空达标正确率阈值(%)')");
-        }
-        if (jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'politics_recite_dictation_threshold'", Integer.class) == 0) {
-            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('politics_recite_dictation_threshold', '100', '政治背诵默写达标正确率阈值(%)')");
-        }
-        if (jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = 'politics_recite_recite_threshold'", Integer.class) == 0) {
-            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('politics_recite_recite_threshold', '70', '政治背诵背诵达标正确率阈值(%)')");
-        }
+        // 背诵配置已改为四科共用 knowledge_recite_*，播种见 migrateKnowledgeReciteSettings()
     }
 
     private boolean tableExists(String tableName) {
@@ -498,12 +497,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                     "UNIQUE KEY uk_user_point (user_id, point_id)) COMMENT '生物背诵进度'");
             log.info("数据库升级：创建 biology_recite_records 表");
         }
-        // 初始化配置（幂等）
-        seedCoinSetting("biology_recite_daily_new", "1", "生物背诵每日新学量");
-        seedCoinSetting("biology_recite_reward", "5", "生物背诵达标奖励");
-        seedCoinSetting("biology_recite_fill_threshold", "100", "生物背诵填空达标正确率阈值(%)");
-        seedCoinSetting("biology_recite_dictation_threshold", "100", "生物背诵默写达标正确率阈值(%)");
-        seedCoinSetting("biology_recite_recite_threshold", "70", "生物背诵背诵达标正确率阈值(%)");
+        // 背诵配置已改为四科共用 knowledge_recite_*，播种见 migrateKnowledgeReciteSettings()
     }
 
     /**
@@ -539,12 +533,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                     "UNIQUE KEY uk_user_point (user_id, point_id)) COMMENT '地理背诵进度'");
             log.info("数据库升级：创建 geography_recite_records 表");
         }
-        // 初始化配置（幂等）
-        seedCoinSetting("geography_recite_daily_new", "1", "地理背诵每日新学量");
-        seedCoinSetting("geography_recite_reward", "5", "地理背诵达标奖励");
-        seedCoinSetting("geography_recite_fill_threshold", "100", "地理背诵填空达标正确率阈值(%)");
-        seedCoinSetting("geography_recite_dictation_threshold", "100", "地理背诵默写达标正确率阈值(%)");
-        seedCoinSetting("geography_recite_recite_threshold", "70", "地理背诵背诵达标正确率阈值(%)");
+        // 背诵配置已改为四科共用 knowledge_recite_*，播种见 migrateKnowledgeReciteSettings()
     }
 
     /**
@@ -561,13 +550,6 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         if (tableExists("user_tasks") && !columnExists("user_tasks", "task_slot")) {
             jdbcTemplate.execute("ALTER TABLE user_tasks ADD COLUMN task_slot VARCHAR(20) DEFAULT NULL COMMENT '每日任务槽位快照'");
             log.info("数据库升级：user_tasks 新增 task_slot 字段");
-        }
-    }
-
-    private void seedCoinSetting(String key, String value, String description) {
-        if (jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM coin_settings WHERE setting_key = ?", Integer.class, key) == 0) {
-            jdbcTemplate.execute("INSERT INTO coin_settings (setting_key, setting_value, description) VALUES ('" + key + "', '" + value + "', '" + description + "')");
         }
     }
 
