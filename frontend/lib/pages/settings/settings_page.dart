@@ -2396,6 +2396,11 @@ class _SettingsPageState extends State<SettingsPage>
             ],
           ),
           const SizedBox(height: 14),
+          const Text(
+            '初始信用额度仅对尚未借款、未产生提额/降额记录的用户生效；其余配置对新借款实时生效。',
+            style: TextStyle(fontSize: 11, color: AppColors.textGrey),
+          ),
+          const SizedBox(height: 12),
           ..._loanLabels.entries.map((entry) {
             final controller = _loanControllers[entry.key];
             return Padding(

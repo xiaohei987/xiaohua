@@ -103,7 +103,7 @@ public class LoanServiceImpl implements LoanService {
         UserCreditLimit cl = creditLimitMapper.selectOne(
                 new LambdaQueryWrapper<UserCreditLimit>().eq(UserCreditLimit::getUserId, userId));
         if (cl == null) {
-            BigDecimal init = getInitialLimit();
+            BigDecimal init = cappedInitialLimit();
             cl = new UserCreditLimit();
             cl.setUserId(userId);
             cl.setCreditLimit(init);
@@ -111,8 +111,36 @@ public class LoanServiceImpl implements LoanService {
             cl.setBaseLimit(init);
             cl.setLevel(0);
             creditLimitMapper.insert(cl);
+        } else {
+            syncInitialLimitIfUntouched(cl);
         }
         return cl;
+    }
+
+    /** 初始额度不得超过配置的额度上限 */
+    private BigDecimal cappedInitialLimit() {
+        return getInitialLimit().min(getMaxLimit());
+    }
+
+    /**
+     * 仍处于初始状态的用户（未提额 level=0、未被逾期降额 credit=base、无在途借款占用），
+     * 初始额度跟随管理员最新配置；已产生信用记录（提额/降额/借款中）的用户不受影响。
+     */
+    private void syncInitialLimitIfUntouched(UserCreditLimit cl) {
+        boolean untouched = cl.getLevel() != null && cl.getLevel() == 0
+                && cl.getUsedLimit() != null && BigDecimal.ZERO.compareTo(cl.getUsedLimit()) == 0
+                && cl.getCreditLimit() != null && cl.getBaseLimit() != null
+                && cl.getCreditLimit().compareTo(cl.getBaseLimit()) == 0;
+        if (!untouched) {
+            return;
+        }
+        BigDecimal init = cappedInitialLimit();
+        if (cl.getCreditLimit().compareTo(init) != 0) {
+            cl.setCreditLimit(init);
+            cl.setBaseLimit(init);
+            creditLimitMapper.updateById(cl);
+            log.info("同步初始信用额度: userId={}, 新额度={}", cl.getUserId(), init);
+        }
     }
 
     // ============================================================
