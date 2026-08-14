@@ -33,6 +33,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             seedCheckinRewardSetting();
             seedCoinSetting("task_ebbinghaus_reward", 2, "艾宾浩斯任务完成奖励金币数");
             createWeComSettingsTable();
+            createAiSettingsTable();
             upgradeUserBankAccounts();
             upgradeTaskEventsEventType();
             upgradeMathVideoTables();
@@ -461,6 +462,20 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         seedWeComSetting("corp_id", "");
         seedWeComSetting("agent_id", "");
         seedWeComSetting("secret", "");
+    }
+
+    private void createAiSettingsTable() {
+        if (!tableExists("ai_settings")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE ai_settings (
+                  id INT AUTO_INCREMENT PRIMARY KEY,
+                  setting_key VARCHAR(64) NOT NULL UNIQUE,
+                  setting_value TEXT,
+                  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+                )
+                """);
+            log.info("数据库升级：创建 ai_settings 表（AI 文本/图片模型配置）");
+        }
     }
 
     private void seedWeComSetting(String key, String value) {

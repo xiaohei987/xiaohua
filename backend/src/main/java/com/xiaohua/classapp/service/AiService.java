@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import lombok.Data;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -21,16 +22,26 @@ import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class AiService {
+
+    private static final String TEXT_ENDPOINT_KEY = "text_endpoint";
+    private static final String TEXT_API_KEY = "text_api_key";
+    private static final String TEXT_MODEL_KEY = "text_model";
+    private static final String IMAGE_ENDPOINT_KEY = "image_endpoint";
+    private static final String IMAGE_API_KEY = "image_api_key";
+    private static final String IMAGE_MODEL_KEY = "image_model";
 
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(30))
             .build();
 
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final AiSettingService aiSettingService;
 
     private String endpoint;
     private String apiKey;
@@ -139,15 +150,18 @@ public class AiService {
      * @throws RuntimeException API 调用失败或返回错误时抛出
      */
     public String chatWithException(List<Map<String, String>> messages, int maxTokens) {
-        if (apiKey == null || apiKey.isBlank()) {
-            throw new RuntimeException("AI API Key 未配置，请检查 ai_teacher_config.json");
+        String currentApiKey = getSetting(TEXT_API_KEY, apiKey);
+        String currentEndpoint = getSetting(TEXT_ENDPOINT_KEY, endpoint);
+        String currentModel = getSetting(TEXT_MODEL_KEY, model);
+        if (currentApiKey == null || currentApiKey.isBlank()) {
+            throw new RuntimeException("AI API Key 未配置，请在管理员设置中配置");
         }
-        if (endpoint == null || endpoint.isBlank()) {
-            throw new RuntimeException("AI API Endpoint 未配置，请检查 ai_teacher_config.json");
+        if (currentEndpoint == null || currentEndpoint.isBlank()) {
+            throw new RuntimeException("AI API Endpoint 未配置，请在管理员设置中配置");
         }
         try {
             Map<String, Object> requestBody = new LinkedHashMap<>();
-            requestBody.put("model", model);
+            requestBody.put("model", currentModel);
             requestBody.put("messages", messages);
             requestBody.put("temperature", 0.7);
             requestBody.put("max_tokens", maxTokens);
@@ -155,9 +169,9 @@ public class AiService {
             String json = objectMapper.writeValueAsString(requestBody);
 
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(endpoint + "/chat/completions"))
+                    .uri(URI.create(stripTrailingSlash(currentEndpoint) + "/chat/completions"))
                     .header("Content-Type", "application/json")
-                    .header("Authorization", "Bearer " + apiKey)
+                    .header("Authorization", "Bearer " + currentApiKey)
                     .POST(BodyPublishers.ofString(json))
                     .timeout(Duration.ofSeconds(120))
                     .build();
@@ -186,11 +200,14 @@ public class AiService {
      * 同时兼容部分 OpenAI 兼容网关返回的 data[0].url。
      */
     public ImageResult generateImage(String prompt) {
-        if (imageApiKey == null || imageApiKey.isBlank()) {
-            throw new RuntimeException("图片 API Key 未配置，请检查 ai_teacher_config.json");
+        String currentApiKey = getSetting(IMAGE_API_KEY, imageApiKey);
+        String currentEndpoint = getSetting(IMAGE_ENDPOINT_KEY, imageEndpoint);
+        String currentModel = getSetting(IMAGE_MODEL_KEY, imageModel);
+        if (currentApiKey == null || currentApiKey.isBlank()) {
+            throw new RuntimeException("图片 API Key 未配置，请在管理员设置中配置");
         }
-        if (imageEndpoint == null || imageEndpoint.isBlank()) {
-            throw new RuntimeException("图片 API Endpoint 未配置，请检查 ai_teacher_config.json");
+        if (currentEndpoint == null || currentEndpoint.isBlank()) {
+            throw new RuntimeException("图片 API Endpoint 未配置，请在管理员设置中配置");
         }
         if (prompt == null || prompt.isBlank()) {
             throw new RuntimeException("图片提示词不能为空");
@@ -199,7 +216,7 @@ public class AiService {
         RuntimeException lastError = null;
         for (int attempt = 1; attempt <= 2; attempt++) {
             try {
-                return doGenerateImage(prompt);
+                return doGenerateImage(prompt, currentEndpoint, currentApiKey, currentModel);
             } catch (RuntimeException e) {
                 lastError = e;
                 log.warn("图片 API 调用失败，第{}次/2次: {}", attempt, e.getMessage());
@@ -216,10 +233,11 @@ public class AiService {
         throw lastError == null ? new RuntimeException("图片 API 调用失败") : lastError;
     }
 
-    private ImageResult doGenerateImage(String prompt) {
+    private ImageResult doGenerateImage(String prompt, String currentEndpoint,
+                                        String currentApiKey, String currentModel) {
         try {
             Map<String, Object> requestBody = new LinkedHashMap<>();
-            requestBody.put("model", imageModel);
+            requestBody.put("model", currentModel);
             requestBody.put("prompt", prompt);
             requestBody.put("size", "1024x1024");
             requestBody.put("quality", "medium");
@@ -227,9 +245,9 @@ public class AiService {
 
             String json = objectMapper.writeValueAsString(requestBody);
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(stripTrailingSlash(imageEndpoint) + "/images/generations"))
+                    .uri(URI.create(stripTrailingSlash(currentEndpoint) + "/images/generations"))
                     .header("Content-Type", "application/json")
-                    .header("Authorization", "Bearer " + imageApiKey)
+                    .header("Authorization", "Bearer " + currentApiKey)
                     .POST(BodyPublishers.ofString(json))
                     .timeout(Duration.ofSeconds(180))
                     .build();
@@ -278,5 +296,73 @@ public class AiService {
 
     private String stripTrailingSlash(String value) {
         return value.endsWith("/") ? value.substring(0, value.length() - 1) : value;
+    }
+
+    /** 获取管理员页面配置，密钥只返回掩码，不返回原文。 */
+    public Map<String, String> getAdminSettings() {
+        String currentTextKey = getSetting(TEXT_API_KEY, apiKey);
+        String currentImageKey = getSetting(IMAGE_API_KEY, imageApiKey);
+        Map<String, String> settings = new LinkedHashMap<>();
+        settings.put("endpoint", getSetting(TEXT_ENDPOINT_KEY, endpoint));
+        settings.put("model", getSetting(TEXT_MODEL_KEY, model));
+        settings.put("imageEndpoint", getSetting(IMAGE_ENDPOINT_KEY, imageEndpoint));
+        settings.put("imageModel", getSetting(IMAGE_MODEL_KEY, imageModel));
+        settings.put("apiKey", maskSecret(currentTextKey));
+        settings.put("imageApiKey", maskSecret(currentImageKey));
+        return settings;
+    }
+
+    /** 更新管理员配置；密钥为空或为原掩码时保持原值。 */
+    public void updateAdminSettings(Map<String, String> settings) {
+        if (settings == null) {
+            throw new com.xiaohua.classapp.common.BusinessException(400, "配置不能为空");
+        }
+        for (String key : settings.keySet()) {
+            if (!Set.of("endpoint", "model", "imageEndpoint", "imageModel", "apiKey", "imageApiKey")
+                    .contains(key)) {
+                throw new com.xiaohua.classapp.common.BusinessException(400, "无效的 AI 配置项: " + key);
+            }
+        }
+        Map<String, String> values = new LinkedHashMap<>();
+        copyIfPresent(settings, "endpoint", TEXT_ENDPOINT_KEY, values);
+        copyIfPresent(settings, "model", TEXT_MODEL_KEY, values);
+        copyIfPresent(settings, "imageEndpoint", IMAGE_ENDPOINT_KEY, values);
+        copyIfPresent(settings, "imageModel", IMAGE_MODEL_KEY, values);
+        copySecretIfChanged(settings, "apiKey", TEXT_API_KEY, values);
+        copySecretIfChanged(settings, "imageApiKey", IMAGE_API_KEY, values);
+        aiSettingService.updateSettings(values);
+    }
+
+    private void copyIfPresent(Map<String, String> source, String sourceKey,
+                               String targetKey, Map<String, String> target) {
+        if (source.containsKey(sourceKey)) {
+            String value = source.get(sourceKey) == null ? "" : source.get(sourceKey).trim();
+            if (value.isBlank()) {
+                throw new com.xiaohua.classapp.common.BusinessException(400, sourceKey + " 不能为空");
+            }
+            target.put(targetKey, value);
+        }
+    }
+
+    private void copySecretIfChanged(Map<String, String> source, String sourceKey,
+                                     String targetKey, Map<String, String> target) {
+        String value = source.get(sourceKey);
+        if (value != null && !value.isBlank() && !value.contains("****")) {
+            target.put(targetKey, value.trim());
+        }
+    }
+
+    private String getSetting(String key, String fallback) {
+        return aiSettingService.getValue(key, fallback);
+    }
+
+    private String maskSecret(String value) {
+        if (value == null || value.isBlank()) {
+            return "";
+        }
+        if (value.length() <= 6) {
+            return "******";
+        }
+        return value.substring(0, 3) + "****" + value.substring(value.length() - 3);
     }
 }

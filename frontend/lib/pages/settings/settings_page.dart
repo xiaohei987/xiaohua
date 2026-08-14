@@ -92,6 +92,16 @@ class _SettingsPageState extends State<SettingsPage>
   final _withdrawRateCtrl = TextEditingController();
   final _withdrawTimeoutCtrl = TextEditingController();
 
+  // AI 文本/图片模型配置
+  bool _loadingAiSettings = false;
+  bool _savingAiSettings = false;
+  final _aiEndpointCtrl = TextEditingController();
+  final _aiModelCtrl = TextEditingController();
+  final _aiApiKeyCtrl = TextEditingController();
+  final _aiImageEndpointCtrl = TextEditingController();
+  final _aiImageModelCtrl = TextEditingController();
+  final _aiImageApiKeyCtrl = TextEditingController();
+
   late AnimationController _animCtl;
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
@@ -242,6 +252,12 @@ class _SettingsPageState extends State<SettingsPage>
     _weComSecretCtrl.dispose();
     _withdrawRateCtrl.dispose();
     _withdrawTimeoutCtrl.dispose();
+    _aiEndpointCtrl.dispose();
+    _aiModelCtrl.dispose();
+    _aiApiKeyCtrl.dispose();
+    _aiImageEndpointCtrl.dispose();
+    _aiImageModelCtrl.dispose();
+    _aiImageApiKeyCtrl.dispose();
     super.dispose();
   }
 
@@ -275,6 +291,7 @@ class _SettingsPageState extends State<SettingsPage>
         _loadWeComSettings();
         _loadWithdrawSettings();
         _loadLoanSettings();
+        _loadAiSettings();
       } else {
         _loadMyNotifier();
       }
@@ -748,6 +765,73 @@ class _SettingsPageState extends State<SettingsPage>
       }
     } finally {
       if (mounted) setState(() => _savingWeComSettings = false);
+    }
+  }
+
+  // ── AI 文本/图片模型配置 ─────────────────────────
+
+  Future<void> _loadAiSettings() async {
+    if (mounted) setState(() => _loadingAiSettings = true);
+    try {
+      final response = await ApiClient.I.dio.get('/admin/ai-settings');
+      final data = response.data['data'] as Map<String, dynamic>?;
+      if (data != null && mounted) {
+        _aiEndpointCtrl.text = (data['endpoint'] ?? '').toString();
+        _aiModelCtrl.text = (data['model'] ?? '').toString();
+        _aiApiKeyCtrl.text = (data['apiKey'] ?? '').toString();
+        _aiImageEndpointCtrl.text = (data['imageEndpoint'] ?? '').toString();
+        _aiImageModelCtrl.text = (data['imageModel'] ?? '').toString();
+        _aiImageApiKeyCtrl.text = (data['imageApiKey'] ?? '').toString();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('加载 AI 配置失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loadingAiSettings = false);
+    }
+  }
+
+  Future<void> _saveAiSettings() async {
+    final endpoint = _aiEndpointCtrl.text.trim();
+    final model = _aiModelCtrl.text.trim();
+    final imageEndpoint = _aiImageEndpointCtrl.text.trim();
+    final imageModel = _aiImageModelCtrl.text.trim();
+    if (endpoint.isEmpty || model.isEmpty || imageEndpoint.isEmpty || imageModel.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('AI 接口地址和模型名称不能为空')),
+      );
+      return;
+    }
+    setState(() => _savingAiSettings = true);
+    try {
+      await ApiClient.I.dio.put('/admin/ai-settings', data: {
+        'endpoint': endpoint,
+        'model': model,
+        'apiKey': _aiApiKeyCtrl.text.trim(),
+        'imageEndpoint': imageEndpoint,
+        'imageModel': imageModel,
+        'imageApiKey': _aiImageApiKeyCtrl.text.trim(),
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('✅ AI 配置保存成功，密钥已加密保存'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+        _loadAiSettings();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('保存 AI 配置失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingAiSettings = false);
     }
   }
 
@@ -1623,6 +1707,11 @@ class _SettingsPageState extends State<SettingsPage>
                                   onPressed: _saveLoanSettings,
                                 ),
                                 const SizedBox(height: 20),
+                                _buildSectionTitle(
+                                    'AI 模型配置', '配置 DeepSeek 文本模型和 gpt-image-2 图片模型'),
+                                const SizedBox(height: 12),
+                                _buildAiConfigCard(),
+                                const SizedBox(height: 24),
                                 _buildSectionTitle('用户金币管理', '给予或修改用户金币'),
                                 const SizedBox(height: 12),
                                 _buildUserCoinsField(),
@@ -2667,6 +2756,76 @@ class _SettingsPageState extends State<SettingsPage>
             backgroundColor: AppColors.primary,
             onPressed: _refreshUserTasks,
           ),
+        ],
+      ),
+    );
+  }
+
+  // ── AI 模型配置卡片 ─────────────────────────────
+  Widget _buildAiConfigCard() {
+    const aiColor = Color(0xFF7C3AED);
+    return _ClayCard(
+      shadowColor: aiColor.withOpacity(0.12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: aiColor.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(Icons.auto_awesome_rounded,
+                    size: 20, color: aiColor),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text(
+                  '密钥只提交到后端并加密保存，页面不会显示完整密钥。留着掩码即可保留原密钥。',
+                  style: TextStyle(fontSize: 12, color: AppColors.textGrey),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (_loadingAiSettings)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2.5)),
+              ),
+            )
+          else ...[
+            _buildWeComTextField('文本接口地址', _aiEndpointCtrl, aiColor),
+            const SizedBox(height: 10),
+            _buildWeComTextField('文本模型', _aiModelCtrl, aiColor),
+            const SizedBox(height: 10),
+            _buildWeComTextField('文本 API Key', _aiApiKeyCtrl, aiColor,
+                isSecret: true),
+            const SizedBox(height: 14),
+            _buildWeComTextField(
+                '图片接口地址', _aiImageEndpointCtrl, aiColor),
+            const SizedBox(height: 10),
+            _buildWeComTextField('图片模型', _aiImageModelCtrl, aiColor),
+            const SizedBox(height: 10),
+            _buildWeComTextField(
+                '图片 API Key', _aiImageApiKeyCtrl, aiColor,
+                isSecret: true),
+            const SizedBox(height: 16),
+            _AdminPrimaryButton(
+              label: '保存 AI 配置',
+              loading: _savingAiSettings,
+              backgroundColor: aiColor,
+              onPressed: _saveAiSettings,
+            ),
+          ],
         ],
       ),
     );
