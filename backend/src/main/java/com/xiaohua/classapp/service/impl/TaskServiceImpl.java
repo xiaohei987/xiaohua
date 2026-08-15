@@ -51,6 +51,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Slf4j
 @Service
@@ -85,6 +86,9 @@ public class TaskServiceImpl implements TaskService {
 
     /** 每用户任务生成锁，避免并发请求重复生成任务（单实例方案；多实例需改 Redis 锁） */
     private static final ConcurrentHashMap<Integer, Object> USER_LOCKS = new ConcurrentHashMap<>();
+
+    /** 管理员刷新代数：每次刷新 +1 并参与随机种子，保证同一天内重复刷新也能换一批任务 */
+    private final ConcurrentHashMap<Integer, AtomicInteger> REFRESH_EPOCHS = new ConcurrentHashMap<>();
 
     private Object userLock(Integer userId) {
         return USER_LOCKS.computeIfAbsent(userId, k -> new Object());
@@ -780,7 +784,9 @@ public class TaskServiceImpl implements TaskService {
     }
 
     private int stableTaskSeed(LocalDate date, Integer userId, String slot, String taskType) {
-        return Objects.hash(date.toEpochDay(), userId, slot, taskType);
+        // 混入管理员刷新代数：普通生成时代数不变，任务在同一天内保持稳定；刷新后代数变化，生成不同组合
+        AtomicInteger epoch = REFRESH_EPOCHS.get(userId);
+        return Objects.hash(date.toEpochDay(), userId, slot, taskType, epoch == null ? 0 : epoch.get());
     }
 
     private UserTask createUnavailableTask(Integer userId, LocalDate date, String slot) {
@@ -1308,6 +1314,9 @@ public class TaskServiceImpl implements TaskService {
         taskNotificationMapper.delete(new LambdaQueryWrapper<TaskNotification>()
             .eq(TaskNotification::getUserId, userId)
             .eq(TaskNotification::getNotificationDate, today));
+
+        // 递增刷新代数：改变随机种子，避免删除后按同一天稳定种子重新生成一模一样的任务
+        REFRESH_EPOCHS.computeIfAbsent(userId, k -> new AtomicInteger()).incrementAndGet();
 
         // 重新生成并返回
         return getTodayTasks(userId);
