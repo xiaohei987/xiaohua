@@ -150,8 +150,11 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
             }
         }
 
-        // 5. AI 标记的图形题通过生图 API 生成配图；失败则降级为纯文字题
-        attachTrainingImages(sessionId, questions);
+        // 5. 仅当错题样本中确有图形题错题时，才为 AI 标记的图形题调用生图 API；
+        //    普通错题训练一律不生图，避免 AI 擅自标记 needsImage 产生无谓调用
+        if (hasImageWrongQuestions) {
+            attachTrainingImages(sessionId, questions);
+        }
 
         // 6. 保存会话和题目
         WrongTrainingSession session = new WrongTrainingSession();
