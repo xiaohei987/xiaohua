@@ -63,7 +63,7 @@ class TargetedPracticePage extends StatelessWidget {
                     const SizedBox(height: 14),
                     _PracticeCard(
                       title: '数学计算',
-                      subtitle: '按闯关进度解锁年级 · AI 每次出10道新题',
+                      subtitle: '七年级默认开放 · AI 每次出10道新题',
                       icon: Icons.calculate_rounded,
                       accentColor: AppColors.subjectEnglish,
                       gradient: const [

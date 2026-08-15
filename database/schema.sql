@@ -635,6 +635,12 @@ INSERT IGNORE INTO coin_settings (setting_key, setting_value, description) VALUE
 INSERT IGNORE INTO coin_settings (setting_key, setting_value, description) VALUES
 ('math_calc_accuracy_threshold', 60, '数学计算达标正确率阈值(%)');
 
+-- 针对练习·数学计算各年级默认开放配置（1=默认开放，0=按学习闯关进度解锁）
+INSERT IGNORE INTO coin_settings (setting_key, setting_value, description) VALUES
+('math_calc_grade_7_default_open', 1, '数学计算七年级默认开放(1=开,0=按闯关解锁)'),
+('math_calc_grade_8_default_open', 0, '数学计算八年级默认开放(1=开,0=按闯关解锁)'),
+('math_calc_grade_9_default_open', 0, '数学计算九年级默认开放(1=开,0=按闯关解锁)');
+
 -- ==========================================================
 -- 用户激活效果表（双倍金币卡等，2026-05-28）
 -- ==========================================================

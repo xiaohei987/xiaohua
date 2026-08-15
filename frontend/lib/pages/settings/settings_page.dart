@@ -117,6 +117,14 @@ class _SettingsPageState extends State<SettingsPage>
     'store_hint_pack_quantity': '提示道具包每次购买数量（张）',
   };
   bool _savingStore = false;
+  // 配置项默认值（数据库无记录时的兜底，未列出的默认 '60'）
+  static const Map<String, String> _settingDefaults = {
+    'task_daily_reward': '2',
+    'task_ebbinghaus_reward': '2',
+    'math_calc_grade_7_default_open': '1',
+    'math_calc_grade_8_default_open': '0',
+    'math_calc_grade_9_default_open': '0',
+  };
   final Map<String, String> _labels = {
     'task_ebbinghaus_reward': '艾宾浩斯任务完成奖励',
     'challenge_first_reward': '闯关首次完成奖励',
@@ -127,6 +135,9 @@ class _SettingsPageState extends State<SettingsPage>
     'exam_reward': '考试试炼达标奖励',
     'exam_accuracy_threshold': '考试达标正确率阈值(%)',
     'math_calc_accuracy_threshold': '数学计算达标正确率阈值(%)',
+    'math_calc_grade_7_default_open': '数学计算七年级默认开放(1=开,0=按闯关解锁)',
+    'math_calc_grade_8_default_open': '数学计算八年级默认开放(1=开,0=按闯关解锁)',
+    'math_calc_grade_9_default_open': '数学计算九年级默认开放(1=开,0=按闯关解锁)',
     'challenge_accuracy_threshold': '闯关达标正确率阈值(%)',
     'practice_accuracy_threshold': '练习达标正确率阈值(%)',
     'wrong_training_reward': '错题训练达标奖励金币',
@@ -181,6 +192,9 @@ class _SettingsPageState extends State<SettingsPage>
             'practice_reward',
             'practice_daily_limit',
             'math_calc_accuracy_threshold',
+            'math_calc_grade_7_default_open',
+            'math_calc_grade_8_default_open',
+            'math_calc_grade_9_default_open',
             'challenge_accuracy_threshold'
           ],
         ),
@@ -342,11 +356,7 @@ class _SettingsPageState extends State<SettingsPage>
     // 先给所有配置项填入默认值，防止新 key 在数据库无记录时控制器为 null
     for (final key in _labels.keys) {
       if (!_controllers.containsKey(key)) {
-        final defaultValue =
-            key == 'task_daily_reward' || key == 'task_ebbinghaus_reward'
-                ? '2'
-                : '60';
-        _controllers[key] = TextEditingController(text: defaultValue);
+        _controllers[key] = TextEditingController(text: _settingDefaults[key] ?? '60');
       }
     }
     try {

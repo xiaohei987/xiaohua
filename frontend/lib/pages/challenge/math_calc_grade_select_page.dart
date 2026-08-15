@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/app_colors.dart';
+import '../../services/challenge/math_calc_repository.dart';
 import '../../services/token_storage.dart';
 import '../../services/unlock_service.dart';
 import '../../widgets/gradient_background.dart';
@@ -47,9 +48,13 @@ class _MathCalcGradeSelectPageState extends State<MathCalcGradeSelectPage> {
       if (mounted) setState(() { _loading = false; _error = '请先登录再使用数学计算功能'; });
       return;
     }
-    // 与考试模块一致：完成学习闯关中该年级全部数学关卡后解锁（管理员自动全解锁）
+    // 云端配置默认开放的年级（默认七年级）直接解锁；
+    // 其余年级与考试模块一致：完成学习闯关中该年级全部数学关卡后解锁（管理员自动全解锁）
+    final defaultOpen = await MathCalcRepository.I.fetchGradeDefaultOpen();
     final results = await Future.wait(
-      _grades.map((g) => UnlockService.I.isUnlocked('math', g['id']!, '上册')),
+      _grades.map((g) async =>
+          defaultOpen[g['id']] == true ||
+          await UnlockService.I.isUnlocked('math', g['id']!, '上册')),
     );
     if (mounted) {
       setState(() {

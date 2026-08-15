@@ -7,6 +7,7 @@ import com.xiaohua.classapp.common.BusinessException;
 import com.xiaohua.classapp.entity.MathCalcProblem;
 import com.xiaohua.classapp.mapper.MathCalcProblemMapper;
 import com.xiaohua.classapp.service.AiService;
+import com.xiaohua.classapp.service.CoinSettingService;
 import com.xiaohua.classapp.service.MathCalcService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +23,7 @@ public class MathCalcServiceImpl implements MathCalcService {
 
     private final MathCalcProblemMapper mathCalcProblemMapper;
     private final AiService aiService;
+    private final CoinSettingService coinSettingService;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     private static final int QUESTION_COUNT = 10;
@@ -47,14 +49,19 @@ public class MathCalcServiceImpl implements MathCalcService {
                 m -> (String) m.get("gradeSemester"),
                 m -> ((Number) m.get("cnt")).longValue()));
 
+        // 年级默认开放由云端 coin_settings 控制（1=默认开放，0=暂不开放），七年级默认开放
+        boolean grade7 = coinSettingService.getValue("math_calc_grade_7_default_open", 1) == 1;
+        boolean grade8 = coinSettingService.getValue("math_calc_grade_8_default_open", 0) == 1;
+        boolean grade9 = coinSettingService.getValue("math_calc_grade_9_default_open", 0) == 1;
+
         List<Map<String, Object>> result = new ArrayList<>();
         String[][] grades = {
-            {"7a", "七年级上册", "true"},
-            {"7b", "七年级下册", "true"},
-            {"8a", "八年级上册", "false"},
-            {"8b", "八年级下册", "false"},
-            {"9a", "九年级上册", "false"},
-            {"9b", "九年级下册", "false"},
+            {"7a", "七年级上册", String.valueOf(grade7)},
+            {"7b", "七年级下册", String.valueOf(grade7)},
+            {"8a", "八年级上册", String.valueOf(grade8)},
+            {"8b", "八年级下册", String.valueOf(grade8)},
+            {"9a", "九年级上册", String.valueOf(grade9)},
+            {"9b", "九年级下册", String.valueOf(grade9)},
         };
         for (String[] g : grades) {
             Map<String, Object> item = new LinkedHashMap<>();
