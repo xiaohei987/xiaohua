@@ -76,6 +76,69 @@ class _MathVideoListPageState extends State<MathVideoListPage> {
     }
   }
 
+  /// 加载骨架屏：与正式卡片同构的占位，避免加载完成时的内容跳变
+  Widget _buildSkeleton() {
+    Widget line(double width, double height, {Color? color}) => Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: color ?? Colors.grey.shade200,
+            borderRadius: BorderRadius.circular(height / 2),
+          ),
+        );
+
+    final card = Container(
+      height: 78,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.75),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white, width: 1.5),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: Colors.grey.shade200,
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                line(double.infinity, 14),
+                const SizedBox(height: 8),
+                line(150, 12, color: Colors.grey.shade100),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      children: [
+        for (int group = 0; group < 2; group++) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 16, 4, 10),
+            child: line(110, 26, color: Colors.grey.shade100),
+          ),
+          card,
+          card,
+          card,
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -98,7 +161,7 @@ class _MathVideoListPageState extends State<MathVideoListPage> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.secondary));
+      return _buildSkeleton();
     }
     if (_error != null) {
       return Center(
@@ -130,13 +193,26 @@ class _MathVideoListPageState extends State<MathVideoListPage> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 80,
-              height: 80,
+              width: 96,
+              height: 96,
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.06),
-                borderRadius: BorderRadius.circular(20),
+                shape: BoxShape.circle,
+                color: Colors.white,
+                border: Border.all(color: AppColors.primary.withOpacity(0.2), width: 1.5),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withOpacity(0.12),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                  const BoxShadow(
+                    color: AppColors.innerHighlight,
+                    blurRadius: 2,
+                    offset: Offset(0, -1),
+                  ),
+                ],
               ),
-              child: const Icon(Icons.video_library_outlined, size: 40, color: AppColors.primary),
+              child: const Icon(Icons.video_library_outlined, size: 44, color: AppColors.primary),
             ),
             const SizedBox(height: 16),
             const Text('敬请期待',
@@ -202,22 +278,53 @@ class _ChapterGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+          padding: const EdgeInsets.fromLTRB(4, 16, 4, 10),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(8),
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.primary.withOpacity(0.16),
+                      AppColors.primary.withOpacity(0.06),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.primary.withOpacity(0.22)),
                 ),
-                child: Text('第 $chapterNo 章',
-                    style: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text('第 $chapterNo 章',
+                        style: const TextStyle(
+                            fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.primaryDark)),
+                  ],
+                ),
               ),
               const SizedBox(width: 8),
-              Text('${videos.length} 个视频',
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.7),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: Colors.white, width: 1.5),
+                ),
+                child: Text('${videos.length} 个视频',
+                    style: TextStyle(
+                        fontSize: 11, fontWeight: FontWeight.w600, color: Colors.grey.shade500)),
+              ),
             ],
           ),
         ),
@@ -232,7 +339,7 @@ class _ChapterGroup extends StatelessWidget {
   }
 }
 
-class _VideoCard extends StatelessWidget {
+class _VideoCard extends StatefulWidget {
   final MathVideo video;
   final bool locked;
   final bool passed;
@@ -241,52 +348,112 @@ class _VideoCard extends StatelessWidget {
   const _VideoCard({required this.video, required this.locked, required this.passed, required this.onTap});
 
   @override
+  State<_VideoCard> createState() => _VideoCardState();
+}
+
+class _VideoCardState extends State<_VideoCard> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
+    final video = widget.video;
+    final locked = widget.locked;
+    final statusColor = locked
+        ? Colors.grey
+        : widget.passed
+            ? AppColors.success
+            : video.watched
+                ? AppColors.secondary
+                : AppColors.primary;
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: GestureDetector(
-        onTap: locked ? null : onTap,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: locked ? Colors.grey.shade100 : Colors.white.withOpacity(0.92),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.primary.withOpacity(0.12)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  gradient: locked
-                      ? LinearGradient(colors: [Colors.grey.shade300, Colors.grey.shade400])
-                      : const LinearGradient(colors: [AppColors.primary, AppColors.secondary]),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: locked
-                    ? const Icon(Icons.lock, color: Colors.white, size: 18)
-                    : Text('${video.orderNo}',
-                        style: const TextStyle(
-                            color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
+        onTap: locked ? null : widget.onTap,
+        onTapDown: locked ? null : (_) => setState(() => _pressed = true),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
+        child: AnimatedScale(
+          scale: _pressed ? 0.98 : 1.0,
+          duration: const Duration(milliseconds: 120),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: locked ? Colors.grey.shade50 : Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: locked ? Colors.grey.shade200 : statusColor.withOpacity(0.18),
+                width: 1.5,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  video.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: locked ? Colors.grey.shade400 : AppColors.textDark,
+              boxShadow: [
+                BoxShadow(
+                  color: locked ? Colors.grey.shade200 : statusColor.withOpacity(0.10),
+                  blurRadius: _pressed ? 6 : 16,
+                  offset: Offset(0, _pressed ? 3 : 8),
+                ),
+                if (!locked)
+                  const BoxShadow(
+                    color: AppColors.innerHighlight,
+                    blurRadius: 1.5,
+                    offset: Offset(0, -1),
+                  ),
+              ],
+            ),
+            child: Row(
+              children: [
+                // 渐变序号徽章（锁定时为灰色锁）
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    gradient: locked
+                        ? LinearGradient(colors: [Colors.grey.shade300, Colors.grey.shade400])
+                        : const LinearGradient(
+                            colors: [AppColors.primaryLight, AppColors.primary, AppColors.primaryDark],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: [
+                      BoxShadow(
+                        color: locked ? Colors.grey.shade300 : AppColors.primary.withOpacity(0.35),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                      const BoxShadow(
+                        color: AppColors.innerHighlight,
+                        blurRadius: 1.5,
+                        offset: Offset(0, -1),
+                      ),
+                    ],
+                  ),
+                  alignment: Alignment.center,
+                  child: locked
+                      ? const Icon(Icons.lock, color: Colors.white, size: 20)
+                      : Text('${video.orderNo}',
+                          style: const TextStyle(
+                              color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    video.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      height: 1.35,
+                      color: locked ? Colors.grey.shade400 : AppColors.textDark,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              _StatusBadge(video: video, locked: locked, passed: passed),
-            ],
+                const SizedBox(width: 10),
+                _StatusBadge(video: video, locked: locked, passed: widget.passed),
+              ],
+            ),
           ),
         ),
       ),
@@ -324,17 +491,18 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(8),
+        color: color.withOpacity(0.10),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withOpacity(0.18)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: color),
-          const SizedBox(width: 3),
-          Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
+          Icon(icon, size: 12, color: color),
+          const SizedBox(width: 4),
+          Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
         ],
       ),
     );

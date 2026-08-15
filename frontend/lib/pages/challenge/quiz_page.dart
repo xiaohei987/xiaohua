@@ -84,6 +84,7 @@ class _QuizPageState extends State<QuizPage> {
   bool _isLoading = true;
   bool _isAiGrading = false;
   String? _error;
+  int? _selectedTone;
 
   @override
   void initState() {
@@ -215,6 +216,7 @@ class _QuizPageState extends State<QuizPage> {
   void _initTextControllers(int count) {
     // 切换题目时收起键盘，避免旧 FocusNode dispose 后键盘残留
     _keyboardController.collapse();
+    _selectedTone = null;
     for (final c in _textControllers) {
       c.dispose();
     }
@@ -258,6 +260,18 @@ class _QuizPageState extends State<QuizPage> {
     } else {
       answer =
           _textControllers.isNotEmpty ? _textControllers.first.text.trim() : '';
+      // 拼音声调题：字母输入后还需选择声调，提交时合成带调音节（如 pu + 二声 → pú）
+      if (answer.isNotEmpty &&
+          question.type == QuestionType.fillBlank &&
+          _isTonePinyinAnswer(question.correctAnswer)) {
+        if (_selectedTone == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('请选择声调')),
+          );
+          return;
+        }
+        answer = _applyToneToPinyin(answer, _selectedTone!);
+      }
     }
 
     if (answer.isEmpty || answer.split(' ').every((s) => s.isEmpty)) return;
@@ -315,6 +329,17 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   bool _checkAnswer(Question question, String answer) {
+    // 拼音声调题：键盘无法输入声调符号，按「字母 + 声调」合成音节后比对，
+    // 忽略正确答案中的声调注释（如 "pú（二声）"）
+    if (question.type == QuestionType.fillBlank &&
+        _isTonePinyinAnswer(question.correctAnswer)) {
+      final expected = _leadingTonePinyin(
+          _stripTrailingPunctuation(_normalize(question.correctAnswer)));
+      final actual = _leadingTonePinyin(
+          _stripTrailingPunctuation(_normalize(answer)));
+      return expected != null && actual == expected;
+    }
+
     final normalizedUser = _normalize(answer);
     final normalizedCorrect = _normalize(question.correctAnswer);
 
@@ -452,6 +477,90 @@ class _QuizPageState extends State<QuizPage> {
       sb.writeCharCode(ch);
     }
     return sb.toString().trim().toLowerCase();
+  }
+
+  // 带声调拼音字母 → 去调基础字母
+  static const Map<String, String> _pinyinToneBases = {
+    'ā': 'a', 'á': 'a', 'ǎ': 'a', 'à': 'a',
+    'ē': 'e', 'é': 'e', 'ě': 'e', 'è': 'e',
+    'ī': 'i', 'í': 'i', 'ǐ': 'i', 'ì': 'i',
+    'ō': 'o', 'ó': 'o', 'ǒ': 'o', 'ò': 'o',
+    'ū': 'u', 'ú': 'u', 'ǔ': 'u', 'ù': 'u',
+    'ǖ': 'ü', 'ǘ': 'ü', 'ǚ': 'ü', 'ǜ': 'ü',
+  };
+
+  // 基础字母 + 声调数字 → 带调字母
+  static const Map<String, String> _pinyinToneChars = {
+    'a1': 'ā', 'a2': 'á', 'a3': 'ǎ', 'a4': 'à',
+    'e1': 'ē', 'e2': 'é', 'e3': 'ě', 'e4': 'è',
+    'i1': 'ī', 'i2': 'í', 'i3': 'ǐ', 'i4': 'ì',
+    'o1': 'ō', 'o2': 'ó', 'o3': 'ǒ', 'o4': 'ò',
+    'u1': 'ū', 'u2': 'ú', 'u3': 'ǔ', 'u4': 'ù',
+    'ü1': 'ǖ', 'ü2': 'ǘ', 'ü3': 'ǚ', 'ü4': 'ǜ',
+  };
+
+  /// 提取字符串开头的带声调拼音音节，要求至少含一个声调符号。
+  /// 如 "pú（二声）" → "pú"；"pu"（无符号）或汉字开头均返回 null。
+  static String? _leadingTonePinyin(String s) {
+    final sb = StringBuffer();
+    var hasToneMark = false;
+    for (final r in s.runes) {
+      final c = String.fromCharCode(r);
+      if (_pinyinToneBases.containsKey(c)) {
+        hasToneMark = true;
+        sb.write(c);
+      } else if ((r >= 0x61 && r <= 0x7A) || r == 0xFC) {
+        sb.write(c);
+      } else {
+        break;
+      }
+    }
+    if (!hasToneMark || sb.isEmpty) return null;
+    return sb.toString();
+  }
+
+  /// 判断填空题答案是否为带声调的拼音音节（如 "pú"、"lǜ（四声）"）。
+  /// 自定义键盘无法输入声调符号，此类题目改用「输入字母 + 选择声调」作答。
+  static bool _isTonePinyinAnswer(String correctAnswer) {
+    final s = _stripTrailingPunctuation(_normalize(correctAnswer));
+    final syllable = _leadingTonePinyin(s);
+    if (syllable == null) return false;
+    // 音节后只允许为空或声调注释（如 "（二声）"），其余视为非纯拼音答案
+    final rest = s.substring(syllable.length);
+    return rest.isEmpty ||
+        RegExp(r'^[（(]?\s*[一二三四1234]\s*声\s*[）)]?$').hasMatch(rest);
+  }
+
+  /// 把声调符号标到拼音字母的正确位置（a/o/e 优先，i/u 并存标后者，v 视为 ü）。
+  /// 如 ("pu", 2) → "pú"、("liu", 2) → "liú"、("lv", 4) → "lǜ"。
+  static String _applyToneToPinyin(String letters, int tone) {
+    final s = _normalize(letters).replaceAll('v', 'ü');
+    if (s.isEmpty) return letters;
+    final a = s.indexOf('a');
+    final o = s.indexOf('o');
+    final e = s.indexOf('e');
+    final i = s.indexOf('i');
+    final u = s.indexOf('u');
+    final umlaut = s.indexOf('ü');
+    int? idx;
+    if (a >= 0) {
+      idx = a;
+    } else if (o >= 0) {
+      idx = o;
+    } else if (e >= 0) {
+      idx = e;
+    } else if (i >= 0 && u >= 0) {
+      idx = i > u ? i : u;
+    } else if (umlaut >= 0) {
+      idx = umlaut;
+    } else if (i >= 0) {
+      idx = i;
+    } else if (u >= 0) {
+      idx = u;
+    }
+    if (idx == null) return s;
+    final marked = _pinyinToneChars['${s[idx]}$tone'];
+    return marked == null ? s : s.replaceRange(idx, idx + 1, marked);
   }
 
   void _nextQuestion() {
@@ -719,6 +828,11 @@ class _QuizPageState extends State<QuizPage> {
                           textControllers: _textControllers,
                           focusNodes: _focusNodes,
                           keyboardController: _keyboardController,
+                          selectedTone: _selectedTone,
+                          onSelectTone: _hasSubmitted
+                              ? null
+                              : (tone) =>
+                                  setState(() => _selectedTone = tone),
                           onSelectChoice: _hasSubmitted
                               ? null
                               : (value) =>
@@ -807,6 +921,10 @@ class _QuestionCard extends StatelessWidget {
   final List<TextEditingController> textControllers;
   final List<FocusNode> focusNodes;
   final XiaohuaKeyboardController keyboardController;
+
+  /// 拼音声调题当前选中的声调（1-4），null 表示未选择。
+  final int? selectedTone;
+  final ValueChanged<int>? onSelectTone;
   final ValueChanged<String>? onSelectChoice;
 
   const _QuestionCard({
@@ -819,8 +937,15 @@ class _QuestionCard extends StatelessWidget {
     required this.textControllers,
     this.focusNodes = const [],
     required this.keyboardController,
+    this.selectedTone,
+    this.onSelectTone,
     this.onSelectChoice,
   });
+
+  /// 是否为「输入字母 + 选择声调」作答的拼音声调题。
+  bool get _isTonePinyin =>
+      question.type == QuestionType.fillBlank &&
+      _QuizPageState._isTonePinyinAnswer(question.correctAnswer);
 
   int get _blankCount {
     final parts = question.content.split(_blankPattern);
@@ -1223,14 +1348,85 @@ class _QuestionCard extends StatelessWidget {
     }
 
     if (textControllers.isNotEmpty) {
-      return _buildTextField(context, textControllers.first,
-          focusNode: focusNodes.isNotEmpty ? focusNodes.first : null);
+      final field = _buildTextField(context, textControllers.first,
+          focusNode: focusNodes.isNotEmpty ? focusNodes.first : null,
+          hint: _isTonePinyin ? '请输入拼音字母（不用带声调）' : null);
+      if (_isTonePinyin) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            field,
+            const SizedBox(height: 12),
+            _buildToneSelector(),
+          ],
+        );
+      }
+      return field;
     }
     return const SizedBox.shrink();
   }
 
+  Widget _buildToneSelector() {
+    const tones = [
+      (1, '一声', 'ā'),
+      (2, '二声', 'á'),
+      (3, '三声', 'ǎ'),
+      (4, '四声', 'à'),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '请选择声调：',
+          style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            for (var i = 0; i < tones.length; i++)
+              Expanded(
+                child: GestureDetector(
+                  onTap: (onSelectTone != null && !hasSubmitted)
+                      ? () => onSelectTone!(tones[i].$1)
+                      : null,
+                  child: Container(
+                    margin: EdgeInsets.only(
+                        right: i == tones.length - 1 ? 0 : 8),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: selectedTone == tones[i].$1
+                          ? AppColors.primary
+                          : Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: selectedTone == tones[i].$1
+                            ? AppColors.primary
+                            : Colors.grey.shade300,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Text(
+                      '${tones[i].$2} ${tones[i].$3}',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: selectedTone == tones[i].$1
+                            ? Colors.white
+                            : AppColors.textDark,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildTextField(BuildContext context, TextEditingController controller,
-      {FocusNode? focusNode}) {
+      {FocusNode? focusNode, String? hint}) {
     return TextField(
       controller: controller,
       focusNode: focusNode,
@@ -1241,11 +1437,12 @@ class _QuestionCard extends StatelessWidget {
       textAlign: TextAlign.center,
       style: const TextStyle(fontSize: 16, color: AppColors.textDark),
       decoration: InputDecoration(
-        hintText: question.type == QuestionType.recitation
-            ? '请默写下句...'
-            : question.type == QuestionType.calculation
-                ? '请输入计算结果...'
-                : '请输入答案...',
+        hintText: hint ??
+            (question.type == QuestionType.recitation
+                ? '请默写下句...'
+                : question.type == QuestionType.calculation
+                    ? '请输入计算结果...'
+                    : '请输入答案...'),
         hintStyle: TextStyle(color: Colors.grey.shade400),
         filled: true,
         fillColor: hasSubmitted

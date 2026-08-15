@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import '../config/app_colors.dart';
+
 /// 视频底部进度覆盖层。
-/// 首次模式（reviewMode=false）只显示进度文本（禁拖动）；
+/// 首次模式（reviewMode=false）显示时间文本与渐变观看进度条（禁拖动）；
 /// 复习模式（reviewMode=true）显示可拖动进度条。
 /// 播放页与全屏页共用。
 class VideoProgressOverlay extends StatelessWidget {
@@ -38,9 +40,9 @@ class VideoProgressOverlay extends StatelessWidget {
         children: [
           SliderTheme(
             data: const SliderThemeData(
-              trackHeight: 4,
-              thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6),
-              overlayShape: RoundSliderOverlayShape(overlayRadius: 12),
+              trackHeight: 5,
+              thumbShape: RoundSliderThumbShape(enabledThumbRadius: 7),
+              overlayShape: RoundSliderOverlayShape(overlayRadius: 14),
               activeTrackColor: Colors.white,
               inactiveTrackColor: Colors.white24,
               thumbColor: Colors.white,
@@ -54,16 +56,49 @@ class VideoProgressOverlay extends StatelessWidget {
               },
             ),
           ),
-          Text(timeText, style: const TextStyle(color: Colors.white, fontSize: 11)),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: Text(timeText,
+                style: const TextStyle(
+                    color: Colors.white, fontSize: 11, letterSpacing: 0.3)),
+          ),
         ],
       );
     }
-    return Row(
+    // 首次观看：文本 + 不可拖动的渐变进度条，让观看进度可视化
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(timeText, style: const TextStyle(color: Colors.white, fontSize: 11)),
-        const Spacer(),
-        const Text('首次观看 · 进度条不可拖动',
-            style: TextStyle(color: Colors.white70, fontSize: 10)),
+        Row(
+          children: [
+            Text(timeText,
+                style: const TextStyle(
+                    color: Colors.white, fontSize: 11, letterSpacing: 0.3)),
+            const Spacer(),
+            const Text('首次观看 · 进度条不可拖动',
+                style: TextStyle(color: Colors.white70, fontSize: 10)),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Container(
+          height: 4,
+          decoration: BoxDecoration(
+            color: Colors.white24,
+            borderRadius: BorderRadius.circular(2),
+          ),
+          child: FractionallySizedBox(
+            alignment: Alignment.centerLeft,
+            widthFactor: percent == 0 ? 0.001 : percent,
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppColors.primaryLight, AppColors.primary],
+                ),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }

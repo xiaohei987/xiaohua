@@ -5,6 +5,8 @@ import 'package:video_player/video_player.dart';
 import '../../models/challenge/subtitle.dart';
 import '../../widgets/playback_speed_button.dart';
 import '../../widgets/subtitle_overlay.dart';
+import '../../widgets/video_control_button.dart';
+import '../../widgets/video_pause_overlay.dart';
 import '../../widgets/video_progress_overlay.dart';
 
 /// 沉浸式全屏播放页。
@@ -116,11 +118,7 @@ class _FullscreenVideoPageState extends State<FullscreenVideoPage> {
                     child: VideoPlayer(controller),
                   ),
                 ),
-                if (!controller.value.isPlaying)
-                  Container(
-                    color: Colors.black38,
-                    child: const Icon(Icons.play_arrow, color: Colors.white, size: 64),
-                  ),
+                if (!controller.value.isPlaying) const VideoPauseOverlay(),
                 // 字幕（可开关）
                 SubtitleOverlay(
                   controller: controller,
@@ -133,27 +131,23 @@ class _FullscreenVideoPageState extends State<FullscreenVideoPage> {
                   left: 0,
                   right: 0,
                   child: Container(
-                    color: Colors.black45,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.black54, Colors.transparent],
+                      ),
+                    ),
                     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                     child: Row(
                       children: [
                         if (widget.subtitles.isNotEmpty)
-                          Container(
-                            decoration: const BoxDecoration(
-                              color: Colors.black26,
-                              shape: BoxShape.circle,
-                            ),
-                            child: IconButton(
-                              icon: Icon(
-                                widget.subtitleVisible
-                                    ? Icons.closed_caption
-                                    : Icons.closed_caption_disabled,
-                                color: Colors.white,
-                                size: 20,
-                              ),
-                              tooltip: '字幕开关',
-                              onPressed: widget.onToggleSubtitle,
-                            ),
+                          VideoControlButton(
+                            icon: widget.subtitleVisible
+                                ? Icons.closed_caption
+                                : Icons.closed_caption_disabled,
+                            tooltip: '字幕开关',
+                            onPressed: widget.onToggleSubtitle,
                           ),
                         const Spacer(),
                         if (widget.onSpeedChanged != null)
@@ -162,8 +156,8 @@ class _FullscreenVideoPageState extends State<FullscreenVideoPage> {
                             speed: widget.speed,
                             onChanged: widget.onSpeedChanged!,
                           ),
-                        IconButton(
-                          icon: const Icon(Icons.fullscreen_exit, color: Colors.white),
+                        VideoControlButton(
+                          icon: Icons.fullscreen_exit,
                           tooltip: '退出全屏',
                           onPressed: () => Navigator.pop(context),
                         ),
@@ -177,7 +171,13 @@ class _FullscreenVideoPageState extends State<FullscreenVideoPage> {
                   right: 0,
                   bottom: 0,
                   child: Container(
-                    color: Colors.black45,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Colors.black54],
+                      ),
+                    ),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     child: VideoProgressOverlay(
                       controller: controller,

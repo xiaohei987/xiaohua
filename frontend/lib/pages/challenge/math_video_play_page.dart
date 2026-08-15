@@ -13,6 +13,9 @@ import '../../models/challenge/quiz_preset.dart';
 import '../../services/challenge/math_video_repository.dart';
 import '../../services/unlock_service.dart';
 import '../../widgets/gradient_background.dart';
+import '../../widgets/primary_button.dart';
+import '../../widgets/video_control_button.dart';
+import '../../widgets/video_pause_overlay.dart';
 import '../../widgets/video_progress_overlay.dart';
 import 'fullscreen_video_page.dart';
 
@@ -140,14 +143,36 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
         context: context,
         barrierDismissible: true,
         builder: (ctx) => AlertDialog(
-          title: const Text('🎉 已完整观看！'),
-          content: const Text('现在开始答题吗？答对 70% 即可通关。'),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          title: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                      colors: [AppColors.secondaryLight, AppColors.secondary]),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.emoji_events, color: Colors.white, size: 22),
+              ),
+              const SizedBox(width: 12),
+              const Text('已完整观看！', style: TextStyle(fontWeight: FontWeight.w800)),
+            ],
+          ),
+          content: const Text('现在开始答题吗？答对 70% 即可通关。',
+              style: TextStyle(color: AppColors.textGrey, height: 1.5)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
               child: const Text('稍后再说'),
             ),
             FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
               onPressed: () => Navigator.pop(ctx, true),
               child: const Text('开始答题'),
             ),
@@ -355,65 +380,74 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
             children: [
               // 视频区域（点按切换播放/暂停的手势只覆盖画面层，
               // 不包住进度条与全屏按钮，避免父级 onTap 与 Slider 拖动竞争）
-              Center(
-                child: AspectRatio(
-                  aspectRatio: controller.value.aspectRatio,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Positioned.fill(
-                        child: GestureDetector(
-                          onTap: () => setState(() {
-                            if (controller.value.isPlaying) {
-                              controller.pause();
-                              _positionTimer?.cancel();
-                            } else {
-                              controller.play();
-                              _startPositionTimer();
-                            }
-                          }),
-                          // 全屏打开时不渲染本页 VideoPlayer，避免与全屏页双渲染
-                          child: !_isFullscreen
-                              ? VideoPlayer(controller)
-                              : const SizedBox.shrink(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: controller.value.aspectRatio,
+                    child: Container(
+                      // 圆角黏土外框：柔和投影让画面从暖色背景中浮起
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.18),
+                            blurRadius: 24,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Positioned.fill(
+                              child: GestureDetector(
+                                onTap: () => setState(() {
+                                  if (controller.value.isPlaying) {
+                                    controller.pause();
+                                    _positionTimer?.cancel();
+                                  } else {
+                                    controller.play();
+                                    _startPositionTimer();
+                                  }
+                                }),
+                                // 全屏打开时不渲染本页 VideoPlayer，避免与全屏页双渲染
+                                child: !_isFullscreen
+                                    ? VideoPlayer(controller)
+                                    : const SizedBox.shrink(),
+                              ),
+                            ),
+                            if (!controller.value.isPlaying) const VideoPauseOverlay(),
+                            // 右上角：全屏按钮
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: VideoControlButton(
+                                icon: Icons.fullscreen,
+                                tooltip: '全屏播放',
+                                onPressed: _enterFullscreen,
+                              ),
+                            ),
+                            // 底部进度覆盖层（首次禁拖/复习可拖）
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              child: Container(
+                                color: Colors.black45,
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                child: VideoProgressOverlay(
+                                  controller: controller,
+                                  reviewMode: _isReviewMode,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      if (!controller.value.isPlaying)
-                        Container(
-                          color: Colors.black38,
-                          child: const Icon(Icons.play_arrow, color: Colors.white, size: 64),
-                        ),
-                      // 右上角：全屏按钮
-                      Positioned(
-                        top: 0,
-                        right: 0,
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            color: Colors.black26,
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            icon: const Icon(Icons.fullscreen, color: Colors.white),
-                            tooltip: '全屏播放',
-                            onPressed: _enterFullscreen,
-                          ),
-                        ),
-                      ),
-                      // 底部进度覆盖层（首次禁拖/复习可拖）
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: Container(
-                          color: Colors.black45,
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          child: VideoProgressOverlay(
-                            controller: controller,
-                            reviewMode: _isReviewMode,
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -425,20 +459,47 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
                     children: [
                       if (!_isReviewMode) ...[
                         Container(
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withOpacity(0.06),
-                            borderRadius: BorderRadius.circular(12),
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border:
+                                Border.all(color: AppColors.primary.withOpacity(0.18), width: 1.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.primary.withOpacity(0.10),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                              const BoxShadow(
+                                color: AppColors.innerHighlight,
+                                blurRadius: 1.5,
+                                offset: Offset(0, -1),
+                              ),
+                            ],
                           ),
-                          child: const Row(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.info_outline, size: 18, color: AppColors.primary),
-                              SizedBox(width: 8),
-                              Expanded(
+                              Container(
+                                width: 30,
+                                height: 30,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(colors: [
+                                    AppColors.primary.withOpacity(0.18),
+                                    AppColors.primary.withOpacity(0.06),
+                                  ]),
+                                  borderRadius: BorderRadius.circular(9),
+                                ),
+                                child: const Icon(Icons.info_outline,
+                                    size: 17, color: AppColors.primary),
+                              ),
+                              const SizedBox(width: 10),
+                              const Expanded(
                                 child: Text(
                                   '首次学习需完整观看，看完后解锁答题；可随时暂停，下次继续观看。',
-                                  style:
-                                      TextStyle(fontSize: 13, color: AppColors.primary, height: 1.4),
+                                  style: TextStyle(
+                                      fontSize: 13, color: AppColors.textDark, height: 1.5),
                                 ),
                               ),
                             ],
@@ -447,20 +508,10 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
                         const SizedBox(height: 16),
                       ],
                       if (_isReviewMode)
-                        SizedBox(
-                          width: double.infinity,
-                          height: 52,
-                          child: FilledButton.icon(
-                            onPressed: _startQuiz,
-                            icon: const Icon(Icons.quiz_outlined),
-                            label: const Text('开始答题',
-                                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              shape:
-                                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            ),
-                          ),
+                        PrimaryButton(
+                          label: '开始答题',
+                          icon: Icons.quiz_outlined,
+                          onPressed: _startQuiz,
                         ),
                     ],
                   ),

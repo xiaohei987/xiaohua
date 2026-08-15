@@ -30,10 +30,11 @@ class SubtitleOverlay extends StatelessWidget {
           right: 16,
           bottom: 64,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.55),
-              borderRadius: BorderRadius.circular(8),
+              color: Colors.black.withOpacity(0.6),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white.withOpacity(0.12)),
             ),
             child: Text(
               line.text,
@@ -42,6 +43,7 @@ class SubtitleOverlay extends StatelessWidget {
                 color: Colors.white,
                 fontSize: 15,
                 height: 1.4,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
