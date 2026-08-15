@@ -184,6 +184,11 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
     _quizCancelled = false;
     _quizStatusText = 'AI 正在根据视频内容出题…';
     _setDialogState = null;
+    // 出题等待期间暂停视频并停止进度保存（controller 与全屏页共享，全屏内触发同样生效）
+    _positionTimer?.cancel();
+    await _controller?.pause();
+    if (!mounted) return;
+    setState(() {});
     // 出题 loading（可取消；文案随重试进度更新）
     showDialog(
       context: context,

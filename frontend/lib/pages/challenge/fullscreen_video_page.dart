@@ -30,6 +30,7 @@ class FullscreenVideoPage extends StatefulWidget {
 class _FullscreenVideoPageState extends State<FullscreenVideoPage> {
   late bool _isReviewMode;
   bool _watchedReported = false;
+  bool _wasPlaying = true;
 
   @override
   void initState() {
@@ -41,6 +42,12 @@ class _FullscreenVideoPageState extends State<FullscreenVideoPage> {
   }
 
   void _handleProgress() {
+    // 播放/暂停可能由播放页改变（如出题时暂停共享 controller），需同步刷新中央播放按钮
+    final isPlaying = widget.controller.value.isPlaying;
+    if (isPlaying != _wasPlaying) {
+      _wasPlaying = isPlaying;
+      if (mounted) setState(() {});
+    }
     if (_watchedReported) return;
     final duration = widget.controller.value.duration.inSeconds;
     final position = widget.controller.value.position.inSeconds;
