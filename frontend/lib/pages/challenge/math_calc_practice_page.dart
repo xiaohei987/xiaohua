@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../models/challenge/math_calc_problem.dart';
+import '../../main.dart' show appRouter;
 import '../../services/api_client.dart';
 import '../../services/challenge/math_calc_repository.dart';
 import '../../services/token_storage.dart';
@@ -89,6 +90,7 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
           _problems = problems;
           _loading = false;
         });
+        _returnFromGame();
       }
     } catch (e) {
       if (mounted) {
@@ -96,7 +98,20 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
           _error = describeError(e);
           _loading = false;
         });
+        _returnFromGame();
       }
+    }
+  }
+
+  bool _playingGame = false;
+
+  /// 出题期间用户去玩小游戏时，出题结束后关闭小游戏回到本页
+  void _returnFromGame() {
+    if (!_playingGame) return;
+    _playingGame = false;
+    while (appRouter
+        .routerDelegate.currentConfiguration.uri.path.startsWith('/game')) {
+      appRouter.pop();
     }
   }
 
@@ -240,13 +255,13 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
 
   Widget _buildBody() {
     if (_loading) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(color: AppColors.secondary),
-            SizedBox(height: 20),
-            Text(
+            const CircularProgressIndicator(color: AppColors.secondary),
+            const SizedBox(height: 20),
+            const Text(
               'AI 正在出题，请稍候…',
               style: TextStyle(
                 fontSize: 15,
@@ -254,10 +269,19 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
                 color: AppColors.textDark,
               ),
             ),
-            SizedBox(height: 8),
-            Text(
+            const SizedBox(height: 8),
+            const Text(
               '每次生成全新的 10 道计算题，通常需要十几秒',
               style: TextStyle(fontSize: 12.5, color: AppColors.textGrey),
+            ),
+            const SizedBox(height: 20),
+            TextButton.icon(
+              onPressed: () {
+                _playingGame = true;
+                context.push('/game');
+              },
+              icon: const Icon(Icons.sports_esports, size: 18),
+              label: const Text('等得无聊？去玩小游戏 🎮'),
             ),
           ],
         ),

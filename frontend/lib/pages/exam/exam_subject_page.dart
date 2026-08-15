@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/app_colors.dart';
+import '../../main.dart' show appRouter;
 import '../../models/exam/exam_subject.dart';
 import '../../services/exam/exam_repository.dart';
 import '../../services/unlock_service.dart';
@@ -20,6 +21,8 @@ class _ExamSubjectPageState extends State<ExamSubjectPage> {
   late ExamSubject _subject;
   String _selectedGrade = '7';
   String _selectedSemester = '上册';
+  bool _dialogOpen = false;
+  bool _playingGame = false;
   // 未完成的考试
   Map<String, dynamic>? _ongoingExam;
   bool _checkingOngoing = true;
@@ -533,34 +536,50 @@ class _ExamSubjectPageState extends State<ExamSubjectPage> {
   }
 
   Future<void> _generateAndEnterPaper() async {
+    _dialogOpen = true;
+    _playingGame = false;
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => const Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text(
-              '正在搜索真实试卷并生成题目...',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.black87,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              const Text(
+                '正在搜索真实试卷并生成题目...',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-            SizedBox(height: 8),
-            Text(
-              'AI正在联网搜索参考，请稍候',
-              style: TextStyle(
-                color: Colors.white70,
-                fontSize: 12,
+              const SizedBox(height: 8),
+              const Text(
+                'AI正在联网搜索参考，请稍候',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 16),
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _dialogOpen = false;
+                  _playingGame = true;
+                  context.push('/game');
+                },
+                icon: const Icon(Icons.sports_esports, size: 18),
+                label: const Text('等得无聊？去玩小游戏 🎮'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -573,12 +592,14 @@ class _ExamSubjectPageState extends State<ExamSubjectPage> {
       );
       final randomPaperId = paperData['randomPaperId'] as String;
       if (mounted) {
-        Navigator.pop(context); // 关闭loading
-        context.push('/exam/practice/$randomPaperId');
+        await _finishGeneration(randomPaperId);
       }
     } catch (e) {
       if (mounted) {
-        Navigator.pop(context); // 关闭loading
+        if (_dialogOpen) {
+          Navigator.pop(context); // 关闭loading
+          _dialogOpen = false;
+        }
         final errMsg = e.toString();
         if (errMsg.contains('未完成的考试')) {
           // 状态不一致，刷新 ongoing exam 状态后让用户重新选择
@@ -594,6 +615,22 @@ class _ExamSubjectPageState extends State<ExamSubjectPage> {
         );
       }
     }
+  }
+
+  /// 生成完成后收尾：关闭 loading 弹窗；若用户在玩小游戏，
+  /// 先把小游戏相关路由全部弹出，再直接进入答题页。
+  Future<void> _finishGeneration(String randomPaperId) async {
+    if (_playingGame) {
+      _playingGame = false;
+      while (appRouter
+          .routerDelegate.currentConfiguration.uri.path.startsWith('/game')) {
+        appRouter.pop();
+      }
+    } else if (_dialogOpen) {
+      _dialogOpen = false;
+      Navigator.pop(context); // 关闭loading
+    }
+    appRouter.push('/exam/practice/$randomPaperId');
   }
 
   void _showUnlockDialog() {

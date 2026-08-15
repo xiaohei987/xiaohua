@@ -1,3 +1,5 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../data/poems/poem_data.dart';
 import '../data/repositories/lesson_repository.dart';
 import '../models/knowledge/knowledge_point.dart';
@@ -17,13 +19,33 @@ class UnlockService {
 
   final Map<String, List<dynamic>> _textbookCache = {};
 
+  static const String _kViewAsNormal = 'debug.view_as_normal';
+
+  bool? _viewAsNormal;
+
   String _cacheKey(String gradeId, String subjectId) => '$gradeId-$subjectId';
 
   Future<bool> isAdmin() async {
     final user = await TokenStorage.I.readUser();
     if (user == null) return false;
     final role = user['role'] as String?;
-    return role == 'admin';
+    if (role != 'admin') return false;
+    return !await isViewAsNormal();
+  }
+
+  /// 调试用：管理员临时以普通用户视角查看，仅影响本端前端判断。
+  Future<bool> isViewAsNormal() async {
+    if (_viewAsNormal != null) return _viewAsNormal!;
+    final prefs = await SharedPreferences.getInstance();
+    _viewAsNormal = prefs.getBool(_kViewAsNormal) ?? false;
+    return _viewAsNormal!;
+  }
+
+  Future<void> setViewAsNormal(bool value) async {
+    _viewAsNormal = value;
+    _textbookCache.clear();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kViewAsNormal, value);
   }
 
   Future<bool> isBookCompleted(String bookId) async {

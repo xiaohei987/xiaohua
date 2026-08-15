@@ -6,13 +6,13 @@ import 'package:go_router/go_router.dart';
 import '../../config/app_colors.dart';
 import '../../services/coin_service.dart';
 import '../../models/knowledge/knowledge_point.dart';
-import '../../models/user.dart';
 import '../../services/auth_service.dart';
 import '../../services/knowledge/knowledge_progress_storage.dart';
 import '../../services/knowledge/knowledge_recite_service.dart';
 import '../../services/knowledge/knowledge_repository.dart';
 import '../../services/speech_service.dart';
 import '../../services/store_service.dart';
+import '../../services/unlock_service.dart';
 import '../../services/task/task_tracker.dart';
 import '../../utils/text_matcher.dart';
 import '../../widgets/gradient_background.dart';
@@ -33,7 +33,6 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
   KnowledgePoint? _point;
   bool _loading = true;
   String? _error;
-  User? _user;
 
   // 语音
   final _speechService = SpeechService.I;
@@ -74,7 +73,7 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
 
   late AnimationController _pulseController;
 
-  bool get _isAdmin => _user?.role == 'admin';
+  bool _isAdmin = false;
 
   @override
   void initState() {
@@ -113,7 +112,12 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
   Future<void> _loadUser() async {
     try {
       final user = await AuthService.I.profile();
-      if (mounted) setState(() => _user = user);
+      final viewAsNormal = await UnlockService.I.isViewAsNormal();
+      if (mounted) {
+        setState(() {
+          _isAdmin = user.role == 'admin' && !viewAsNormal;
+        });
+      }
     } catch (_) {}
   }
 

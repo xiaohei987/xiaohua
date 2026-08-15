@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../config/app_colors.dart';
+import '../../main.dart' show appRouter;
 import '../../models/challenge/chinese_video.dart';
 import '../../models/challenge/question.dart';
 import '../../models/challenge/quiz_preset.dart';
@@ -41,6 +42,7 @@ class _ChineseVideoPlayPageState extends State<ChineseVideoPlayPage> {
   Timer? _positionTimer;
   bool _quizGenerating = false;
   bool _quizCancelled = false;
+  bool _playingGame = false;
   String _quizStatusText = 'AI 正在根据视频内容出题…';
   void Function(void Function())? _setDialogState;
   static const int _quizMaxAttempts = 2;
@@ -222,6 +224,15 @@ class _ChineseVideoPlayPageState extends State<ChineseVideoPlayPage> {
                 },
                 child: const Text('取消'),
               ),
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  _playingGame = true;
+                  context.push('/game');
+                },
+                icon: const Icon(Icons.sports_esports, size: 18),
+                label: const Text('去玩小游戏'),
+              ),
             ],
           );
         },
@@ -245,19 +256,37 @@ class _ChineseVideoPlayPageState extends State<ChineseVideoPlayPage> {
 
     if (!mounted) return;
     if (questions != null) {
-      Navigator.of(context, rootNavigator: true).pop(); // 关闭 loading
+      if (_playingGame) {
+        // 用户在玩小游戏：关闭小游戏后直接进入答题
+        _playingGame = false;
+        _popGameRoutes();
+      } else {
+        Navigator.of(context, rootNavigator: true).pop(); // 关闭 loading
+      }
       final title = _video?.title ?? '语文闯关';
       context.push(
         '/challenge/lesson/${widget.videoId}/quiz',
         extra: QuizPreset(title: title, questions: questions),
       );
     } else if (!_quizCancelled) {
-      Navigator.of(context, rootNavigator: true).pop();
+      if (_playingGame) {
+        _playingGame = false;
+        _popGameRoutes();
+      } else {
+        Navigator.of(context, rootNavigator: true).pop();
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('AI 出题多次失败，请稍后再试')),
       );
     }
     _quizGenerating = false;
+  }
+
+  void _popGameRoutes() {
+    while (appRouter
+        .routerDelegate.currentConfiguration.uri.path.startsWith('/game')) {
+      appRouter.pop();
+    }
   }
 
   @override

@@ -6,13 +6,13 @@ import 'package:go_router/go_router.dart';
 import '../../config/app_colors.dart';
 import '../../data/poems/poem_data.dart';
 import '../../models/poem.dart';
-import '../../models/user.dart';
 import '../../services/auth_service.dart';
 import '../../services/coin_service.dart';
 import '../../services/poem/poem_storage.dart';
 import '../../services/progress_sync_service.dart';
 import '../../services/speech_service.dart';
 import '../../services/store_service.dart';
+import '../../services/unlock_service.dart';
 import '../../services/task/task_tracker.dart';
 import '../../utils/pinyin_utils.dart';
 import '../../widgets/gradient_background.dart';
@@ -31,7 +31,6 @@ class PoemRecitePage extends StatefulWidget {
 class _PoemRecitePageState extends State<PoemRecitePage>
     with TickerProviderStateMixin {
   late final Poem _poem;
-  User? _user;
 
   // 语音
   final _speechService = SpeechService.I;
@@ -60,7 +59,7 @@ class _PoemRecitePageState extends State<PoemRecitePage>
 
   late AnimationController _pulseController;
 
-  bool get _isAdmin => _user?.role == 'admin';
+  bool _isAdmin = false;
 
   @override
   void initState() {
@@ -101,7 +100,12 @@ class _PoemRecitePageState extends State<PoemRecitePage>
   Future<void> _loadUser() async {
     try {
       final user = await AuthService.I.profile();
-      if (mounted) setState(() => _user = user);
+      final viewAsNormal = await UnlockService.I.isViewAsNormal();
+      if (mounted) {
+        setState(() {
+          _isAdmin = user.role == 'admin' && !viewAsNormal;
+        });
+      }
     } catch (_) {
       // ignore
     }

@@ -32,6 +32,8 @@ import 'models/challenge/quiz_preset.dart';
 import 'pages/challenge/quiz_page.dart';
 import 'pages/challenge/subject_select_page.dart';
 import 'pages/forgot_password_page.dart';
+import 'pages/game/dino_run_game_page.dart';
+import 'pages/game/game_center_page.dart';
 import 'pages/home_placeholder_page.dart';
 import 'pages/history_recite/history_recite_home_page.dart';
 import 'pages/history_recite/history_recite_list_page.dart';
@@ -801,6 +803,16 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/settings',
       pageBuilder: (context, state) => _buildPage(const SettingsPage(), state),
+    ),
+    GoRoute(
+      path: '/game',
+      pageBuilder: (context, state) =>
+          _buildPage(const GameCenterPage(), state),
+    ),
+    GoRoute(
+      path: '/game/dino-run',
+      pageBuilder: (context, state) =>
+          _buildPage(const DinoRunGamePage(), state),
     ),
   ],
 );

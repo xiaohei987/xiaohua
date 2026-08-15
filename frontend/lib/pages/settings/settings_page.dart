@@ -10,6 +10,7 @@ import '../../services/api_client.dart';
 import '../../services/app_update_service.dart';
 import '../../services/coin_service.dart';
 import '../../services/keyboard_settings.dart';
+import '../../services/unlock_service.dart';
 import '../../services/token_storage.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
 import '../../widgets/app_update_dialog.dart';
@@ -30,6 +31,7 @@ class _SettingsPageState extends State<SettingsPage>
     with TickerProviderStateMixin {
   User? _user;
   bool _isAdmin = false;
+  bool _viewAsNormal = false;
   bool _loading = true;
   bool _saving = false;
   bool _updatingAvatar = false;
@@ -277,6 +279,7 @@ class _SettingsPageState extends State<SettingsPage>
 
   Future<void> _loadUser() async {
     final m = await TokenStorage.I.readUser();
+    final viewAsNormal = await UnlockService.I.isViewAsNormal();
     final pkgInfo = await PackageInfo.fromPlatform();
     // 加载输入法设置
     final ks = KeyboardSettings.I;
@@ -285,6 +288,7 @@ class _SettingsPageState extends State<SettingsPage>
       setState(() {
         _user = user;
         _isAdmin = user.role == 'admin';
+        _viewAsNormal = viewAsNormal;
         _loading = false;
         _currentVersion = 'v${pkgInfo.version}(${pkgInfo.buildNumber})';
         _defaultInputMode = ks.defaultMode;
@@ -1663,13 +1667,19 @@ class _SettingsPageState extends State<SettingsPage>
                               const SizedBox(height: 12),
                               _buildKeyboardSettingsCard(),
                               const SizedBox(height: 24),
-                              if (!_isAdmin) ...[
+                              if (_isAdmin) ...[
+                                _buildSectionTitle('调试', '以普通用户视角查看各功能'),
+                                const SizedBox(height: 12),
+                                _buildViewAsNormalCard(),
+                                const SizedBox(height: 24),
+                              ],
+                              if (!_isAdmin || _viewAsNormal) ...[
                                 _buildSectionTitle('企业微信', '查看我的通知人信息'),
                                 const SizedBox(height: 12),
                                 _buildMyNotifierCard(),
                                 const SizedBox(height: 24),
                               ],
-                              if (_isAdmin) ...[
+                              if (_isAdmin && !_viewAsNormal) ...[
                                 _buildSectionTitle('系统管理', '分组管理各模块参数'),
                                 const SizedBox(height: 12),
                                 _buildAdminConfigGroups(),
@@ -3599,6 +3609,76 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   // ── 学生端 — 我的通知人 ──────────────────────────────
+  Widget _buildViewAsNormalCard() {
+    const debugColor = Color(0xFF722ED1);
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: debugColor.withOpacity(0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+          const BoxShadow(
+            color: AppColors.innerHighlight,
+            blurRadius: 1.5,
+            offset: Offset(0, -1),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: debugColor.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            alignment: Alignment.center,
+            child: const Icon(Icons.visibility_rounded,
+                size: 20, color: debugColor),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '以普通用户视角查看',
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textDark),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _viewAsNormal ? '已开启：闯关、解锁等按普通用户表现' : '关闭中：按管理员权限展示',
+                  style:
+                      const TextStyle(fontSize: 12, color: AppColors.textGrey),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            value: _viewAsNormal,
+            activeColor: debugColor,
+            onChanged: (v) async {
+              await UnlockService.I.setViewAsNormal(v);
+              if (mounted) {
+                setState(() => _viewAsNormal = v);
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildMyNotifierCard() {
     const wecomColor = Color(0xFF2D8CF0);
     return Container(

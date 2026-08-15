@@ -131,15 +131,22 @@ tools/import_sql.py
 scripts/transcripts/
 scripts/create_release.py
 scripts/update_version_db.py
+scripts/create_release_*.py
+scripts/update_version_*.py
+scripts/upload_chinese_videos.py
 
 # ===== 轻量清理:防止无关产物再次混入 =====
 
 # AI/agent 工具配置(本地工具,非源码)
 .agents/
 .codex/
+.zcode/
 AGENTS.md
 CLAUDE.md
 **/CLAUDE.md
+
+# IDE 本地配置
+.vscode/
 
 # Windows 系统缓存
 /Microsoft/
