@@ -45,7 +45,8 @@ class LessonRepository {
         name: '语文',
         icon: Icons.menu_book,
         color: AppColors.subjectChinese,
-        isAvailable: true,
+        isAvailable: false,
+        comingSoonText: '暂不开放',
       ),
       const Subject(
         id: 'math',
