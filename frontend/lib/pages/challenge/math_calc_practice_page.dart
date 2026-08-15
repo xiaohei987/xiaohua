@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../models/challenge/math_calc_problem.dart';
-import '../../main.dart' show appRouter;
 import '../../services/api_client.dart';
 import '../../services/challenge/math_calc_repository.dart';
 import '../../services/token_storage.dart';
@@ -17,6 +16,7 @@ import '../../widgets/keyboard/keyboard_scope.dart';
 import '../../widgets/keyboard/xiaohua_keyboard.dart';
 import '../../services/keyboard_settings.dart';
 import '../../utils/math_answer_matcher.dart';
+import '../game/close_game.dart';
 
 class MathCalcPracticePage extends StatefulWidget {
   final String grade;
@@ -105,14 +105,11 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
 
   bool _playingGame = false;
 
-  /// 出题期间用户去玩小游戏时，出题结束后关闭小游戏回到本页
+  /// 出题期间用户去玩小游戏时，出题结束后关闭小游戏（含横屏恢复）回到本页
   void _returnFromGame() {
     if (!_playingGame) return;
     _playingGame = false;
-    while (appRouter
-        .routerDelegate.currentConfiguration.uri.path.startsWith('/game')) {
-      appRouter.pop();
-    }
+    closeGameRoutes();
   }
 
   MathCalcProblem? get _currentProblem =>

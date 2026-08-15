@@ -31,6 +31,7 @@ import 'pages/challenge/math_video_play_page.dart';
 import 'models/challenge/quiz_preset.dart';
 import 'pages/challenge/quiz_page.dart';
 import 'pages/challenge/subject_select_page.dart';
+import 'pages/chinese_review/chinese_review_page.dart';
 import 'pages/forgot_password_page.dart';
 import 'pages/game/dino_run_game_page.dart';
 import 'pages/game/game_center_page.dart';
@@ -429,18 +430,36 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/challenge/lesson/:lessonId/quiz',
-      pageBuilder: (context, state) => _buildPage(
-        QuizPage(
-          lessonId: state.pathParameters['lessonId']!,
-          preset: state.extra is QuizPreset ? state.extra as QuizPreset : null,
-        ),
-        state,
-      ),
+      pageBuilder: (context, state) {
+        // extra 兼容两种传法：QuizPreset（闯关答题）或 Map{'preset', 'isReview'}（专项复习）
+        QuizPreset? preset;
+        var isReview = false;
+        final extra = state.extra;
+        if (extra is QuizPreset) {
+          preset = extra;
+        } else if (extra is Map) {
+          preset = extra['preset'] as QuizPreset?;
+          isReview = extra['isReview'] as bool? ?? false;
+        }
+        return _buildPage(
+          QuizPage(
+            lessonId: state.pathParameters['lessonId']!,
+            preset: preset,
+            isReview: isReview,
+          ),
+          state,
+        );
+      },
     ),
     GoRoute(
       path: '/practice',
       pageBuilder: (context, state) =>
           _buildPage(const TargetedPracticePage(), state),
+    ),
+    GoRoute(
+      path: '/chinese-review',
+      pageBuilder: (context, state) =>
+          _buildPage(const ChineseReviewPage(), state),
     ),
     GoRoute(
       path: '/knowledge/subjects',

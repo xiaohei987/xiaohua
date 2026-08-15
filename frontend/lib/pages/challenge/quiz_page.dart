@@ -61,7 +61,11 @@ class QuizPage extends StatefulWidget {
   }
 
   final QuizPreset? preset;
-  const QuizPage({super.key, required this.lessonId, this.preset});
+
+  /// 复习模式（语文专项复习）：结算走练习奖励与练习上报，不触发闯关首通奖励/错题上报
+  final bool isReview;
+
+  const QuizPage({super.key, required this.lessonId, this.preset, this.isReview = false});
 
   @override
   State<QuizPage> createState() => _QuizPageState();
@@ -620,24 +624,41 @@ class _QuizPageState extends State<QuizPage> {
 
     await QuizStorage.I.saveResult(result);
 
-    // 上报任务进度
-    TaskTracker.I.onChallengeComplete(
-      widget.lessonId,
-      correctCount,
-      totalQuestions,
-      accuracy,
-    );
+    if (widget.isReview) {
+      // 复习模式：按练习上报与发奖，不走闯关首通奖励，也不上报数学错题本
+      TaskTracker.I.onPracticeComplete(
+        'chinese_review',
+        correctCount,
+        totalQuestions,
+        accuracy,
+      );
+      try {
+        final earned =
+            await CoinService.I.rewardPractice('chinese_review', accuracy);
+        if (mounted) setState(() => _earnedCoins = earned);
+      } catch (e) {
+        // 静默失败，不影响主流程
+      }
+    } else {
+      // 上报任务进度
+      TaskTracker.I.onChallengeComplete(
+        widget.lessonId,
+        correctCount,
+        totalQuestions,
+        accuracy,
+      );
 
-    // 领取闯关金币奖励
-    try {
-      final earned =
-          await CoinService.I.rewardChallenge(widget.lessonId, accuracy);
-      if (mounted) setState(() => _earnedCoins = earned);
-    } catch (e) {
-      // 静默失败，不影响主流程
+      // 领取闯关金币奖励
+      try {
+        final earned =
+            await CoinService.I.rewardChallenge(widget.lessonId, accuracy);
+        if (mounted) setState(() => _earnedCoins = earned);
+      } catch (e) {
+        // 静默失败，不影响主流程
+      }
+
+      _reportWrongQuestions(lesson);
     }
-
-    _reportWrongQuestions(lesson);
 
     if (mounted) {
       setState(() => _isFinished = true);
@@ -759,6 +780,7 @@ class _QuizPageState extends State<QuizPage> {
         aiAccuracy: _aiAccuracy,
         aiComment: _aiComment,
         earnedCoins: _earnedCoins,
+        isReview: widget.isReview,
         onBack: () => context.pop(),
       );
     }
@@ -1609,6 +1631,7 @@ class _ResultView extends StatelessWidget {
   final Map<String, String> aiComment;
   final int earnedCoins;
   final VoidCallback onBack;
+  final bool isReview;
 
   const _ResultView({
     required this.lesson,
@@ -1618,6 +1641,7 @@ class _ResultView extends StatelessWidget {
     required this.aiComment,
     required this.onBack,
     this.earnedCoins = 0,
+    this.isReview = false,
   });
 
   @override
@@ -1641,9 +1665,9 @@ class _ResultView extends StatelessWidget {
       backgroundColor: AppColors.scaffoldBg,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text(
-          '闯关结果',
-          style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1.5),
+        title: Text(
+          isReview ? '复习结果' : '闯关结果',
+          style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1.5),
         ),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.secondary,

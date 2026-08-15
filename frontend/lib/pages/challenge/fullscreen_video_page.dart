@@ -64,6 +64,10 @@ class _FullscreenVideoPageState extends State<FullscreenVideoPage> {
     _isReviewMode = widget.initiallyReviewMode;
     // 全屏内同步"首次看完"切换（上报与弹窗由播放页的监听完成，此处只切 UI 模式）
     widget.controller.addListener(_handleProgress);
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   }
 
@@ -89,6 +93,7 @@ class _FullscreenVideoPageState extends State<FullscreenVideoPage> {
   @override
   void dispose() {
     widget.controller.removeListener(_handleProgress);
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }

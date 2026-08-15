@@ -43,7 +43,9 @@ class _DinoRunGamePageState extends State<DinoRunGamePage>
   double _dinoVy = 0;
   bool _ducking = false;
   double _speed = _baseSpeed;
+  double _scoreF = 0; // 分数累加值（每帧增量小于 1，不能过早取整）
   int _score = 0;
+  int _nextMilestone = 100;
   int _highScore = 0;
   bool _newRecord = false;
   double _runPhase = 0; // 跑动腿部动画相位
@@ -117,10 +119,12 @@ class _DinoRunGamePageState extends State<DinoRunGamePage>
     }
 
     _runPhase += dt * 12;
-    _speed = math.min(_maxSpeed, _baseSpeed + _score * 0.55);
-    _score = (_score + dt * 10).round();
-    if (_score > 0 && _score % 100 == 0 && _flashTimer <= 0) {
+    _speed = math.min(_maxSpeed, _baseSpeed + _scoreF * 0.55);
+    _scoreF += dt * 10;
+    _score = _scoreF.round();
+    if (_score >= _nextMilestone) {
       _flashTimer = 1.0;
+      _nextMilestone += 100;
       HapticFeedback.selectionClick();
     }
     if (_flashTimer > 0) _flashTimer -= dt;
@@ -201,7 +205,9 @@ class _DinoRunGamePageState extends State<DinoRunGamePage>
     _dinoVy = 0;
     _ducking = false;
     _speed = _baseSpeed;
+    _scoreF = 0;
     _score = 0;
+    _nextMilestone = 100;
     _newRecord = false;
     _flashTimer = 0;
     _spawnTimer = 1.4;

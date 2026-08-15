@@ -7,6 +7,7 @@ import '../../models/exam/exam_subject.dart';
 import '../../services/exam/exam_repository.dart';
 import '../../services/unlock_service.dart';
 import '../../widgets/gradient_background.dart';
+import '../game/close_game.dart';
 
 /// 学科详情页：年级学期筛选 + 练习模式选择
 class ExamSubjectPage extends StatefulWidget {
@@ -618,14 +619,11 @@ class _ExamSubjectPageState extends State<ExamSubjectPage> {
   }
 
   /// 生成完成后收尾：关闭 loading 弹窗；若用户在玩小游戏，
-  /// 先把小游戏相关路由全部弹出，再直接进入答题页。
+  /// 先把小游戏相关路由全部弹出（等横屏恢复），再直接进入答题页。
   Future<void> _finishGeneration(String randomPaperId) async {
     if (_playingGame) {
       _playingGame = false;
-      while (appRouter
-          .routerDelegate.currentConfiguration.uri.path.startsWith('/game')) {
-        appRouter.pop();
-      }
+      await closeGameRoutes();
     } else if (_dialogOpen) {
       _dialogOpen = false;
       Navigator.pop(context); // 关闭loading

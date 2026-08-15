@@ -84,6 +84,18 @@ class TargetedPracticePage extends StatelessWidget {
                       ],
                       onTap: () => context.push('/knowledge/subjects'),
                     ),
+                    const SizedBox(height: 14),
+                    _PracticeCard(
+                      title: '语文专项复习',
+                      subtitle: '闯关知识点 · AI 出题 · 按闯关进度解锁',
+                      icon: Icons.spellcheck_rounded,
+                      accentColor: AppColors.subjectChinese,
+                      gradient: const [
+                        AppColors.subjectChinese,
+                        AppColors.primaryDark,
+                      ],
+                      onTap: () => context.push('/chinese-review'),
+                    ),
                     const SizedBox(height: 24),
                     _buildTipCard(),
                   ],

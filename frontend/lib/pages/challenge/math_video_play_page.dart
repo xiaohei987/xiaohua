@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../config/app_colors.dart';
-import '../../main.dart' show appRouter;
 import '../../models/challenge/math_video.dart';
 import '../../models/challenge/question.dart';
 import '../../models/challenge/quiz_preset.dart';
@@ -17,6 +16,7 @@ import '../../widgets/primary_button.dart';
 import '../../widgets/video_control_button.dart';
 import '../../widgets/video_pause_overlay.dart';
 import '../../widgets/video_progress_overlay.dart';
+import '../game/close_game.dart';
 import 'fullscreen_video_page.dart';
 
 class MathVideoPlayPage extends StatefulWidget {
@@ -273,12 +273,13 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
     if (!mounted) return;
     if (questions != null) {
       if (_playingGame) {
-        // 用户在玩小游戏：关闭小游戏后直接进入答题
+        // 用户在玩小游戏：关闭小游戏（含横屏恢复）后直接进入答题
         _playingGame = false;
-        _popGameRoutes();
+        await closeGameRoutes();
       } else {
         Navigator.of(context, rootNavigator: true).pop(); // 关闭 loading
       }
+      if (!mounted) return;
       final title = _video?.title ?? '数学闯关';
       context.push(
         '/challenge/lesson/${widget.videoId}/quiz',
@@ -287,23 +288,17 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
     } else if (!_quizCancelled) {
       if (_playingGame) {
         _playingGame = false;
-        _popGameRoutes();
+        await closeGameRoutes();
       } else {
         Navigator.of(context, rootNavigator: true).pop();
       }
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('AI 出题多次失败，请稍后再试')),
       );
     }
     // 用户取消：对话框已由取消按钮关闭，无需处理
     _quizGenerating = false;
-  }
-
-  void _popGameRoutes() {
-    while (appRouter
-        .routerDelegate.currentConfiguration.uri.path.startsWith('/game')) {
-      appRouter.pop();
-    }
   }
 
   @override
