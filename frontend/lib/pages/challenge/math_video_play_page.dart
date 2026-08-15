@@ -9,15 +9,20 @@ import '../../config/app_colors.dart';
 import '../../models/challenge/math_video.dart';
 import '../../models/challenge/question.dart';
 import '../../models/challenge/quiz_preset.dart';
+import '../../models/challenge/subtitle.dart';
 import '../../services/challenge/math_video_repository.dart';
 import '../../services/unlock_service.dart';
 import '../../widgets/gradient_background.dart';
+import '../../widgets/playback_speed_button.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/subtitle_overlay.dart';
 import '../../widgets/video_control_button.dart';
 import '../../widgets/video_pause_overlay.dart';
 import '../../widgets/video_progress_overlay.dart';
 import '../game/close_game.dart';
 import 'fullscreen_video_page.dart';
+
+/// 数学视频播放页：模式同语文播放页，支持字幕显示与倍速切换。
 
 class MathVideoPlayPage extends StatefulWidget {
   final String videoId;
@@ -31,6 +36,9 @@ class MathVideoPlayPage extends StatefulWidget {
 class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
   VideoPlayerController? _controller;
   MathVideo? _video;
+  List<SubtitleLine> _subtitles = [];
+  bool _subtitleVisible = true;
+  double _speed = 1.0;
   bool _isLoading = true;
   String? _error;
   bool _firstWatched = false; // 是否已完成首次观看
@@ -70,6 +78,7 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
         }
         return;
       }
+      final subtitles = await MathVideoRepository.I.fetchSubtitles(widget.videoId);
       final passed = await MathVideoRepository.I.isPassed(widget.videoId);
       final localWatched = await MathVideoRepository.I.readLocalWatched(widget.videoId);
       final isAdmin = await UnlockService.I.isAdmin();
@@ -95,6 +104,7 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
         setState(() {
           _controller = controller;
           _video = video;
+          _subtitles = subtitles;
           _firstWatched = video.watched || localWatched || passed || isAdmin;
           _isReviewMode = video.watched || localWatched || passed || isAdmin;
           _isLoading = false;
@@ -197,6 +207,11 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
           controller: controller,
           initiallyReviewMode: _isReviewMode,
           onWatched: _markWatched,
+          subtitles: _subtitles,
+          subtitleVisible: _subtitleVisible,
+          onToggleSubtitle: () => setState(() => _subtitleVisible = !_subtitleVisible),
+          speed: _speed,
+          onSpeedChanged: (v) => setState(() => _speed = v),
         ),
       ),
     );
@@ -415,14 +430,43 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
                               ),
                             ),
                             if (!controller.value.isPlaying) const VideoPauseOverlay(),
-                            // 右上角：全屏按钮
+                            // 字幕（可开关）
+                            SubtitleOverlay(
+                              controller: controller,
+                              subtitles: _subtitles,
+                              visible: _subtitleVisible,
+                            ),
+                            // 左上角：字幕开关（无字幕数据时隐藏）
+                            if (_subtitles.isNotEmpty)
+                              Positioned(
+                                top: 0,
+                                left: 0,
+                                child: VideoControlButton(
+                                  icon: _subtitleVisible
+                                      ? Icons.closed_caption
+                                      : Icons.closed_caption_disabled,
+                                  tooltip: '字幕开关',
+                                  onPressed: () =>
+                                      setState(() => _subtitleVisible = !_subtitleVisible),
+                                ),
+                              ),
+                            // 右上角：倍速 + 全屏按钮
                             Positioned(
                               top: 0,
                               right: 0,
-                              child: VideoControlButton(
-                                icon: Icons.fullscreen,
-                                tooltip: '全屏播放',
-                                onPressed: _enterFullscreen,
+                              child: Row(
+                                children: [
+                                  PlaybackSpeedButton(
+                                    controller: controller,
+                                    speed: _speed,
+                                    onChanged: (v) => setState(() => _speed = v),
+                                  ),
+                                  VideoControlButton(
+                                    icon: Icons.fullscreen,
+                                    tooltip: '全屏播放',
+                                    onPressed: _enterFullscreen,
+                                  ),
+                                ],
                               ),
                             ),
                             // 底部进度覆盖层（首次禁拖/复习可拖）
@@ -492,7 +536,7 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
                               const SizedBox(width: 10),
                               const Expanded(
                                 child: Text(
-                                  '首次学习需完整观看，看完后解锁答题；可随时暂停，下次继续观看。',
+                                  '首次学习需完整观看，看完后解锁答题；支持倍速播放，可随时暂停，下次继续观看。',
                                   style: TextStyle(
                                       fontSize: 13, color: AppColors.textDark, height: 1.5),
                                 ),

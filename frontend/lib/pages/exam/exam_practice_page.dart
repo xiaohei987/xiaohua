@@ -1188,32 +1188,36 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
       padding: const EdgeInsets.only(bottom: 12),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
-        child: Image.network(
-          resolvedUrl,
-          fit: BoxFit.contain,
-          errorBuilder: (ctx, err, stack) {
-            debugPrint('图片加载失败: $resolvedUrl, error=$err');
-            return Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.greyLight,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.broken_image, color: AppColors.textGrey),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '图片加载失败\n$resolvedUrl',
-                      style: const TextStyle(
-                          color: AppColors.textGrey, fontSize: 12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 260),
+          child: Image.network(
+            resolvedUrl,
+            width: double.infinity,
+            fit: BoxFit.contain,
+            errorBuilder: (ctx, err, stack) {
+              debugPrint('图片加载失败: $resolvedUrl, error=$err');
+              return Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.greyLight,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.broken_image, color: AppColors.textGrey),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '图片加载失败\n$resolvedUrl',
+                        style: const TextStyle(
+                            color: AppColors.textGrey, fontSize: 12),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            );
-          },
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

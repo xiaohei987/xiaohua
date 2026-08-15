@@ -4,6 +4,8 @@
   uv run --with-requirements scripts/requirements-whisper.txt python scripts/transcribe_videos.py --grade 7
   uv run --with-requirements scripts/requirements-whisper.txt python scripts/transcribe_videos.py --grade 8 --check-only
 已转写（输出 JSON 已存在）的文件自动跳过，可断点续跑。
+输出含 transcript（纯文本，AI 出题原料）与 segments（[{start,end,text}] 字幕时间轴）；
+旧版输出无 segments，需删除对应 JSON 重新转写才能得到字幕数据。
 """
 import argparse
 import json
@@ -96,7 +98,17 @@ def main():
             language="zh",
             vad_filter=True,
         )
-        text = "\n".join(seg.text.strip() for seg in segments if seg.text and seg.text.strip())
+        lines = []
+        timeline = []
+        for seg in segments:
+            text = seg.text.strip()
+            if not text:
+                continue
+            lines.append(text)
+            timeline.append(
+                {"start": round(seg.start, 2), "end": round(seg.end, 2), "text": text}
+            )
+        text = "\n".join(lines)
         result = {
             "video_id": video_id,
             "title": title,
@@ -105,9 +117,10 @@ def main():
             "duration_sec": round(info.duration or 0),
             "grade": args.grade,
             "transcript": text,
+            "segments": timeline,
         }
         out_file.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"完成 {video_id}: {(info.duration or 0):.0f}s, {len(text)} 字")
+        print(f"完成 {video_id}: {(info.duration or 0):.0f}s, {len(text)} 字, {len(timeline)} 段字幕")
 
     print("全部完成")
 

@@ -111,20 +111,26 @@ public class MathAiQuestionGeneratorService {
 
 %s
 
-13. 【重要】本题库面向纯文本答题场景，严禁生成任何需要画图的几何题。只生成纯代数计算题（如：解方程、解不等式、实数运算、代数式化简求值、二元一次方程组求解等）。不要生成涉及几何图形（线段、角、三角形、平行线、相交线、坐标系、数轴、几何体三视图等）和统计图表的题目。所有题目 figure 字段必须设为 null。
-
-说明：figure 字段必须设为 null，不返回任何图形数据。
+13. 【配图规则】可以生成几何图形题（线段、角、三角形、平行线、相交线、坐标系、函数图象等），但必须遵守：
+    - 题干文字必须完整描述全部关键数据（如"∠A=50°""AB=6cm""点D为BC中点"），学生只看文字就能解题，配图仅作视觉示意
+    - 需要配图的题目将 needsImage 设为 true，imageKind 设为 "geometry"，imagePrompt 用一句话只描述图形的结构、位置和关系（如"一个三角形，从一个顶点向对边引一条线段"），禁止包含数字、字母、角度、文字、答案或刻度
+    - 应用题（行程、工程、利润、方案设计等）场景生动时可将 needsImage 设为 true，imageKind 设为 "scene"，imagePrompt 描述题目场景画面（如"两辆汽车在笔直公路上相向而行"），同样禁止任何数字、算式和文字
+    - 纯代数计算题（解方程、实数运算、代数式化简等）needsImage 设为 false，imagePrompt 和 imageKind 设为 null
+    - 每个模块最多标记2道题需要配图，整卷控制在6道以内
+14. 【重要】不要生成统计图表类题目（条形图、扇形图、折线图、频数分布直方图等需要数据与图形精确对应的题目）
 
 请以JSON格式返回（不要添加任何额外说明文字）：
 {
   "questions": [
     {
-      "content": "题目内容",
+      "content": "题目内容（几何题必须在文字中写全关键数据）",
       "options": ["A. ...", "B. ...", "C. ...", "D. ..."],
       "correctAnswer": "A. ...",
       "explanation": "详细解析",
       "knowledgePoint": "具体知识点",
-      "figure": { ... } 或 null
+      "needsImage": true,
+      "imagePrompt": "只描述图形结构、位置和关系，不含数字字母",
+      "imageKind": "geometry 或 scene"
     }
   ]
 }
@@ -405,17 +411,16 @@ public class MathAiQuestionGeneratorService {
             String explanation = qNode.path("explanation").asText();
             String knowledgePoint = qNode.path("knowledgePoint").asText();
 
-            // 解析 figure 字段
-            String figure = null;
-            boolean hasImage = false;
-            JsonNode figureNode = qNode.path("figure");
-            if (!figureNode.isMissingNode() && !figureNode.isNull()) {
-                try {
-                    figure = objectMapper.writeValueAsString(figureNode);
-                    hasImage = true;
-                } catch (Exception e) {
-                    log.warn("figure字段解析失败，忽略: {}", e.getMessage());
-                }
+            // 解析配图字段；figure 编程渲染字段已废弃，统一改走生图示意
+            boolean needsImage = qNode.path("needsImage").asBoolean(false);
+            String imagePrompt = qNode.path("imagePrompt").asText(null);
+            String imageType = qNode.path("imageKind").asText(null);
+            if (!needsImage || imagePrompt == null || imagePrompt.isBlank()) {
+                needsImage = false;
+                imagePrompt = null;
+                imageType = null;
+            } else if (!"scene".equals(imageType)) {
+                imageType = "geometry";
             }
 
             // 校验：选择题必须有4个选项且正确答案在选项中
@@ -442,8 +447,10 @@ public class MathAiQuestionGeneratorService {
             q.setKnowledgePoint(knowledgePoint);
             q.setCategory(category);
             q.setIsClassified(1);
-            q.setHasImage(hasImage ? 1 : 0);
-            q.setFigure(figure);
+            q.setHasImage(0);
+            q.setNeedsImage(needsImage);
+            q.setImagePrompt(imagePrompt);
+            q.setImageType(imageType);
             q.setCreatedAt(LocalDateTime.now());
 
             return q;

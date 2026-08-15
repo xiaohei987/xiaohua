@@ -6,15 +6,22 @@ import com.xiaohua.classapp.common.BusinessException;
 import com.xiaohua.classapp.entity.ExamQuestion;
 import com.xiaohua.classapp.mapper.ExamQuestionMapper;
 import com.xiaohua.classapp.service.AiService;
+import com.xiaohua.classapp.service.GeographyImageService;
+import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -24,10 +31,26 @@ public class GeographyAiQuestionGeneratorService {
     private final AiService aiService;
     private final ExamQuestionMapper examQuestionMapper;
     private final ObjectMapper objectMapper;
+    private final GeographyImageService geographyImageService;
 
     private static final int MAX_RETRIES = 5;
     private static final String AI_PAPER_ID = "ai-geography-bank";
     private static final double DUPLICATE_THRESHOLD = 0.80;
+    /** 每卷选择题配图数量上限，控制生图成本与出卷耗时 */
+    private static final int CHOICE_IMAGE_LIMIT = 5;
+    /** 单张配图生成的等待上限；超时该题降级为纯文字 */
+    private static final long IMAGE_TIMEOUT_SECONDS = 180;
+
+    private final ExecutorService imageExecutor = Executors.newFixedThreadPool(6, r -> {
+        Thread t = new Thread(r, "geo-image-gen");
+        t.setDaemon(true);
+        return t;
+    });
+
+    @PreDestroy
+    public void shutdownImageExecutor() {
+        imageExecutor.shutdown();
+    }
 
     // ==================== 模块生成方法 ====================
 
@@ -49,6 +72,66 @@ public class GeographyAiQuestionGeneratorService {
         return generateWithRetry(moduleName, prompt, count, "geography_map", 8, score);
     }
 
+    // ==================== 配图生成 ====================
+
+    /**
+     * 为标记了 needsImage 的题目并行生成配图，结果写入 imageUrls/hasImage 后随题目落库。
+     * 生图失败或超时的题目自动降级为纯文字，不阻塞出卷。
+     */
+    public void attachImages(List<ExamQuestion> questions) {
+        List<ExamQuestion> toGenerate = new ArrayList<>();
+        int choiceCount = 0;
+        for (ExamQuestion q : questions) {
+            boolean wantsImage = Boolean.TRUE.equals(q.getNeedsImage())
+                    && q.getImagePrompt() != null && !q.getImagePrompt().isBlank();
+            if (!wantsImage) {
+                continue;
+            }
+            if ("geography_choice".equals(q.getCategory())) {
+                if (choiceCount >= CHOICE_IMAGE_LIMIT) {
+                    continue;
+                }
+                choiceCount++;
+            }
+            toGenerate.add(q);
+        }
+        if (toGenerate.isEmpty()) {
+            log.info("[配图] 本卷没有需要配图的地理题目");
+            return;
+        }
+
+        log.info("[配图] 开始并行生成{}张地理题配图...", toGenerate.size());
+        long start = System.currentTimeMillis();
+        Map<ExamQuestion, CompletableFuture<String>> futures = new LinkedHashMap<>();
+        for (ExamQuestion q : toGenerate) {
+            futures.put(q, CompletableFuture.supplyAsync(() ->
+                    geographyImageService.generate(q.getContent(), q.getImagePrompt(), q.getImageType()), imageExecutor));
+        }
+
+        int success = 0;
+        for (Map.Entry<ExamQuestion, CompletableFuture<String>> entry : futures.entrySet()) {
+            ExamQuestion q = entry.getKey();
+            try {
+                String path = entry.getValue().get(IMAGE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+                if (path != null) {
+                    q.setImageUrls(objectMapper.writeValueAsString(List.of(path)));
+                    q.setHasImage(1);
+                    success++;
+                }
+            } catch (Exception e) {
+                log.warn("[配图] 配图生成失败或超时，题目降级为纯文字: questionId={}, error={}",
+                        q.getQuestionId(), e.getMessage());
+                entry.getValue().cancel(false);
+            } finally {
+                q.setNeedsImage(null);
+                q.setImagePrompt(null);
+                q.setImageType(null);
+            }
+        }
+        log.info("[配图] 地理题配图生成完成: 成功{}/{}张，耗时{}ms",
+                success, toGenerate.size(), System.currentTimeMillis() - start);
+    }
+
     // ==================== Prompt 构建 ====================
 
     private String buildChoicePrompt(String gradeId, String semester, int count, int score) {
@@ -68,8 +151,10 @@ public class GeographyAiQuestionGeneratorService {
 4. 难度适中，符合初中生认知水平
 5. 涵盖不同知识点，避免重复
 6. 题型包括：概念理解、地图判读、数据分析、区域比较、地理现象解释
-7. 纯文字题，不涉及任何图片或地图。地图相关题目用文字描述地图情境（如"读某区域等高线地形图，图中A处为山峰..."）
-8. 所有涉及数据的题目，数据必须真实准确
+7. 挑选3-5道适合配图的题目（优先地图判读、地理现象解释类）标记 needsImage=true，并给出 imagePrompt（描述配图的具体画面）和 imageType："景观图"（地貌、自然景观等场景插图）或"示意图"（等高线地形图、区域地图、气候图表等教学图）
+8. 配图的题目必须完整自足：所有关键信息（数据、地名、方位关系等）必须同时通过题干文字给出，图片仅作情境辅助，不是答题的唯一信息来源
+9. 未配图的题目保持纯文字，不出现"下图""如图所示"等暗示有图的措辞
+10. 所有涉及数据的题目，数据必须真实准确
 
 请以JSON格式返回（不要添加任何额外说明文字）：
 {
@@ -79,7 +164,10 @@ public class GeographyAiQuestionGeneratorService {
       "options": ["A. ...", "B. ...", "C. ...", "D. ..."],
       "correctAnswer": "B. ...",
       "explanation": "详细解析",
-      "knowledgePoint": "具体知识点"
+      "knowledgePoint": "具体知识点",
+      "needsImage": false,
+      "imagePrompt": "配图画面描述（仅needsImage为true时填写）",
+      "imageType": "景观图或示意图（仅needsImage为true时填写）"
     }
   ]
 }
@@ -127,18 +215,19 @@ public class GeographyAiQuestionGeneratorService {
 综合分析题类型要求：%s
 
 通用要求：
-1. 每题提供一个纯文字情境描述（200-400字），描述必须清晰具体、信息完整，包含足够的地理要素和数据。情境类型包括：
-   - 地形文字描述：用文字详细描述某区域的地形特征（如海拔范围、地势起伏、山脉河流走向、方位关系等）
+1. 每题提供一个情境描述（200-400字），描述必须清晰具体、信息完整，包含足够的地理要素和数据。情境类型包括：
+   - 地形分析：用文字详细描述某区域的地形特征（如海拔范围、地势起伏、山脉河流走向、方位关系等）
    - 气候数据表格：用表格形式呈现某城市各月气温和降水量数据
    - 区域文字介绍：用文字介绍某国家或地区的地理位置、地形、气候、资源、人口、城市分布等
-2. 题目中严禁出现"下图""如图所示""读图""根据图示""根据图片"等任何暗示有图片的措辞。所有信息必须通过文字或数据表格直接给出。
-3. 文字描述本身应包含充分的地理信息，让学生仅通过文字描述就能回答问题
-4. 附2-3个小问，用（1）（2）（3）编号
-5. content字段格式：直接写文字描述内容，然后换行写问题，不要加"【情境描述】"等任何标签前缀
-6. correctAnswer字段格式：按问题编号给出参考答案要点（如"（1）...\\n（2）..."）
-7. 答案应包含关键知识点和推理过程，不要求与标准答案一字不差
-8. 难度适中，符合初中生认知水平
-9. 所有涉及数据的题目，数据必须真实准确
+2. 每题必须配一张图：needsImage 恒为 true，并给出 imagePrompt（描述配图的具体画面，如等高线地形图中山峰、山脊、河谷、陡崖的分布，区域地图的范围与主要地理要素，或气候直方图的形态）和 imageType：等高线图、区域地图、图表类用"示意图"，地貌景观类用"景观图"
+3. 关键数据和地理信息（海拔、气温、降水量、地名、方位关系等）必须同时完整地写在题干文字或数据表格中；图片仅作视觉辅助，学生仅通过文字就能回答所有问题
+4. 可以使用"下图""读图完成下列问题"等措辞，但图片信息不得成为答题的唯一依据
+5. 附2-3个小问，用（1）（2）（3）编号
+6. content字段格式：直接写文字描述内容，然后换行写问题，不要加"【情境描述】"等任何标签前缀
+7. correctAnswer字段格式：按问题编号给出参考答案要点（如"（1）...\\n（2）..."）
+8. 答案应包含关键知识点和推理过程，不要求与标准答案一字不差
+9. 难度适中，符合初中生认知水平
+10. 所有涉及数据的题目，数据必须真实准确
 
 请以JSON格式返回（不要添加任何额外说明文字）：
 {
@@ -147,7 +236,10 @@ public class GeographyAiQuestionGeneratorService {
       "content": "描述...\\n\\n（1）...\\n（2）...\\n（3）...",
       "correctAnswer": "（1）答案要点...\\n（2）答案要点...\\n（3）答案要点...",
       "explanation": "详细解析",
-      "knowledgePoint": "具体知识点"
+      "knowledgePoint": "具体知识点",
+      "needsImage": true,
+      "imagePrompt": "配图画面描述",
+      "imageType": "示意图"
     }
   ]
 }
@@ -327,6 +419,13 @@ public class GeographyAiQuestionGeneratorService {
             String explanation = qNode.path("explanation").asText();
             String knowledgePoint = qNode.path("knowledgePoint").asText();
             String svgContent = qNode.path("svgContent").asText();
+            boolean needsImage = qNode.path("needsImage").asBoolean(false);
+            String imagePrompt = qNode.path("imagePrompt").asText();
+            String imageType = qNode.path("imageType").asText();
+            // 配图标记缺少提示词时降级为纯文字
+            if (needsImage && (imagePrompt == null || imagePrompt.isBlank())) {
+                needsImage = false;
+            }
 
             // 校验：选择题必须有4个选项且正确答案在选项中
             if (questionType == 1) {
@@ -371,6 +470,9 @@ public class GeographyAiQuestionGeneratorService {
             q.setHasImage(svgContent != null && !svgContent.isBlank() ? 1 : 0);
             q.setFigure(null);
             q.setSvgContent(svgContent != null && !svgContent.isBlank() ? svgContent : null);
+            q.setNeedsImage(needsImage);
+            q.setImagePrompt(needsImage ? imagePrompt : null);
+            q.setImageType(needsImage ? imageType : null);
             q.setCreatedAt(LocalDateTime.now());
 
             return q;

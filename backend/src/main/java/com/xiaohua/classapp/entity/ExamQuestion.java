@@ -1,8 +1,10 @@
 package com.xiaohua.classapp.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -37,6 +39,21 @@ public class ExamQuestion {
     private String svgContent;
     private Integer isClassified;
     private LocalDateTime createdAt;
+
+    /** 出题模型标记该题适合配图（不落库，仅生成流程内部使用） */
+    @TableField(exist = false)
+    @JsonIgnore
+    private Boolean needsImage;
+
+    /** 配图提示词（不落库，仅生成流程内部使用） */
+    @TableField(exist = false)
+    @JsonIgnore
+    private String imagePrompt;
+
+    /** 生成流程内部使用：图片类型（景观图/示意图，不落库） */
+    @TableField(exist = false)
+    @JsonIgnore
+    private String imageType;
 
     @JsonProperty("typeLabel")
     public String getTypeLabel() {

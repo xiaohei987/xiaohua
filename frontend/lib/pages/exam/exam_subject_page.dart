@@ -553,7 +553,7 @@ class _ExamSubjectPageState extends State<ExamSubjectPage> {
               const CircularProgressIndicator(),
               const SizedBox(height: 16),
               const Text(
-                '正在搜索真实试卷并生成题目...',
+                '正在生成试卷与题目配图...',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 14,
@@ -562,7 +562,7 @@ class _ExamSubjectPageState extends State<ExamSubjectPage> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'AI正在联网搜索参考，请稍候',
+                'AI出题和绘制配图需要一点时间，请稍候',
                 style: TextStyle(
                   color: Colors.white70,
                   fontSize: 12,

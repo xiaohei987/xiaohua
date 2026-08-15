@@ -222,6 +222,14 @@ public class AiService {
      * 同时兼容部分 OpenAI 兼容网关返回的 data[0].url。
      */
     public ImageResult generateImage(String prompt) {
+        return generateImage(prompt, "1024x1024");
+    }
+
+    /**
+     * 调用 OpenAI Images API 生成图片，可指定尺寸（支持 1024x1024 / 1536x1024 / 1024x1536）。
+     * 目标网关返回标准 data[0].b64_json，同时兼容部分 OpenAI 兼容网关返回的 data[0].url。
+     */
+    public ImageResult generateImage(String prompt, String size) {
         String currentApiKey = getSetting(IMAGE_API_KEY, imageApiKey);
         String currentEndpoint = getSetting(IMAGE_ENDPOINT_KEY, imageEndpoint);
         String currentModel = getSetting(IMAGE_MODEL_KEY, imageModel);
@@ -234,13 +242,14 @@ public class AiService {
         if (prompt == null || prompt.isBlank()) {
             throw new RuntimeException("图片提示词不能为空");
         }
+        String safeSize = normalizeImageSize(size);
 
         RuntimeException lastError = null;
         for (int attempt = 1; attempt <= 2; attempt++) {
             try {
-                log.info("开始调用图片 API: endpoint={}, model={}, attempt={}/2",
-                        currentEndpoint, currentModel, attempt);
-                return doGenerateImage(prompt, currentEndpoint, currentApiKey, currentModel);
+                log.info("开始调用图片 API: endpoint={}, model={}, size={}, attempt={}/2",
+                        currentEndpoint, currentModel, safeSize, attempt);
+                return doGenerateImage(prompt, safeSize, currentEndpoint, currentApiKey, currentModel);
             } catch (RuntimeException e) {
                 lastError = e;
                 log.warn("图片 API 调用失败，第{}次/2次: {}", attempt, e.getMessage());
@@ -257,13 +266,17 @@ public class AiService {
         throw lastError == null ? new RuntimeException("图片 API 调用失败") : lastError;
     }
 
-    private ImageResult doGenerateImage(String prompt, String currentEndpoint,
+    private String normalizeImageSize(String size) {
+        return "1536x1024".equals(size) || "1024x1536".equals(size) ? size : "1024x1024";
+    }
+
+    private ImageResult doGenerateImage(String prompt, String size, String currentEndpoint,
                                         String currentApiKey, String currentModel) {
         try {
             Map<String, Object> requestBody = new LinkedHashMap<>();
             requestBody.put("model", currentModel);
             requestBody.put("prompt", prompt);
-            requestBody.put("size", "1024x1024");
+            requestBody.put("size", size);
             requestBody.put("quality", "medium");
             requestBody.put("n", 1);
 

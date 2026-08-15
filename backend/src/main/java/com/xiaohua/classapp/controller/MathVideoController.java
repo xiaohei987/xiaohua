@@ -27,6 +27,11 @@ public class MathVideoController {
         return ApiResponse.ok(mathVideoService.listVideos(getCurrentUserId(), grade));
     }
 
+    @GetMapping("/videos/{videoId}/subtitles")
+    public ApiResponse<String> getSubtitles(@PathVariable String videoId) {
+        return ApiResponse.ok(mathVideoService.getSubtitleJson(videoId));
+    }
+
     @PostMapping("/videos/{videoId}/watched")
     public ApiResponse<Void> markWatched(@PathVariable String videoId) {
         mathVideoService.markWatched(getCurrentUserId(), videoId);

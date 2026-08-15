@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/app_colors.dart';
+import '../../config/app_config.dart';
 import '../../models/exam/exam_paper.dart';
 import '../../models/exam/exam_question.dart';
 import '../../models/exam/exam_result.dart';
@@ -367,6 +368,48 @@ class _ExamResultPageState extends State<ExamResultPage> {
     );
   }
 
+  String _resolveImageUrl(String url) {
+    if (url.startsWith('http')) return url;
+    const base = AppConfig.apiBase;
+    final serverBase =
+        base.endsWith('/api') ? base.substring(0, base.length - 4) : base;
+    if (url.startsWith('/')) {
+      return '$serverBase$url';
+    }
+    return '$serverBase/api/file/download/$url';
+  }
+
+  Widget _buildQuestionImage(String url) {
+    final resolvedUrl = _resolveImageUrl(url);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: GestureDetector(
+        onTap: () {
+          showDialog(
+            context: context,
+            builder: (ctx) => Dialog(
+              backgroundColor: Colors.black87,
+              insetPadding: const EdgeInsets.all(16),
+              child: InteractiveViewer(
+                maxScale: 4,
+                child: Image.network(resolvedUrl, fit: BoxFit.contain),
+              ),
+            ),
+          );
+        },
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.network(
+            resolvedUrl,
+            height: 160,
+            fit: BoxFit.contain,
+            errorBuilder: (ctx, err, stack) => const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildQuestionResultCard(Map<String, dynamic> data, int index) {
     final question = ExamQuestion.fromJson(data['question'] as Map<String, dynamic>);
     final userAnswer = data['userAnswer'] as String?;
@@ -453,6 +496,10 @@ class _ExamResultPageState extends State<ExamResultPage> {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
+          if (question.imageUrls != null && question.imageUrls!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            ...question.imageUrls!.map((url) => _buildQuestionImage(url)),
+          ],
           const SizedBox(height: 8),
           Row(
             children: [

@@ -83,7 +83,8 @@ class ExamRepository {
         if (chapter != null) 'chapter': chapter,
       },
       options: Options(
-        receiveTimeout: const Duration(seconds: 240),
+        // 历史等科目组卷含 AI 并行生图（题目生成120s + 配图限时150s），需放宽超时
+        receiveTimeout: const Duration(seconds: 360),
       ),
     );
     return response.data['data'] as Map<String, dynamic>;

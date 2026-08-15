@@ -6,6 +6,7 @@ import com.xiaohua.classapp.common.BusinessException;
 import com.xiaohua.classapp.entity.ExamQuestion;
 import com.xiaohua.classapp.mapper.ExamQuestionMapper;
 import com.xiaohua.classapp.service.AiService;
+import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 @Slf4j
 @Service
@@ -24,17 +30,29 @@ public class PoliticsAiQuestionGeneratorService {
     private final AiService aiService;
     private final ExamQuestionMapper examQuestionMapper;
     private final ObjectMapper objectMapper;
+    private final PoliticsExamImageService politicsExamImageService;
 
     private static final int MAX_RETRIES = 5;
     private static final String AI_PAPER_ID = "ai-politics-bank";
     private static final double DUPLICATE_THRESHOLD = 0.65;
+
+    /** 每份试卷选择题最多配图数量 */
+    private static final int CHOICE_IMAGE_LIMIT = 2;
+    /** 每份试卷材料分析题最多配图数量 */
+    private static final int MATERIAL_IMAGE_LIMIT = 2;
+    /** 单模块生图总预算，超时后未完成的题降级为无图 */
+    private static final long IMAGE_BUDGET_SECONDS = 90;
+
+    private final ExecutorService politicsImageExecutor = Executors.newFixedThreadPool(3);
 
     // ==================== 模块生成方法 ====================
 
     public List<ExamQuestion> generateChoiceModule(String gradeId, String semester, int count, int score) {
         String moduleName = "选择题";
         String prompt = buildChoicePrompt(gradeId, semester, count, score);
-        return generateWithRetry(moduleName, prompt, count, "politics_choice", 1, score);
+        List<ExamQuestion> questions = generateWithRetry(moduleName, prompt, count, "politics_choice", 1, score);
+        attachImages(moduleName, questions, CHOICE_IMAGE_LIMIT);
+        return questions;
     }
 
     public List<ExamQuestion> generateFillBlankModule(String gradeId, String semester, int count, int score) {
@@ -46,7 +64,9 @@ public class PoliticsAiQuestionGeneratorService {
     public List<ExamQuestion> generateMaterialModule(String gradeId, String semester, int count, int score) {
         String moduleName = "材料分析题";
         String prompt = buildMaterialPrompt(gradeId, semester, count, score);
-        return generateWithRetry(moduleName, prompt, count, "politics_material", 8, score);
+        List<ExamQuestion> questions = generateWithRetry(moduleName, prompt, count, "politics_material", 8, score);
+        attachImages(moduleName, questions, MATERIAL_IMAGE_LIMIT);
+        return questions;
     }
 
     // ==================== Prompt 构建 ====================
@@ -68,16 +88,30 @@ public class PoliticsAiQuestionGeneratorService {
 7. 题型包括：概念理解、情境判断、价值辨析、行为选择
 8. 题目情境应贴近初中生实际生活，体现道德与法治课程的实践性
 9. 材料内容积极向上，符合社会主义核心价值观
+10. 其中恰好2道设计为"情境看图题"：题干以"【情境】"开头，用文字完整描述一个生活场景，不使用"如图""下图"等指代词（保证不看图也能独立作答）；这2道题 needsImage 设为 true，并提供 imagePrompt
+11. 其余题目 needsImage 设为 false，imagePrompt 设为 null
+12. imagePrompt 要求：用一段话描述画面内容（人物形象、动作、场景、环境氛围），供插画绘制使用；不得包含题目答案或选项内容，画面中不得出现任何文字
 
 请以JSON格式返回（不要添加任何额外说明文字）：
 {
   "questions": [
     {
+      "content": "【情境】小华在公交车上主动给拄拐杖的老人让座，老人连声道谢。小华的做法启示我们（　）",
+      "options": ["A. ...", "B. ...", "C. ...", "D. ..."],
+      "correctAnswer": "B. ...",
+      "explanation": "详细解析",
+      "knowledgePoint": "具体知识点",
+      "needsImage": true,
+      "imagePrompt": "公交车内，一名初中生微笑着起身把座位让给拄拐杖的老人，周围乘客投来赞许的目光，画面温暖明亮"
+    },
+    {
       "content": "题目内容",
       "options": ["A. ...", "B. ...", "C. ...", "D. ..."],
       "correctAnswer": "B. ...",
       "explanation": "详细解析",
-      "knowledgePoint": "具体知识点"
+      "knowledgePoint": "具体知识点",
+      "needsImage": false,
+      "imagePrompt": null
     }
   ]
 }
@@ -131,15 +165,18 @@ public class PoliticsAiQuestionGeneratorService {
 7. 难度适中，符合初中生认知水平
 8. 材料内容积极向上，符合社会主义核心价值观和道德与法治课程价值观
 9. 注重考查学生运用所学知识分析解决实际问题的能力
+10. 每道题 needsImage 设为 true，imagePrompt 根据材料场景生成：用一段话描述画面（人物形象、动作、场景、环境氛围），供插画绘制使用；不得包含题目答案，画面中不得出现任何文字
 
 请以JSON格式返回（不要添加任何额外说明文字）：
 {
   "questions": [
     {
-      "content": "【材料】\\n材料原文...\\n\\n（1）根据材料，...\\n（2）结合所学知识，...",
-      "correctAnswer": "（1）答案...\\n（2）答案...",
+      "content": "【材料】\n材料原文...\n\n（1）根据材料，...\n（2）结合所学知识，...",
+      "correctAnswer": "（1）答案...\n（2）答案...",
       "explanation": "详细解析",
-      "knowledgePoint": "具体知识点"
+      "knowledgePoint": "具体知识点",
+      "needsImage": true,
+      "imagePrompt": "根据材料场景描述画面，如：教室里几名初中生分工合作打扫卫生，阳光洒进窗户，气氛融洽"
     }
   ]
 }
@@ -238,7 +275,8 @@ public class PoliticsAiQuestionGeneratorService {
                 Map.of("role", "user", "content", prompt)
         );
 
-        String response = aiService.chatWithException(messages);
+        // 20道选择题含imagePrompt的JSON输出较长，默认8000 tokens容易被截断导致解析失败
+        String response = aiService.chatWithException(messages, 16000);
         if (response == null || response.isBlank()) {
             throw new RuntimeException("AI返回空响应");
         }
@@ -320,6 +358,9 @@ public class PoliticsAiQuestionGeneratorService {
             q.setIsClassified(1);
             q.setHasImage(0);
             q.setFigure(null);
+            q.setNeedsImage(qNode.path("needsImage").asBoolean(false));
+            String imagePrompt = qNode.path("imagePrompt").asText(null);
+            q.setImagePrompt(imagePrompt == null || imagePrompt.isBlank() ? null : imagePrompt.trim());
             q.setCreatedAt(LocalDateTime.now());
 
             return q;
@@ -327,6 +368,64 @@ public class PoliticsAiQuestionGeneratorService {
             log.error("解析道德与法治题目失败: {}", e.getMessage());
             return null;
         }
+    }
+
+    // ==================== 配图编排 ====================
+
+    /**
+     * 为出题模型标记了 needsImage 的题目并行生成情境插图。
+     * 超出上限、生成失败或整体超时的题目自动保持无图状态（hasImage=0），不影响组卷。
+     */
+    private void attachImages(String moduleName, List<ExamQuestion> questions, int limit) {
+        List<CompletableFuture<Void>> futures = new ArrayList<>();
+        int submitted = 0;
+        for (ExamQuestion q : questions) {
+            if (!Boolean.TRUE.equals(q.getNeedsImage())
+                    || q.getImagePrompt() == null || q.getImagePrompt().isBlank()
+                    || submitted >= limit) {
+                clearImageMarks(q);
+                continue;
+            }
+            submitted++;
+            futures.add(CompletableFuture.runAsync(() -> {
+                try {
+                    String imageUrl = politicsExamImageService.getOrGenerate(
+                            q.getQuestionId(), q.getContent(), q.getImagePrompt());
+                    q.setImageUrls(objectMapper.writeValueAsString(List.of(imageUrl)));
+                    q.setHasImage(1);
+                } catch (Exception e) {
+                    log.warn("[{}] 政治题图片生成失败，降级为无图: questionId={}, error={}",
+                            moduleName, q.getQuestionId(), e.getMessage());
+                } finally {
+                    clearImageMarks(q);
+                }
+            }, politicsImageExecutor));
+        }
+        if (futures.isEmpty()) {
+            return;
+        }
+        log.info("[{}] 配图处理: 提交生图={}张, 上限={}张", moduleName, submitted, limit);
+        try {
+            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
+                    .get(IMAGE_BUDGET_SECONDS, TimeUnit.SECONDS);
+        } catch (TimeoutException e) {
+            log.warn("[{}] 政治题图片生成超时{}秒，未完成的题降级为无图", moduleName, IMAGE_BUDGET_SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.warn("[{}] 政治题图片生成等待被中断", moduleName);
+        } catch (Exception e) {
+            log.warn("[{}] 政治题图片生成等待异常: {}", moduleName, e.getMessage());
+        }
+    }
+
+    private void clearImageMarks(ExamQuestion q) {
+        q.setNeedsImage(null);
+        q.setImagePrompt(null);
+    }
+
+    @PreDestroy
+    public void shutdownImageExecutor() {
+        politicsImageExecutor.shutdown();
     }
 
     // ==================== 查重逻辑 ====================

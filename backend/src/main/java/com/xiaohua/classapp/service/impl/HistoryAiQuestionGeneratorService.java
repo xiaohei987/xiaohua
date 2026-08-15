@@ -67,6 +67,12 @@ public class HistoryAiQuestionGeneratorService {
 6. 涵盖不同知识点，避免重复
 7. 题型包括：史实识记、时序判断、概念理解、因果分析
 
+配图要求：
+1. 从全部题目中挑选4道最适合配图的题，设置 needsImage 为 true，并在 imagePrompt 中详细描述画面内容（主体、场景、要素、视角），供画师据此绘图
+2. 识图题类型优先从以下选择：历史文物（青铜器、陶器、货币、兵器等）、历史人物（服饰与时代特征）、历史场景（生产劳作、战役、航海、商贸等）、示意地图（疆域、路线、水利工程等纯示意，不含地名文字）
+3. 识图题为图文互证式：题干用文字概括图片主体的关键特征（如"下图所示为一艘多桅大型帆船"），学生看图或读题干文字均可作答；imagePrompt 只描述画面，不得包含题目答案、选项内容或任何文字标注要求
+4. 其余题目 needsImage 为 false，imagePrompt 留空字符串
+
 请以JSON格式返回（不要添加任何额外说明文字）：
 {
   "questions": [
@@ -75,7 +81,9 @@ public class HistoryAiQuestionGeneratorService {
       "options": ["A. ...", "B. ...", "C. ...", "D. ..."],
       "correctAnswer": "B. ...",
       "explanation": "详细解析",
-      "knowledgePoint": "具体知识点"
+      "knowledgePoint": "具体知识点",
+      "needsImage": false,
+      "imagePrompt": "配图画面描述（仅 needsImage 为 true 时填写，否则留空字符串）"
     }
   ]
 }
@@ -97,6 +105,11 @@ public class HistoryAiQuestionGeneratorService {
 5. 难度适中，符合初中生认知水平
 6. 涵盖不同知识点，避免重复
 
+配图要求：
+1. 从全部题目中挑选2道适合看图填空的题，设置 needsImage 为 true，并在 imagePrompt 中详细描述画面内容（文物、建筑、场景或纯示意地图），供画师据此绘图
+2. 看图填空为图文互证式：题干用文字概括图片主体的关键特征（如"下图所示的一条贯通南北的人工运河"），学生看图或读题干文字均可作答；imagePrompt 只描述画面，不得包含题目答案或任何文字标注要求
+3. 其余题目 needsImage 为 false，imagePrompt 留空字符串
+
 请以JSON格式返回（不要添加任何额外说明文字）：
 {
   "questions": [
@@ -104,7 +117,9 @@ public class HistoryAiQuestionGeneratorService {
       "content": "题目内容，用____表示填空位置",
       "correctAnswer": "答案",
       "explanation": "详细解析",
-      "knowledgePoint": "具体知识点"
+      "knowledgePoint": "具体知识点",
+      "needsImage": false,
+      "imagePrompt": "配图画面描述（仅 needsImage 为 true 时填写，否则留空字符串）"
     }
   ]
 }
@@ -128,6 +143,10 @@ public class HistoryAiQuestionGeneratorService {
 7. 难度适中，符合初中生认知水平
 8. 材料内容积极向上，符合历史事实
 
+配图要求：
+1. 每题设置 needsImage 为 true，并在 imagePrompt 中描述一幅与材料主题相关的历史情境配图（如史料所述事件的人物活动、生产场景、都会风貌等），供画师据此绘图
+2. 配图仅作情境烘托，作答不依赖图片，题干中不得出现"如图""下图"等表述；imagePrompt 只描述画面，不得包含题目答案或任何文字标注要求
+
 请以JSON格式返回（不要添加任何额外说明文字）：
 {
   "questions": [
@@ -135,7 +154,9 @@ public class HistoryAiQuestionGeneratorService {
       "content": "【材料】\\n史料原文...\\n\\n（1）根据材料，...\\n（2）结合所学知识，...",
       "correctAnswer": "（1）答案...\\n（2）答案...",
       "explanation": "详细解析",
-      "knowledgePoint": "具体知识点"
+      "knowledgePoint": "具体知识点",
+      "needsImage": true,
+      "imagePrompt": "历史情境配图描述"
     }
   ]
 }
@@ -277,6 +298,13 @@ public class HistoryAiQuestionGeneratorService {
                 }
             }
 
+            // 配图：needsImage=true 但缺少提示词时按无图处理
+            boolean needsImage = qNode.path("needsImage").asBoolean(false);
+            String imagePrompt = qNode.path("imagePrompt").asText("").trim();
+            if (needsImage && imagePrompt.isEmpty()) {
+                needsImage = false;
+            }
+
             ExamQuestion q = new ExamQuestion();
             q.setQuestionId("ai-history-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12));
             q.setPaperId(AI_PAPER_ID);
@@ -291,6 +319,10 @@ public class HistoryAiQuestionGeneratorService {
             q.setIsClassified(1);
             q.setHasImage(0);
             q.setFigure(null);
+            if (needsImage) {
+                q.setNeedsImage(true);
+                q.setImagePrompt(imagePrompt);
+            }
             q.setCreatedAt(LocalDateTime.now());
 
             return q;

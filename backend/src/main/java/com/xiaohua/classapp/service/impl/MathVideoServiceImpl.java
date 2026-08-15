@@ -44,6 +44,16 @@ public class MathVideoServiceImpl implements MathVideoService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public String getSubtitleJson(String videoId) {
+        MathVideo video = mathVideoMapper.selectByVideoId(videoId);
+        if (video == null) {
+            throw new BusinessException(404, "视频不存在");
+        }
+        return video.getSubtitleJson() == null ? "[]" : video.getSubtitleJson();
+    }
+
+    @Override
     @Transactional
     public void markWatched(Integer userId, String videoId) {
         MathVideo video = mathVideoMapper.selectByVideoId(videoId);

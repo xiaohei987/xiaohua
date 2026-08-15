@@ -19,6 +19,7 @@ public class MathVideo {
     private Integer grade;
     private String videoUrl;
     private String transcript;
+    private String subtitleJson;
     private Integer durationSec;
     private Integer status;
     private LocalDateTime createdAt;

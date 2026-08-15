@@ -16,6 +16,10 @@ import com.xiaohua.classapp.mapper.ExamRandomPaperMapper;
 import com.xiaohua.classapp.mapper.ExamUserAnswerMapper;
 import com.xiaohua.classapp.mapper.ExamUserResultMapper;
 import com.xiaohua.classapp.mapper.PoemMapper;
+import com.xiaohua.classapp.service.BiologyQuizImageService;
+import com.xiaohua.classapp.service.ExamQuestionImageService;
+import com.xiaohua.classapp.service.HistoryExamImageService;
+import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -25,6 +29,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
@@ -44,7 +50,40 @@ public class RandomPaperService {
     private final BiologyAiQuestionGeneratorService biologyAiQuestionGeneratorService;
     private final GeographyAiQuestionGeneratorService geographyAiQuestionGeneratorService;
     private final RecitationGeneratorService recitationGeneratorService;
+    private final BiologyQuizImageService biologyQuizImageService;
+    private final ExamQuestionImageService examQuestionImageService;
+    private final HistoryExamImageService historyExamImageService;
     private final ObjectMapper objectMapper;
+
+    /** 生物题配图并行生图线程池 */
+    private final ExecutorService biologyImageExecutor = Executors.newFixedThreadPool(3);
+    /** 每套生物试卷最多生成的配图数（含综合题情境图） */
+    private static final int BIOLOGY_MAX_IMAGES_PER_PAPER = 6;
+    /** 生物配图生成总限时，超时的题目降级为纯文字 */
+    private static final long BIOLOGY_IMAGE_TIMEOUT_SECONDS = 90;
+
+    /** 数学题配图并行生图线程池 */
+    private final ExecutorService mathImageExecutor = Executors.newFixedThreadPool(3);
+    /** 每套数学试卷最多生成的配图数（几何示意图 + 应用题情境图） */
+    private static final int MATH_MAX_IMAGES_PER_PAPER = 6;
+    /** 数学每个模块最多配图数，保证图片分布在各大题 */
+    private static final int MATH_MAX_IMAGES_PER_CATEGORY = 2;
+    /** 数学配图生成总限时，超时的题目降级为纯文字 */
+    private static final long MATH_IMAGE_TIMEOUT_SECONDS = 90;
+
+    /** 历史题配图并行生图线程池 */
+    private final ExecutorService historyImageExecutor = Executors.newFixedThreadPool(4);
+    /** 每套历史试卷最多生成的配图数（选择识图 + 看图填空 + 材料情境图） */
+    private static final int HISTORY_MAX_IMAGES_PER_PAPER = 8;
+    /** 历史配图生成总限时，超时的题目降级为纯文字 */
+    private static final long HISTORY_IMAGE_TIMEOUT_SECONDS = 150;
+
+    @PreDestroy
+    public void shutdownBiologyImageExecutor() {
+        biologyImageExecutor.shutdown();
+        mathImageExecutor.shutdown();
+        historyImageExecutor.shutdown();
+    }
 
     // 原有3模块模板（非语文科目使用）
     private static final List<SectionConfig> TEMPLATE_7A = List.of(
@@ -516,6 +555,9 @@ public class RandomPaperService {
             allQuestions.addAll(fillQuestions);
             allQuestions.addAll(materialQuestions);
 
+            // AI 标记的识图/情境配图在此阶段并行生成，失败/超时自动降级为纯文字题
+            attachHistoryImages(allQuestions);
+
             saveQuestionsToDatabase(allQuestions);
 
             log.info("历史AI试卷生成完成: 共{}题", allQuestions.size());
@@ -528,6 +570,59 @@ public class RandomPaperService {
                 throw (BusinessException) e;
             }
             throw new BusinessException(500, "试卷生成失败：" + msg);
+        }
+    }
+
+    /**
+     * 为 AI 标记 needsImage 的历史题并行生成配图：
+     * 每卷最多 HISTORY_MAX_IMAGES_PER_PAPER 张，总限时 HISTORY_IMAGE_TIMEOUT_SECONDS 秒，
+     * 单题失败或整体超时不阻断出卷，对应题目自动降级为纯文字。
+     */
+    private void attachHistoryImages(List<ExamQuestion> allQuestions) {
+        List<ExamQuestion> pending = new ArrayList<>();
+        for (ExamQuestion q : allQuestions) {
+            if (pending.size() >= HISTORY_MAX_IMAGES_PER_PAPER) break;
+            if (Boolean.TRUE.equals(q.getNeedsImage())
+                    && q.getImagePrompt() != null && !q.getImagePrompt().isBlank()) {
+                pending.add(q);
+            }
+        }
+        if (pending.isEmpty()) {
+            clearHistoryImageFields(allQuestions);
+            return;
+        }
+
+        List<CompletableFuture<Void>> futures = new ArrayList<>();
+        for (ExamQuestion q : pending) {
+            futures.add(CompletableFuture.runAsync(() -> {
+                try {
+                    String imageUrl = historyExamImageService.getOrGenerate(q.getContent(), q.getImagePrompt());
+                    q.setHasImage(1);
+                    q.setImageUrls(List.of(imageUrl).toString());
+                } catch (Exception e) {
+                    log.warn("历史题配图生成失败，降级为纯文字题: questionId={}, error={}",
+                            q.getQuestionId(), e.getMessage());
+                }
+            }, historyImageExecutor));
+        }
+        log.info("历史试卷配图生成: 提交生图={}张, 上限={}, 限时={}秒",
+                pending.size(), HISTORY_MAX_IMAGES_PER_PAPER, HISTORY_IMAGE_TIMEOUT_SECONDS);
+
+        try {
+            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
+                    .get(HISTORY_IMAGE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            log.warn("历史试卷配图生成超时或中断，未完成题目降级为纯文字: {}", e.getMessage());
+        } finally {
+            clearHistoryImageFields(allQuestions);
+        }
+    }
+
+    /** 清理瞬态配图字段，避免提示词随实体继续传递 */
+    private void clearHistoryImageFields(List<ExamQuestion> allQuestions) {
+        for (ExamQuestion q : allQuestions) {
+            q.setNeedsImage(null);
+            q.setImagePrompt(null);
         }
     }
 
@@ -673,9 +768,9 @@ public class RandomPaperService {
             CompletableFuture<List<ExamQuestion>> materialFuture = CompletableFuture.supplyAsync(() ->
                 politicsAiQuestionGeneratorService.generateMaterialModule(gradeId, semester, 2, 10));
 
-            // 等待全部完成（120秒超时）
+            // 等待全部完成（180秒超时：模块LLM生成与生图并行，单模块生图另有90秒预算）
             CompletableFuture.allOf(choiceFuture, fillFuture, materialFuture)
-                    .get(120, TimeUnit.SECONDS);
+                    .get(180, TimeUnit.SECONDS);
 
             List<ExamQuestion> choiceQuestions = choiceFuture.get();
             List<ExamQuestion> fillQuestions = fillFuture.get();
@@ -856,6 +951,9 @@ public class RandomPaperService {
             allQuestions.addAll(fillQuestions);
             allQuestions.addAll(comprehensiveQuestions);
 
+            // AI 标记的情境配图在此阶段并行生成，失败/超时自动降级为纯文字题
+            attachBiologyImages(allQuestions);
+
             saveQuestionsToDatabase(allQuestions);
 
             log.info("生物AI试卷生成完成: 共{}题", allQuestions.size());
@@ -868,6 +966,59 @@ public class RandomPaperService {
                 throw (BusinessException) e;
             }
             throw new BusinessException(500, "试卷生成失败：" + msg);
+        }
+    }
+
+    /**
+     * 为 AI 标记 needsImage 的生物题并行生成情境配图：
+     * 每卷最多 BIOLOGY_MAX_IMAGES_PER_PAPER 张，总限时 BIOLOGY_IMAGE_TIMEOUT_SECONDS 秒，
+     * 单题失败或整体超时不阻断出卷，对应题目自动降级为纯文字。
+     */
+    private void attachBiologyImages(List<ExamQuestion> allQuestions) {
+        List<ExamQuestion> pending = new ArrayList<>();
+        for (ExamQuestion q : allQuestions) {
+            if (pending.size() >= BIOLOGY_MAX_IMAGES_PER_PAPER) break;
+            if (Boolean.TRUE.equals(q.getNeedsImage())
+                    && q.getImagePrompt() != null && !q.getImagePrompt().isBlank()) {
+                pending.add(q);
+            }
+        }
+        if (pending.isEmpty()) {
+            clearBiologyImageFields(allQuestions);
+            return;
+        }
+
+        List<CompletableFuture<Void>> futures = new ArrayList<>();
+        for (ExamQuestion q : pending) {
+            futures.add(CompletableFuture.runAsync(() -> {
+                try {
+                    String imageUrl = biologyQuizImageService.getOrGenerate(q.getContent(), q.getImagePrompt());
+                    q.setHasImage(1);
+                    q.setImageUrls(objectMapper.writeValueAsString(List.of(imageUrl)));
+                } catch (Exception e) {
+                    log.warn("生物题配图生成失败，降级为纯文字题: questionId={}, error={}",
+                            q.getQuestionId(), e.getMessage());
+                }
+            }, biologyImageExecutor));
+        }
+        log.info("生物试卷配图生成: 提交生图={}张, 上限={}, 限时={}秒",
+                pending.size(), BIOLOGY_MAX_IMAGES_PER_PAPER, BIOLOGY_IMAGE_TIMEOUT_SECONDS);
+
+        try {
+            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
+                    .get(BIOLOGY_IMAGE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            log.warn("生物试卷配图生成超时或中断，未完成题目降级为纯文字: {}", e.getMessage());
+        } finally {
+            clearBiologyImageFields(allQuestions);
+        }
+    }
+
+    /** 清理瞬态配图字段，避免提示词随实体继续传递 */
+    private void clearBiologyImageFields(List<ExamQuestion> allQuestions) {
+        for (ExamQuestion q : allQuestions) {
+            q.setNeedsImage(null);
+            q.setImagePrompt(null);
         }
     }
 
@@ -1021,6 +1172,9 @@ public class RandomPaperService {
             allQuestions.addAll(choiceQuestions);
             allQuestions.addAll(fillQuestions);
             allQuestions.addAll(mapQuestions);
+
+            // 出卷时同步并行生成配图（失败自动降级为纯文字），随题目一起落库
+            geographyAiQuestionGeneratorService.attachImages(allQuestions);
 
             saveQuestionsToDatabase(allQuestions);
 
@@ -1200,13 +1354,8 @@ public class RandomPaperService {
             allQuestions.addAll(aiCalc);
             allQuestions.addAll(aiAnswer);
 
-            // 过滤掉带几何图形的题目（防御性措施，确保不生成画图题）
-            int beforeFilter = allQuestions.size();
-            allQuestions.removeIf(q -> q.getFigure() != null && !q.getFigure().isEmpty());
-            int afterFilter = allQuestions.size();
-            if (beforeFilter != afterFilter) {
-                log.info("数学AI试卷过滤掉{}道带图题目", beforeFilter - afterFilter);
-            }
+            // AI 标记的几何示意图/应用题情境图在此阶段并行生成，失败/超时自动降级为纯文字题
+            attachMathPaperImages(allQuestions);
 
             saveQuestionsToDatabase(allQuestions);
 
@@ -1221,6 +1370,65 @@ public class RandomPaperService {
             }
             throw new BusinessException(500, "试卷生成失败：" + msg);
         }
+    }
+
+    /**
+     * 为 AI 标记 needsImage 的数学题并行生成配图（几何示意图 / 应用题情境图）：
+     * 每卷最多 MATH_MAX_IMAGES_PER_PAPER 张、每个模块最多 MATH_MAX_IMAGES_PER_CATEGORY 张，
+     * 总限时 MATH_IMAGE_TIMEOUT_SECONDS 秒；单题失败或整体超时不阻断出卷，对应题目降级为纯文字。
+     */
+    private void attachMathPaperImages(List<ExamQuestion> allQuestions) {
+        int modelMarkedCount = 0;
+        Map<String, Integer> categoryCount = new HashMap<>();
+        List<CompletableFuture<Void>> futures = new ArrayList<>();
+        for (ExamQuestion q : allQuestions) {
+            boolean marked = Boolean.TRUE.equals(q.getNeedsImage())
+                    && q.getImagePrompt() != null && !q.getImagePrompt().isBlank();
+            if (marked) modelMarkedCount++;
+            String categoryKey = q.getCategory() == null ? "" : q.getCategory();
+            int used = categoryCount.getOrDefault(categoryKey, 0);
+            boolean budgetLeft = futures.size() < MATH_MAX_IMAGES_PER_PAPER
+                    && used < MATH_MAX_IMAGES_PER_CATEGORY;
+            if (!marked || !budgetLeft) {
+                clearMathImageFields(q);
+                continue;
+            }
+            categoryCount.put(categoryKey, used + 1);
+            futures.add(CompletableFuture.runAsync(() -> {
+                try {
+                    String imageUrl = examQuestionImageService.getOrGenerate(
+                            q.getQuestionId(), q.getContent(), q.getImagePrompt(), q.getImageType());
+                    // 必须是合法JSON数组，List.toString()不带引号会导致前端解析失败
+                    q.setImageUrls(objectMapper.writeValueAsString(List.of(imageUrl)));
+                    q.setHasImage(1);
+                } catch (Exception e) {
+                    log.warn("数学题配图生成失败，降级为纯文字题: questionId={}, error={}",
+                            q.getQuestionId(), e.getMessage());
+                }
+            }, mathImageExecutor));
+        }
+        log.info("数学AI试卷配图处理: 模型标记={}题, 提交生图={}张, 每卷上限={}, 限时={}秒",
+                modelMarkedCount, futures.size(), MATH_MAX_IMAGES_PER_PAPER, MATH_IMAGE_TIMEOUT_SECONDS);
+
+        try {
+            if (!futures.isEmpty()) {
+                CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
+                        .get(MATH_IMAGE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            }
+        } catch (Exception e) {
+            log.warn("数学AI试卷配图生成超时或中断，未完成题目降级为纯文字: {}", e.getMessage());
+        } finally {
+            for (ExamQuestion q : allQuestions) {
+                clearMathImageFields(q);
+            }
+        }
+    }
+
+    /** 清理瞬态配图字段，避免提示词随实体继续传递 */
+    private void clearMathImageFields(ExamQuestion q) {
+        q.setNeedsImage(null);
+        q.setImagePrompt(null);
+        q.setImageType(null);
     }
 
     /**

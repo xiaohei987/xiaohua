@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../config/app_config.dart';
 import '../../models/challenge/math_video.dart';
 import '../../models/challenge/question.dart';
+import '../../models/challenge/subtitle.dart';
 import '../api_client.dart';
 import 'quiz_storage.dart';
 
@@ -23,6 +24,30 @@ class MathVideoRepository {
     return data
         .map((e) => MathVideo.fromJson(e as Map<String, dynamic>))
         .toList();
+  }
+
+  /// 拉取字幕时间轴（无字幕返回空列表，模式同语文模块）
+  Future<List<SubtitleLine>> fetchSubtitles(String videoId) async {
+    try {
+      final response =
+          await ApiClient.I.dio.get('/challenge/math/videos/$videoId/subtitles');
+      final data = response.data['data'];
+      if (data is String) {
+        if (data.trim().isEmpty) return [];
+        final list = jsonDecode(data) as List<dynamic>;
+        return list
+            .map((e) => SubtitleLine.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+      if (data is List) {
+        return data
+            .map((e) => SubtitleLine.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+      return [];
+    } catch (_) {
+      return [];
+    }
   }
 
   /// 标记首次看完（幂等）。失败时写入积压队列，下次进入列表/播放页时重发。

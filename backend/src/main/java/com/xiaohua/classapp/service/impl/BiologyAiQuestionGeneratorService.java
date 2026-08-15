@@ -3,7 +3,9 @@ package com.xiaohua.classapp.service.impl;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xiaohua.classapp.common.BusinessException;
+import com.xiaohua.classapp.entity.BiologyFigureLibrary;
 import com.xiaohua.classapp.entity.ExamQuestion;
+import com.xiaohua.classapp.mapper.BiologyFigureLibraryMapper;
 import com.xiaohua.classapp.mapper.ExamQuestionMapper;
 import com.xiaohua.classapp.service.AiService;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -23,6 +26,7 @@ public class BiologyAiQuestionGeneratorService {
 
     private final AiService aiService;
     private final ExamQuestionMapper examQuestionMapper;
+    private final BiologyFigureLibraryMapper biologyFigureLibraryMapper;
     private final ObjectMapper objectMapper;
 
     private static final int MAX_RETRIES = 5;
@@ -33,34 +37,47 @@ public class BiologyAiQuestionGeneratorService {
 
     public List<ExamQuestion> generateChoiceModule(String gradeId, String semester, int count, int score) {
         String moduleName = "选择题";
-        String prompt = buildChoicePrompt(gradeId, semester, count, score);
-        return generateWithRetry(moduleName, prompt, count, "biology_choice", 1, score);
+        // 随机选取已审核的图库素材，用于生成识图题（无可用图时自动退化为纯文字+情境图）
+        List<BiologyFigureLibrary> figures = new ArrayList<>();
+        try {
+            figures = biologyFigureLibraryMapper.selectEnabledRandom(semester, 2);
+        } catch (Exception e) {
+            log.warn("查询生物图库失败，本次不生成识图题: {}", e.getMessage());
+        }
+        String prompt = buildChoicePrompt(gradeId, semester, count, score, figures);
+        Map<String, String> figureMap = new HashMap<>();
+        for (BiologyFigureLibrary figure : figures) {
+            figureMap.put(figure.getName(), figure.getImagePath());
+        }
+        return generateWithRetry(moduleName, prompt, count, "biology_choice", 1, score, figureMap);
     }
 
     public List<ExamQuestion> generateFillBlankModule(String gradeId, String semester, int count, int score) {
         String moduleName = "填空题";
         String prompt = buildFillBlankPrompt(gradeId, semester, count, score);
-        return generateWithRetry(moduleName, prompt, count, "biology_fill", 2, score);
+        return generateWithRetry(moduleName, prompt, count, "biology_fill", 2, score, null);
     }
 
     public List<ExamQuestion> generateComprehensiveModule(String gradeId, String semester, int count, int score) {
         String moduleName = "实验与探究综合题";
         String prompt = buildComprehensivePrompt(gradeId, semester, count, score);
-        return generateWithRetry(moduleName, prompt, count, "biology_comprehensive", 8, score);
+        return generateWithRetry(moduleName, prompt, count, "biology_comprehensive", 8, score, null);
     }
 
     // ==================== Prompt 构建 ====================
 
-    private String buildChoicePrompt(String gradeId, String semester, int count, int score) {
+    private String buildChoicePrompt(String gradeId, String semester, int count, int score,
+                                     List<BiologyFigureLibrary> figures) {
         String knowledgeScope = getKnowledgeScope(gradeId, semester);
         String distributionHint = getChoiceDistributionHint(gradeId, semester);
+        String figureMaterial = buildFigureMaterial(figures);
         return String.format("""
 你是一位资深的初中生物出题老师。请为%s学生生成%d道生物选择题，每题%d分。
 
 考查范围：%s
 
 知识点分布要求：%s
-
+%s
 通用要求：
 1. 每题4个选项，只有1个正确答案
 2. 选项以 "A. "、"B. "、"C. "、"D. " 开头
@@ -68,7 +85,10 @@ public class BiologyAiQuestionGeneratorService {
 4. 难度适中，符合初中生认知水平
 5. 涵盖不同知识点，避免重复
 6. 题型包括：概念辨析、事实识记、过程推理、实验判断
-7. 纯文字题，不涉及任何图片或识图
+
+配图要求：
+1. 从全部题目中挑选3-5道最适合配图的题（如实验装置示意、生物形态、生态情境、生理过程示意），设置 needsImage 为 true，并在 imagePrompt 中详细描述画面内容（主体、场景、要素、视角），供画师据此绘图
+2. 配图题的题干必须不依赖图片也能独立作答，题干中不得出现"如图""下图""图中"等表述；imagePrompt 只描述画面，不得包含题目答案或文字标注
 
 请以JSON格式返回（不要添加任何额外说明文字）：
 {
@@ -78,11 +98,36 @@ public class BiologyAiQuestionGeneratorService {
       "options": ["A. ...", "B. ...", "C. ...", "D. ..."],
       "correctAnswer": "B. ...",
       "explanation": "详细解析",
-      "knowledgePoint": "具体知识点"
+      "knowledgePoint": "具体知识点",
+      "needsImage": false,
+      "imagePrompt": "配图画面描述（仅 needsImage 为 true 时填写，否则留空字符串）",
+      "figureName": "识图题所引用的素材图名（仅识图题填写，必须与素材图名完全一致，否则留空字符串）"
     }
   ]
 }
-""", gradeSemesterName(gradeId, semester), count, score, knowledgeScope, distributionHint);
+""", gradeSemesterName(gradeId, semester), count, score, knowledgeScope, distributionHint, figureMaterial);
+    }
+
+    /**
+     * 拼装已审核图库素材说明：AI 基于图名与结构描述生成识图题，题号在 figureName 中回填图名。
+     */
+    private String buildFigureMaterial(List<BiologyFigureLibrary> figures) {
+        if (figures == null || figures.isEmpty()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("识图题素材（已有人工审核的结构图，可放心用于出题）：\n");
+        for (BiologyFigureLibrary figure : figures) {
+            sb.append("- 图名《").append(figure.getName()).append("》：")
+                    .append(figure.getFigureDesc() == null ? "" : figure.getFigureDesc()).append("\n");
+        }
+        sb.append("""
+识图题要求：
+1. 请基于上述素材图各出1道识图选择题，题干可使用"图中①""图中②"等表述，答案依据素材中的结构描述
+2. 识图题的 figureName 字段必须填写所用素材的图名（与素材图名完全一致）
+3. 识图题的 needsImage 设为 false（图片由系统自动关联，无需 imagePrompt）
+""");
+        return sb.toString();
     }
 
     private String buildFillBlankPrompt(String gradeId, String semester, int count, int score) {
@@ -132,7 +177,10 @@ public class BiologyAiQuestionGeneratorService {
 4. correctAnswer字段格式：按问题编号给出参考答案要点（如"（1）...\\n（2）..."）
 5. 答案应包含关键知识点和推理过程，不要求与标准答案一字不差
 6. 难度适中，符合初中生认知水平
-7. 纯文字题，不涉及任何图片或识图
+
+配图要求：
+1. 每题设置 needsImage 为 true，并在 imagePrompt 中详细描述一幅实验情境配图（实验装置、材料、操作场景、观察对象等），供画师据此绘图
+2. 题干必须不依赖图片也能独立作答，题干中不得出现"如图""下图"等表述；imagePrompt 只描述画面，不得包含题目答案或文字标注
 
 请以JSON格式返回（不要添加任何额外说明文字）：
 {
@@ -141,7 +189,9 @@ public class BiologyAiQuestionGeneratorService {
       "content": "【实验背景】\\n背景描述...\\n\\n（1）...\\n（2）...\\n（3）...",
       "correctAnswer": "（1）答案要点...\\n（2）答案要点...\\n（3）答案要点...",
       "explanation": "详细解析",
-      "knowledgePoint": "具体知识点"
+      "knowledgePoint": "具体知识点",
+      "needsImage": true,
+      "imagePrompt": "实验情境配图描述"
     }
   ]
 }
@@ -225,14 +275,15 @@ public class BiologyAiQuestionGeneratorService {
     // ==================== 生成流程（含重试+查重） ====================
 
     private List<ExamQuestion> generateWithRetry(String moduleName, String prompt, int count,
-                                                   String category, int questionType, int score) {
+                                                   String category, int questionType, int score,
+                                                   Map<String, String> figureMap) {
         List<ExamQuestion> result = new ArrayList<>();
         int remaining = count;
 
         for (int attempt = 1; attempt <= MAX_RETRIES && remaining > 0; attempt++) {
             try {
                 log.info("[{}] 第{}次尝试生成题目（还需{}题）...", moduleName, attempt, remaining);
-                List<ExamQuestion> newQuestions = doGenerate(moduleName, prompt, remaining, category, questionType, score);
+                List<ExamQuestion> newQuestions = doGenerate(moduleName, prompt, remaining, category, questionType, score, figureMap);
 
                 List<ExamQuestion> uniqueQuestions = filterDuplicates(newQuestions, category, result);
                 result.addAll(uniqueQuestions);
@@ -254,7 +305,8 @@ public class BiologyAiQuestionGeneratorService {
     }
 
     private List<ExamQuestion> doGenerate(String moduleName, String prompt, int count,
-                                          String category, int questionType, int score) throws Exception {
+                                          String category, int questionType, int score,
+                                          Map<String, String> figureMap) throws Exception {
         List<Map<String, String>> messages = List.of(
                 Map.of("role", "system", "content", "你是一位资深的初中生物出题老师，擅长从真实教学情境中提取、改编高质量的初中生物考试题目。请严格按照用户要求的JSON格式返回，不要添加任何额外说明文字。"),
                 Map.of("role", "user", "content", prompt)
@@ -272,7 +324,7 @@ public class BiologyAiQuestionGeneratorService {
         List<ExamQuestion> questions = new ArrayList<>();
         for (int i = 0; i < questionsNode.size() && questions.size() < count; i++) {
             JsonNode qNode = questionsNode.get(i);
-            ExamQuestion q = parseQuestion(qNode, category, questionType, score);
+            ExamQuestion q = parseQuestion(qNode, category, questionType, score, figureMap);
             if (q != null) {
                 questions.add(q);
             }
@@ -281,7 +333,8 @@ public class BiologyAiQuestionGeneratorService {
         return questions;
     }
 
-    private ExamQuestion parseQuestion(JsonNode qNode, String category, int questionType, int score) {
+    private ExamQuestion parseQuestion(JsonNode qNode, String category, int questionType, int score,
+                                        Map<String, String> figureMap) {
         try {
             String content = qNode.path("content").asText();
             if (content == null || content.isBlank()) {
@@ -328,6 +381,29 @@ public class BiologyAiQuestionGeneratorService {
                 }
             }
 
+            // 识图题：figureName 必须能匹配到图库素材，否则题目失去配图依据，整题丢弃待重试
+            String figureName = qNode.path("figureName").asText("").trim();
+            boolean isFigureQuestion = !figureName.isEmpty();
+            String figurePath = null;
+            if (isFigureQuestion) {
+                if (figureMap == null || figureMap.isEmpty()) {
+                    log.warn("识图题 figureName={} 但本次未提供图库素材，丢弃该题", figureName);
+                    return null;
+                }
+                figurePath = figureMap.get(figureName);
+                if (figurePath == null || figurePath.isBlank()) {
+                    log.warn("识图题 figureName={} 未匹配到图库图片，丢弃该题", figureName);
+                    return null;
+                }
+            }
+
+            // 情境配图：needsImage=true 但缺少提示词时按无图处理
+            boolean needsImage = qNode.path("needsImage").asBoolean(false);
+            String imagePrompt = qNode.path("imagePrompt").asText("").trim();
+            if (needsImage && imagePrompt.isEmpty()) {
+                needsImage = false;
+            }
+
             ExamQuestion q = new ExamQuestion();
             q.setQuestionId("ai-biology-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12));
             q.setPaperId(AI_PAPER_ID);
@@ -340,7 +416,17 @@ public class BiologyAiQuestionGeneratorService {
             q.setKnowledgePoint(knowledgePoint);
             q.setCategory(category);
             q.setIsClassified(1);
-            q.setHasImage(0);
+            if (isFigureQuestion) {
+                // 识图题直接引用已审核图库图片，无需实时生图
+                q.setHasImage(1);
+                q.setImageUrls(objectMapper.writeValueAsString(List.of(figurePath)));
+                q.setNeedsImage(false);
+                q.setImagePrompt(null);
+            } else {
+                q.setHasImage(0);
+                q.setNeedsImage(needsImage);
+                q.setImagePrompt(needsImage ? imagePrompt : null);
+            }
             q.setFigure(null);
             q.setCreatedAt(LocalDateTime.now());
 

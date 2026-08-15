@@ -38,7 +38,10 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             upgradeTaskEventsEventType();
             upgradeMathVideoTables();
             upgradeMathVideoGrade();
+            upgradeMathVideoSubtitle();
             createMathVideoImageCacheTable();
+            createExamQuestionImageCacheTable();
+            createBiologyFigureLibraryTable();
             createChineseVideoTable();
             createHistoryReciteTables();
             seedRecitePointsIfEmpty("history_recite_points", "db/seed/history_recite_points_seed.sql");
@@ -284,6 +287,19 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         }
     }
 
+    /**
+     * math_videos 表新增 subtitle_json 字幕时间轴列（与语文 chinese_videos.subtitle_json 同格式）。
+     * 旧数据无字幕时为 NULL，接口返回空数组，前端隐藏字幕开关。
+     */
+    private void upgradeMathVideoSubtitle() {
+        if (!tableExists("math_videos")) return;
+
+        if (!columnExists("math_videos", "subtitle_json")) {
+            jdbcTemplate.execute("ALTER TABLE math_videos ADD COLUMN subtitle_json LONGTEXT COMMENT '字幕时间轴JSON [{start,end,text}]'");
+            log.info("数据库升级：math_videos 表新增 subtitle_json 字段");
+        }
+    }
+
     /** 语文视频闯关：视频关卡档案表（字幕/文字稿/PDF资料），观看进度复用 user_video_progress。 */
     private void createChineseVideoTable() {
         if (!tableExists("chinese_videos")) {
@@ -328,6 +344,52 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='数学视频闯关题图片缓存'
                 """);
             log.info("数据库升级：创建 math_video_image_cache 表");
+        }
+    }
+
+    /** 数学考试题配图缓存，保存生成图片30天。 */
+    private void createExamQuestionImageCacheTable() {
+        if (!tableExists("exam_question_image_cache")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE exam_question_image_cache (
+                  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                  cache_key CHAR(64) NOT NULL UNIQUE COMMENT '题目和图片提示词的缓存哈希',
+                  question_id VARCHAR(50) NOT NULL COMMENT '题目ID',
+                  question_hash CHAR(64) NOT NULL COMMENT '题干哈希',
+                  prompt_hash CHAR(64) NOT NULL COMMENT '最终图片提示词哈希',
+                  model VARCHAR(64) NOT NULL DEFAULT 'gpt-image-2',
+                  image_path VARCHAR(500) NOT NULL COMMENT '文件下载相对路径',
+                  mime_type VARCHAR(64) NOT NULL DEFAULT 'image/png',
+                  expires_at DATETIME NOT NULL,
+                  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  INDEX idx_exam_question_image_expire (expires_at),
+                  INDEX idx_exam_question_image_question (question_id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='数学考试题配图缓存'
+                """);
+            log.info("数据库升级：创建 exam_question_image_cache 表");
+        }
+    }
+
+    /**
+     * 生物识图题图库：预生成+人工审核的结构图，出题时直接引用。
+     */
+    private void createBiologyFigureLibraryTable() {
+        if (!tableExists("biology_figure_library")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE biology_figure_library (
+                  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                  name VARCHAR(100) NOT NULL COMMENT '图名（出题时引用的唯一标识）',
+                  knowledge_point VARCHAR(100) NOT NULL DEFAULT '' COMMENT '所属知识点',
+                  semester VARCHAR(10) NULL COMMENT '适用学期（上册/下册，空表示通用）',
+                  image_path VARCHAR(500) NOT NULL COMMENT '文件下载相对路径',
+                  figure_desc TEXT NULL COMMENT '图中标号与结构的对应描述，供出题AI使用',
+                  status TINYINT NOT NULL DEFAULT 0 COMMENT '0=待审核 1=启用',
+                  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  INDEX idx_biology_figure_status (status),
+                  INDEX idx_biology_figure_semester (semester)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='生物识图题图库'
+                """);
+            log.info("数据库升级：创建 biology_figure_library 表");
         }
     }
 

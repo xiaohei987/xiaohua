@@ -12,7 +12,7 @@ import '../../widgets/video_progress_overlay.dart';
 /// 沉浸式全屏播放页。
 /// 与播放页共享同一个 controller（controller 归播放页管理，本页不 dispose）。
 /// 首次观看的禁拖动约束在全屏内同样生效（进度覆盖层复用 VideoProgressOverlay）。
-/// 字幕与倍速为可选能力（语文模块使用；数学模块不传保持原样）。
+/// 字幕与倍速为可选能力（由播放页传入；无字幕数据时不显示字幕控件）。
 class FullscreenVideoPage extends StatefulWidget {
   final VideoPlayerController controller;
 
