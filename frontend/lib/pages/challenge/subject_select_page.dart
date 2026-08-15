@@ -265,9 +265,11 @@ class _SubjectCardState extends State<_SubjectCard> {
 
     return GestureDetector(
       onTap: isAvailable
-          ? () => context.push(subject.requiresGrade
-              ? '/challenge/subject/${subject.id}/grade'
-              : '/challenge/${subject.id}-recite')
+          ? () => context.push(subject.id == 'chinese'
+              ? '/challenge/chinese/videos'
+              : subject.requiresGrade
+                  ? '/challenge/subject/${subject.id}/grade'
+                  : '/challenge/${subject.id}-recite')
           : null,
       onTapDown: (_) {
         if (isAvailable) setState(() => _pressed = true);

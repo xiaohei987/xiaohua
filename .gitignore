@@ -166,3 +166,6 @@ view_p01_full.png
 # superpowers 流程产物
 /tasks/
 /docs/superpowers/
+
+# 语文视频 seed（12MB，含62集转写字幕+OCR资料，本地生成后导入服务器，不入库）
+database/chinese_video_seed.sql

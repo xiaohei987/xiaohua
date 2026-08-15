@@ -39,6 +39,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             upgradeMathVideoTables();
             upgradeMathVideoGrade();
             createMathVideoImageCacheTable();
+            createChineseVideoTable();
             createHistoryReciteTables();
             seedRecitePointsIfEmpty("history_recite_points", "db/seed/history_recite_points_seed.sql");
             upgradeHistoryReciteFirstLearnDateNullable();
@@ -280,6 +281,30 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         if (!columnExists("math_videos", "grade")) {
             jdbcTemplate.execute("ALTER TABLE math_videos ADD COLUMN grade TINYINT NOT NULL DEFAULT 7 COMMENT '年级（7/8/9）'");
             log.info("数据库升级：math_videos 表新增 grade 字段");
+        }
+    }
+
+    /** 语文视频闯关：视频关卡档案表（字幕/文字稿/PDF资料），观看进度复用 user_video_progress。 */
+    private void createChineseVideoTable() {
+        if (!tableExists("chinese_videos")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE chinese_videos (
+                  id INT AUTO_INCREMENT PRIMARY KEY,
+                  video_id VARCHAR(64) NOT NULL UNIQUE COMMENT '业务ID，如 ch-zh-01',
+                  title VARCHAR(255) NOT NULL COMMENT '视频标题',
+                  chapter VARCHAR(64) NOT NULL COMMENT '章节名',
+                  chapter_no INT NOT NULL DEFAULT 0 COMMENT '章节序号',
+                  order_no INT NOT NULL DEFAULT 0 COMMENT '全局排序（按B站P编号）',
+                  video_url VARCHAR(512) NOT NULL COMMENT '视频文件URL',
+                  transcript LONGTEXT COMMENT '视频文字稿（用于AI出题）',
+                  subtitle_json LONGTEXT COMMENT '字幕时间轴JSON [{start,end,text}]',
+                  pdf_material LONGTEXT COMMENT '配套PDF教辅资料文本（用于AI出题）',
+                  duration_sec INT DEFAULT 0 COMMENT '视频时长（秒）',
+                  status TINYINT DEFAULT 1 COMMENT '1=上线 0=下线',
+                  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='语文闯关视频'
+                """);
+            log.info("数据库升级：创建 chinese_videos 表");
         }
     }
 

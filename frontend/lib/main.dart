@@ -24,6 +24,8 @@ import 'pages/challenge/lesson_list_page.dart';
 import 'pages/challenge/lesson_read_page.dart';
 import 'pages/challenge/math_calc_grade_select_page.dart';
 import 'pages/challenge/math_calc_practice_page.dart';
+import 'pages/challenge/chinese_video_list_page.dart';
+import 'pages/challenge/chinese_video_play_page.dart';
 import 'pages/challenge/math_video_list_page.dart';
 import 'pages/challenge/math_video_play_page.dart';
 import 'models/challenge/quiz_preset.dart';
@@ -403,6 +405,22 @@ final appRouter = GoRouter(
         MathVideoPlayPage(
           videoId: state.pathParameters['videoId']!,
           gradeId: state.uri.queryParameters['grade'] ?? '7',
+        ),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/chinese/videos',
+      pageBuilder: (context, state) => _buildPage(
+        const ChineseVideoListPage(),
+        state,
+      ),
+    ),
+    GoRoute(
+      path: '/challenge/chinese/video/:videoId/play',
+      pageBuilder: (context, state) => _buildPage(
+        ChineseVideoPlayPage(
+          videoId: state.pathParameters['videoId']!,
         ),
         state,
       ),

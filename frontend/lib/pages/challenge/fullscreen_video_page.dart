@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../models/challenge/subtitle.dart';
+import '../../widgets/playback_speed_button.dart';
+import '../../widgets/subtitle_overlay.dart';
 import '../../widgets/video_progress_overlay.dart';
 
 /// 沉浸式全屏播放页。
 /// 与播放页共享同一个 controller（controller 归播放页管理，本页不 dispose）。
 /// 首次观看的禁拖动约束在全屏内同样生效（进度覆盖层复用 VideoProgressOverlay）。
+/// 字幕与倍速为可选能力（语文模块使用；数学模块不传保持原样）。
 class FullscreenVideoPage extends StatefulWidget {
   final VideoPlayerController controller;
 
@@ -16,11 +20,31 @@ class FullscreenVideoPage extends StatefulWidget {
   /// 播放进度到达 95% 时回调（播放页执行看完标记与弹窗；内部有防重入）
   final Future<void> Function() onWatched;
 
+  /// 字幕数据（空/不传则不显示字幕）
+  final List<SubtitleLine> subtitles;
+
+  /// 字幕是否可见
+  final bool subtitleVisible;
+
+  /// 切换字幕可见性
+  final VoidCallback? onToggleSubtitle;
+
+  /// 当前播放倍速
+  final double speed;
+
+  /// 倍速变化回调
+  final ValueChanged<double>? onSpeedChanged;
+
   const FullscreenVideoPage({
     super.key,
     required this.controller,
     required this.initiallyReviewMode,
     required this.onWatched,
+    this.subtitles = const [],
+    this.subtitleVisible = true,
+    this.onToggleSubtitle,
+    this.speed = 1.0,
+    this.onSpeedChanged,
   });
 
   @override
@@ -97,7 +121,13 @@ class _FullscreenVideoPageState extends State<FullscreenVideoPage> {
                     color: Colors.black38,
                     child: const Icon(Icons.play_arrow, color: Colors.white, size: 64),
                   ),
-                // 顶部：退出全屏
+                // 字幕（可开关）
+                SubtitleOverlay(
+                  controller: controller,
+                  subtitles: widget.subtitles,
+                  visible: widget.subtitleVisible,
+                ),
+                // 顶部：字幕开关 / 倍速 / 退出全屏
                 Positioned(
                   top: 0,
                   left: 0,
@@ -107,6 +137,31 @@ class _FullscreenVideoPageState extends State<FullscreenVideoPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                     child: Row(
                       children: [
+                        if (widget.subtitles.isNotEmpty)
+                          Container(
+                            decoration: const BoxDecoration(
+                              color: Colors.black26,
+                              shape: BoxShape.circle,
+                            ),
+                            child: IconButton(
+                              icon: Icon(
+                                widget.subtitleVisible
+                                    ? Icons.closed_caption
+                                    : Icons.closed_caption_disabled,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              tooltip: '字幕开关',
+                              onPressed: widget.onToggleSubtitle,
+                            ),
+                          ),
+                        const Spacer(),
+                        if (widget.onSpeedChanged != null)
+                          PlaybackSpeedButton(
+                            controller: controller,
+                            speed: widget.speed,
+                            onChanged: widget.onSpeedChanged!,
+                          ),
                         IconButton(
                           icon: const Icon(Icons.fullscreen_exit, color: Colors.white),
                           tooltip: '退出全屏',
