@@ -456,7 +456,7 @@ CREATE TABLE IF NOT EXISTS wrong_questions (
     id              BIGINT       PRIMARY KEY AUTO_INCREMENT,
     user_id         INT          NOT NULL,
     subject_id      VARCHAR(20)  NOT NULL COMMENT '学科: chinese/math/history/geography/politics/biology',
-    source_type     VARCHAR(20)  NOT NULL COMMENT '来源: exam/poem/math_calc',
+    source_type     VARCHAR(20)  NOT NULL COMMENT '来源: exam/poem/math_calc/math_quiz/math_quiz_image(图形题)',
     source_id       VARCHAR(64)  COMMENT '来源业务ID',
     question_content TEXT        COMMENT '题目内容快照',
     correct_answer  TEXT         COMMENT '正确答案',
@@ -495,6 +495,7 @@ CREATE TABLE IF NOT EXISTS wrong_training_answers (
     is_correct      TINYINT      DEFAULT 0,
     score           INT          DEFAULT 0,
     ai_comment      VARCHAR(500) COMMENT 'AI评语',
+    image_url       VARCHAR(255) COMMENT '图形题图片URL',
     created_at      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_session (session_id)
 ) COMMENT='错题训练作答明细';

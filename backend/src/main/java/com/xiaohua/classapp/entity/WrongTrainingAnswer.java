@@ -21,5 +21,6 @@ public class WrongTrainingAnswer {
     private Integer isCorrect;
     private Integer score;
     private String aiComment;
+    private String imageUrl;
     private LocalDateTime createdAt;
 }

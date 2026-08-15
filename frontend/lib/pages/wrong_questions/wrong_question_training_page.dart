@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/app_colors.dart';
+import '../../config/app_config.dart';
 import '../../services/task/task_tracker.dart';
 import '../../services/wrong_question_service.dart';
 import '../../widgets/gradient_background.dart';
@@ -325,14 +326,42 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
                           ),
                         ],
                       ),
-                      child: Text(
-                        question['content'] as String,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          color: AppColors.textDark,
-                          fontWeight: FontWeight.w700,
-                          height: 1.7,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (_isImageQuestion(question))
+                            Container(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: AppColors.subjectEnglish.withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Text(
+                                '图形题',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.subjectEnglish,
+                                ),
+                              ),
+                            ),
+                          Text(
+                            question['content'] as String,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: AppColors.textDark,
+                              fontWeight: FontWeight.w700,
+                              height: 1.7,
+                            ),
+                          ),
+                          if (_isImageQuestion(question)) ...[
+                            const SizedBox(height: 16),
+                            _buildQuestionImage(
+                                question['imageUrl'] as String),
+                          ],
+                        ],
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -951,6 +980,57 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  bool _isImageQuestion(Map<String, dynamic> question) {
+    final url = question['imageUrl'] as String?;
+    return url != null && url.trim().isNotEmpty;
+  }
+
+  /// 图形题配图：相对 URL 拼接服务器地址，与闯关答题页保持一致
+  Widget _buildQuestionImage(String imageUrl) {
+    final resolvedUrl =
+        imageUrl.startsWith('http://') || imageUrl.startsWith('https://')
+            ? imageUrl
+            : AppConfig.apiBase.replaceFirst(RegExp(r'/api$'), '') + imageUrl;
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxHeight: 320),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFAFAFA),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE0E0E0)),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.network(
+          resolvedUrl,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.medium,
+          loadingBuilder: (context, child, progress) {
+            if (progress == null) return child;
+            return const SizedBox(
+              height: 180,
+              child: Center(child: CircularProgressIndicator()),
+            );
+          },
+          errorBuilder: (context, error, stackTrace) => const SizedBox(
+            height: 120,
+            child: Center(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.image_not_supported_outlined, size: 20),
+                  SizedBox(width: 8),
+                  Text('图片加载失败，可根据题干答题'),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

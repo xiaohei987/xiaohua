@@ -16,6 +16,7 @@ import com.xiaohua.classapp.mapper.WrongTrainingSessionMapper;
 import com.xiaohua.classapp.service.AiService;
 import com.xiaohua.classapp.service.CoinService;
 import com.xiaohua.classapp.service.CoinSettingService;
+import com.xiaohua.classapp.service.MathVideoImageService;
 import com.xiaohua.classapp.service.WrongQuestionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +37,7 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
     private final WrongTrainingSessionMapper sessionMapper;
     private final WrongTrainingAnswerMapper answerMapper;
     private final AiService aiService;
+    private final MathVideoImageService mathVideoImageService;
     private final CoinService coinService;
     private final CoinSettingService coinSettingService;
     private final ObjectMapper objectMapper;
@@ -119,10 +121,13 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
         String sessionId = "wts-" + UUID.randomUUID().toString().replace("-", "");
 
         // 3. 尝试AI生成，失败则使用错题直接复习
+        // 样本中含图形题错题时，要求 AI 出图形题并附带图片描述
+        boolean hasImageWrongQuestions = wrongQuestions.stream().anyMatch(
+                wq -> "math_quiz_image".equals(wq.getSourceType()) || "图形题".equals(wq.getKnowledgePoint()));
         List<Map<String, Object>> questions;
         try {
             String subjectName = SUBJECT_NAMES.getOrDefault(subjectId, subjectId);
-            String prompt = buildAiPrompt(wrongQuestions, subjectName);
+            String prompt = buildAiPrompt(wrongQuestions, subjectName, hasImageWrongQuestions);
 
             List<Map<String, String>> messages = List.of(
                 Map.of("role", "system", "content", "你是一位资深的初中" + subjectName + "教师，擅长根据学生错题设计针对性训练题目。请严格按JSON格式输出。"),
@@ -144,6 +149,9 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
                 shuffleOptions(q);
             }
         }
+
+        // 5. AI 标记的图形题通过生图 API 生成配图；失败则降级为纯文字题
+        attachTrainingImages(sessionId, questions);
 
         // 6. 保存会话和题目
         WrongTrainingSession session = new WrongTrainingSession();
@@ -178,6 +186,7 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
             }
             answer.setCorrectAnswer((String) q.get("correctAnswer"));
             answer.setScore((Integer) q.getOrDefault("score", 5));
+            answer.setImageUrl((String) q.get("imageUrl"));
             answerMapper.insert(answer);
         }
 
@@ -186,6 +195,29 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
         result.put("questions", questions);
         result.put("wrongCount", wrongQuestions.size());
         return result;
+    }
+
+    /**
+     * 为 AI 标记 needsImage 的训练题生成配图（走生图 API，带30天缓存）。
+     * 单题失败只记日志并降级为纯文字题，不影响训练创建。
+     */
+    private void attachTrainingImages(String sessionId, List<Map<String, Object>> questions) {
+        for (Map<String, Object> q : questions) {
+            if (!Boolean.TRUE.equals(q.get("needsImage"))) continue;
+            String content = (String) q.get("content");
+            String imagePrompt = (String) q.get("imagePrompt");
+            if (content == null || content.isBlank() || imagePrompt == null || imagePrompt.isBlank()) {
+                continue;
+            }
+            try {
+                String imageUrl = mathVideoImageService.getOrGenerate(
+                        "wrong-training-" + sessionId, content, imagePrompt);
+                q.put("imageUrl", imageUrl);
+            } catch (Exception e) {
+                log.warn("错题训练图形题配图生成失败，降级为纯文字题: sessionId={}, content={}",
+                        sessionId, content, e);
+            }
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -246,7 +278,7 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
         return trimmed;
     }
 
-    private String buildAiPrompt(List<WrongQuestion> wrongQuestions, String subjectName) {
+    private String buildAiPrompt(List<WrongQuestion> wrongQuestions, String subjectName, boolean hasImageWrongQuestions) {
         StringBuilder sb = new StringBuilder();
         sb.append("你是一位资深初中").append(subjectName).append("教师。请根据以下学生的错题，生成针对性的训练题目。\n\n");
         sb.append("## 学生错题（共").append(wrongQuestions.size()).append("题）\n");
@@ -268,8 +300,14 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
         sb.append("4. 难度略高于原题，帮助学生真正掌握\n");
         sb.append("5. 题目必须与原题不同，但考查相同知识点\n");
         sb.append("6. 选择题每题4个选项，只有1个正确答案\n");
-        sb.append("7. 每题5分\n\n");
-        sb.append("## 输出格式\n");
+        sb.append("7. 每题5分\n");
+        if (hasImageWrongQuestions) {
+            sb.append("8. 学生的错题中包含图形题（几何图/函数图像/统计图等），必须生成至少2道图形题，");
+            sb.append("并给这些题加上 \"needsImage\": true 和 \"imagePrompt\" 字段；");
+            sb.append("imagePrompt 只描述图形结构（如\"一个三角形，内部有一条从顶点到底边的高\"），");
+            sb.append("禁止包含数字、字母、角度值、公式或答案；其他题固定 \"needsImage\": false\n");
+        }
+        sb.append("\n## 输出格式\n");
         sb.append("请以严格JSON格式返回，不要添加任何额外说明：\n\n");
         sb.append("{\n");
         sb.append("  \"questions\": [\n");
@@ -281,7 +319,9 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
         sb.append("      \"correctAnswer\": \"B\",\n");
         sb.append("      \"explanation\": \"解析\",\n");
         sb.append("      \"knowledgePoint\": \"知识点\",\n");
-        sb.append("      \"score\": 5\n");
+        sb.append("      \"score\": 5,\n");
+        sb.append("      \"needsImage\": false,\n");
+        sb.append("      \"imagePrompt\": null\n");
         sb.append("    }\n");
         sb.append("  ]\n");
         sb.append("}");
@@ -689,6 +729,9 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
             }
             q.put("correctAnswer", a.getCorrectAnswer());
             q.put("score", a.getScore());
+            if (a.getImageUrl() != null && !a.getImageUrl().isEmpty()) {
+                q.put("imageUrl", a.getImageUrl());
+            }
             questions.add(q);
         }
         return questions;

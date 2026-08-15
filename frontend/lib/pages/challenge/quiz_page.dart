@@ -16,6 +16,7 @@ import '../../services/api_client.dart';
 import '../../services/challenge/quiz_storage.dart';
 import '../../services/coin_service.dart';
 import '../../services/task/task_tracker.dart';
+import '../../services/wrong_question_service.dart';
 import '../../widgets/gradient_background.dart';
 import '../../widgets/mixed_math_text.dart';
 import '../../widgets/keyboard/keyboard_controller.dart';
@@ -527,8 +528,35 @@ class _QuizPageState extends State<QuizPage> {
       // 静默失败，不影响主流程
     }
 
+    _reportWrongQuestions(lesson);
+
     if (mounted) {
       setState(() => _isFinished = true);
+    }
+  }
+
+  /// 数学关卡结算时收集错题到错题本。
+  ///
+  /// 分类：带图片的题标记为图形题（sourceType=math_quiz_image，
+  /// knowledgePoint=图形题），普通题为 math_quiz；错题训练按
+  /// subjectId='math' 查询，两类都会进入训练。
+  void _reportWrongQuestions(Lesson lesson) {
+    if (lesson.type != LessonType.math) return;
+    for (final q in lesson.questions) {
+      if (_allCorrect[q.id] == true) continue;
+      final isImageQuestion =
+          q.imageUrl != null && q.imageUrl!.trim().isNotEmpty;
+      WrongQuestionService.I.addWrongQuestion({
+        'subjectId': 'math',
+        'sourceType': isImageQuestion ? 'math_quiz_image' : 'math_quiz',
+        'sourceId': q.id,
+        'questionContent': q.content,
+        'correctAnswer': q.correctAnswer,
+        'userAnswer': _allAnswers[q.id] ?? '',
+        if (isImageQuestion) 'knowledgePoint': '图形题',
+      }).catchError((e) {
+        debugPrint('关卡数学错题上报失败: $e');
+      });
     }
   }
 
