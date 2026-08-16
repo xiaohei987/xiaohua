@@ -69,6 +69,8 @@ class Loan {
   final int? id;
   final String? loanNo;
   final int? userId;
+  final String? username;
+  final String? realName;
   final double principal;
   final double weeklyRate;
   final int termDays;
@@ -92,6 +94,8 @@ class Loan {
     this.id,
     this.loanNo,
     this.userId,
+    this.username,
+    this.realName,
     required this.principal,
     this.weeklyRate = 0,
     required this.termDays,
@@ -128,6 +132,8 @@ class Loan {
       id: json['id'] as int?,
       loanNo: json['loanNo'] as String?,
       userId: json['userId'] as int?,
+      username: json['username'] as String?,
+      realName: json['realName'] as String?,
       principal: (json['principal'] as num?)?.toDouble() ?? 0,
       weeklyRate: (json['weeklyRate'] as num?)?.toDouble() ?? 0,
       termDays: (json['termDays'] as num?)?.toInt() ?? 7,
@@ -156,6 +162,14 @@ class Loan {
   bool get isOverdue => status == 'overdue';
   bool get isRepaid => status == 'repaid';
   bool get isCancelled => status == 'cancelled';
+
+  String get displayName {
+    final r = realName?.trim() ?? '';
+    if (r.isNotEmpty) return r;
+    final u = username?.trim() ?? '';
+    if (u.isNotEmpty) return u;
+    return '用户${userId ?? ''}';
+  }
 
   String get statusLabel {
     switch (status) {

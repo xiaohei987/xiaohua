@@ -1,6 +1,8 @@
 class WithdrawRequest {
   final int? id;
   final int? userId;
+  final String? username;
+  final String? realName;
   final int coinAmount;
   final double baseAmount;
   final double payAmount;
@@ -17,6 +19,8 @@ class WithdrawRequest {
   const WithdrawRequest({
     this.id,
     this.userId,
+    this.username,
+    this.realName,
     required this.coinAmount,
     this.baseAmount = 0,
     this.payAmount = 0,
@@ -45,6 +49,8 @@ class WithdrawRequest {
     return WithdrawRequest(
       id: json['id'] as int?,
       userId: json['userId'] as int?,
+      username: json['username'] as String?,
+      realName: json['realName'] as String?,
       coinAmount: (json['coinAmount'] as num?)?.toInt() ?? 0,
       baseAmount: (json['baseAmount'] as num?)?.toDouble() ?? 0,
       payAmount: (json['payAmount'] as num?)?.toDouble() ?? 0,
@@ -65,6 +71,14 @@ class WithdrawRequest {
   bool get isFailed => status == 'failed';
   bool get isCancelled => status == 'cancelled';
   bool get isTerminal => isPaid || isFailed || isCancelled;
+
+  String get displayName {
+    final r = realName?.trim() ?? '';
+    if (r.isNotEmpty) return r;
+    final u = username?.trim() ?? '';
+    if (u.isNotEmpty) return u;
+    return '用户${userId ?? ''}';
+  }
 
   String get statusLabel {
     switch (status) {

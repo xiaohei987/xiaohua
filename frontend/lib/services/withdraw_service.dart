@@ -54,6 +54,32 @@ class WithdrawService {
     await ApiClient.I.dio.post('/withdraw/cancel/$id');
   }
 
+  /// 管理员：提现记录列表（可按状态过滤，含 username/realName）
+  Future<Map<String, dynamic>> adminListRequests(
+      {int page = 1, int size = 20, String? status}) async {
+    final resp = await ApiClient.I.dio.get('/admin/withdraw/requests',
+        queryParameters: {
+          'page': page,
+          'size': size,
+          if (status != null && status.isNotEmpty) 'status': status,
+        });
+    final data = resp.data['data'] as Map<String, dynamic>;
+    final list = (data['list'] as List<dynamic>? ?? [])
+        .map((e) => WithdrawRequest.fromJson(e as Map<String, dynamic>))
+        .toList();
+    return {
+      'list': list,
+      'total': data['total'] ?? 0,
+      'page': data['page'] ?? 1,
+      'size': data['size'] ?? 20,
+    };
+  }
+
+  /// 管理员：手动标记提现成功（到账确认补单）
+  Future<void> adminMarkPaid(int id) async {
+    await ApiClient.I.dio.post('/admin/withdraw/requests/$id/mark-paid');
+  }
+
   /// 上传图片，返回 /api/file/download/xxx 相对路径
   Future<String> uploadImage(List<int> bytes, String filename) async {
     final form = FormData.fromMap({

@@ -57,4 +57,32 @@ class LoanService {
   Future<void> cancel(int loanId) async {
     await ApiClient.I.dio.post('/loan/loans/$loanId/cancel');
   }
+
+  /// 管理员：贷款列表（可按状态过滤，含 username/realName）
+  Future<Map<String, dynamic>> adminListLoans(
+      {int page = 1, int size = 20, String? status}) async {
+    final response = await ApiClient.I.dio.get(
+      '/admin/loan/loans',
+      queryParameters: {
+        'page': page,
+        'size': size,
+        if (status != null && status.isNotEmpty) 'status': status,
+      },
+    );
+    final data = response.data['data'] as Map<String, dynamic>;
+    final list = (data['list'] as List<dynamic>? ?? [])
+        .map((e) => Loan.fromJson(e as Map<String, dynamic>))
+        .toList();
+    return {
+      'list': list,
+      'total': data['total'] ?? 0,
+      'page': data['page'] ?? 1,
+      'size': data['size'] ?? 20,
+    };
+  }
+
+  /// 管理员：手动标记放款成功（确认后自动生成分期并计息）
+  Future<void> adminMarkDisbursed(int id) async {
+    await ApiClient.I.dio.post('/admin/loan/loans/$id/mark-disbursed');
+  }
 }

@@ -5,13 +5,18 @@ import 'package:image_picker/image_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../config/app_colors.dart';
+import '../../config/app_config.dart';
+import '../../models/loan.dart';
 import '../../models/user.dart';
+import '../../models/withdraw_request.dart';
 import '../../services/api_client.dart';
 import '../../services/app_update_service.dart';
 import '../../services/coin_service.dart';
 import '../../services/keyboard_settings.dart';
+import '../../services/loan_service.dart';
 import '../../services/unlock_service.dart';
 import '../../services/token_storage.dart';
+import '../../services/withdraw_service.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
 import '../../widgets/app_update_dialog.dart';
 import '../../widgets/coin_display.dart';
@@ -93,6 +98,14 @@ class _SettingsPageState extends State<SettingsPage>
   bool _savingWithdrawSettings = false;
   final _withdrawRateCtrl = TextEditingController();
   final _withdrawTimeoutCtrl = TextEditingController();
+
+  // 提现与借款确认（管理员补单）
+  bool _loadingAdminWithdraws = false;
+  bool _loadingAdminLoans = false;
+  List<WithdrawRequest> _adminWithdraws = [];
+  List<Loan> _adminLoans = [];
+  int? _markingWithdrawId;
+  int? _markingLoanId;
 
   // AI 文本/图片模型配置
   bool _loadingAiSettings = false;
@@ -310,6 +323,8 @@ class _SettingsPageState extends State<SettingsPage>
         _loadWithdrawSettings();
         _loadLoanSettings();
         _loadAiSettings();
+        _loadAdminWithdrawals();
+        _loadAdminLoans();
       } else {
         _loadMyNotifier();
       }
@@ -959,6 +974,438 @@ class _SettingsPageState extends State<SettingsPage>
             _buildWeComTextField('提现超时（小时）', _withdrawTimeoutCtrl, color,
                 isNumber: true, hint: '默认 12'),
           ],
+        ],
+      ),
+    );
+  }
+
+  // ── 提现与借款确认（管理员补单） ─────────────────────
+
+  /// 加载待确认的提现申请
+  Future<void> _loadAdminWithdrawals() async {
+    setState(() => _loadingAdminWithdraws = true);
+    try {
+      final data = await WithdrawService.I
+          .adminListRequests(status: 'pending', size: 50);
+      if (mounted) {
+        setState(() {
+          _adminWithdraws = data['list'] as List<WithdrawRequest>;
+          _loadingAdminWithdraws = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _loadingAdminWithdraws = false);
+    }
+  }
+
+  /// 加载待放款的借款申请
+  Future<void> _loadAdminLoans() async {
+    setState(() => _loadingAdminLoans = true);
+    try {
+      final data =
+          await LoanService.I.adminListLoans(status: 'pending', size: 50);
+      if (mounted) {
+        setState(() {
+          _adminLoans = data['list'] as List<Loan>;
+          _loadingAdminLoans = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _loadingAdminLoans = false);
+    }
+  }
+
+  /// 确认提现已到账
+  Future<void> _confirmWithdrawPaid(WithdrawRequest req) async {
+    final pay = req.payAmount.toStringAsFixed(2);
+    final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: const Color(0xFFFDFBF7),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            title: const Text('确认提现到账',
+                style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textDark)),
+            content: Text(
+                '请确认已向 ${req.displayName} 完成 ¥$pay 付款。确认后该提现将被标记为已到账。'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child:
+                    const Text('取消', style: TextStyle(color: AppColors.textGrey)),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.success,
+                    foregroundColor: Colors.white),
+                child: const Text('确认到账'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!ok || req.id == null) return;
+    setState(() => _markingWithdrawId = req.id);
+    try {
+      await WithdrawService.I.adminMarkPaid(req.id!);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text('✅ 已确认 ${req.displayName} 的提现到账'),
+              backgroundColor: AppColors.success),
+        );
+      }
+      _loadAdminWithdrawals();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text('确认失败: ${describeError(e)}'),
+              backgroundColor: AppColors.error),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _markingWithdrawId = null);
+    }
+  }
+
+  /// 确认借款放款（放款后立即计息并生成分期）
+  Future<void> _confirmLoanDisbursed(Loan loan) async {
+    final amount = loan.principal.toStringAsFixed(2);
+    final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: const Color(0xFFFDFBF7),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            title: const Text('确认借款放款',
+                style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textDark)),
+            content: Text(
+                '请确认已向 ${loan.displayName} 放款 ¥$amount。确认后将立即开始计息并生成分期还款计划。'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child:
+                    const Text('取消', style: TextStyle(color: AppColors.textGrey)),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.success,
+                    foregroundColor: Colors.white),
+                child: const Text('确认放款'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!ok || loan.id == null) return;
+    setState(() => _markingLoanId = loan.id);
+    try {
+      await LoanService.I.adminMarkDisbursed(loan.id!);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text('✅ 已确认 ${loan.displayName} 的借款放款'),
+              backgroundColor: AppColors.success),
+        );
+      }
+      _loadAdminLoans();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text('确认失败: ${describeError(e)}'),
+              backgroundColor: AppColors.error),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _markingLoanId = null);
+    }
+  }
+
+  String _fmtAdminTime(DateTime? t) {
+    if (t == null) return '--';
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(t.month)}-${two(t.day)} ${two(t.hour)}:${two(t.minute)}';
+  }
+
+  /// 后端图片路径 /api/file/download/xxx → 完整 URL（去重 baseUrl 的 /api）
+  String _imgUrl(String path) {
+    final p = path.startsWith('/api/') ? path.substring(4) : path;
+    return '${AppConfig.apiBase}$p';
+  }
+
+  /// 点击放大查看收款码
+  void _showQrcodePreview(String name, String? url) {
+    if (url == null || url.isEmpty) return;
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(name,
+                  style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textDark)),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(_imgUrl(url),
+                    width: 240, height: 240, fit: BoxFit.cover),
+              ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('关闭',
+                    style: TextStyle(color: AppColors.textGrey)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 待确认列表行头部（标题 + 笔数 + 刷新）
+  Widget _buildApprovalCardHeader(
+      Color color, IconData icon, String title, int count,
+      {required bool loading, required VoidCallback onRefresh}) {
+    return Row(
+      children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          alignment: Alignment.center,
+          child: Icon(icon, size: 20, color: color),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            count > 0 ? '$title（$count 笔）' : title,
+            style: const TextStyle(
+                fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textDark),
+          ),
+        ),
+        if (loading)
+          const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2.2))
+        else
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded,
+                size: 20, color: AppColors.textGrey),
+            onPressed: onRefresh,
+          ),
+      ],
+    );
+  }
+
+  /// 空态提示
+  Widget _buildApprovalEmpty(String text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 18),
+      child: Center(
+        child: Text(text,
+            style: const TextStyle(fontSize: 13, color: AppColors.textGrey)),
+      ),
+    );
+  }
+
+  /// 收款码缩略图（点击放大）
+  Widget _buildQrcodeThumb(String name, String? url, Color color) {
+    final has = url != null && url.isNotEmpty;
+    return GestureDetector(
+      onTap: has ? () => _showQrcodePreview(name, url) : null,
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: AppColors.greyLight,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.greyBorder),
+        ),
+        clipBehavior: Clip.antiAlias,
+        alignment: Alignment.center,
+        child: has
+            ? Image.network(_imgUrl(url), fit: BoxFit.cover,
+                width: 44, height: 44,
+                errorBuilder: (_, __, ___) => Icon(Icons.qr_code_2_rounded,
+                    size: 22, color: color.withOpacity(0.6)))
+            : Icon(Icons.qr_code_2_rounded,
+                size: 22, color: color.withOpacity(0.6)),
+      ),
+    );
+  }
+
+  /// 提现申请确认卡片
+  Widget _buildWithdrawApprovalCard() {
+    const color = Color(0xFFE67E22);
+    return _ClayCard(
+      shadowColor: color.withOpacity(0.12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildApprovalCardHeader(color, Icons.payments_rounded,
+              '待确认提现申请', _adminWithdraws.length,
+              loading: _loadingAdminWithdraws,
+              onRefresh: _loadAdminWithdrawals),
+          if (_loadingAdminWithdraws && _adminWithdraws.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 18),
+              child: Center(
+                  child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2.5))),
+            )
+          else if (_adminWithdraws.isEmpty)
+            _buildApprovalEmpty('暂无待确认的提现申请')
+          else
+            ..._adminWithdraws.map((req) => Container(
+                  margin: const EdgeInsets.only(top: 10),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBg,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.greyBorder),
+                  ),
+                  child: Row(
+                    children: [
+                      _buildQrcodeThumb(req.displayName, req.qrcodeUrl, color),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(req.displayName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textDark)),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${req.coinAmount} 金币 → ¥${req.payAmount.toStringAsFixed(2)} · ${req.channelLabel}',
+                              style: const TextStyle(
+                                  fontSize: 12, color: AppColors.textGrey),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '申请 ${_fmtAdminTime(req.createdAt)} · 超时 ${_fmtAdminTime(req.expireAt)}',
+                              style: const TextStyle(
+                                  fontSize: 11, color: AppColors.textGrey),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _SmallActionButton(
+                        icon: Icons.check_circle_outline,
+                        label: '确认到账',
+                        color: AppColors.success,
+                        isLoading: _markingWithdrawId == req.id,
+                        onTap: () => _confirmWithdrawPaid(req),
+                      ),
+                    ],
+                  ),
+                )),
+        ],
+      ),
+    );
+  }
+
+  /// 借款申请确认卡片
+  Widget _buildLoanApprovalCard() {
+    const color = Color(0xFF3D5C40);
+    return _ClayCard(
+      shadowColor: color.withOpacity(0.12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildApprovalCardHeader(color, Icons.account_balance_rounded,
+              '待放款借款申请', _adminLoans.length,
+              loading: _loadingAdminLoans, onRefresh: _loadAdminLoans),
+          if (_loadingAdminLoans && _adminLoans.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 18),
+              child: Center(
+                  child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2.5))),
+            )
+          else if (_adminLoans.isEmpty)
+            _buildApprovalEmpty('暂无待放款的借款申请')
+          else
+            ..._adminLoans.map((loan) => Container(
+                  margin: const EdgeInsets.only(top: 10),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBg,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.greyBorder),
+                  ),
+                  child: Row(
+                    children: [
+                      _buildQrcodeThumb(loan.displayName, loan.qrcodeUrl, color),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(loan.displayName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textDark)),
+                            const SizedBox(height: 2),
+                            Text(
+                              '¥${loan.principal.toStringAsFixed(2)} · ${loan.termDays}天 · 周利率${(loan.weeklyRate * 100).toStringAsFixed(1)}%',
+                              style: const TextStyle(
+                                  fontSize: 12, color: AppColors.textGrey),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '申请 ${_fmtAdminTime(loan.appliedAt)} · 超时 ${_fmtAdminTime(loan.disburseExpireAt)}',
+                              style: const TextStyle(
+                                  fontSize: 11, color: AppColors.textGrey),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _SmallActionButton(
+                        icon: Icons.check_circle_outline,
+                        label: '确认放款',
+                        color: AppColors.success,
+                        isLoading: _markingLoanId == loan.id,
+                        onTap: () => _confirmLoanDisbursed(loan),
+                      ),
+                    ],
+                  ),
+                )),
         ],
       ),
     );
@@ -1726,6 +2173,13 @@ class _SettingsPageState extends State<SettingsPage>
                                   loading: _savingLoan,
                                   onPressed: _saveLoanSettings,
                                 ),
+                                const SizedBox(height: 24),
+                                _buildSectionTitle(
+                                    '提现与借款确认', '手动确认用户申请的提现到账与借款放款'),
+                                const SizedBox(height: 12),
+                                _buildWithdrawApprovalCard(),
+                                const SizedBox(height: 12),
+                                _buildLoanApprovalCard(),
                                 const SizedBox(height: 20),
                                 _buildSectionTitle(
                                     'AI 模型配置', '配置 DeepSeek 文本模型和 gpt-image-2 图片模型'),
