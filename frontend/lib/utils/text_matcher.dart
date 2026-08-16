@@ -87,7 +87,10 @@ class TextMatcher {
   /// - 全角 ASCII（６３７１、Ｎ、％、－ 等，U+FF01–FF5E）折为半角——
   ///   中文输入法数字键常输出全角数字，不折角会导致「填 6371 判错」
   /// - 破折号/减号变体（— ― － −）统一为 -
-  /// - 度符号（° 及竖排变体︒）删除、℃ 折为 C——手机键盘难以输入
+  /// - 度符号（°）删除、℃ 折为 C——手机键盘难以输入；
+  ///   ︒（U+FE12，竖排句号）一并删除，避免 OCR 残迹干扰比较
+  /// - 圈号序号（①–⑳，U+2460–U+2473）删除——序号是列表标记而非答案
+  ///   内容，不删会导致「填"长城站"对"①长城站"」覆盖率不足被判错
   static String normalize(String s) {
     final sb = StringBuffer();
     for (final r in s.runes) {
@@ -96,9 +99,11 @@ class TextMatcher {
       } else if (r == 0x2014 || r == 0x2015 || r == 0x2212) {
         sb.writeCharCode(0x2D);
       } else if (r == 0x00B0 || r == 0xFE12) {
-        // 度符号直接去掉
+        // 度符号与竖排句号直接去掉
       } else if (r == 0x2103) {
         sb.writeCharCode(0x43);
+      } else if (r >= 0x2460 && r <= 0x2473) {
+        // 圈号序号 ①-⑳ 是列表标记，不参与匹配
       } else {
         sb.writeCharCode(r);
       }

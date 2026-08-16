@@ -152,5 +152,30 @@ void main() {
       final output = MathFormulaRenderer.renderLatex(input);
       expect(output, '已知：a = 3\n求：a + 5');
     });
+
+    test('花括号数字上标 x^{2} → x²', () {
+      expect(MathFormulaRenderer.renderLatex(r'x^{2}'), 'x²');
+      expect(MathFormulaRenderer.renderLatex(r'x^{10}'), 'x¹⁰');
+      expect(MathFormulaRenderer.renderLatex(r'x^{-2}'), 'x⁻²');
+      expect(MathFormulaRenderer.renderLatex(r'x^{n}'), 'xⁿ');
+    });
+
+    test('花括号字母指数不被平铺（a^{m}≠am）', () {
+      // m 没有通用字体上标字形，保留 ^ 写法，避免读成 a×m
+      expect(MathFormulaRenderer.renderLatex(r'a^{m}'), 'a^m');
+      expect(MathFormulaRenderer.renderLatex(r'a^{m+n}'), 'a^(m+n)');
+      expect(MathFormulaRenderer.renderLatex(r'10^{n}'), '10ⁿ');
+    });
+
+    test('花括号字母下标不被平铺（a_{n}≠an）', () {
+      expect(MathFormulaRenderer.renderLatex(r'a_{n}'), 'a_n');
+      expect(MathFormulaRenderer.renderLatex(r'a_{n+1}'), 'a_(n+1)');
+      expect(MathFormulaRenderer.renderLatex(r'x_{1}'), 'x₁');
+    });
+
+    test('简写字母指数保持原样（与花括号策略一致）', () {
+      expect(MathFormulaRenderer.renderLatex(r'a^m'), 'a^m');
+      expect(MathFormulaRenderer.renderLatex(r'a^n'), 'aⁿ');
+    });
   });
 }

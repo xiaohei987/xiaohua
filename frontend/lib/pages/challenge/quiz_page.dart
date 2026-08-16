@@ -89,6 +89,13 @@ class QuizPage extends StatefulWidget {
 
 class _QuizPageState extends State<QuizPage> {
   Lesson? _lesson;
+
+  /// 真实是否数学卷：preset 模式下 Lesson.type 是兜底值（恒为 math），
+  /// 须以 preset.subject 为准；草稿纸显示与数学错题上报都依赖此判断
+  bool get _isMathLesson => widget.preset != null
+      ? widget.preset!.subject == 'math'
+      : _lesson?.type == LessonType.math;
+
   int _currentIndex = 0;
   String? _selectedAnswer;
   bool _hasSubmitted = false;
@@ -688,7 +695,9 @@ class _QuizPageState extends State<QuizPage> {
   /// knowledgePoint=图形题），普通题为 math_quiz；错题训练按
   /// subjectId='math' 查询，两类都会进入训练。
   void _reportWrongQuestions(Lesson lesson) {
-    if (lesson.type != LessonType.math) return;
+    // preset（语文闯关/复习）的 Lesson.type 是兜底 math，按真实学科过滤，
+    // 避免语文错题以 subjectId='math' 混入数学错题本与错题训练
+    if (!_isMathLesson) return;
     for (final q in lesson.questions) {
       if (_allCorrect[q.id] == true) continue;
       final isImageQuestion =
@@ -882,7 +891,9 @@ class _QuizPageState extends State<QuizPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  if (lesson.type == LessonType.math)
+                  // preset 模式的 Lesson.type 是兜底值（恒为 math），
+                  // 语文闯关/复习（subject='chinese'）不能显示数学草稿纸
+                  if (_isMathLesson)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Align(

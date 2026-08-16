@@ -36,7 +36,11 @@ public class AdminLoanController {
     @PostMapping("/loans/{id}/mark-disbursed")
     public ApiResponse<Void> markDisbursed(@PathVariable Integer id) {
         checkAdmin();
-        loanService.adminMarkDisbursed(id);
+        boolean ok = loanService.adminMarkDisbursed(id);
+        if (!ok) {
+            // 已取消/已结清等终态未执行放款，不能向管理员误报成功
+            throw new BusinessException(409, "该借款已是终态（已取消/已结清），未执行放款");
+        }
         return ApiResponse.ok("已标记为放款成功", null);
     }
 

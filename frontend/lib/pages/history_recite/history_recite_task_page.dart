@@ -216,7 +216,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
         if (mounted) {
           setState(() {
             _listening = false;
-            _step = 'fill';
+            _step = (_point?.blanks.isEmpty ?? false) ? 'learn' : 'fill';
           });
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('语音功能不可用，请检查麦克风权限')),
@@ -231,7 +231,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
       if (mounted) {
         setState(() {
           _listening = false;
-          _step = 'fill';
+          _step = (_point?.blanks.isEmpty ?? false) ? 'learn' : 'fill';
         });
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('语音识别不可用: $e')));
@@ -444,7 +444,13 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           height: 50,
           child: ElevatedButton(
             onPressed: () {
-              setState(() => _step = 'fill');
+              // 无填空标记的普通题跳过填空直接背诵；表格题仍走填空步
+              // （表格题只考填空，不能进语音背诵/默写流程）
+              if (_point!.blanks.isEmpty && !_point!.isTable) {
+                _enterRecite();
+              } else {
+                setState(() => _step = 'fill');
+              }
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.subjectHistory,
@@ -452,8 +458,12 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12)),
             ),
-            child: const Text('开始填空',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            child: Text(
+                _point!.blanks.isEmpty && !_point!.isTable
+                    ? '开始背诵'
+                    : '开始填空',
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           ),
         ),
       ],

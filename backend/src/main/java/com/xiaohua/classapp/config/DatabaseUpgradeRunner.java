@@ -106,13 +106,12 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
     }
 
     private boolean indexExists(String tableName, String indexName) {
-        try {
-            String sql = "SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?";
-            jdbcTemplate.queryForObject(sql, Integer.class, tableName, indexName);
-            return true;
-        } catch (EmptyResultDataAccessException e) {
-            return false;
-        }
+        // 复合索引在 STATISTICS 中每列占一行（N 列索引返回 N 行），
+        // queryForObject 遇多行会抛 IncorrectResultSizeDataAccessException，
+        // 导致 run() 外层 catch 吞掉异常、跳过其后全部升级步骤
+        String sql = "SELECT 1 FROM information_schema.STATISTICS"
+                + " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ? LIMIT 1";
+        return !jdbcTemplate.queryForList(sql, Integer.class, tableName, indexName).isEmpty();
     }
 
     private void upgradeUserBankAccounts() {
@@ -517,26 +516,15 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
     }
 
     /**
-     * 背诵知识点 seed：表为空时从 classpath 导入种子数据（幂等）。
-     * <p>修复「本地手动导过 seed、云端/新环境漏导导致科目内容空白、加载不了」的反复踩坑：
-     * 历史/政治/生物/地理背诵知识点表的数据以前只能靠手动 {@code 导入数据.bat} 灌入，
-     * 生产环境从未导入，对应接口返回空 → 前端显示「加载不了」。
-     * <p>安全保证：
-     * <ul>
-     *   <li>仅在表为空时执行，绝不 TRUNCATE、DELETE；</li>
-     *   <li>完全不触碰 *_recite_records 用户进度表；</li>
-     *   <li>seed 文件本身用 INSERT IGNORE，重复执行也安全；</li>
-     *   <li>导入失败只记日志、不中断其他迁移，下次启动会重试。</li>
-     * </ul>
-     */
-    /**
-     * 修复四科背诵知识点的挖空数据（扫描 seed 生成，REPLACE 字面量替换、幂等）：
+     * 修复背诵知识点的挖空数据（扫描 seed 生成，REPLACE 字面量替换、幂等）：
      * - 相邻空合并：{澶}{渊之盟}→{澶渊之盟}、{1997}{年}{7}{月}{1}{日}→{1997年7月1日}、数字拆空 {7}{000}→{7000}
      * - 序号标记空去花括号：{①}{句子}→①{句子}、{（1）}{句子}→（1）{句子}、{2、}→2、
      * - 编号前缀移出答案：{7.基因}→7.{基因}（避免只填"基因"被判错）
      * - 纯标记空去除：{*}→*（星号是重点标记，不是答案）
      * - 乱码拼音残迹修复：{匈奴、}{羯}{、鲜}{xian}{1}…→{匈奴、羯、鲜卑、羌、氐}
-     * 种子文件已同步修正，此迁移兜底已导入数据的旧库；content 与 title 同时更新。
+     * - 无挖空表格题补空：使其可正常判分（否则零作答即满分通过）
+     * 目前覆盖生物/地理/历史三科（政治种子无此类问题）；种子文件已同步修正，
+     * 此迁移兜底已导入数据的旧库；content 与 title 同时更新。
      */
     private void fixRecitePointBlankData() {
         fixReciteBlanks("biology_recite_points", new String[][]{
@@ -555,6 +543,16 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                 {"{1.临近港澳、东南亚，多侨乡，有利于引进资金、先进技术和管理经验等。}", "1.{临近港澳、东南亚，多侨乡，有利于引进资金、先进技术和管理经验等。}"},
                 {"{2.交通方便}", "2.{交通方便}"},
                 {"{3.政策优势}", "3.{政策优势}"},
+                // 兜底：三条无挖空的表格题（空气质量/民居/土地资源）此前
+                // 零作答即满分通过并发币，补上挖空使其真正可测（与种子同步）
+                {"与空气中所含污染物的数量有关，可以用污染指数来表示", "与空气中所含{污染物的数量}有关，可以用{污染指数}来表示"},
+                {"北极地区因纽特人的冰屋|气候寒冷", "北极地区{因纽特人的冰屋}|气候寒冷"},
+                {"黄土高原窑洞|冬冷夏热", "黄土高原{窑洞}|冬冷夏热"},
+                {"竹楼（干栏式建筑）、东南亚高脚屋|气候湿热", "{竹楼}（干栏式建筑）、东南亚{高脚屋}|气候湿热"},
+                {"青藏地区平顶碉房|冬寒夏凉", "青藏地区{平顶碉房}|冬寒夏凉"},
+                {"土地资源总量丰富。|人均不足", "土地资源{总量丰富}。|{人均不足}"},
+                {"我国土地类型齐全，有利于", "我国{土地类型齐全}，有利于"},
+                {"我国耕地少，通常情况下难以利用的土地较多，后备耕地不足。", "我国{耕地少}，通常情况下难以利用的土地较多，{后备耕地不足}。"},
         });
         fixReciteBlanks("history_recite_points", new String[][]{
                 {"{7}{000}", "{7000}"},
@@ -613,7 +611,12 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                 {"{亚历山大二}{世}", "{亚历山大二世}"},
                 {"{殖}{产兴业}", "{殖产兴业}"},
                 {"{本}{茨}", "{本茨}"},
-                {"{②科技是一把双}{刃}{剑，发展科技的同时要保护环境，走可持续发展道路}", "{②科技是一把双刃剑，发展科技的同时要保护环境，走可持续发展道路}"},
+                {"{②科技是一把双}{刃}{剑，发展科技的同时要保护环境，走可持续发展道路}", "②{科技是一把双刃剑，发展科技的同时要保护环境，走可持续发展道路}"},
+                // 兜底：①②③ 序号被合进答案的形态（旧版迁移产物与种子均存在），
+                // 学生无法输入圈号序号，须将序号移出答案
+                {"{①科学技术是第一生产力，科技推动社会进步}", "①{科学技术是第一生产力，科技推动社会进步}"},
+                {"{②科技是一把双刃剑，发展科技的同时要保护环境，走可持续发展道路}", "②{科技是一把双刃剑，发展科技的同时要保护环境，走可持续发展道路}"},
+                {"{③我们要坚持“科教兴国”战略，大力发展科技创新}", "③{我们要坚持“科教兴国”战略，大力发展科技创新}"},
                 {"{远离战争；和平解决国际争端，加强国际合作与交流；科技是把双}{刃}{剑；反对霸权主义，维护世界和平。}", "{远离战争；和平解决国际争端，加强国际合作与交流；科技是把双刃剑；反对霸权主义，维护世界和平。}"},
                 {"{①}{对人类历史}", "①{对人类历史}"},
                 {"{②}{对世界}", "②{对世界}"},
@@ -650,6 +653,19 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         }
     }
 
+    /**
+     * 背诵知识点 seed：表为空时从 classpath 导入种子数据（幂等）。
+     * <p>修复「本地手动导过 seed、云端/新环境漏导导致科目内容空白、加载不了」的反复踩坑：
+     * 历史/政治/生物/地理背诵知识点表的数据以前只能靠手动 {@code 导入数据.bat} 灌入，
+     * 生产环境从未导入，对应接口返回空 → 前端显示「加载不了」。
+     * <p>安全保证：
+     * <ul>
+     *   <li>仅在表为空时执行，绝不 TRUNCATE、DELETE；</li>
+     *   <li>完全不触碰 *_recite_records 用户进度表；</li>
+     *   <li>seed 文件本身用 INSERT IGNORE，重复执行也安全；</li>
+     *   <li>导入失败只记日志、不中断其他迁移，下次启动会重试。</li>
+     * </ul>
+     */
     private void seedRecitePointsIfEmpty(String tableName, String classpathResource) {
         Integer count;
         try {

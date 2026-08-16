@@ -232,6 +232,10 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
     if (!mounted) return;
     setState(() {});
     // 出题 loading（可取消；文案随重试进度更新）
+    // 弹窗无论因何关闭（取消/去游戏/系统返回键）都重置状态：
+    // 否则关闭后重试会调用已 dispose 的 setDialogState 抛异常，
+    // _quizGenerating 卡死导致「开始答题」按钮永久失效
+    var dialogOpen = true;
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -267,7 +271,10 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
           );
         },
       ),
-    );
+    ).then((_) {
+      dialogOpen = false;
+      _setDialogState = null;
+    });
 
     // 自动重试直到出题成功（间隔 3 秒；可取消；设上限防止无限消耗）
     List<Question>? questions;
@@ -286,12 +293,13 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
     }
 
     if (!mounted) return;
-    if (questions != null) {
+    // 用户已取消（弹窗关闭）时丢弃生成结果，避免误关播放页
+    if (questions != null && !_quizCancelled) {
       if (_playingGame) {
         // 用户在玩小游戏：关闭小游戏（含横屏恢复）后直接进入答题
         _playingGame = false;
         await closeGameRoutes();
-      } else {
+      } else if (dialogOpen) {
         Navigator.of(context, rootNavigator: true).pop(); // 关闭 loading
       }
       if (!mounted) return;
@@ -304,7 +312,7 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
       if (_playingGame) {
         _playingGame = false;
         await closeGameRoutes();
-      } else {
+      } else if (dialogOpen) {
         Navigator.of(context, rootNavigator: true).pop();
       }
       if (!mounted) return;

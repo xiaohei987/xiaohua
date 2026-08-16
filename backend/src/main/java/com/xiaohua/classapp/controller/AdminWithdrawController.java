@@ -80,7 +80,11 @@ public class AdminWithdrawController {
     @PostMapping("/requests/{id}/mark-paid")
     public ApiResponse<Void> markPaid(@PathVariable Integer id) {
         checkAdmin();
-        withdrawService.adminMarkPaid(id);
+        boolean ok = withdrawService.adminMarkPaid(id);
+        if (!ok) {
+            // 与超时扫描并发竞争未生效，提示刷新而非误报成功
+            throw new BusinessException(409, "该提现单已被并发处理，请刷新列表确认状态");
+        }
         return ApiResponse.ok("已标记为成功", null);
     }
 

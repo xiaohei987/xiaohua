@@ -469,10 +469,15 @@ class _WrongQuestionHomePageState extends State<WrongQuestionHomePage>
   /// 开始错题训练：AI 生成训练题需要等待，期间弹出等待框，
   /// 用户可去玩小游戏，生成完成后回到本页并进入训练。
   Future<void> _startTraining() async {
+    // session 与后续路由必须使用同一时刻选定的学科：生成耗时较长，
+    // 期间用户可能切换学科 chip，不能在 await 之后再读取可变字段。
+    final subject = _selectedTrainingSubject!;
     setState(() => _startingTraining = true);
-    _dialogOpen = true;
     _playingGame = false;
-    showDialog(
+    _dialogOpen = true;
+    // 弹窗无论因何关闭（按钮、代码 pop、系统返回键）都同步标志，
+    // 避免 _closeWaitingUi 误把本页 pop 掉。
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => Dialog(
@@ -505,7 +510,6 @@ class _WrongQuestionHomePageState extends State<WrongQuestionHomePage>
               TextButton.icon(
                 onPressed: () {
                   Navigator.pop(ctx);
-                  _dialogOpen = false;
                   _playingGame = true;
                   context.push('/game');
                 },
@@ -516,19 +520,18 @@ class _WrongQuestionHomePageState extends State<WrongQuestionHomePage>
           ),
         ),
       ),
-    );
+    ).then((_) => _dialogOpen = false);
 
     try {
-      final result =
-          await WrongQuestionService.I.startTraining(_selectedTrainingSubject!);
+      final result = await WrongQuestionService.I.startTraining(subject);
       final sessionId = result['sessionId'] as String;
+      if (mounted) {
+        await _closeWaitingUi();
         if (mounted) {
-          await _closeWaitingUi();
-          if (mounted) {
-            context.push(
-                '/wrong-questions/training/$sessionId?subject=${_selectedTrainingSubject!}');
-          }
+          context.push(
+              '/wrong-questions/training/$sessionId?subject=$subject');
         }
+      }
     } catch (e) {
       if (mounted) {
         await _closeWaitingUi();

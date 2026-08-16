@@ -539,6 +539,8 @@ class _ExamSubjectPageState extends State<ExamSubjectPage> {
   Future<void> _generateAndEnterPaper() async {
     _dialogOpen = true;
     _playingGame = false;
+    // 弹窗无论因何关闭（按钮/系统返回键）都同步标志，
+    // 避免 _finishGeneration 误把本页 pop 掉
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -572,7 +574,6 @@ class _ExamSubjectPageState extends State<ExamSubjectPage> {
               TextButton.icon(
                 onPressed: () {
                   Navigator.pop(ctx);
-                  _dialogOpen = false;
                   _playingGame = true;
                   context.push('/game');
                 },
@@ -583,7 +584,7 @@ class _ExamSubjectPageState extends State<ExamSubjectPage> {
           ),
         ),
       ),
-    );
+    ).then((_) => _dialogOpen = false);
 
     try {
       final paperData = await ExamRepository.I.generatePaper(

@@ -231,9 +231,13 @@ class MathFormulaRenderer extends StatelessWidget {
     // 上标转换：花括号形式（x^{2}、x^{-2}、x^{n}）与简写形式（x^2、x^-2）。
     // 简写只吃数字（LaTeX 的 ^ 本就只取一个 token）：a^2b 的含义是 a²·b，
     // 不能把 b 一并吞进指数——b 会被转成 ᵇ(U+1D47) 这类绝大多数字体
-    // 都没有字形的字符，在页面上显示成口口口
+    // 都没有字形的字符，在页面上显示成口口口。
+    // 花括号含无字形字母（如 x^{m}、x^{m+n}）时同样保留 ^ 写法，
+    // 避免平铺成 "xm" 丢失幂语义（学生误读为乘积）
     result = result.replaceAllMapped(RegExp(r'\^\{([^{}]*)\}'), (m) {
-      return _toSuperscript(m.group(1)!);
+      final body = m.group(1)!;
+      if (_allSuperscriptable(body)) return _toSuperscript(body);
+      return body.length == 1 ? '^$body' : '^($body)';
     });
     result = result.replaceAllMapped(RegExp(r'\^([+\-]?[0-9]+)'), (m) {
       return _toSuperscript(m.group(1)!);
@@ -246,7 +250,9 @@ class MathFormulaRenderer extends StatelessWidget {
 
     // 下标转换：同上标，花括号完整匹配，简写只吃数字
     result = result.replaceAllMapped(RegExp(r'_\{([^{}]*)\}'), (m) {
-      return _toSubscript(m.group(1)!);
+      final body = m.group(1)!;
+      if (_allSubscriptable(body)) return _toSubscript(body);
+      return body.length == 1 ? '_$body' : '_($body)';
     });
     result = result.replaceAllMapped(RegExp(r'_([+\-]?[0-9]+)'), (m) {
       return _toSubscript(m.group(1)!);
@@ -349,6 +355,16 @@ class MathFormulaRenderer extends StatelessWidget {
     return text.split('').map((c) => map[c] ?? c).join();
   }
 
+  /// 上标 body 的全部字符是否都有字形映射（未覆盖的字母无通用字体字形，
+  /// 须整体保留 ^ 写法，避免平铺丢失幂语义）
+  static bool _allSuperscriptable(String text) {
+    const mapped = {
+      '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
+      'n', '+', '-', '=', '(', ')',
+    };
+    return text.isNotEmpty && text.split('').every(mapped.contains);
+  }
+
   static String _toSubscript(String text) {
     const map = {
       '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄',
@@ -356,5 +372,14 @@ class MathFormulaRenderer extends StatelessWidget {
       '+': '₊', '-': '₋', '=': '₌', '(': '₍', ')': '₎',
     };
     return text.split('').map((c) => map[c] ?? c).join();
+  }
+
+  /// 下标 body 的全部字符是否都有字形映射（字母无下标字形，同上标处理）
+  static bool _allSubscriptable(String text) {
+    const mapped = {
+      '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
+      '+', '-', '=', '(', ')',
+    };
+    return text.isNotEmpty && text.split('').every(mapped.contains);
   }
 }

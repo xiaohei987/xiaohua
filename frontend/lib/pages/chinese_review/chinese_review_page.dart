@@ -116,6 +116,10 @@ class _ChineseReviewPageState extends State<ChineseReviewPage> {
     var statusText = 'AI 正在根据视频内容出题…';
     void Function(void Function())? setDialogState;
 
+    // 弹窗无论因何关闭（取消/去游戏/系统返回键）都重置状态：
+    // 否则关闭后重试会调用已 dispose 的 setDialogState 抛异常，
+    // 完成后也会误把本页 pop 掉
+    var dialogOpen = true;
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -151,7 +155,10 @@ class _ChineseReviewPageState extends State<ChineseReviewPage> {
           );
         },
       ),
-    );
+    ).then((_) {
+      dialogOpen = false;
+      setDialogState = null;
+    });
 
     var questions = await _generateWithRetry(
       video.videoId,
@@ -168,13 +175,14 @@ class _ChineseReviewPageState extends State<ChineseReviewPage> {
       _generating = false;
       return;
     }
-    // 用户点取消时弹窗已自行关闭，不能再 pop（否则会误关当前页）
+    // 用户点取消时弹窗已自行关闭，不能再 pop（否则会误关当前页）；
+    // 系统返回键关掉弹窗（cancelled=false 但 dialogOpen=false）同样跳过
     if (!cancelled) {
       if (_playingGame) {
         // 用户在玩小游戏：关闭小游戏（含横屏恢复）后再继续
         _playingGame = false;
         await closeGameRoutes();
-      } else {
+      } else if (dialogOpen) {
         Navigator.of(context, rootNavigator: true).pop(); // 关闭 loading
       }
       if (!mounted) {
@@ -188,6 +196,7 @@ class _ChineseReviewPageState extends State<ChineseReviewPage> {
             'preset': QuizPreset(
               title: '复习 · ${video.title}',
               questions: questions,
+              subject: 'chinese',
             ),
             'isReview': true,
           },

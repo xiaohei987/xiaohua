@@ -382,6 +382,8 @@ class _MathChapterSelectPageState extends State<MathChapterSelectPage> {
     _dialogOpen = true;
     _playingGame = false;
 
+    // 弹窗无论因何关闭（按钮/系统返回键）都同步标志，
+    // 避免 _finishGeneration 误把本页 pop 掉
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -407,7 +409,6 @@ class _MathChapterSelectPageState extends State<MathChapterSelectPage> {
               TextButton.icon(
                 onPressed: () {
                   Navigator.pop(ctx);
-                  _dialogOpen = false;
                   _playingGame = true;
                   context.push('/game');
                 },
@@ -418,7 +419,7 @@ class _MathChapterSelectPageState extends State<MathChapterSelectPage> {
           ),
         ),
       ),
-    );
+    ).then((_) => _dialogOpen = false);
 
     try {
       final paperData = await ExamRepository.I.generatePaper(

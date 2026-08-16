@@ -25,6 +25,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
@@ -42,6 +43,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Collections;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -179,12 +181,31 @@ public class LoanServiceImpl implements LoanService {
 
     /** 放款成功后生成分期计划（due_at：前 N-1 期各 +7 天，最后一期 = 到期日） */
     private void generateInstallments(Loan loan) {
+        insertInstallments(loan, Collections.emptySet());
+    }
+
+    /** 补齐已放款贷款缺失的分期（重放安全：金额与到期日均由贷款字段确定性推导） */
+    private void backfillMissingInstallments(Loan loan) {
+        Set<Integer> existing = installmentMapper.selectList(new LambdaQueryWrapper<LoanInstallment>()
+                        .eq(LoanInstallment::getLoanId, loan.getId())
+                        .select(LoanInstallment::getInstallmentNo))
+                .stream().map(LoanInstallment::getInstallmentNo).collect(Collectors.toSet());
+        int inserted = insertInstallments(loan, existing);
+        if (inserted > 0) {
+            log.warn("贷款 {} 分期缺失，已补齐 {} 期", loan.getLoanNo(), inserted);
+        }
+    }
+
+    /** 按计划插入分期，跳过已有编号，返回实际插入数 */
+    private int insertInstallments(Loan loan, Set<Integer> existingNos) {
         List<BigDecimal[]> pi = calcInstallmentPrincipalInterest(loan.getPrincipal(), loan.getWeeklyRate(), loan.getTermDays());
         int n = pi.size();
         BigDecimal coinRate = getCoinRate();
         LocalDateTime disbursedAt = loan.getDisbursedAt();
         LocalDateTime dueDate = loan.getDueDate();
+        int inserted = 0;
         for (int i = 0; i < n; i++) {
+            if (existingNos.contains(i + 1)) continue;
             BigDecimal principalDue = pi.get(i)[0];
             BigDecimal interestDue = pi.get(i)[1];
             BigDecimal rmbTotal = principalDue.add(interestDue);
@@ -203,8 +224,12 @@ public class LoanServiceImpl implements LoanService {
             inst.setPaidCoinAmount(0);
             inst.setStatus("pending");
             installmentMapper.insert(inst);
+            inserted++;
         }
-        log.info("贷款分期已生成: loanId={}, 期数={}", loan.getId(), n);
+        if (inserted > 0) {
+            log.info("贷款分期已生成: loanId={}, 期数={}", loan.getId(), inserted);
+        }
+        return inserted;
     }
 
     // ============================================================
@@ -414,6 +439,7 @@ public class LoanServiceImpl implements LoanService {
     // ============================================================
 
     @Override
+    @Transactional
     public boolean markDisbursed(String loanNo, String payAmount) {
         Loan loan = loanMapper.selectOne(new LambdaQueryWrapper<Loan>().eq(Loan::getLoanNo, loanNo));
         if (loan == null) {
@@ -438,6 +464,7 @@ public class LoanServiceImpl implements LoanService {
     }
 
     @Override
+    @Transactional
     public boolean adminMarkDisbursed(Integer loanId) {
         Loan loan = loanMapper.selectById(loanId);
         if (loan == null) throw new BusinessException(404, "贷款不存在");
@@ -446,6 +473,9 @@ public class LoanServiceImpl implements LoanService {
 
     private boolean doDisburse(Loan loan) {
         if ("active".equals(loan.getStatus())) {
+            // 历史补偿：放款成功但分期部分插入失败时补齐缺失分期，
+            // 否则贷款永远无法结清（还款/逾期扫描均依赖分期记录）
+            backfillMissingInstallments(loan);
             log.info("贷款已放款，重复回调忽略: loanNo={}", loan.getLoanNo());
             return true;
         }

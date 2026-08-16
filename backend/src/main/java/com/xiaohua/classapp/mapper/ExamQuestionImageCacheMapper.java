@@ -30,7 +30,7 @@ public interface ExamQuestionImageCacheMapper extends BaseMapper<ExamQuestionIma
             ON DUPLICATE KEY UPDATE
               question_id = VALUES(question_id),
               image_path = VALUES(image_path),
-              mime_type = VALUES(mimeType),
+              mime_type = VALUES(mime_type),
               expires_at = VALUES(expires_at)
             """)
     int upsert(ExamQuestionImageCache cache);

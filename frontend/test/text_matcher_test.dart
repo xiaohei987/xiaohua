@@ -63,6 +63,19 @@ void main() {
       expect(b2, 1.0);
       expect(b3, closeTo(1 / 3, 1e-9));
     });
+
+    test('圈号序号剥离（地理"{①长城站}"真实数据：学生不输序号须判对）', () {
+      // 短答案：不剥序号时 3/4=0.75 < 0.8 会被判错
+      final (_, _, r1) = TextMatcher.lcsCompare('长城站', '①长城站');
+      expect(r1, 1.0);
+      // 答案中段含多个序号（①…②…合并空）也不影响：填全内容（不输序号）判对
+      final (_, _, r2) = TextMatcher.lcsCompare(
+          '劳动力资源丰富且价格低廉 消费群体庞大', '①劳动力资源丰富且价格低廉 ②消费群体庞大');
+      expect(r2, 1.0);
+      // 纯序号空归一化后为空（视为不可判分标记）
+      expect(TextMatcher.normalize('①'), isEmpty);
+      expect(TextMatcher.normalize('②科技是双刃剑'), '科技是双刃剑');
+    });
   });
 
   group('TextMatcher.lcsCompare — 字符 LCS', () {
