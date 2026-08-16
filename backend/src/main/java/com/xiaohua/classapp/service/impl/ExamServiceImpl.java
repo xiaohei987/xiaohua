@@ -37,10 +37,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -61,13 +60,16 @@ public class ExamServiceImpl implements ExamService {
     private final ExamQuestionImageService examQuestionImageService;
     private final GeographyImageService geographyImageService;
 
-    /** 程序绘图转AI生图用线程池：与出卷生图隔离，避免互相占满 */
+    /** 地理SVG题后台转AI生图用线程池 */
     private static final ExecutorService PROGRAM_FIGURE_EXECUTOR = Executors.newFixedThreadPool(3, r -> {
         Thread t = new Thread(r, "program-figure-img");
         t.setDaemon(true);
         return t;
     });
-    private static final long PROGRAM_FIGURE_TIMEOUT_SECONDS = 60;
+    /** 地理SVG转AI生图的提示词（svgContent 题目无原始提示词，按题干情境生成示意图） */
+    private static final String GEO_SVG_IMAGE_PROMPT = "根据题干描述的地理情境绘制一张教学示意图";
+    /** 地理题后台预热在途集合，防止同一题并发重复生图 */
+    private final Set<String> warmingGeographyQuestions = ConcurrentHashMap.newKeySet();
 
     @PreDestroy
     public void shutdownProgramFigureExecutor() {
@@ -117,11 +119,11 @@ public class ExamServiceImpl implements ExamService {
     }
 
     /**
-     * 程序绘图（figure 结构化几何图 / svgContent 矢量图）已全面废弃：
-     * 题目下发前统一转换为 AI 生图，失败或超时的题目降级为纯文字，不再回退程序绘图。
+     * 程序绘图（figure 结构化几何图 / svgContent 矢量图）已全面废弃，配图统一为 AI 生图。
+     * 下发时只读缓存保证接口快速返回：命中直接带图；未命中本次降级为纯文字，
+     * 同时后台预热生图（含在途去重），下一次加载即可出图；任何失败都不影响本次下发。
      */
     private void convertProgramFiguresToApiImages(List<ExamQuestion> questions) {
-        List<CompletableFuture<Void>> futures = new ArrayList<>();
         for (ExamQuestion q : questions) {
             boolean hasFigure = q.getFigure() != null && !q.getFigure().isBlank();
             boolean hasSvg = q.getSvgContent() != null && !q.getSvgContent().isBlank();
@@ -129,52 +131,61 @@ public class ExamServiceImpl implements ExamService {
                 continue;
             }
             // 已有图片（生图结果或PDF导入图）的题目只需去掉程序绘图数据
-            if (q.getImageUrls() != null && !q.getImageUrls().isBlank()) {
-                continue;
+            if (q.getImageUrls() == null || q.getImageUrls().isBlank()) {
+                applyFigureImage(q, hasFigure);
             }
-            futures.add(CompletableFuture.runAsync(() -> {
-                try {
-                    String imageUrl = hasFigure
-                            ? examQuestionImageService.getOrGenerate(
-                                    q.getQuestionId(), q.getContent(),
-                                    buildFigureImagePrompt(q.getFigure()),
-                                    ExamQuestionImageService.TYPE_GEOMETRY)
-                            : geographyImageService.generate(q.getContent(),
-                                    "根据题干描述的地理情境绘制一张教学示意图", "示意图");
-                    if (imageUrl != null) {
-                        q.setImageUrls(objectMapper.writeValueAsString(List.of(imageUrl)));
-                        q.setHasImage(1);
-                        if (hasSvg) {
-                            persistGeographyImageReplacement(q);
-                        }
-                    }
-                } catch (Exception e) {
-                    log.warn("程序绘图转AI配图失败，题目降级纯文字: questionId={}, error={}",
-                            q.getQuestionId(), e.getMessage());
-                }
-            }, PROGRAM_FIGURE_EXECUTOR));
+            // 无论是否出图，程序绘图数据一律不再下发
+            q.setFigure(null);
+            q.setSvgContent(null);
         }
-        if (!futures.isEmpty()) {
-            log.info("程序绘图转AI配图: {}题", futures.size());
+    }
+
+    /** 数学figure题：优先读生图缓存，未命中则后台预热，本次按纯文字下发 */
+    private void applyFigureImage(ExamQuestion q, boolean hasFigure) {
+        try {
+            if (hasFigure) {
+                String imagePrompt = buildFigureImagePrompt(q.getFigure());
+                String cached = examQuestionImageService.findCached(
+                        q.getQuestionId(), q.getContent(), imagePrompt,
+                        ExamQuestionImageService.TYPE_GEOMETRY);
+                if (cached != null) {
+                    q.setImageUrls(objectMapper.writeValueAsString(List.of(cached)));
+                    q.setHasImage(1);
+                } else {
+                    examQuestionImageService.warmAsync(
+                            q.getQuestionId(), q.getContent(), imagePrompt,
+                            ExamQuestionImageService.TYPE_GEOMETRY);
+                }
+            } else {
+                warmGeographyImageAsync(q);
+            }
+        } catch (Exception e) {
+            log.warn("程序绘图配图处理失败，本次按纯文字下发: questionId={}, error={}",
+                    q.getQuestionId(), e.getMessage());
+        }
+    }
+
+    /** 地理SVG题后台转AI生图：生成成功后持久化到题库，下次加载直接带图 */
+    private void warmGeographyImageAsync(ExamQuestion q) {
+        String questionId = q.getQuestionId();
+        if (!warmingGeographyQuestions.add(questionId)) {
+            return;
+        }
+        PROGRAM_FIGURE_EXECUTOR.submit(() -> {
             try {
-                CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
-                        .get(PROGRAM_FIGURE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            } catch (Exception e) {
-                log.warn("程序绘图转AI配图超时或中断，未完成题目降级纯文字: {}", e.getMessage());
-                for (CompletableFuture<Void> f : futures) {
-                    f.cancel(true);
+                String imageUrl = geographyImageService.generate(q.getContent(),
+                        GEO_SVG_IMAGE_PROMPT, "示意图");
+                if (imageUrl != null) {
+                    q.setImageUrls(objectMapper.writeValueAsString(List.of(imageUrl)));
+                    q.setHasImage(1);
+                    persistGeographyImageReplacement(q);
                 }
+            } catch (Exception e) {
+                log.warn("地理题后台转AI配图失败: questionId={}, error={}", questionId, e.getMessage());
+            } finally {
+                warmingGeographyQuestions.remove(questionId);
             }
-        }
-        // 无论生图成败，程序绘图数据一律不再下发
-        for (ExamQuestion q : questions) {
-            if (q.getFigure() != null) {
-                q.setFigure(null);
-            }
-            if (q.getSvgContent() != null) {
-                q.setSvgContent(null);
-            }
-        }
+        });
     }
 
     /**
