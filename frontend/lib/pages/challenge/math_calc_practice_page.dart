@@ -14,6 +14,7 @@ import '../../widgets/mixed_math_text.dart';
 import '../../widgets/keyboard/keyboard_controller.dart';
 import '../../widgets/keyboard/keyboard_scope.dart';
 import '../../widgets/keyboard/xiaohua_keyboard.dart';
+import '../../widgets/scratch_pad/scratch_pad.dart';
 import '../../services/keyboard_settings.dart';
 import '../../utils/math_answer_matcher.dart';
 import '../game/close_game.dart';
@@ -37,6 +38,7 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
   final _answerController = TextEditingController();
   final _focusNode = FocusNode();
   final _keyboardController = XiaohuaKeyboardController();
+  final _scratchPad = ScratchPadController();
   final Map<String, bool> _submitted = {};
   final Map<String, bool?> _isCorrectMap = {};
   final Map<String, String> _answers = {};
@@ -58,6 +60,7 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
     _answerController.dispose();
     _focusNode.dispose();
     _keyboardController.dispose();
+    _scratchPad.dispose();
     super.dispose();
   }
 
@@ -738,6 +741,14 @@ class _MathCalcPracticePageState extends State<MathCalcPracticePage> {
               )
             else
               const SizedBox(width: 80),
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: ScratchPadButton(
+                controller: _scratchPad,
+                questionKey: () => 'q$_currentIndex',
+                onOpen: () => _keyboardController.collapse(),
+              ),
+            ),
             const Spacer(),
             if (!isSubmitted)
               _buildNavButton(

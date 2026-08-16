@@ -14,6 +14,7 @@ import '../../widgets/mixed_math_text.dart';
 import '../../widgets/keyboard/keyboard_controller.dart';
 import '../../widgets/keyboard/keyboard_scope.dart';
 import '../../widgets/keyboard/xiaohua_keyboard.dart';
+import '../../widgets/scratch_pad/scratch_pad.dart';
 
 /// 考试答题页面
 class ExamPracticePage extends StatefulWidget {
@@ -57,6 +58,9 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
   final _keyboardController = XiaohuaKeyboardController();
   final _activeFocusNode = FocusNode();
 
+  // 草稿纸（数学卷按题演算）
+  final _scratchPad = ScratchPadController();
+
   /// 为指定 TextEditingController 创建绑定了自定义键盘的 FocusNode。
   FocusNode _createKeyboardFocus(TextEditingController controller) {
     final fn = FocusNode();
@@ -85,6 +89,7 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
       c.dispose();
     }
     _keyboardController.dispose();
+    _scratchPad.dispose();
     _activeFocusNode.dispose();
     for (final fn in _fillFocusNodes) {
       fn.dispose();
@@ -1455,6 +1460,15 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
               )
             else
               const SizedBox(width: 80),
+            if (_paper?.subjectId == 'math')
+              Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: ScratchPadButton(
+                  controller: _scratchPad,
+                  questionKey: () => 'q$_currentIndex',
+                  onOpen: () => _keyboardController.collapse(),
+                ),
+              ),
             const Spacer(),
             if (!isSubmitted)
               _buildNavButton(

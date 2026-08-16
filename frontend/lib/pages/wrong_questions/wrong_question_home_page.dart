@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/app_colors.dart';
+import '../game/close_game.dart';
 import '../../services/wrong_question_service.dart';
 import '../../widgets/gradient_background.dart';
 import '../../widgets/primary_button.dart';
@@ -462,6 +463,97 @@ class _WrongQuestionHomePageState extends State<WrongQuestionHomePage>
 
   String? _selectedTrainingSubject;
   bool _startingTraining = false;
+  bool _dialogOpen = false;
+  bool _playingGame = false;
+
+  /// 开始错题训练：AI 生成训练题需要等待，期间弹出等待框，
+  /// 用户可去玩小游戏，生成完成后回到本页并进入训练。
+  Future<void> _startTraining() async {
+    setState(() => _startingTraining = true);
+    _dialogOpen = true;
+    _playingGame = false;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.black87,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              const Text(
+                'AI正在根据错题生成针对性训练题...',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'AI出题需要一点时间，请稍候',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _dialogOpen = false;
+                  _playingGame = true;
+                  context.push('/game');
+                },
+                icon: const Icon(Icons.sports_esports, size: 18),
+                label: const Text('等得无聊？去玩小游戏 🎮'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    try {
+      final result =
+          await WrongQuestionService.I.startTraining(_selectedTrainingSubject!);
+      final sessionId = result['sessionId'] as String;
+        if (mounted) {
+          await _closeWaitingUi();
+          if (mounted) {
+            context.push(
+                '/wrong-questions/training/$sessionId?subject=${_selectedTrainingSubject!}');
+          }
+        }
+    } catch (e) {
+      if (mounted) {
+        await _closeWaitingUi();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('开始训练失败: $e')),
+          );
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _startingTraining = false);
+    }
+  }
+
+  /// 生成完成后收尾：关闭 loading 弹窗；若用户在玩小游戏，
+  /// 先把小游戏相关路由全部弹出（等横屏恢复），再回到本页。
+  Future<void> _closeWaitingUi() async {
+    if (_playingGame) {
+      _playingGame = false;
+      await closeGameRoutes();
+    } else if (_dialogOpen) {
+      _dialogOpen = false;
+      Navigator.pop(context); // 关闭loading
+    }
+  }
 
   Widget _buildTrainingSection() {
     return AnimatedBuilder(
@@ -587,24 +679,9 @@ class _WrongQuestionHomePageState extends State<WrongQuestionHomePage>
                     label: '开始错题训练',
                     icon: Icons.rocket_launch_rounded,
                     loading: _startingTraining,
-                    onPressed: _selectedTrainingSubject != null && !_startingTraining
-                        ? () async {
-                            setState(() => _startingTraining = true);
-                            try {
-                              final result = await WrongQuestionService.I
-                                  .startTraining(_selectedTrainingSubject!);
-                              final sessionId = result['sessionId'] as String;
-                              if (!context.mounted) return;
-                              context.push('/wrong-questions/training/$sessionId');
-                            } catch (e) {
-                              if (!context.mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('开始训练失败: $e')),
-                              );
-                            } finally {
-                              if (mounted) setState(() => _startingTraining = false);
-                            }
-                          }
+                    onPressed: _selectedTrainingSubject != null &&
+                            !_startingTraining
+                        ? _startTraining
                         : null,
                   ),
                 ],

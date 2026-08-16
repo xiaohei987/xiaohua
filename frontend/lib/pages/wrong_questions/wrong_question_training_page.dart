@@ -10,11 +10,19 @@ import '../../widgets/primary_button.dart';
 import '../../widgets/keyboard/keyboard_controller.dart';
 import '../../widgets/keyboard/keyboard_scope.dart';
 import '../../widgets/keyboard/xiaohua_keyboard.dart';
+import '../../widgets/scratch_pad/scratch_pad.dart';
 
 /// 错题训练答题页
 class WrongQuestionTrainingPage extends StatefulWidget {
   final String sessionId;
-  const WrongQuestionTrainingPage({super.key, required this.sessionId});
+
+  /// 科目 ID（用于数学卷展示草稿纸入口）
+  final String? subjectId;
+  const WrongQuestionTrainingPage({
+    super.key,
+    required this.sessionId,
+    this.subjectId,
+  });
 
   @override
   State<WrongQuestionTrainingPage> createState() =>
@@ -30,6 +38,7 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
   final _answerController = TextEditingController();
   final _focusNode = FocusNode();
   final _keyboardController = XiaohuaKeyboardController();
+  final _scratchPad = ScratchPadController();
   bool _submitting = false;
   bool _finished = false;
   bool _showingFeedback = false;
@@ -70,6 +79,7 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
     _answerController.dispose();
     _focusNode.dispose();
     _keyboardController.dispose();
+    _scratchPad.dispose();
     super.dispose();
   }
 
@@ -435,12 +445,30 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
         // 底部按钮
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-          child: PrimaryButton(
-            label: _showingFeedback
-                ? (_currentIndex < _questions.length - 1 ? '下一题' : '完成训练')
-                : '提交答案',
-            loading: _submitting,
-            onPressed: _showingFeedback ? _nextQuestion : _submitAnswer,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.subjectId == 'math')
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: ScratchPadButton(
+                      controller: _scratchPad,
+                      questionKey: () =>
+                          'q${_questions[_currentIndex]['questionOrder']}',
+                      onOpen: () => _keyboardController.collapse(),
+                    ),
+                  ),
+                ),
+              PrimaryButton(
+                label: _showingFeedback
+                    ? (_currentIndex < _questions.length - 1 ? '下一题' : '完成训练')
+                    : '提交答案',
+                loading: _submitting,
+                onPressed: _showingFeedback ? _nextQuestion : _submitAnswer,
+              ),
+            ],
           ),
         ),
         // 自定义键盘面板

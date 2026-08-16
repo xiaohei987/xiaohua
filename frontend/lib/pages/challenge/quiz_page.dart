@@ -22,6 +22,7 @@ import '../../widgets/mixed_math_text.dart';
 import '../../widgets/keyboard/keyboard_controller.dart';
 import '../../widgets/keyboard/keyboard_scope.dart';
 import '../../widgets/keyboard/xiaohua_keyboard.dart';
+import '../../widgets/scratch_pad/scratch_pad.dart';
 import '../../utils/math_answer_matcher.dart';
 
 /// 填空占位符：连续 4 个及以上下划线。
@@ -60,6 +61,21 @@ class QuizPage extends StatefulWidget {
     return r;
   }
 
+  /// 填空题的空数（答题页与题目卡片共用的唯一依据）：
+  /// - 题干含 ____ 占位符时按占位符个数计；
+  /// - 否则按正确答案的分隔符（空格/逗号/顿号/分号）拆分计数，至少 1 个。
+  /// 分隔符须与判分 `_checkAnswer` 的拆分一致，否则输入框数量会与判分空数脱节。
+  static int blankCountOf(Question q) {
+    if (q.type != QuestionType.fillBlank) return 1;
+    final parts = q.content.split(_blankPattern);
+    if (parts.length > 1) return parts.length - 1;
+    final answers = q.correctAnswer
+        .split(RegExp(r'[\s,，、；;]+'))
+        .where((s) => s.trim().isNotEmpty)
+        .length;
+    return answers > 1 ? answers : 1;
+  }
+
   final QuizPreset? preset;
 
   /// 复习模式（语文专项复习）：结算走练习奖励与练习上报，不触发闯关首通奖励/错题上报
@@ -84,6 +100,7 @@ class _QuizPageState extends State<QuizPage> {
   List<TextEditingController> _textControllers = [];
   List<FocusNode> _focusNodes = [];
   final _keyboardController = XiaohuaKeyboardController();
+  final _scratchPad = ScratchPadController();
   bool _isFinished = false;
   bool _isLoading = true;
   bool _isAiGrading = false;
@@ -153,7 +170,7 @@ class _QuizPageState extends State<QuizPage> {
       return;
     }
     if (mounted) {
-      _initTextControllers(_blankCount(questions.first));
+      _initTextControllers(QuizPage.blankCountOf(questions.first));
       setState(() {
         _lesson = Lesson(
           id: lesson!.id,
@@ -206,15 +223,6 @@ class _QuizPageState extends State<QuizPage> {
     final lesson = _lesson;
     if (lesson == null || _currentIndex >= lesson.questions.length) return null;
     return lesson.questions[_currentIndex];
-  }
-
-  int _blankCount(Question q) {
-    if (q.type != QuestionType.fillBlank) return 1;
-    final parts = q.content.split(_blankPattern);
-    if (parts.length > 1) return parts.length - 1;
-    final answers =
-        q.correctAnswer.split(' ').where((s) => s.trim().isNotEmpty).toList();
-    return answers.length > 1 ? answers.length : 1;
   }
 
   void _initTextControllers(int count) {
@@ -278,7 +286,16 @@ class _QuizPageState extends State<QuizPage> {
       }
     }
 
-    if (answer.isEmpty || answer.split(' ').every((s) => s.isEmpty)) return;
+    if (answer.isEmpty || answer.split(' ').every((s) => s.isEmpty)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text(question.type == QuestionType.choice ||
+                    question.type == QuestionType.trueFalse
+                ? '请选择答案'
+                : '请输入答案')),
+      );
+      return;
+    }
 
     _allAnswers[question.id] = answer;
 
@@ -579,7 +596,7 @@ class _QuizPageState extends State<QuizPage> {
         _isCorrect = null;
         _isAiGrading = false;
         final nextQ = lesson.questions[_currentIndex];
-        _initTextControllers(_blankCount(nextQ));
+        _initTextControllers(QuizPage.blankCountOf(nextQ));
       });
     } else {
       _finishQuiz();
@@ -699,6 +716,7 @@ class _QuizPageState extends State<QuizPage> {
       fn.dispose();
     }
     _keyboardController.dispose();
+    _scratchPad.dispose();
     super.dispose();
   }
 
@@ -864,6 +882,18 @@ class _QuizPageState extends State<QuizPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  if (lesson.type == LessonType.math)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: ScratchPadButton(
+                          controller: _scratchPad,
+                          questionKey: () => 'q$_currentIndex',
+                          onOpen: () => _keyboardController.collapse(),
+                        ),
+                      ),
+                    ),
                   SizedBox(
                     width: double.infinity,
                     height: 52,
@@ -969,11 +999,7 @@ class _QuestionCard extends StatelessWidget {
       question.type == QuestionType.fillBlank &&
       _QuizPageState._isTonePinyinAnswer(question.correctAnswer);
 
-  int get _blankCount {
-    final parts = question.content.split(_blankPattern);
-    if (parts.length > 1) return parts.length - 1;
-    return 1;
-  }
+  int get _blankCount => QuizPage.blankCountOf(question);
 
   @override
   Widget build(BuildContext context) {
@@ -1317,56 +1343,66 @@ class _QuestionCard extends StatelessWidget {
     }
 
     if (_blankCount > 1) {
-      final parts = question.content.split(_blankPattern);
-      final widgets = <Widget>[];
-      for (int i = 0; i < parts.length; i++) {
-        final part = parts[i].trim();
-        if (part.isNotEmpty) {
-          widgets.add(Padding(
-            padding: const EdgeInsets.only(top: 4, bottom: 4),
-            child: MixedMathText(
-              text: part,
-              style: const TextStyle(
-                  fontSize: 16, color: Color(0xFF6B6B6B), height: 1.6),
-            ),
-          ));
-        }
-        if (i < parts.length - 1) {
-          final ctrl = i < textControllers.length ? textControllers[i] : null;
-          if (ctrl != null) {
+      // 题干含 ____ 占位符：题干文字与输入框交替渲染
+      if (question.content.contains(_blankPattern)) {
+        final parts = question.content.split(_blankPattern);
+        final widgets = <Widget>[];
+        for (int i = 0; i < parts.length; i++) {
+          final part = parts[i].trim();
+          if (part.isNotEmpty) {
             widgets.add(Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 4),
+              child: MixedMathText(
+                text: part,
+                style: const TextStyle(
+                    fontSize: 16, color: Color(0xFF6B6B6B), height: 1.6),
+              ),
+            ));
+          }
+          if (i < parts.length - 1) {
+            final ctrl = i < textControllers.length ? textControllers[i] : null;
+            if (ctrl != null) {
+              widgets.add(Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    _buildBlankLabel(i + 1),
+                    const SizedBox(width: 8),
+                    Expanded(
+                        child: _buildTextField(context, ctrl,
+                            focusNode:
+                                i < focusNodes.length ? focusNodes[i] : null)),
+                  ],
+                ),
+              ));
+            }
+          }
+        }
+        return Column(
+            crossAxisAlignment: CrossAxisAlignment.start, children: widgets);
+      }
+
+      // 题干未用下划线留空（AI 未按约定生成 ____）：按空数纵向渲染「空N + 输入框」，
+      // 保证每个空都有对应输入框，且数量与判分逻辑一致
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (int i = 0; i < _blankCount && i < textControllers.length; i++)
+            Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
                 children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      '空${i + 1}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ),
+                  _buildBlankLabel(i + 1),
                   const SizedBox(width: 8),
                   Expanded(
-                      child: _buildTextField(context, ctrl,
+                      child: _buildTextField(context, textControllers[i],
                           focusNode:
                               i < focusNodes.length ? focusNodes[i] : null)),
                 ],
               ),
-            ));
-          }
-        }
-      }
-      return Column(
-          crossAxisAlignment: CrossAxisAlignment.start, children: widgets);
+            ),
+        ],
+      );
     }
 
     if (textControllers.isNotEmpty) {
@@ -1386,6 +1422,24 @@ class _QuestionCard extends StatelessWidget {
       return field;
     }
     return const SizedBox.shrink();
+  }
+
+  Widget _buildBlankLabel(int index) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        '空$index',
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: AppColors.primary,
+        ),
+      ),
+    );
   }
 
   Widget _buildToneSelector() {

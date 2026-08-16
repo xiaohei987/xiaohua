@@ -10,6 +10,7 @@ import '../../services/challenge/chinese_video_repository.dart';
 import '../../services/challenge/quiz_storage.dart';
 import '../../services/unlock_service.dart';
 import '../../widgets/gradient_background.dart';
+import '../game/close_game.dart';
 
 /// 语文专项复习：复用语文闯关的 AI 出题内容（每次实时生成、用完即丢），
 /// 按闯关进度解锁可复习的知识点，并按章节拆分展示。
@@ -31,6 +32,7 @@ class _ChineseReviewPageState extends State<ChineseReviewPage> {
   String? _error;
 
   bool _generating = false;
+  bool _playingGame = false;
   static const int _quizMaxAttempts = 2;
 
   @override
@@ -109,6 +111,7 @@ class _ChineseReviewPageState extends State<ChineseReviewPage> {
   Future<void> _startReview(ChineseVideo video) async {
     if (!mounted || _generating) return;
     _generating = true;
+    _playingGame = false;
     var cancelled = false;
     var statusText = 'AI 正在根据视频内容出题…';
     void Function(void Function())? setDialogState;
@@ -135,6 +138,15 @@ class _ChineseReviewPageState extends State<ChineseReviewPage> {
                 },
                 child: const Text('取消'),
               ),
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  _playingGame = true;
+                  context.push('/game');
+                },
+                icon: const Icon(Icons.sports_esports, size: 18),
+                label: const Text('去玩小游戏'),
+              ),
             ],
           );
         },
@@ -145,6 +157,8 @@ class _ChineseReviewPageState extends State<ChineseReviewPage> {
       video.videoId,
       onRetry: (attempt) {
         statusText = 'AI 出题失败，正在重试…（第 $attempt 次）';
+        // 弹窗已关（取消或去玩小游戏）后 setState 会抛异常，跳过界面更新
+        if (cancelled || _playingGame) return;
         setDialogState?.call(() {});
       },
       isCancelled: () => cancelled,
@@ -156,7 +170,13 @@ class _ChineseReviewPageState extends State<ChineseReviewPage> {
     }
     // 用户点取消时弹窗已自行关闭，不能再 pop（否则会误关当前页）
     if (!cancelled) {
-      Navigator.of(context, rootNavigator: true).pop(); // 关闭 loading
+      if (_playingGame) {
+        // 用户在玩小游戏：关闭小游戏（含横屏恢复）后再继续
+        _playingGame = false;
+        await closeGameRoutes();
+      } else {
+        Navigator.of(context, rootNavigator: true).pop(); // 关闭 loading
+      }
       if (!mounted) {
         _generating = false;
         return;

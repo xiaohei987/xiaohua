@@ -265,7 +265,13 @@ public class TaskServiceImpl implements TaskService {
             .distinct()
             .sorted()
             .toList();
-        if (subjects.isEmpty()) return;
+        // 管理员默认全部解锁：周试炼学科池不依赖闯关/考试记录，直接使用全部试炼科目
+        User user = userMapper.selectById(userId);
+        if (user != null && "admin".equals(user.getRole())) {
+            subjects = List.of("biology", "geography", "history", "math", "politics");
+        } else if (subjects.isEmpty()) {
+            return;
+        }
 
         String previousSubject = userTaskMapper.selectByUserAndWeek(userId, weekStart.minusDays(7), 2)
             .stream()

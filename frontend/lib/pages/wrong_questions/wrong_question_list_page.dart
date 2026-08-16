@@ -117,7 +117,8 @@ class _WrongQuestionListPageState extends State<WrongQuestionListPage>
       final data = await WrongQuestionService.I.startTraining(widget.subjectId);
       final sessionId = data['sessionId'] as String;
       if (mounted) {
-        context.push('/wrong-questions/training/$sessionId');
+        context.push(
+            '/wrong-questions/training/$sessionId?subject=${widget.subjectId}');
       }
     } catch (e) {
       if (mounted) {

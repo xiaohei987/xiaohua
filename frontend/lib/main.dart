@@ -821,7 +821,8 @@ final appRouter = GoRouter(
       path: '/wrong-questions/training/:sessionId',
       pageBuilder: (context, state) => _buildPage(
         WrongQuestionTrainingPage(
-            sessionId: state.pathParameters['sessionId']!),
+            sessionId: state.pathParameters['sessionId']!,
+            subjectId: state.uri.queryParameters['subject']),
         state,
       ),
     ),
