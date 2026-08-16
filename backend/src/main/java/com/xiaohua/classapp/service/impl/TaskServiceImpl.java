@@ -243,7 +243,7 @@ public class TaskServiceImpl implements TaskService {
     private void ensureWeeklyTask(Integer userId, LocalDate weekStart) {
         List<UserTask> currentWeekly = userTaskMapper.selectByUserAndWeek(userId, weekStart, 2);
         if (!currentWeekly.isEmpty()) {
-            // 语文模块暂未开放：未完成的语文周试炼删除后按新学科池重新生成；已完成的保留
+            // 语文暂不参与周试炼：未完成的语文周试炼删除后按学科池重新生成；已完成的保留
             List<UserTask> pendingChineseWeekly = currentWeekly.stream()
                 .filter(task -> "chinese".equals(extractSubjectId(task.getParamsJson())))
                 .filter(task -> task.getStatus() == null || task.getStatus() != 2)
@@ -260,7 +260,7 @@ public class TaskServiceImpl implements TaskService {
         List<String> subjects = unlockedSubjects.stream()
             .filter(Objects::nonNull)
             .filter(subject -> !subject.isBlank())
-            // 语文模块暂未开放，周试炼学科池暂时排除语文
+            // 语文暂不参与周试炼，周试炼学科池排除语文
             .filter(subject -> !"chinese".equals(subject))
             .distinct()
             .sorted()
@@ -417,7 +417,7 @@ public class TaskServiceImpl implements TaskService {
 
         switch (def.getTaskType()) {
             case "lesson_learning": {
-                // 与 createDailyTask 一致：语文模块暂未开放，今日课文暂时只排数学
+                // 与 createDailyTask 一致：按任务日期交替绑定科目（偶数天语文、奇数天数学）
                 String lessonSubject = pickDailyLessonSubject(date);
                 task.setTargetValue(1);
                 task.setParamsJson("{\"subjectId\":\"" + lessonSubject + "\"}");
@@ -701,16 +701,6 @@ public class TaskServiceImpl implements TaskService {
             currentTasks = userTaskMapper.selectCurrentDailyTasks(userId, date);
         }
 
-        // 语文模块暂未开放：当天未完成的语文绑定任务删除后按新逻辑重建，已完成的不动
-        List<UserTask> pendingChineseTasks = currentTasks.stream()
-            .filter(this::isChineseBoundDailyTask)
-            .filter(task -> task.getStatus() == null || task.getStatus() != 2)
-            .toList();
-        if (!pendingChineseTasks.isEmpty()) {
-            pendingChineseTasks.forEach(task -> userTaskMapper.deleteById(task.getId()));
-            currentTasks = userTaskMapper.selectCurrentDailyTasks(userId, date);
-        }
-
         int count = currentTasks.size();
         log.info("ensureDailyTasks userId={}, date={}, currentVersionCount={}", userId, date, count);
         if (count >= DAILY_SLOTS.size()) return;
@@ -775,13 +765,6 @@ public class TaskServiceImpl implements TaskService {
         }
     }
 
-    /** 语文模块暂未开放：识别绑定语文的每日任务——今日课文（subjectId=chinese）；古诗专项属于练习巩固轮换内容，正常派发 */
-    private boolean isChineseBoundDailyTask(UserTask task) {
-        if (task.getCategory() == null || task.getCategory() != 1 || task.getTaskSlot() == null) return false;
-        return "lesson_learning".equals(task.getTaskType())
-            && "chinese".equals(extractTaskParam(task.getParamsJson(), "subjectId"));
-    }
-
     private boolean isDailyDefinitionAvailable(Integer userId, TaskDefinition def) {
         if ("mistake_replay".equals(def.getTaskType())) {
             return wrongQuestionMapper.countByUserId(userId) > 0;
@@ -829,7 +812,7 @@ public class TaskServiceImpl implements TaskService {
 
         switch (def.getTaskType()) {
             case "lesson_learning": {
-                // 语文模块暂未开放，今日课文暂时只排数学（pickDailyLessonSubject）
+                // 今日课文按任务日期交替绑定科目：偶数天语文、奇数天数学
                 String lessonSubject = pickDailyLessonSubject(date);
                 task.setTargetValue(1);
                 task.setParamsJson("{\"slot\":\"" + def.getTaskSlot()
@@ -936,11 +919,9 @@ public class TaskServiceImpl implements TaskService {
         return passed.get(random.nextInt(passed.size()));
     }
 
-    /** 今日课文绑定科目：语文模块暂未开放，暂时固定数学；开放后恢复隔天轮换（偶数天语文、奇数天数学） */
+    /** 今日课文科目按任务日期交替：偶数天语文、奇数天数学（今天语文、明天数学轮换） */
     private String pickDailyLessonSubject(LocalDate date) {
-        // 语文模块暂未开放，今日课文暂时只排数学；开放后恢复隔天轮换：
-        // return date.toEpochDay() % 2 == 0 ? "chinese" : "math";
-        return "math";
+        return date.toEpochDay() % 2 == 0 ? "chinese" : "math";
     }
 
     private String getSubjectName(String subjectId) {
