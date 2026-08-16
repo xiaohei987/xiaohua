@@ -14,6 +14,55 @@ void main() {
     test('混合中英文标点', () {
       expect(TextMatcher.normalize('A，B。C, D!？'), 'ABCD');
     });
+
+    test('全角数字折半角（中文输入法 ６３７１ 匹配 6371）', () {
+      expect(TextMatcher.normalize('６３７１'), '6371');
+      expect(TextMatcher.normalize('９０'), '90');
+    });
+
+    test('全角字母/符号折半角', () {
+      expect(TextMatcher.normalize('２２条＋Ｘ'), '22条+X');
+      expect(TextMatcher.normalize('山地３３％'), '山地33%');
+      expect(TextMatcher.normalize('２３．５'), TextMatcher.normalize('23.5'));
+    });
+
+    test('度符号与℃（手机难输入）', () {
+      expect(TextMatcher.normalize('东西经180°'), '东西经180');
+      expect(TextMatcher.normalize('0.6℃'), '06C');
+      expect(TextMatcher.normalize('0︒C'), '0C');
+    });
+
+    test('破折号/减号变体统一为连字符', () {
+      expect(TextMatcher.normalize('1—2次'), '1-2次');
+      expect(TextMatcher.normalize('1－2次'), '1-2次');
+      expect(TextMatcher.normalize('1-2次'), '1-2次');
+    });
+
+    test('填数字判分场景：全角输入与半角答案判对', () {
+      final (_, _, ratio) = TextMatcher.lcsCompare('６３７１', '6371');
+      expect(ratio, 1.0);
+      final (_, _, ratio2) = TextMatcher.lcsCompare('1—2次', '1-2次');
+      expect(ratio2, 1.0);
+      final (_, _, ratio3) = TextMatcher.lcsCompare('东西经180', '东西经180°');
+      expect(ratio3, 1.0);
+    });
+
+    test('表格拆空数字判分（历史"约{7}{000}年"真实数据）', () {
+      // {7} 空：填 7 / 全角７ / 连打 7000（多打不扣分）均判对（≥0.8）
+      final (_, _, a1) = TextMatcher.lcsCompare('7', '7');
+      final (_, _, a2) = TextMatcher.lcsCompare('７', '7');
+      final (_, _, a3) = TextMatcher.lcsCompare('7000', '7');
+      expect(a1, 1.0);
+      expect(a2, 1.0);
+      expect(a3, 1.0);
+      // {000} 空：填 000 / 全角０００ 判对；少打 0 判错
+      final (_, _, b1) = TextMatcher.lcsCompare('000', '000');
+      final (_, _, b2) = TextMatcher.lcsCompare('０００', '000');
+      final (_, _, b3) = TextMatcher.lcsCompare('0', '000');
+      expect(b1, 1.0);
+      expect(b2, 1.0);
+      expect(b3, closeTo(1 / 3, 1e-9));
+    });
   });
 
   group('TextMatcher.lcsCompare — 字符 LCS', () {

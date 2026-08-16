@@ -83,9 +83,27 @@ class TextMatchResult {
 }
 
 class TextMatcher {
-  /// 去除中英文标点和空白
+  /// 去除中英文标点和空白，并统一易混字符形式：
+  /// - 全角 ASCII（６３７１、Ｎ、％、－ 等，U+FF01–FF5E）折为半角——
+  ///   中文输入法数字键常输出全角数字，不折角会导致「填 6371 判错」
+  /// - 破折号/减号变体（— ― － −）统一为 -
+  /// - 度符号（° 及竖排变体︒）删除、℃ 折为 C——手机键盘难以输入
   static String normalize(String s) {
-    return s.replaceAll(_punctuation, '').trim();
+    final sb = StringBuffer();
+    for (final r in s.runes) {
+      if (r >= 0xFF01 && r <= 0xFF5E) {
+        sb.writeCharCode(r - 0xFEE0);
+      } else if (r == 0x2014 || r == 0x2015 || r == 0x2212) {
+        sb.writeCharCode(0x2D);
+      } else if (r == 0x00B0 || r == 0xFE12) {
+        // 度符号直接去掉
+      } else if (r == 0x2103) {
+        sb.writeCharCode(0x43);
+      } else {
+        sb.writeCharCode(r);
+      }
+    }
+    return sb.toString().replaceAll(_punctuation, '').trim();
   }
 
   /// 去声调：去除拼音字符串中的数字声调标记

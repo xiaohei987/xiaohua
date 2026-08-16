@@ -189,7 +189,9 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     }
     setState(() {
       _fillSubmitted = true;
-      _fillAccuracy = validCount == 0 ? 0 : correct * 100.0 / validCount;
+      // 0 个可判分的空（如无填空标记的表格题）视为填空不适用，记满分，
+      // 否则表格题走 _finishTableFill 时 fill=0 永远无法达标
+      _fillAccuracy = validCount == 0 ? 100 : correct * 100.0 / validCount;
     });
   }
 

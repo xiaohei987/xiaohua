@@ -190,7 +190,9 @@ class _PoliticsReciteTaskPageState extends State<PoliticsReciteTaskPage> {
     }
     setState(() {
       _fillSubmitted = true;
-      _fillAccuracy = validCount == 0 ? 0 : correct * 100.0 / validCount;
+      // 0 个可判分的空（如无填空标记的表格题）视为填空不适用，记满分，
+      // 否则表格题走 _finishTableFill 时 fill=0 永远无法达标
+      _fillAccuracy = validCount == 0 ? 100 : correct * 100.0 / validCount;
     });
   }
 
@@ -444,7 +446,9 @@ class _PoliticsReciteTaskPageState extends State<PoliticsReciteTaskPage> {
           height: 50,
           child: ElevatedButton(
             onPressed: () {
-              if (_point!.blanks.isEmpty) {
+              // 无填空标记的普通题跳过填空直接背诵；表格题仍走填空步
+              // （表格题只考填空，不能进语音背诵/默写流程）
+              if (_point!.blanks.isEmpty && !_point!.isTable) {
                 _enterRecite();
               } else {
                 setState(() => _step = 'fill');
@@ -456,7 +460,10 @@ class _PoliticsReciteTaskPageState extends State<PoliticsReciteTaskPage> {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12)),
             ),
-            child: Text(_point!.blanks.isEmpty ? '开始背诵' : '开始填空',
+            child: Text(
+                _point!.blanks.isEmpty && !_point!.isTable
+                    ? '开始背诵'
+                    : '开始填空',
                 style:
                     const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           ),
