@@ -265,6 +265,12 @@ class _XiaohuaAppState extends State<XiaohuaApp> with WidgetsBindingObserver {
           secondary: AppColors.secondary,
         ),
         fontFamily: 'PingFang SC',
+        // 部分设备没有 PingFang，兜底到系统字体，避免中文和数学符号显示成口口口
+        fontFamilyFallback: const <String>[
+          'Microsoft YaHei',
+          'Heiti SC',
+          'sans-serif',
+        ],
         scaffoldBackgroundColor: AppColors.scaffoldBg,
       ),
       routerConfig: appRouter,

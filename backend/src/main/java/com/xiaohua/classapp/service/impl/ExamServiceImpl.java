@@ -206,7 +206,7 @@ public class ExamServiceImpl implements ExamService {
         }
     }
 
-    /** 从 figure 结构化数据归纳生图提示词，只描述图形结构，不含数值和字母 */
+    /** 从 figure 结构化数据归纳生图提示词：描述图形结构，并提取原有标注（点名称、角度值）要求转绘到图上 */
     private String buildFigureImagePrompt(String figureJson) {
         try {
             JsonNode fig = objectMapper.readTree(figureJson);
@@ -224,11 +224,29 @@ public class ExamServiceImpl implements ExamService {
                 parts.add("包含互相平行的线段");
             }
             if (parts.isEmpty()) {
-                return "与题干描述对应的几何示意图";
+                parts.add("几何示意图");
             }
-            return String.join("，", parts);
+            // 原程序绘图中的文字标注（点名称、角度值等）原样转成生图标注要求
+            Set<String> labels = new LinkedHashSet<>();
+            for (JsonNode angle : fig.path("angles")) {
+                String label = angle.path("label").asText(null);
+                if (label != null && !label.isBlank()) {
+                    labels.add(label.trim());
+                }
+            }
+            for (JsonNode label : fig.path("labels")) {
+                String text = label.path("text").asText(null);
+                if (text != null && !text.isBlank()) {
+                    labels.add(text.trim());
+                }
+            }
+            StringBuilder prompt = new StringBuilder(String.join("，", parts));
+            if (!labels.isEmpty()) {
+                prompt.append("，图中标注：").append(String.join("、", labels));
+            }
+            return prompt.toString();
         } catch (Exception e) {
-            return "与题干描述对应的几何示意图";
+            return "与题干描述对应的几何示意图，并标注题干给出的关键数据";
         }
     }
 

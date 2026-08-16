@@ -74,6 +74,13 @@ class MathFormulaRenderer extends StatelessWidget {
       fontWeight: FontWeight.w600,
       color: const Color(0xFF1A1A1A),
       fontFamily: 'monospace',
+      // 等宽字体没有中文字形，公式里夹中文（单位、\text{}）时会显示成口口口，加中文兜底
+      fontFamilyFallback: const <String>[
+        'PingFang SC',
+        'Microsoft YaHei',
+        'Heiti SC',
+        'sans-serif',
+      ],
       height: 1.7,
       letterSpacing: 0.3,
     );

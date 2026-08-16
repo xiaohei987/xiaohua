@@ -115,9 +115,9 @@ public class MathAiQuestionGeneratorService {
 %s
 
 13. 【配图规则】可以生成几何图形题（线段、角、三角形、平行线、相交线、坐标系、函数图象等），但必须遵守：
-    - 题干文字必须完整描述全部关键数据（如"∠A=50°""AB=6cm""点D为BC中点"），学生只看文字就能解题，配图仅作视觉示意
-    - 需要配图的题目将 needsImage 设为 true，imageKind 设为 "geometry"，imagePrompt 用一句话只描述图形的结构、位置和关系（如"一个三角形，从一个顶点向对边引一条线段"），禁止包含数字、字母、角度、文字、答案或刻度
-    - 应用题（行程、工程、利润、方案设计等）场景生动时可将 needsImage 设为 true，imageKind 设为 "scene"，imagePrompt 描述题目场景画面（如"两辆汽车在笔直公路上相向而行"），同样禁止任何数字、算式和文字
+    - 题干文字必须完整描述全部关键数据（如"∠A=50°""AB=6cm""点D为BC中点"），学生只看文字就能解题，配图仅作视觉辅助
+    - 需要配图的题目将 needsImage 设为 true，imageKind 设为 "geometry"，imagePrompt 前半句描述图形的结构、位置和关系（如"一个三角形，从一个顶点向对边引一条线段"），后半句以"图中标注："列出需要标在图上的关键数据（如"图中标注：A、B、C、D、∠A=50°、AB=6"），标注必须取自题干原文，禁止虚构
+    - 应用题（行程、工程、利润、方案设计等）场景生动时可将 needsImage 设为 true，imageKind 设为 "scene"，imagePrompt 描述题目场景画面（如"两辆汽车在笔直公路上相向而行"），情境图禁止任何数字、算式和文字
     - 纯代数计算题（解方程、实数运算、代数式化简等）needsImage 设为 false，imagePrompt 和 imageKind 设为 null
     - 每个模块最多标记2道题需要配图，整卷控制在6道以内
 14. 【重要】不要生成统计图表类题目（条形图、扇形图、折线图、频数分布直方图等需要数据与图形精确对应的题目）
@@ -132,7 +132,7 @@ public class MathAiQuestionGeneratorService {
       "explanation": "详细解析",
       "knowledgePoint": "具体知识点",
       "needsImage": true,
-      "imagePrompt": "只描述图形结构、位置和关系，不含数字字母",
+      "imagePrompt": "一个三角形，从一个顶点向对边引一条线段，图中标注：A、B、C、D、∠A=50°、AB=6",
       "imageKind": "geometry 或 scene"
     }
   ]
