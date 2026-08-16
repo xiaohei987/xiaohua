@@ -1,6 +1,7 @@
 package com.xiaohua.classapp.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.xiaohua.classapp.common.BusinessException;
 import com.xiaohua.classapp.dto.AiGradingResult;
 import com.xiaohua.classapp.dto.ExamHistoryItemVO;
@@ -22,7 +23,11 @@ import com.xiaohua.classapp.entity.WrongQuestion;
 import com.xiaohua.classapp.service.AiGradingService;
 import com.xiaohua.classapp.service.CoinService;
 import com.xiaohua.classapp.service.CoinSettingService;
+import com.xiaohua.classapp.service.ExamQuestionImageService;
 import com.xiaohua.classapp.service.ExamService;
+import com.xiaohua.classapp.service.GeographyImageService;
+import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -32,6 +37,10 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -49,6 +58,21 @@ public class ExamServiceImpl implements ExamService {
     private final CoinService coinService;
     private final CoinSettingService coinSettingService;
     private final WrongQuestionMapper wrongQuestionMapper;
+    private final ExamQuestionImageService examQuestionImageService;
+    private final GeographyImageService geographyImageService;
+
+    /** 程序绘图转AI生图用线程池：与出卷生图隔离，避免互相占满 */
+    private static final ExecutorService PROGRAM_FIGURE_EXECUTOR = Executors.newFixedThreadPool(3, r -> {
+        Thread t = new Thread(r, "program-figure-img");
+        t.setDaemon(true);
+        return t;
+    });
+    private static final long PROGRAM_FIGURE_TIMEOUT_SECONDS = 60;
+
+    @PreDestroy
+    public void shutdownProgramFigureExecutor() {
+        PROGRAM_FIGURE_EXECUTOR.shutdownNow();
+    }
 
     @Override
     public List<Map<String, Object>> getSubjectsWithCount() {
@@ -84,11 +108,117 @@ public class ExamServiceImpl implements ExamService {
             throw new BusinessException(404, "试卷不存在");
         }
         List<ExamQuestion> questions = examQuestionMapper.selectByPaperId(paperId);
+        convertProgramFiguresToApiImages(questions);
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("paper", paper);
         result.put("questions", questions);
         return result;
+    }
+
+    /**
+     * 程序绘图（figure 结构化几何图 / svgContent 矢量图）已全面废弃：
+     * 题目下发前统一转换为 AI 生图，失败或超时的题目降级为纯文字，不再回退程序绘图。
+     */
+    private void convertProgramFiguresToApiImages(List<ExamQuestion> questions) {
+        List<CompletableFuture<Void>> futures = new ArrayList<>();
+        for (ExamQuestion q : questions) {
+            boolean hasFigure = q.getFigure() != null && !q.getFigure().isBlank();
+            boolean hasSvg = q.getSvgContent() != null && !q.getSvgContent().isBlank();
+            if (!hasFigure && !hasSvg) {
+                continue;
+            }
+            // 已有图片（生图结果或PDF导入图）的题目只需去掉程序绘图数据
+            if (q.getImageUrls() != null && !q.getImageUrls().isBlank()) {
+                continue;
+            }
+            futures.add(CompletableFuture.runAsync(() -> {
+                try {
+                    String imageUrl = hasFigure
+                            ? examQuestionImageService.getOrGenerate(
+                                    q.getQuestionId(), q.getContent(),
+                                    buildFigureImagePrompt(q.getFigure()),
+                                    ExamQuestionImageService.TYPE_GEOMETRY)
+                            : geographyImageService.generate(q.getContent(),
+                                    "根据题干描述的地理情境绘制一张教学示意图", "示意图");
+                    if (imageUrl != null) {
+                        q.setImageUrls(objectMapper.writeValueAsString(List.of(imageUrl)));
+                        q.setHasImage(1);
+                        if (hasSvg) {
+                            persistGeographyImageReplacement(q);
+                        }
+                    }
+                } catch (Exception e) {
+                    log.warn("程序绘图转AI配图失败，题目降级纯文字: questionId={}, error={}",
+                            q.getQuestionId(), e.getMessage());
+                }
+            }, PROGRAM_FIGURE_EXECUTOR));
+        }
+        if (!futures.isEmpty()) {
+            log.info("程序绘图转AI配图: {}题", futures.size());
+            try {
+                CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
+                        .get(PROGRAM_FIGURE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            } catch (Exception e) {
+                log.warn("程序绘图转AI配图超时或中断，未完成题目降级纯文字: {}", e.getMessage());
+                for (CompletableFuture<Void> f : futures) {
+                    f.cancel(true);
+                }
+            }
+        }
+        // 无论生图成败，程序绘图数据一律不再下发
+        for (ExamQuestion q : questions) {
+            if (q.getFigure() != null) {
+                q.setFigure(null);
+            }
+            if (q.getSvgContent() != null) {
+                q.setSvgContent(null);
+            }
+        }
+    }
+
+    /**
+     * 地理SVG题替换结果持久化到题库（geography_images 目录无过期清理，路径可长期使用）；
+     * 数学figure题走 exam_question_images 30天缓存，不持久化，由缓存负责复用与续期重建。
+     */
+    private void persistGeographyImageReplacement(ExamQuestion q) {
+        try {
+            examQuestionMapper.update(null,
+                    new LambdaUpdateWrapper<ExamQuestion>()
+                            .eq(ExamQuestion::getQuestionId, q.getQuestionId())
+                            .set(ExamQuestion::getImageUrls, q.getImageUrls())
+                            .set(ExamQuestion::getHasImage, 1)
+                            .set(ExamQuestion::getSvgContent, null));
+        } catch (Exception e) {
+            log.warn("地理题AI配图持久化失败（不影响本次下发）: questionId={}, error={}",
+                    q.getQuestionId(), e.getMessage());
+        }
+    }
+
+    /** 从 figure 结构化数据归纳生图提示词，只描述图形结构，不含数值和字母 */
+    private String buildFigureImagePrompt(String figureJson) {
+        try {
+            JsonNode fig = objectMapper.readTree(figureJson);
+            List<String> parts = new ArrayList<>();
+            int lineCount = fig.path("lines").size();
+            int angleCount = fig.path("angles").size();
+            int parallelCount = fig.path("parallels").size();
+            if (lineCount > 0) {
+                parts.add("由" + lineCount + "条线段连接构成的几何图形");
+            }
+            if (angleCount > 0) {
+                parts.add("图中标有角度关系");
+            }
+            if (parallelCount > 0) {
+                parts.add("包含互相平行的线段");
+            }
+            if (parts.isEmpty()) {
+                return "与题干描述对应的几何示意图";
+            }
+            return String.join("，", parts);
+        } catch (Exception e) {
+            return "与题干描述对应的几何示意图";
+        }
     }
 
     private Map<String, Object> getRandomPaperDetail(String randomPaperId) {
@@ -158,6 +288,8 @@ public class ExamServiceImpl implements ExamService {
         } catch (JsonProcessingException e) {
             throw new BusinessException(500, "试卷数据解析失败");
         }
+
+        convertProgramFiguresToApiImages(questions);
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("paper", paper);
@@ -437,6 +569,7 @@ public class ExamServiceImpl implements ExamService {
             new LambdaQueryWrapper<ExamPaper>()
                 .eq(ExamPaper::getPaperId, result.getPaperId()));
         List<ExamQuestion> questions = examQuestionMapper.selectByPaperId(result.getPaperId());
+        convertProgramFiguresToApiImages(questions);
 
         Map<String, ExamUserAnswer> answerMap = answers.stream()
             .collect(Collectors.toMap(ExamUserAnswer::getQuestionId, a -> a));

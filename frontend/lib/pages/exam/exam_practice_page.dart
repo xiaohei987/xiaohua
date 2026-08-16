@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/app_colors.dart';
@@ -12,7 +10,6 @@ import '../../models/exam/exam_question.dart';
 import '../../models/exam/exam_result.dart';
 import '../../services/exam/exam_repository.dart';
 import '../../services/task/task_tracker.dart';
-import '../../widgets/math_figure_renderer.dart';
 import '../../widgets/mixed_math_text.dart';
 import '../../widgets/keyboard/keyboard_controller.dart';
 import '../../widgets/keyboard/keyboard_scope.dart';
@@ -800,14 +797,6 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
                         const SizedBox(height: 16),
                         ...q.imageUrls!.map((url) => _buildImage(url)),
                       ],
-                      if (q.figureJson != null && q.figureJson!.isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        _buildFigure(q.figureJson!),
-                      ],
-                      if (q.svgContent != null && q.svgContent!.isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        _buildSvg(q.svgContent!),
-                      ],
                       const SizedBox(height: 24),
                       _buildAnswerArea(q, isSubmitted),
                       const SizedBox(height: 32),
@@ -1221,139 +1210,6 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
         ),
       ),
     );
-  }
-
-  Widget _buildFigure(String figureJson) {
-    try {
-      final figure = jsonDecode(figureJson) as Map<String, dynamic>;
-      return Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE0E0E0)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(12, 8, 12, 0),
-              child: Row(
-                children: [
-                  Icon(Icons.shape_line, size: 16, color: AppColors.primary),
-                  SizedBox(width: 6),
-                  Text(
-                    '几何图形',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textGrey,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            MathFigureRenderer(figure: figure),
-          ],
-        ),
-      );
-    } catch (e) {
-      debugPrint('图形渲染失败: $e, figureJson: $figureJson');
-      return Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.greyLight,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: const Row(
-          children: [
-            Icon(Icons.broken_image, color: AppColors.textGrey, size: 20),
-            SizedBox(width: 8),
-            Text('图形渲染失败',
-                style: TextStyle(color: AppColors.textGrey, fontSize: 13)),
-          ],
-        ),
-      );
-    }
-  }
-
-  Widget _buildSvg(String svgContent) {
-    try {
-      // 清理SVG内容（去除可能的代码块标记）
-      var cleaned = svgContent.trim();
-      if (cleaned.startsWith('```svg')) {
-        cleaned = cleaned.substring(6);
-      } else if (cleaned.startsWith('```')) {
-        cleaned = cleaned.substring(3);
-      }
-      if (cleaned.endsWith('```')) {
-        cleaned = cleaned.substring(0, cleaned.length - 3);
-      }
-      cleaned = cleaned.trim();
-
-      // 确保SVG有命名空间
-      if (!cleaned.contains('xmlns="http://www.w3.org/2000/svg"') &&
-          !cleaned.contains("xmlns='http://www.w3.org/2000/svg'")) {
-        cleaned = cleaned.replaceFirst(
-            '<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
-      }
-
-      return Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE0E0E0)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(12, 8, 12, 0),
-              child: Row(
-                children: [
-                  Icon(Icons.map_outlined, size: 16, color: AppColors.primary),
-                  SizedBox(width: 6),
-                  Text(
-                    '图表',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textGrey,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: SvgPicture.string(
-                cleaned,
-                width: double.infinity,
-                fit: BoxFit.contain,
-              ),
-            ),
-          ],
-        ),
-      );
-    } catch (e) {
-      debugPrint('SVG渲染失败: $e, svgContent: $svgContent');
-      return Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.greyLight,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: const Row(
-          children: [
-            Icon(Icons.broken_image, color: AppColors.textGrey, size: 20),
-            SizedBox(width: 8),
-            Text('图表渲染失败',
-                style: TextStyle(color: AppColors.textGrey, fontSize: 13)),
-          ],
-        ),
-      );
-    }
   }
 
   Widget _buildAnswerArea(ExamQuestion q, bool isSubmitted) {

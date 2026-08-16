@@ -1,11 +1,14 @@
 package com.xiaohua.classapp.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xiaohua.classapp.common.BusinessException;
 import com.xiaohua.classapp.entity.ExamQuestion;
 import com.xiaohua.classapp.mapper.ExamQuestionMapper;
 import com.xiaohua.classapp.service.AiService;
+import com.xiaohua.classapp.util.QuestionDedupUtil;
+import com.xiaohua.classapp.util.RecentQuestionFingerprints;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -342,7 +345,9 @@ public class MathAiQuestionGeneratorService {
         for (int attempt = 1; attempt <= MAX_RETRIES && remaining > 0; attempt++) {
             try {
                 log.info("[{}] 第{}次尝试生成题目（还需{}题）...", moduleName, attempt, remaining);
-                List<ExamQuestion> newQuestions = doGenerate(moduleName, prompt, remaining, category, questionType, score);
+                // 重试时附加已有题目让AI避开，否则相同prompt会反复生成相似题目、连续被查重过滤
+                String attemptPrompt = prompt + buildAvoidSuffix(result);
+                List<ExamQuestion> newQuestions = doGenerate(moduleName, attemptPrompt, remaining, category, questionType, score);
 
                 List<ExamQuestion> uniqueQuestions = filterDuplicates(newQuestions, category, result);
                 result.addAll(uniqueQuestions);
@@ -357,10 +362,90 @@ public class MathAiQuestionGeneratorService {
         }
 
         if (result.size() < count) {
-            throw new BusinessException(500, moduleName + "题目生成失败，请重试");
+            int deficit = count - result.size();
+            log.warn("[{}] 重试{}次后仍有{}题缺口，从AI题库回填", moduleName, MAX_RETRIES, deficit);
+            result.addAll(backfillFromBank(category, questionType, deficit, score, result));
+        }
+
+        // 题库回填后仍一题未得才视为失败；部分题目足够时宁可少出几题也不让整卷报废
+        if (result.isEmpty()) {
+            throw new BusinessException(500, moduleName + "题目生成失败，请稍后重试");
         }
 
         return result;
+    }
+
+    /** 构建重试时附加到prompt的"避开已有题目"指令，降低AI重复出题、连续被查重过滤的概率 */
+    private String buildAvoidSuffix(List<ExamQuestion> avoidQuestions) {
+        if (avoidQuestions == null || avoidQuestions.isEmpty()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder("""
+此试卷中已存在以下题目，新题目不得与它们相同或高度相似（数字、情境、考查角度必须明显不同）：
+""");
+        int limit = Math.min(avoidQuestions.size(), 15);
+        for (int i = 0; i < limit; i++) {
+            String content = avoidQuestions.get(i).getContent();
+            if (content == null) {
+                continue;
+            }
+            content = content.replaceAll("\\s+", " ").trim();
+            if (content.length() > 50) {
+                content = content.substring(0, 50) + "…";
+            }
+            sb.append(i + 1).append(". ").append(content).append('\n');
+        }
+        return "\n" + sb;
+    }
+
+    /**
+     * 从AI题库回填指定数量的题目（AI生成失败/被查重过滤殆尽时的兜底）。
+     * 题库中的题目都是历史上生成并校验过的，回填复用可保证组卷成功率；
+     * 仅与当前批次查重，回填题已在库中，调用方保存时需按questionId幂等跳过。
+     */
+    public List<ExamQuestion> backfillFromBank(String category, int questionType, int needCount, int score,
+                                               List<ExamQuestion> currentBatch) {
+        if (needCount <= 0) {
+            return new ArrayList<>();
+        }
+        List<ExamQuestion> bank = examQuestionMapper
+                .selectRandomFromAiBankByType(category, questionType, needCount + 20);
+
+        List<String> batchFingerprints = new ArrayList<>();
+        for (ExamQuestion q : currentBatch) {
+            if (q != null && q.getContent() != null) {
+                batchFingerprints.add(buildFingerprint(q));
+            }
+        }
+
+        List<ExamQuestion> filled = new ArrayList<>();
+        for (ExamQuestion bankQ : bank) {
+            if (filled.size() >= needCount) {
+                break;
+            }
+            if (bankQ == null || bankQ.getContent() == null || bankQ.getQuestionId() == null) {
+                continue;
+            }
+            String fp = buildFingerprint(bankQ);
+            boolean dup = false;
+            for (String bfp : batchFingerprints) {
+                if (calculateSimilarity(fp, bfp) >= DUPLICATE_THRESHOLD) {
+                    dup = true;
+                    break;
+                }
+            }
+            // 近期被其他卷用过的回填题尽量避开，降低连续两张卷出到同一题的概率
+            if (!dup && RecentQuestionFingerprints.isNearDuplicate(fp, DUPLICATE_THRESHOLD)) {
+                dup = true;
+            }
+            if (!dup) {
+                bankQ.setScore(score);
+                filled.add(bankQ);
+                RecentQuestionFingerprints.add(fp);
+            }
+        }
+        log.info("AI题库回填: category={}, 需要{}题, 实际回填{}题", category, needCount, filled.size());
+        return filled;
     }
 
     private List<ExamQuestion> doGenerate(String moduleName, String prompt, int count,
@@ -370,7 +455,9 @@ public class MathAiQuestionGeneratorService {
                 Map.of("role", "user", "content", prompt)
         );
 
-        String response = aiService.chatWithException(messages);
+        // 10题含选项/解析/配图字段输出量大，用更大 max_tokens 防止截断或空响应
+        // （数学视频答题模块曾用默认8000出现偶发空响应，已验证16000稳定）
+        String response = aiService.chatWithException(messages, 16000);
         if (response == null || response.isBlank()) {
             throw new RuntimeException("AI返回空响应");
         }
@@ -468,7 +555,13 @@ public class MathAiQuestionGeneratorService {
             return new ArrayList<>();
         }
 
-        List<ExamQuestion> dbQuestions = examQuestionMapper.selectRandomFromAiBank(category, 1000);
+        List<ExamQuestion> dbQuestions = examQuestionMapper.selectRecentFromAiBank(category, 1000);
+
+        // 指纹预先构建一次，避免内层循环对同一批库题重复做正则归一化
+        List<String> dbFingerprints = new ArrayList<>(dbQuestions.size());
+        for (ExamQuestion dbQ : dbQuestions) {
+            dbFingerprints.add(dbQ == null || dbQ.getContent() == null ? "" : buildFingerprint(dbQ));
+        }
 
         List<ExamQuestion> unique = new ArrayList<>();
         for (ExamQuestion newQ : newQuestions) {
@@ -477,9 +570,9 @@ public class MathAiQuestionGeneratorService {
             boolean isDuplicate = false;
             String newFingerprint = buildFingerprint(newQ);
 
-            for (ExamQuestion dbQ : dbQuestions) {
-                if (dbQ == null || dbQ.getContent() == null) continue;
-                double sim = calculateSimilarity(newFingerprint, buildFingerprint(dbQ));
+            for (String dbFingerprint : dbFingerprints) {
+                if (dbFingerprint.isEmpty()) continue;
+                double sim = calculateSimilarity(newFingerprint, dbFingerprint);
                 if (sim >= DUPLICATE_THRESHOLD) {
                     isDuplicate = true;
                     break;
@@ -497,8 +590,14 @@ public class MathAiQuestionGeneratorService {
                 }
             }
 
+            // 近期指纹缓存：模块并行生成/多人同时出卷时，对方题目尚未入库，库查重看不到
+            if (!isDuplicate && RecentQuestionFingerprints.isNearDuplicate(newFingerprint, DUPLICATE_THRESHOLD)) {
+                isDuplicate = true;
+            }
+
             if (!isDuplicate) {
                 unique.add(newQ);
+                RecentQuestionFingerprints.add(newFingerprint);
             }
         }
 
@@ -518,36 +617,11 @@ public class MathAiQuestionGeneratorService {
     }
 
     private String normalizeForCompare(String text) {
-        if (text == null) return "";
-        return text.replaceAll("[\\s\\p{P}\\p{S}]+", "").toLowerCase();
+        return QuestionDedupUtil.normalize(text);
     }
 
     private double calculateSimilarity(String s1, String s2) {
-        if (s1 == null || s2 == null || s1.isEmpty() || s2.isEmpty()) {
-            return 0.0;
-        }
-        int lcsLength = longestCommonSubstring(s1, s2);
-        int minLen = Math.min(s1.length(), s2.length());
-        return minLen == 0 ? 0.0 : (double) lcsLength / minLen;
-    }
-
-    private int longestCommonSubstring(String s1, String s2) {
-        int m = s1.length();
-        int n = s2.length();
-        if (m == 0 || n == 0) return 0;
-
-        int maxLen = 0;
-        int[][] dp = new int[m + 1][n + 1];
-
-        for (int i = 1; i <= m; i++) {
-            for (int j = 1; j <= n; j++) {
-                if (s1.charAt(i - 1) == s2.charAt(j - 1)) {
-                    dp[i][j] = dp[i - 1][j - 1] + 1;
-                    maxLen = Math.max(maxLen, dp[i][j]);
-                }
-            }
-        }
-        return maxLen;
+        return QuestionDedupUtil.similarity(s1, s2);
     }
 
     /**
@@ -614,6 +688,13 @@ public class MathAiQuestionGeneratorService {
     public void saveQuestions(List<ExamQuestion> questions) {
         for (ExamQuestion q : questions) {
             try {
+                // questionId非主键（主键为自增id），重复insert会插入重复行膨胀题库；
+                // 题库回填的题已在库中，必须按questionId幂等跳过
+                Long exists = examQuestionMapper.selectCount(
+                        new LambdaQueryWrapper<ExamQuestion>().eq(ExamQuestion::getQuestionId, q.getQuestionId()));
+                if (exists != null && exists > 0) {
+                    continue;
+                }
                 examQuestionMapper.insert(q);
             } catch (Exception e) {
                 log.error("保存数学题目失败: questionId={}, error={}", q.getQuestionId(), e.getMessage());

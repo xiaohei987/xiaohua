@@ -22,8 +22,6 @@ class ExamQuestion {
   final String? knowledgePoint;
   final bool hasImage;
   final List<String>? imageUrls;
-  final String? figureJson;
-  final String? svgContent;
   final String? parentId;
   final String? category;
   final String? previousLine;
@@ -41,8 +39,6 @@ class ExamQuestion {
     this.knowledgePoint,
     this.hasImage = false,
     this.imageUrls,
-    this.figureJson,
-    this.svgContent,
     this.parentId,
     this.category,
     this.previousLine,
@@ -125,8 +121,6 @@ class ExamQuestion {
       knowledgePoint: json['knowledgePoint'] as String?,
       hasImage: (json['hasImage'] as int? ?? 0) == 1,
       imageUrls: imgs,
-      figureJson: json['figure'] as String?,
-      svgContent: json['svgContent'] as String?,
       parentId: json['parentId'] as String?,
       category: json['category'] as String?,
       previousLine: json['previousLine'] as String?,

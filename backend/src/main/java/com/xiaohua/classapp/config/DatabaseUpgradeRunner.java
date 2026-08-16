@@ -41,6 +41,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             upgradeMathVideoSubtitle();
             createMathVideoImageCacheTable();
             createExamQuestionImageCacheTable();
+            upgradeExamQuestionsCategoryIndex();
             createBiologyFigureLibraryTable();
             createChineseVideoTable();
             createHistoryReciteTables();
@@ -89,6 +90,24 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         try {
             String sql = "SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?";
             jdbcTemplate.queryForObject(sql, Integer.class, tableName, columnName);
+            return true;
+        } catch (EmptyResultDataAccessException e) {
+            return false;
+        }
+    }
+
+    /** 出题查重高频执行 WHERE category=? AND paper_id LIKE 'ai-%-bank' ORDER BY id DESC，加(category,id)索引避免全表扫描 */
+    private void upgradeExamQuestionsCategoryIndex() {
+        if (!indexExists("exam_questions", "idx_exam_questions_category")) {
+            jdbcTemplate.execute("ALTER TABLE exam_questions ADD INDEX idx_exam_questions_category (category, id)");
+            log.info("数据库升级：exam_questions 表新增 (category,id) 索引");
+        }
+    }
+
+    private boolean indexExists(String tableName, String indexName) {
+        try {
+            String sql = "SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?";
+            jdbcTemplate.queryForObject(sql, Integer.class, tableName, indexName);
             return true;
         } catch (EmptyResultDataAccessException e) {
             return false;

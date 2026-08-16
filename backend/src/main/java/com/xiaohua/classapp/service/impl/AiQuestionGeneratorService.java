@@ -8,6 +8,8 @@ import com.xiaohua.classapp.entity.ExamQuestion;
 import com.xiaohua.classapp.entity.Poem;
 import com.xiaohua.classapp.mapper.ExamQuestionMapper;
 import com.xiaohua.classapp.service.AiService;
+import com.xiaohua.classapp.util.QuestionDedupUtil;
+import com.xiaohua.classapp.util.RecentQuestionFingerprints;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -230,8 +232,8 @@ public class AiQuestionGeneratorService {
             return new ArrayList<>();
         }
 
-        // 查询数据库中该分类的所有题目
-        List<ExamQuestion> dbQuestions = examQuestionMapper.selectRandomFromAiBank(category, 1000);
+        // 查重对照集：取该分类AI题库最新1000条（确定性取最新，随机抽样会随题库增大而漏检）
+        List<ExamQuestion> dbQuestions = examQuestionMapper.selectRecentFromAiBank(category, 1000);
 
         List<ExamQuestion> unique = new ArrayList<>();
         for (ExamQuestion newQ : newQuestions) {
@@ -266,8 +268,14 @@ public class AiQuestionGeneratorService {
                 }
             }
 
+            // 近期指纹缓存：模块并行生成/多人同时出卷时，对方题目尚未入库，库查重看不到
+            if (!isDuplicate && RecentQuestionFingerprints.isNearDuplicate(newFingerprint, DUPLICATE_THRESHOLD)) {
+                isDuplicate = true;
+            }
+
             if (!isDuplicate) {
                 unique.add(newQ);
+                RecentQuestionFingerprints.add(newFingerprint);
             }
         }
 
@@ -290,45 +298,17 @@ public class AiQuestionGeneratorService {
     }
 
     /**
-     * 归一化文本用于对比（去除空格、标点、转为小写）
+     * 归一化文本用于对比（保留数学符号，见 QuestionDedupUtil）
      */
     private String normalizeForCompare(String text) {
-        if (text == null) return "";
-        return text.replaceAll("[\\s\\p{P}\\p{S}]+", "").toLowerCase();
+        return QuestionDedupUtil.normalize(text);
     }
 
     /**
      * 计算两个文本的相似度（基于最长公共子串）
      */
     private double calculateSimilarity(String s1, String s2) {
-        if (s1 == null || s2 == null || s1.isEmpty() || s2.isEmpty()) {
-            return 0.0;
-        }
-        int lcsLength = longestCommonSubstring(s1, s2);
-        int minLen = Math.min(s1.length(), s2.length());
-        return minLen == 0 ? 0.0 : (double) lcsLength / minLen;
-    }
-
-    /**
-     * 最长公共子串长度
-     */
-    private int longestCommonSubstring(String s1, String s2) {
-        int m = s1.length();
-        int n = s2.length();
-        if (m == 0 || n == 0) return 0;
-
-        int maxLen = 0;
-        int[][] dp = new int[m + 1][n + 1];
-
-        for (int i = 1; i <= m; i++) {
-            for (int j = 1; j <= n; j++) {
-                if (s1.charAt(i - 1) == s2.charAt(j - 1)) {
-                    dp[i][j] = dp[i - 1][j - 1] + 1;
-                    maxLen = Math.max(maxLen, dp[i][j]);
-                }
-            }
-        }
-        return maxLen;
+        return QuestionDedupUtil.similarity(s1, s2);
     }
 
     private List<ExamQuestion> doGenerate(String moduleName, String prompt, int count,

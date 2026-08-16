@@ -68,8 +68,8 @@ public class RandomPaperService {
     private static final int MATH_MAX_IMAGES_PER_PAPER = 6;
     /** 数学每个模块最多配图数，保证图片分布在各大题 */
     private static final int MATH_MAX_IMAGES_PER_CATEGORY = 2;
-    /** 数学配图生成总限时，超时的题目降级为纯文字 */
-    private static final long MATH_IMAGE_TIMEOUT_SECONDS = 90;
+    /** 数学配图生成总限时，超时的题目降级为纯文字（预留出题150秒后仍需在前端240秒内返回） */
+    private static final long MATH_IMAGE_TIMEOUT_SECONDS = 60;
 
     /** 历史题配图并行生图线程池 */
     private final ExecutorService historyImageExecutor = Executors.newFixedThreadPool(4);
@@ -384,6 +384,13 @@ public class RandomPaperService {
         String lastError = null;
         for (ExamQuestion q : questions) {
             try {
+                // questionId非主键（主键为自增id），重复insert会插入重复行膨胀题库；
+                // AI题库回填的题已在库中，必须按questionId幂等跳过
+                Long exists = examQuestionMapper.selectCount(
+                        new LambdaQueryWrapper<ExamQuestion>().eq(ExamQuestion::getQuestionId, q.getQuestionId()));
+                if (exists != null && exists > 0) {
+                    continue;
+                }
                 examQuestionMapper.insert(q);
                 successCount++;
             } catch (Exception e) {
@@ -1339,20 +1346,29 @@ public class RandomPaperService {
             CompletableFuture<List<ExamQuestion>> answerFuture = CompletableFuture.supplyAsync(() ->
                 mathAiQuestionGeneratorService.generateComprehensiveModule(gradeId, semester, 3, 12, context));
 
-            // 等待全部完成（120秒超时）
-            CompletableFuture.allOf(choiceFuture, fillFuture, calcFuture, answerFuture)
-                    .get(120, TimeUnit.SECONDS);
+            // 等待全部完成（180秒超时：单次AI调用HTTP超时120秒，需容纳一次慢失败+一次成功重试；
+            // 超时或单模块失败时下方collectModuleQuestions会用AI题库回填兜底，不再直接报废整卷）
+            try {
+                CompletableFuture.allOf(choiceFuture, fillFuture, calcFuture, answerFuture)
+                        .get(180, TimeUnit.SECONDS);
+            } catch (Exception e) {
+                log.warn("数学试卷部分模块未按时完成: {}", e.getMessage());
+            }
 
-            List<ExamQuestion> aiChoice = choiceFuture.get();
-            List<ExamQuestion> aiFill = fillFuture.get();
-            List<ExamQuestion> aiCalc = calcFuture.get();
-            List<ExamQuestion> aiAnswer = answerFuture.get();
+            List<ExamQuestion> aiChoice = collectModuleQuestions(choiceFuture, "math_choice", 1, 10, 3);
+            List<ExamQuestion> aiFill = collectModuleQuestions(fillFuture, "math_fill", 2, 8, 3);
+            List<ExamQuestion> aiCalc = collectModuleQuestions(calcFuture, "math_calc", 5, 6, 5);
+            List<ExamQuestion> aiAnswer = collectModuleQuestions(answerFuture, "math_answer", 3, 3, 12);
 
             List<ExamQuestion> allQuestions = new ArrayList<>();
             allQuestions.addAll(aiChoice);
             allQuestions.addAll(aiFill);
             allQuestions.addAll(aiCalc);
             allQuestions.addAll(aiAnswer);
+
+            if (allQuestions.isEmpty()) {
+                throw new BusinessException(500, "试卷生成失败：AI服务暂时不可用，请稍后重试");
+            }
 
             // AI 标记的几何示意图/应用题情境图在此阶段并行生成，失败/超时自动降级为纯文字题
             attachMathPaperImages(allQuestions);
@@ -1370,6 +1386,27 @@ public class RandomPaperService {
             }
             throw new BusinessException(500, "试卷生成失败：" + msg);
         }
+    }
+
+    /**
+     * 收集单个模块的生成结果：模块按时完成则直接使用；
+     * 未完成或失败时从AI题库按分类+题型回填，尽最大努力保证组卷成功（少出题也好过整卷失败）。
+     */
+    private List<ExamQuestion> collectModuleQuestions(CompletableFuture<List<ExamQuestion>> future,
+                                                      String category, int questionType, int count, int score) {
+        if (!future.isDone()) {
+            future.cancel(true);
+        }
+        try {
+            List<ExamQuestion> questions = future.getNow(null);
+            if (questions != null && !questions.isEmpty()) {
+                return questions;
+            }
+        } catch (Exception e) {
+            log.warn("数学模块[{}]生成失败: {}", category, e.getMessage());
+        }
+        log.warn("数学模块[{}]未完成或无产出，从AI题库回填{}题", category, count);
+        return mathAiQuestionGeneratorService.backfillFromBank(category, questionType, count, score, List.of());
     }
 
     /**

@@ -50,10 +50,26 @@ public interface ExamQuestionMapper extends BaseMapper<ExamQuestion> {
             @Param("semester") String semester
     );
 
-    // 从AI题库随机抽取某分类题目
-    @Select("SELECT * FROM exam_questions WHERE category = #{category} AND paper_id LIKE 'ai-%-bank' ORDER BY RAND() LIMIT #{limit}")
-    List<ExamQuestion> selectRandomFromAiBank(
+    // 查重对照集：取AI题库该分类最新生成的N条。不能 ORDER BY RAND() 随机抽样——
+    // 题库只增不减，随机样本无法稳定覆盖最新题目，查重会随题库变大而漏检
+    @Select("SELECT * FROM exam_questions WHERE category = #{category} AND paper_id LIKE 'ai-%-bank' ORDER BY id DESC LIMIT #{limit}")
+    List<ExamQuestion> selectRecentFromAiBank(
             @Param("category") String category,
+            @Param("limit") int limit
+    );
+
+    // 从AI题库随机抽取某分类+题型的题目（AI实时生成失败/不足时的回填兜底）
+    @Select("""
+        SELECT * FROM exam_questions
+        WHERE category = #{category}
+          AND question_type = #{questionType}
+          AND paper_id LIKE 'ai-%-bank'
+        ORDER BY RAND()
+        LIMIT #{limit}
+        """)
+    List<ExamQuestion> selectRandomFromAiBankByType(
+            @Param("category") String category,
+            @Param("questionType") int questionType,
             @Param("limit") int limit
     );
 

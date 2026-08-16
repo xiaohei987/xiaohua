@@ -6,6 +6,8 @@ import com.xiaohua.classapp.common.BusinessException;
 import com.xiaohua.classapp.entity.ExamQuestion;
 import com.xiaohua.classapp.mapper.ExamQuestionMapper;
 import com.xiaohua.classapp.service.AiService;
+import com.xiaohua.classapp.util.QuestionDedupUtil;
+import com.xiaohua.classapp.util.RecentQuestionFingerprints;
 import com.xiaohua.classapp.service.GeographyImageService;
 import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
@@ -418,7 +420,6 @@ public class GeographyAiQuestionGeneratorService {
             String correctAnswer = qNode.path("correctAnswer").asText();
             String explanation = qNode.path("explanation").asText();
             String knowledgePoint = qNode.path("knowledgePoint").asText();
-            String svgContent = qNode.path("svgContent").asText();
             boolean needsImage = qNode.path("needsImage").asBoolean(false);
             String imagePrompt = qNode.path("imagePrompt").asText();
             String imageType = qNode.path("imageType").asText();
@@ -467,9 +468,10 @@ public class GeographyAiQuestionGeneratorService {
             q.setKnowledgePoint(knowledgePoint);
             q.setCategory(category);
             q.setIsClassified(1);
-            q.setHasImage(svgContent != null && !svgContent.isBlank() ? 1 : 0);
+            // 配图统一走生图API（needsImage 标记 + GeographyImageService），不再存程序绘图数据
+            q.setHasImage(0);
             q.setFigure(null);
-            q.setSvgContent(svgContent != null && !svgContent.isBlank() ? svgContent : null);
+            q.setSvgContent(null);
             q.setNeedsImage(needsImage);
             q.setImagePrompt(needsImage ? imagePrompt : null);
             q.setImageType(needsImage ? imageType : null);
@@ -490,7 +492,7 @@ public class GeographyAiQuestionGeneratorService {
             return new ArrayList<>();
         }
 
-        List<ExamQuestion> dbQuestions = examQuestionMapper.selectRandomFromAiBank(category, 1000);
+        List<ExamQuestion> dbQuestions = examQuestionMapper.selectRecentFromAiBank(category, 1000);
 
         List<ExamQuestion> unique = new ArrayList<>();
         for (ExamQuestion newQ : newQuestions) {
@@ -519,8 +521,14 @@ public class GeographyAiQuestionGeneratorService {
                 }
             }
 
+            // 近期指纹缓存：模块并行生成/多人同时出卷时，对方题目尚未入库，库查重看不到
+            if (!isDuplicate && RecentQuestionFingerprints.isNearDuplicate(newFingerprint, DUPLICATE_THRESHOLD)) {
+                isDuplicate = true;
+            }
+
             if (!isDuplicate) {
                 unique.add(newQ);
+                RecentQuestionFingerprints.add(newFingerprint);
             }
         }
 
@@ -540,36 +548,11 @@ public class GeographyAiQuestionGeneratorService {
     }
 
     private String normalizeForCompare(String text) {
-        if (text == null) return "";
-        return text.replaceAll("[\\s\\p{P}\\p{S}]+", "").toLowerCase();
+        return QuestionDedupUtil.normalize(text);
     }
 
     private double calculateSimilarity(String s1, String s2) {
-        if (s1 == null || s2 == null || s1.isEmpty() || s2.isEmpty()) {
-            return 0.0;
-        }
-        int lcsLength = longestCommonSubstring(s1, s2);
-        int minLen = Math.min(s1.length(), s2.length());
-        return minLen == 0 ? 0.0 : (double) lcsLength / minLen;
-    }
-
-    private int longestCommonSubstring(String s1, String s2) {
-        int m = s1.length();
-        int n = s2.length();
-        if (m == 0 || n == 0) return 0;
-
-        int maxLen = 0;
-        int[][] dp = new int[m + 1][n + 1];
-
-        for (int i = 1; i <= m; i++) {
-            for (int j = 1; j <= n; j++) {
-                if (s1.charAt(i - 1) == s2.charAt(j - 1)) {
-                    dp[i][j] = dp[i - 1][j - 1] + 1;
-                    maxLen = Math.max(maxLen, dp[i][j]);
-                }
-            }
-        }
-        return maxLen;
+        return QuestionDedupUtil.similarity(s1, s2);
     }
 
     private String extractJson(String response) {
