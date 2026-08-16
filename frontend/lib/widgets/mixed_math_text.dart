@@ -27,6 +27,23 @@ class MixedMathText extends StatelessWidget {
     this.overflow,
   });
 
+  /// 数学文本字体兜底链：主字体缺字形时按序回退，
+  /// 避免 ∠、△、⊥、≌、≥、① 等符号在等宽/默认字体下显示成口口口
+  static const List<String> mathFontFallback = [
+    'PingFang SC',
+    'Microsoft YaHei',
+    'Heiti SC',
+    'sans-serif',
+  ];
+
+  /// 保证样式带上字体兜底（调用方传入的样式常常没有）
+  static TextStyle withMathFallback(TextStyle style) {
+    if (style.fontFamilyFallback != null && style.fontFamilyFallback!.isNotEmpty) {
+      return style;
+    }
+    return style.copyWith(fontFamilyFallback: mathFontFallback);
+  }
+
   /// 匹配 \( ... \) 或 $...$ 格式的 LaTeX 公式
   static final _latexPattern = RegExp(
     r'\\\((.*?)\\\)|\$(.*?)\$',
@@ -71,7 +88,7 @@ class MixedMathText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final defaultStyle = DefaultTextStyle.of(context).style;
-    final effectiveStyle = style ?? defaultStyle;
+    final effectiveStyle = withMathFallback(style ?? defaultStyle);
 
     // 预处理行内分数
     final processedText = convertInlineFractions(text);
@@ -114,12 +131,14 @@ class MixedMathText extends StatelessWidget {
             ),
           ));
         } else {
-          // 普通公式，纯文本转换后显示
+          // 普通公式，纯文本转换后显示。
+          // 等宽字体没有数学符号和中文字形，必须显式带兜底链，否则 ∠、≥ 等显示成口口口
           final converted = MathFormulaRenderer.renderLatex(latex);
           spans.add(TextSpan(
             text: converted,
             style: effectiveStyle.copyWith(
               fontFamily: 'monospace',
+              fontFamilyFallback: mathFontFallback,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
             ),

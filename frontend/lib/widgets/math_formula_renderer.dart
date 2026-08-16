@@ -228,16 +228,31 @@ class MathFormulaRenderer extends StatelessWidget {
     // 去掉 \left 和 \right（保留括号本身）
     result = result.replaceAll(r'\left', '').replaceAll(r'\right', '');
 
-    // 上标 Unicode 转换（支持数字、字母、负号，多位，可选花括号 x^{2}、x^{n}、x^{-2}）
-    final supPattern = RegExp(r'\^\{?([a-zA-Z0-9+-]+)\}?');
-    result = result.replaceAllMapped(supPattern, (m) {
+    // 上标转换：花括号形式（x^{2}、x^{-2}、x^{n}）与简写形式（x^2、x^-2）。
+    // 简写只吃数字（LaTeX 的 ^ 本就只取一个 token）：a^2b 的含义是 a²·b，
+    // 不能把 b 一并吞进指数——b 会被转成 ᵇ(U+1D47) 这类绝大多数字体
+    // 都没有字形的字符，在页面上显示成口口口
+    result = result.replaceAllMapped(RegExp(r'\^\{([^{}]*)\}'), (m) {
       return _toSuperscript(m.group(1)!);
     });
+    result = result.replaceAllMapped(RegExp(r'\^([+\-]?[0-9]+)'), (m) {
+      return _toSuperscript(m.group(1)!);
+    });
+    result = result.replaceAllMapped(RegExp(r'\^([a-zA-Z])'), (m) {
+      final c = m.group(1)!;
+      // 除 n 外的字母没有通用字体覆盖的上标字形，保留^写法避免显示成方块
+      return c == 'n' ? 'ⁿ' : '^$c';
+    });
 
-    // 下标 Unicode 转换（支持数字、字母、多位，可选花括号 x_{1}、x_{n}）
-    final subPattern = RegExp(r'_\{?([a-zA-Z0-9]+)\}?');
-    result = result.replaceAllMapped(subPattern, (m) {
+    // 下标转换：同上标，花括号完整匹配，简写只吃数字
+    result = result.replaceAllMapped(RegExp(r'_\{([^{}]*)\}'), (m) {
       return _toSubscript(m.group(1)!);
+    });
+    result = result.replaceAllMapped(RegExp(r'_([+\-]?[0-9]+)'), (m) {
+      return _toSubscript(m.group(1)!);
+    });
+    result = result.replaceAllMapped(RegExp(r'_([a-zA-Z])'), (m) {
+      return '_${m.group(1)!}';
     });
 
     result = result
@@ -322,17 +337,13 @@ class MathFormulaRenderer extends StatelessWidget {
     return result;
   }
 
+  /// 仅映射主流字体（Roboto/苹方/雅黑/Noto）都有字形的上标字符；
+  /// 字母里只保留 n（ⁿ），其余字母原样输出，避免变成无字形的口口口
   static String _toSuperscript(String text) {
     const map = {
       '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
       '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
-      'a': 'ᵃ', 'b': 'ᵇ', 'c': 'ᶜ', 'd': 'ᵈ', 'e': 'ᵉ', 'f': 'ᶠ',
-      'g': 'ᵍ', 'h': 'ʰ', 'i': 'ⁱ', 'j': 'ʲ', 'k': 'ᵏ', 'l': 'ˡ',
-      'm': 'ᵐ', 'n': 'ⁿ', 'o': 'ᵒ', 'p': 'ᵖ', 'r': 'ʳ', 's': 'ˢ',
-      't': 'ᵗ', 'u': 'ᵘ', 'v': 'ᵛ', 'w': 'ʷ', 'x': 'ˣ', 'y': 'ʸ', 'z': 'ᶻ',
-      'A': 'ᴬ', 'B': 'ᴮ', 'D': 'ᴰ', 'E': 'ᴱ', 'G': 'ᴳ', 'H': 'ᴴ',
-      'I': 'ᴵ', 'J': 'ᴶ', 'K': 'ᴷ', 'L': 'ᴸ', 'M': 'ᴹ', 'N': 'ᴺ',
-      'O': 'ᴼ', 'P': 'ᴾ', 'R': 'ᴿ', 'T': 'ᵀ', 'U': 'ᵁ', 'V': 'ⱽ', 'W': 'ᵂ',
+      'n': 'ⁿ',
       '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾',
     };
     return text.split('').map((c) => map[c] ?? c).join();
@@ -342,10 +353,6 @@ class MathFormulaRenderer extends StatelessWidget {
     const map = {
       '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄',
       '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
-      'a': 'ₐ', 'e': 'ₑ', 'h': 'ₕ', 'i': 'ᵢ', 'j': 'ⱼ',
-      'k': 'ₖ', 'l': 'ₗ', 'm': 'ₘ', 'n': 'ₙ', 'o': 'ₒ',
-      'p': 'ₚ', 'r': 'ᵣ', 's': 'ₛ', 't': 'ₜ', 'u': 'ᵤ',
-      'v': 'ᵥ', 'x': 'ₓ',
       '+': '₊', '-': '₋', '=': '₌', '(': '₍', ')': '₎',
     };
     return text.split('').map((c) => map[c] ?? c).join();
