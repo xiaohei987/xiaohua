@@ -50,35 +50,24 @@ public class CoinServiceImpl implements CoinService {
             }
         }
 
-        int retries = 3;
-        while (retries-- > 0) {
-            User user = userMapper.selectById(userId.longValue());
-            if (user == null) {
-                throw new BusinessException(404, "用户不存在");
-            }
-
-            int oldBalance = user.getCoins() != null ? user.getCoins() : 0;
-            int newBalance = oldBalance + amount;
-
-            int affected = userMapper.updateCoins(userId, oldBalance, newBalance);
-            if (affected > 0) {
-                CoinTransaction tx = new CoinTransaction();
-                tx.setUserId(userId);
-                tx.setChangeAmount(amount);
-                tx.setBalanceAfter(newBalance);
-                tx.setSourceType(sourceType);
-                tx.setSourceId(sourceId);
-                tx.setDescription(description);
-                coinTransactionMapper.insert(tx);
-
-                log.info("金币增加: userId={}, amount={}, sourceType={}, newBalance={}", userId, amount, sourceType, newBalance);
-                return newBalance;
-            }
-
-            log.warn("金币增加乐观锁冲突，重试: userId={}, retriesLeft={}", userId, retries);
+        int affected = userMapper.incrementCoins(userId, amount);
+        if (affected == 0) {
+            throw new BusinessException(404, "用户不存在");
         }
+        Integer balance = userMapper.selectCoinsForUpdate(userId);
+        int newBalance = balance != null ? balance : 0;
 
-        throw new BusinessException(500, "金币操作繁忙，请稍后重试");
+        CoinTransaction tx = new CoinTransaction();
+        tx.setUserId(userId);
+        tx.setChangeAmount(amount);
+        tx.setBalanceAfter(newBalance);
+        tx.setSourceType(sourceType);
+        tx.setSourceId(sourceId);
+        tx.setDescription(description);
+        coinTransactionMapper.insert(tx);
+
+        log.info("金币增加: userId={}, amount={}, sourceType={}, newBalance={}", userId, amount, sourceType, newBalance);
+        return newBalance;
     }
 
     @Override
@@ -88,39 +77,28 @@ public class CoinServiceImpl implements CoinService {
             throw new BusinessException(400, "金币扣除金额必须大于0");
         }
 
-        int retries = 3;
-        while (retries-- > 0) {
+        int affected = userMapper.decrementCoins(userId, amount);
+        if (affected == 0) {
             User user = userMapper.selectById(userId.longValue());
             if (user == null) {
                 throw new BusinessException(404, "用户不存在");
             }
-
-            int oldBalance = user.getCoins() != null ? user.getCoins() : 0;
-            if (oldBalance < amount) {
-                throw new BusinessException(400, "金币余额不足");
-            }
-
-            int newBalance = oldBalance - amount;
-
-            int affected = userMapper.updateCoins(userId, oldBalance, newBalance);
-            if (affected > 0) {
-                CoinTransaction tx = new CoinTransaction();
-                tx.setUserId(userId);
-                tx.setChangeAmount(-amount);
-                tx.setBalanceAfter(newBalance);
-                tx.setSourceType(sourceType);
-                tx.setSourceId(sourceId);
-                tx.setDescription(description);
-                coinTransactionMapper.insert(tx);
-
-                log.info("金币扣除: userId={}, amount={}, sourceType={}, newBalance={}", userId, amount, sourceType, newBalance);
-                return newBalance;
-            }
-
-            log.warn("金币扣除乐观锁冲突，重试: userId={}, retriesLeft={}", userId, retries);
+            throw new BusinessException(400, "金币余额不足");
         }
+        Integer balance = userMapper.selectCoinsForUpdate(userId);
+        int newBalance = balance != null ? balance : 0;
 
-        throw new BusinessException(500, "金币操作繁忙，请稍后重试");
+        CoinTransaction tx = new CoinTransaction();
+        tx.setUserId(userId);
+        tx.setChangeAmount(-amount);
+        tx.setBalanceAfter(newBalance);
+        tx.setSourceType(sourceType);
+        tx.setSourceId(sourceId);
+        tx.setDescription(description);
+        coinTransactionMapper.insert(tx);
+
+        log.info("金币扣除: userId={}, amount={}, sourceType={}, newBalance={}", userId, amount, sourceType, newBalance);
+        return newBalance;
     }
 
     @Override
