@@ -6,6 +6,7 @@ class WithdrawRequest {
   final int coinAmount;
   final double baseAmount;
   final double payAmount;
+  final double? vmqReallyPrice;
   final String? orderId;
   final String? qrcodeUrl;
   final String? channel;
@@ -24,6 +25,7 @@ class WithdrawRequest {
     required this.coinAmount,
     this.baseAmount = 0,
     this.payAmount = 0,
+    this.vmqReallyPrice,
     this.orderId,
     this.qrcodeUrl,
     this.channel,
@@ -54,6 +56,7 @@ class WithdrawRequest {
       coinAmount: (json['coinAmount'] as num?)?.toInt() ?? 0,
       baseAmount: (json['baseAmount'] as num?)?.toDouble() ?? 0,
       payAmount: (json['payAmount'] as num?)?.toDouble() ?? 0,
+      vmqReallyPrice: (json['vmqReallyPrice'] as num?)?.toDouble(),
       orderId: json['orderId'] as String?,
       qrcodeUrl: json['qrcodeUrl'] as String?,
       channel: json['channel'] as String?,
@@ -71,6 +74,9 @@ class WithdrawRequest {
   bool get isFailed => status == 'failed';
   bool get isCancelled => status == 'cancelled';
   bool get isTerminal => isPaid || isFailed || isCancelled;
+
+  /// 实际应付金额：Vmq 金额被占用时云端会偏移几分，付款以 vmqReallyPrice 为准
+  double get payableAmount => vmqReallyPrice ?? payAmount;
 
   String get displayName {
     final r = realName?.trim() ?? '';

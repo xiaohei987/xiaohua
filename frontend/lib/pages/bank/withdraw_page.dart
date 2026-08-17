@@ -329,7 +329,7 @@ class _WithdrawPageState extends State<WithdrawPage> {
             ],
           ),
           const SizedBox(height: 10),
-          Text('提现 ${_pending!.coinAmount} 金币，应付 ${_pending!.payAmount.toStringAsFixed(2)} 元（${_pending!.channelLabel}）',
+          Text('提现 ${_pending!.coinAmount} 金币，应付 ${_pending!.payableAmount.toStringAsFixed(2)} 元（${_pending!.channelLabel}）',
               style: const TextStyle(fontSize: 13)),
           const SizedBox(height: 4),
           const Text('通知人付款后自动到账确认；12小时内未付款将自动失败并退回金币。',
@@ -557,7 +557,7 @@ class _WithdrawPageState extends State<WithdrawPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${r.coinAmount} 金币 → ${r.payAmount.toStringAsFixed(2)} 元 · ${r.channelLabel}',
+                Text('${r.coinAmount} 金币 → ${r.payableAmount.toStringAsFixed(2)} 元 · ${r.channelLabel}',
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
                 Text(r.failReason ?? r.statusLabel,

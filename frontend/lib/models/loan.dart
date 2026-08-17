@@ -77,6 +77,7 @@ class Loan {
   final double totalInterest;
   final double totalRepayable;
   final double? payAmount;
+  final double? vmqReallyPrice;
   final String? channel;
   final String? qrcodeUrl;
   final String status;
@@ -102,6 +103,7 @@ class Loan {
     this.totalInterest = 0,
     this.totalRepayable = 0,
     this.payAmount,
+    this.vmqReallyPrice,
     this.channel,
     this.qrcodeUrl,
     this.status = 'pending',
@@ -140,6 +142,7 @@ class Loan {
       totalInterest: (json['totalInterest'] as num?)?.toDouble() ?? 0,
       totalRepayable: (json['totalRepayable'] as num?)?.toDouble() ?? 0,
       payAmount: (json['payAmount'] as num?)?.toDouble(),
+      vmqReallyPrice: (json['vmqReallyPrice'] as num?)?.toDouble(),
       channel: json['channel'] as String?,
       qrcodeUrl: json['qrcodeUrl'] as String?,
       status: json['status'] as String? ?? 'pending',
@@ -162,6 +165,9 @@ class Loan {
   bool get isOverdue => status == 'overdue';
   bool get isRepaid => status == 'repaid';
   bool get isCancelled => status == 'cancelled';
+
+  /// 实际放款金额：Vmq 金额被占用时云端会偏移几分，付款以 vmqReallyPrice 为准
+  double? get payableAmount => vmqReallyPrice ?? payAmount;
 
   String get displayName {
     final r = realName?.trim() ?? '';

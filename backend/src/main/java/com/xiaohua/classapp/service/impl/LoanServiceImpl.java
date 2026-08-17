@@ -380,19 +380,28 @@ public class LoanServiceImpl implements LoanService {
     }
 
     private void afterLoanCreated(Loan loan, User user) {
-        boolean created = false;
         String notifyUrl = buildNotifyUrl();
         if (vmqClient.isConfigured() && notifyUrl != null) {
-            created = vmqClient.createOrder(loan.getLoanNo(), loan.getChannel(),
+            VmqClient.VmqOrder order = vmqClient.createOrder(loan.getLoanNo(), loan.getChannel(),
                     loan.getPayAmount().setScale(2, RoundingMode.HALF_UP).toPlainString(), notifyUrl);
+            if (order.success) {
+                Loan upd = new Loan();
+                upd.setId(loan.getId());
+                upd.setVmqOrderCreated(1);
+                if (order.vmqOrderId != null) {
+                    upd.setVmqOrderId(order.vmqOrderId);
+                    loan.setVmqOrderId(order.vmqOrderId);
+                }
+                if (order.reallyPrice != null) {
+                    upd.setVmqReallyPrice(order.reallyPrice);
+                    loan.setVmqReallyPrice(order.reallyPrice);
+                }
+                loanMapper.updateById(upd);
+                loan.setVmqOrderCreated(1);
+            }
         }
-        if (created) {
-            Loan upd = new Loan();
-            upd.setId(loan.getId());
-            upd.setVmqOrderCreated(1);
-            loanMapper.updateById(upd);
-            loan.setVmqOrderCreated(1);
-        }
+        // 通知中的放款金额必须用 Vmq 返回的 reallyPrice（金额被占用时云端会偏移几分），
+        // 否则按请求金额放款会因金额不一致永远识别不到账
         sendLoanAppliedNotice(loan, user);
     }
 
@@ -407,7 +416,7 @@ public class LoanServiceImpl implements LoanService {
         if (notifier == null || notifier.isBlank()) return;
         String name = displayName(user, loan.getUserId());
         String channelName = "alipay".equals(loan.getChannel()) ? "支付宝" : "微信";
-        String payStr = loan.getPayAmount().setScale(2, RoundingMode.HALF_UP).toPlainString();
+        String payStr = payableStr(loan);
         String text = "【借款申请】" + name + " 申请借款 " + loan.getPrincipal().setScale(2, RoundingMode.HALF_UP).toPlainString()
                 + " 元，分 " + loan.getTermDays() + " 天按周偿还。请在 " + formatTime(loan.getDisburseExpireAt())
                 + " 前，用" + channelName + "扫描下方收款码向 " + name + " 放款 " + payStr + " 元（放款后系统自动开始计息）。";
@@ -446,12 +455,21 @@ public class LoanServiceImpl implements LoanService {
             log.warn("放款回调贷款不存在: loanNo={}", loanNo);
             return false;
         }
-        if (!sameAmount(loan.getPayAmount(), payAmount)) {
+        if (!sameAmount(payable(loan), payAmount)) {
             log.warn("Vmq 贷款回调金额不匹配: loanNo={}, expected={}, actual={}",
-                    loanNo, loan.getPayAmount(), payAmount);
+                    loanNo, payable(loan), payAmount);
             return false;
         }
         return doDisburse(loan);
+    }
+
+    /** 实际放款金额：优先 Vmq 返回的 reallyPrice（可能被云端偏移），未建单/未返回时用请求金额 */
+    private BigDecimal payable(Loan loan) {
+        return loan.getVmqReallyPrice() != null ? loan.getVmqReallyPrice() : loan.getPayAmount();
+    }
+
+    private String payableStr(Loan loan) {
+        return payable(loan).setScale(2, RoundingMode.HALF_UP).toPlainString();
     }
 
     private boolean sameAmount(BigDecimal expected, String actual) {
@@ -507,7 +525,7 @@ public class LoanServiceImpl implements LoanService {
         String notifier = loan.getNotifierUserid();
         if (notifier == null || notifier.isBlank()) return;
         String name = displayName(user, loan.getUserId());
-        String payStr = loan.getPayAmount().setScale(2, RoundingMode.HALF_UP).toPlainString();
+        String payStr = payableStr(loan);
         String text = "【放款已到账】" + name + " 已收到您放款的 " + payStr + " 元，系统已开始计息，本单放款已完成。";
         weComAppService.sendTextToUserAsync(text, notifier);
     }
@@ -625,9 +643,17 @@ public class LoanServiceImpl implements LoanService {
         if (loan == null) throw new BusinessException(404, "贷款不存在");
         if (!loan.getUserId().equals(userId)) throw new BusinessException(403, "无权操作此贷款");
         if (!"pending".equals(loan.getStatus())) throw new BusinessException(400, "当前状态不可取消");
+        // 取消前先对账：Vmq 可能已检测到放款但回调尚未送达，此时按放款处理而不是取消
+        if (Boolean.TRUE.equals(vmqClient.queryOrderPaid(loan.getVmqOrderId()))) {
+            if (markDisbursed(loan.getLoanNo(), payableStr(loan))) {
+                throw new BusinessException(400, "已检测到放款到账，借款已生效，无法取消");
+            }
+        }
         int rows = loanMapper.casCancelPending(loanId, "用户取消");
         if (rows > 0) {
             creditLimitMapper.addUsedLimit(userId, loan.getPrincipal().negate());
+            // 关闭 Vmq 端订单释放金额占用，防止旧单抢先匹配后续同金额新单的到账
+            closeVmqOrderQuietly(loan);
             notifyLoanCancelled(loan);
             log.info("用户取消借款: loanNo={}, 释放额度 {}", loan.getLoanNo(), loan.getPrincipal());
         }
@@ -641,6 +667,20 @@ public class LoanServiceImpl implements LoanService {
         String text = "【借款已取消】" + name + " 已取消借款申请（" + loan.getPrincipal().setScale(2, RoundingMode.HALF_UP).toPlainString()
                 + " 元），您无需再为此单放款。";
         weComAppService.sendTextToUserAsync(text, notifier);
+    }
+
+    /** 尽力关闭 Vmq 端订单（失败仅记日志，不影响本地状态流转） */
+    private void closeVmqOrderQuietly(Loan loan) {
+        if (loan.getVmqOrderId() == null || loan.getVmqOrderId().isBlank()) {
+            return;
+        }
+        try {
+            boolean closed = vmqClient.closeOrder(loan.getVmqOrderId());
+            log.info("关闭 Vmq 订单: loanNo={}, vmqOrderId={}, result={}",
+                    loan.getLoanNo(), loan.getVmqOrderId(), closed);
+        } catch (Exception e) {
+            log.warn("关闭 Vmq 订单异常: loanNo={}, error={}", loan.getLoanNo(), e.getMessage());
+        }
     }
 
     // ============================================================
@@ -681,10 +721,19 @@ public class LoanServiceImpl implements LoanService {
         log.info("借款放款超时扫描：发现 {} 笔", expired.size());
         for (Loan loan : expired) {
             try {
+                // 判超时前先向 Vmq 对账：可能已放款但回调丢失（云端 state=2 不会重发回调）
+                if (Boolean.TRUE.equals(vmqClient.queryOrderPaid(loan.getVmqOrderId()))) {
+                    if (markDisbursed(loan.getLoanNo(), payableStr(loan))) {
+                        log.info("借款超时前对账补偿成功: loanNo={}", loan.getLoanNo());
+                        continue;
+                    }
+                }
                 int rows = loanMapper.casCancelPending(loan.getId(), "放款超时未付款，自动取消");
                 if (rows > 0) {
                     creditLimitMapper.addUsedLimit(loan.getUserId(), loan.getPrincipal().negate());
                     notifyDisburseTimeout(loan);
+                    // 关闭 Vmq 端订单释放金额占用，防止旧单继续抢先匹配后续新单的到账
+                    closeVmqOrderQuietly(loan);
                     log.info("借款放款超时取消: loanNo={}, 释放额度 {}", loan.getLoanNo(), loan.getPrincipal());
                 }
             } catch (Exception e) {
@@ -867,6 +916,8 @@ public class LoanServiceImpl implements LoanService {
         m.put("totalInterest", l.getTotalInterest() != null ? l.getTotalInterest().setScale(2, RoundingMode.HALF_UP) : null);
         m.put("totalRepayable", l.getTotalRepayable() != null ? l.getTotalRepayable().setScale(2, RoundingMode.HALF_UP) : null);
         m.put("payAmount", l.getPayAmount() != null ? l.getPayAmount().setScale(2, RoundingMode.HALF_UP) : null);
+        m.put("vmqReallyPrice", l.getVmqReallyPrice() != null
+                ? l.getVmqReallyPrice().setScale(2, RoundingMode.HALF_UP) : null);
         m.put("channel", l.getChannel());
         m.put("qrcodeUrl", l.getQrcodeUrl());
         m.put("status", l.getStatus());

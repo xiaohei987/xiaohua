@@ -53,6 +53,12 @@ public class Loan {
     /** 是否已在 Vmq 成功建单（0/1） */
     private Integer vmqOrderCreated;
 
+    /** Vmq 云端订单号（getOrder 查单 / closeOrder 关单用，null=未建单或云端未返回） */
+    private String vmqOrderId;
+
+    /** Vmq 实际放款金额（金额被云端占用偏移时与其请求金额不同，付款与回调校验以此为准） */
+    private BigDecimal vmqReallyPrice;
+
     /** pending/active/repaid/overdue/cancelled */
     private String status;
 

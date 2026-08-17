@@ -291,20 +291,29 @@ public class WithdrawServiceImpl implements WithdrawService {
 
     /** 事务提交后：在 Vmq 建单 + 通知绑定人 */
     private void afterRequestCreated(WithdrawRequest req, User user) {
-        boolean created = false;
         String notifyUrl = buildNotifyUrl();
         if (vmqClient.isConfigured() && notifyUrl != null) {
-            created = vmqClient.createOrder(req.getOrderId(), req.getChannel(),
+            VmqClient.VmqOrder order = vmqClient.createOrder(req.getOrderId(), req.getChannel(),
                     req.getPayAmount().setScale(2, RoundingMode.HALF_UP).toPlainString(), notifyUrl);
-        }
-        if (created) {
-            WithdrawRequest update = new WithdrawRequest();
-            update.setId(req.getId());
-            update.setVmqOrderCreated(1);
-            withdrawMapper.updateById(update);
-            req.setVmqOrderCreated(1);
+            if (order.success) {
+                WithdrawRequest update = new WithdrawRequest();
+                update.setId(req.getId());
+                update.setVmqOrderCreated(1);
+                if (order.vmqOrderId != null) {
+                    update.setVmqOrderId(order.vmqOrderId);
+                    req.setVmqOrderId(order.vmqOrderId);
+                }
+                if (order.reallyPrice != null) {
+                    update.setVmqReallyPrice(order.reallyPrice);
+                    req.setVmqReallyPrice(order.reallyPrice);
+                }
+                withdrawMapper.updateById(update);
+                req.setVmqOrderCreated(1);
+            }
         }
 
+        // 通知中的应付金额必须用 Vmq 返回的 reallyPrice：金额被其它未支付订单占用时
+        // 云端会偏移几分钱，按请求金额付款会因金额不一致永远识别不到账
         sendNewRequestNotice(req, user);
     }
 
@@ -323,7 +332,7 @@ public class WithdrawServiceImpl implements WithdrawService {
         }
         String name = displayName(user, req.getUserId());
         String channelName = "alipay".equals(req.getChannel()) ? "支付宝" : "微信";
-        String payStr = req.getPayAmount().setScale(2, RoundingMode.HALF_UP).toPlainString();
+        String payStr = payableStr(req);
         String text = "【提现申请】" + name + " 申请提现 " + req.getCoinAmount() + " 金币，应付 " + payStr + " 元。\n"
                 + "请在 " + formatTime(req.getExpireAt()) + " 前，用" + channelName + "扫描下方收款码向 " + name + " 支付 " + payStr + " 元。";
         weComAppService.sendTextToUserAsync(text, notifier);
@@ -364,10 +373,19 @@ public class WithdrawServiceImpl implements WithdrawService {
         if (!"pending".equals(req.getStatus())) {
             throw new BusinessException(400, "当前状态不可取消");
         }
+        // 取消前先对账：Vmq 可能已检测到付款但回调尚未送达（或回调失败），
+        // 此时按到账处理而不是取消，避免「钱已付却又退金币」
+        if (Boolean.TRUE.equals(vmqClient.queryOrderPaid(req.getVmqOrderId()))) {
+            if (markPaid(req.getOrderId(), payableStr(req))) {
+                throw new BusinessException(400, "已检测到付款到账，本单已自动确认，无需取消");
+            }
+        }
         int rows = withdrawMapper.casUpdatePending(requestId, "cancelled", "用户取消");
         if (rows > 0) {
             coinService.addCoins(userId, req.getCoinAmount(), "withdraw_refund", req.getOrderId(),
                     "提现取消，退回 " + req.getCoinAmount() + " 金币");
+            // 关闭 Vmq 端订单，释放金额占用：否则旧单仍参与金额匹配，会抢先吃掉后续新单的到账
+            closeVmqOrderQuietly(req);
             notifyCancellation(req);
             log.info("用户取消提现: order={}, 退回 {} 金币", req.getOrderId(), req.getCoinAmount());
         }
@@ -381,7 +399,18 @@ public class WithdrawServiceImpl implements WithdrawService {
     public boolean markPaid(String orderId, String payAmount) {
         // 贷款放款回调：LN 前缀委托贷款服务（与提现 WD 前缀共用 /api/withdraw/notify 端点）
         if (orderId != null && orderId.startsWith("LN")) {
-            return loanService.markDisbursed(orderId, payAmount);
+            Loan loan = loanMapper.selectOne(
+                    new LambdaQueryWrapper<Loan>().eq(Loan::getLoanNo, orderId));
+            if (loan == null) {
+                log.warn("Vmq 回调贷款不存在: loanNo={}", orderId);
+                return false;
+            }
+            if ("pending".equals(loan.getStatus()) || "active".equals(loan.getStatus())) {
+                return loanService.markDisbursed(orderId, payAmount);
+            }
+            // 已取消的旧单却收到到账回调（Vmq 端旧单抢先匹配），按金额转投
+            log.warn("贷款 {} 已是终态 {}，但收到放款回调，尝试按金额转投", orderId, loan.getStatus());
+            return transferToPendingByAmount(orderId, payAmount);
         }
         WithdrawRequest req = withdrawMapper.selectOne(
                 new LambdaQueryWrapper<WithdrawRequest>().eq(WithdrawRequest::getOrderId, orderId));
@@ -394,16 +423,83 @@ public class WithdrawServiceImpl implements WithdrawService {
             return true;
         }
         if (!"pending".equals(req.getStatus())) {
-            // 已 failed/cancelled 却收到到账回调（例如超时后才付款），需人工核查
-            log.warn("提现订单 {} 已是终态 {}，但收到到账回调，需人工核查", orderId, req.getStatus());
-            return false;
+            // 已 failed/cancelled 却收到到账回调：多半是 Vmq 端未关闭的旧单抢先匹配了
+            // 与其同金额的新单到账，按金额转投到真正 pending 的单，避免「钱到了却识别不出」
+            log.warn("提现订单 {} 已是终态 {}，但收到到账回调，尝试按金额转投", orderId, req.getStatus());
+            return transferToPendingByAmount(orderId, payAmount);
         }
-        if (!sameAmount(req.getPayAmount(), payAmount)) {
+        if (!sameAmount(payable(req), payAmount)) {
             log.warn("Vmq 提现回调金额不匹配: orderId={}, expected={}, actual={}",
-                    orderId, req.getPayAmount(), payAmount);
+                    orderId, payable(req), payAmount);
             return false;
         }
         return doMarkPaid(req);
+    }
+
+    /**
+     * 旧单回调转投：Vmq 按「先建先得」匹配金额，本地已取消/超时但云端仍开着的旧单可能
+     * 抢先吃到与新单同金额的到账。此时按到账金额在 pending 的提现/贷款单中找唯一匹配者补记。
+     */
+    private boolean transferToPendingByAmount(String staleOrderId, String payAmount) {
+        BigDecimal amount = parseAmount(payAmount);
+        if (amount == null) {
+            return false;
+        }
+        List<WithdrawRequest> wdMatches = new ArrayList<>();
+        for (WithdrawRequest r : withdrawMapper.selectList(
+                new LambdaQueryWrapper<WithdrawRequest>().eq(WithdrawRequest::getStatus, "pending"))) {
+            if (payable(r) != null && payable(r).compareTo(amount) == 0) {
+                wdMatches.add(r);
+            }
+        }
+        List<Loan> lnMatches = new ArrayList<>();
+        for (Loan l : loanMapper.selectList(
+                new LambdaQueryWrapper<Loan>().eq(Loan::getStatus, "pending"))) {
+            if (payable(l) != null && payable(l).compareTo(amount) == 0) {
+                lnMatches.add(l);
+            }
+        }
+        if (wdMatches.size() == 1 && lnMatches.isEmpty()) {
+            WithdrawRequest target = wdMatches.get(0);
+            log.warn("Vmq 旧单 {} 回调按金额 {} 转投到 pending 提现单 {}",
+                    staleOrderId, payAmount, target.getOrderId());
+            return doMarkPaid(target);
+        }
+        if (lnMatches.size() == 1 && wdMatches.isEmpty()) {
+            Loan target = lnMatches.get(0);
+            log.warn("Vmq 旧单 {} 回调按金额 {} 转投到 pending 贷款单 {}",
+                    staleOrderId, payAmount, target.getLoanNo());
+            return loanService.markDisbursed(target.getLoanNo(), payAmount);
+        }
+        log.warn("Vmq 旧单 {} 回调金额 {} 无法唯一转投（提现 {} 笔 / 贷款 {} 笔），需人工核查",
+                staleOrderId, payAmount, wdMatches.size(), lnMatches.size());
+        return false;
+    }
+
+    /** 实际应付金额：优先 Vmq 返回的 reallyPrice（可能被云端偏移），未建单/未返回时用请求金额 */
+    private BigDecimal payable(WithdrawRequest r) {
+        return r.getVmqReallyPrice() != null ? r.getVmqReallyPrice() : r.getPayAmount();
+    }
+
+    private BigDecimal payable(Loan l) {
+        return l.getVmqReallyPrice() != null ? l.getVmqReallyPrice() : l.getPayAmount();
+    }
+
+    private String payableStr(WithdrawRequest r) {
+        return payable(r).setScale(2, RoundingMode.HALF_UP).toPlainString();
+    }
+
+    private String payableStr(Loan l) {
+        return payable(l).setScale(2, RoundingMode.HALF_UP).toPlainString();
+    }
+
+    private BigDecimal parseAmount(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return new BigDecimal(value.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private boolean sameAmount(BigDecimal expected, String actual) {
@@ -438,10 +534,10 @@ public class WithdrawServiceImpl implements WithdrawService {
             return false;
         }
         log.info("提现成功: orderId={}, userId={}, payAmount={}",
-                req.getOrderId(), req.getUserId(), req.getPayAmount());
+                req.getOrderId(), req.getUserId(), payable(req));
         User user = userMapper.selectById(req.getUserId());
         if (user != null && user.getWecomUserid() != null && !user.getWecomUserid().isBlank()) {
-            String payStr = req.getPayAmount().setScale(2, RoundingMode.HALF_UP).toPlainString();
+            String payStr = payableStr(req);
             String text = "【提现成功】您的 " + req.getCoinAmount() + " 金币提现申请已完成，到账 " + payStr + " 元。";
             weComAppService.sendTextToUserAsync(text, user.getWecomUserid());
         }
@@ -456,7 +552,7 @@ public class WithdrawServiceImpl implements WithdrawService {
             return;
         }
         String name = displayName(user, req.getUserId());
-        String payStr = req.getPayAmount().setScale(2, RoundingMode.HALF_UP).toPlainString();
+        String payStr = payableStr(req);
         String text = "【提现已到账】" + name + " 已收到您支付的 " + payStr + " 元（" + req.getCoinAmount()
                 + " 金币提现），本单已完成。";
         weComAppService.sendTextToUserAsync(text, notifier);
@@ -479,16 +575,83 @@ public class WithdrawServiceImpl implements WithdrawService {
         log.info("提现超时扫描：发现 {} 笔过期申请", expired.size());
         for (WithdrawRequest req : expired) {
             try {
+                // 判超时前先向 Vmq 对账：可能已付款但回调丢失（云端 state=2 不会重发回调）
+                if (Boolean.TRUE.equals(vmqClient.queryOrderPaid(req.getVmqOrderId()))) {
+                    if (markPaid(req.getOrderId(), payableStr(req))) {
+                        log.info("提现超时前对账补偿成功: orderId={}", req.getOrderId());
+                        continue;
+                    }
+                }
                 int rows = withdrawMapper.casUpdatePending(req.getId(), "failed", "12小时未付款，自动失败");
                 if (rows > 0) {
                     coinService.addCoins(req.getUserId(), req.getCoinAmount(), "withdraw_refund", req.getOrderId(),
                             "提现超时未付款，退回 " + req.getCoinAmount() + " 金币");
                     notifyFailure(req);
+                    // 关闭 Vmq 端订单释放金额占用，防止旧单继续抢先匹配后续新单的到账
+                    closeVmqOrderQuietly(req);
                     log.info("提现超时失败: orderId={}, 退回 {} 金币", req.getOrderId(), req.getCoinAmount());
                 }
             } catch (Exception e) {
                 log.error("提现超时处理异常: orderId={}, error={}", req.getOrderId(), e.getMessage());
             }
+        }
+    }
+
+    /**
+     * Vmq 对账扫描（每 5 分钟）：主动查询云端订单状态，补偿「已支付但回调失败」
+     * （Vmq state=2 云端不会重发回调）与回调网络丢失的场景，保证付款能被识别。
+     */
+    @Override
+    @Scheduled(cron = "30 */5 * * * ?")
+    public void vmqReconcileScan() {
+        if (!vmqClient.isConfigured()) {
+            return;
+        }
+        List<WithdrawRequest> pendings = withdrawMapper.selectList(
+                new LambdaQueryWrapper<WithdrawRequest>()
+                        .eq(WithdrawRequest::getStatus, "pending")
+                        .eq(WithdrawRequest::getVmqOrderCreated, 1)
+                        .isNotNull(WithdrawRequest::getVmqOrderId));
+        for (WithdrawRequest req : pendings) {
+            try {
+                if (Boolean.TRUE.equals(vmqClient.queryOrderPaid(req.getVmqOrderId()))) {
+                    if (markPaid(req.getOrderId(), payableStr(req))) {
+                        log.info("Vmq 对账补偿：提现 {} 标记成功", req.getOrderId());
+                    }
+                }
+            } catch (Exception e) {
+                log.warn("提现 Vmq 对账异常: orderId={}, error={}", req.getOrderId(), e.getMessage());
+            }
+        }
+        List<Loan> pendingLoans = loanMapper.selectList(
+                new LambdaQueryWrapper<Loan>()
+                        .eq(Loan::getStatus, "pending")
+                        .eq(Loan::getVmqOrderCreated, 1)
+                        .isNotNull(Loan::getVmqOrderId));
+        for (Loan loan : pendingLoans) {
+            try {
+                if (Boolean.TRUE.equals(vmqClient.queryOrderPaid(loan.getVmqOrderId()))) {
+                    if (loanService.markDisbursed(loan.getLoanNo(), payableStr(loan))) {
+                        log.info("Vmq 对账补偿：贷款 {} 标记放款", loan.getLoanNo());
+                    }
+                }
+            } catch (Exception e) {
+                log.warn("贷款 Vmq 对账异常: loanNo={}, error={}", loan.getLoanNo(), e.getMessage());
+            }
+        }
+    }
+
+    /** 尽力关闭 Vmq 端订单（失败仅记日志，不影响本地状态流转） */
+    private void closeVmqOrderQuietly(WithdrawRequest req) {
+        if (req.getVmqOrderId() == null || req.getVmqOrderId().isBlank()) {
+            return;
+        }
+        try {
+            boolean closed = vmqClient.closeOrder(req.getVmqOrderId());
+            log.info("关闭 Vmq 订单: order={}, vmqOrderId={}, result={}",
+                    req.getOrderId(), req.getVmqOrderId(), closed);
+        } catch (Exception e) {
+            log.warn("关闭 Vmq 订单异常: order={}, error={}", req.getOrderId(), e.getMessage());
         }
     }
 
@@ -562,6 +725,8 @@ public class WithdrawServiceImpl implements WithdrawService {
         m.put("channel", r.getChannel());
         m.put("status", r.getStatus());
         m.put("vmqOrderCreated", r.getVmqOrderCreated());
+        m.put("vmqReallyPrice", r.getVmqReallyPrice() != null
+                ? r.getVmqReallyPrice().setScale(2, RoundingMode.HALF_UP) : null);
         m.put("createdAt", r.getCreatedAt());
         m.put("expireAt", r.getExpireAt());
         m.put("paidAt", r.getPaidAt());

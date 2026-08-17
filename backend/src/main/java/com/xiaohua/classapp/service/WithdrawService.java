@@ -28,6 +28,12 @@ public interface WithdrawService {
     /** 定时扫描超时申请：标记失败、退金币、通知绑定人 */
     void timeoutScan();
 
+    /**
+     * Vmq 对账扫描：主动查询云端订单状态（含提现与贷款放款），
+     * 补偿「已支付但回调商户失败/回调丢失」场景，确保到账能被识别。
+     */
+    void vmqReconcileScan();
+
     /** 管理员：提现记录列表（可按状态过滤） */
     Map<String, Object> adminListRequests(int page, int size, String status);
 

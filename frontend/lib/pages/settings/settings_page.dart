@@ -1017,7 +1017,7 @@ class _SettingsPageState extends State<SettingsPage>
 
   /// 确认提现已到账
   Future<void> _confirmWithdrawPaid(WithdrawRequest req) async {
-    final pay = req.payAmount.toStringAsFixed(2);
+    final pay = req.payableAmount.toStringAsFixed(2);
     final ok = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
@@ -1305,7 +1305,7 @@ class _SettingsPageState extends State<SettingsPage>
                                     color: AppColors.textDark)),
                             const SizedBox(height: 2),
                             Text(
-                              '${req.coinAmount} 金币 → ¥${req.payAmount.toStringAsFixed(2)} · ${req.channelLabel}',
+                              '${req.coinAmount} 金币 → ¥${req.payableAmount.toStringAsFixed(2)} · ${req.channelLabel}',
                               style: const TextStyle(
                                   fontSize: 12, color: AppColors.textGrey),
                             ),

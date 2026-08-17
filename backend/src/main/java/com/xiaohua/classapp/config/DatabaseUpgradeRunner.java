@@ -871,6 +871,8 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                   status VARCHAR(16) NOT NULL DEFAULT 'pending' COMMENT 'pending/paid/failed/cancelled',
                   notifier_userid VARCHAR(128) NULL COMMENT '通知人企业微信userid快照',
                   vmq_order_created TINYINT NOT NULL DEFAULT 0 COMMENT '是否成功在Vmq建单',
+                  vmq_order_id VARCHAR(64) NULL COMMENT 'Vmq云端订单号(getOrder/closeOrder用)',
+                  vmq_really_price DECIMAL(10,2) NULL COMMENT 'Vmq实际应付金额(金额被云端偏移时以此为准)',
                   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                   expire_at DATETIME NOT NULL COMMENT 'created_at + 超时小时数',
                   paid_at DATETIME NULL,
@@ -880,6 +882,14 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                 ) COMMENT '提现申请'
                 """);
             log.info("数据库升级：创建 withdraw_requests 表");
+        }
+        if (!columnExists("withdraw_requests", "vmq_order_id")) {
+            jdbcTemplate.execute("ALTER TABLE withdraw_requests ADD COLUMN vmq_order_id VARCHAR(64) NULL COMMENT 'Vmq云端订单号(getOrder/closeOrder用)'");
+            log.info("数据库升级：withdraw_requests 增加 vmq_order_id");
+        }
+        if (!columnExists("withdraw_requests", "vmq_really_price")) {
+            jdbcTemplate.execute("ALTER TABLE withdraw_requests ADD COLUMN vmq_really_price DECIMAL(10,2) NULL COMMENT 'Vmq实际应付金额(金额被云端偏移时以此为准)'");
+            log.info("数据库升级：withdraw_requests 增加 vmq_really_price");
         }
     }
 
@@ -942,6 +952,8 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                   channel VARCHAR(16) NULL,
                   notifier_userid VARCHAR(128) NULL,
                   vmq_order_created TINYINT NOT NULL DEFAULT 0,
+                  vmq_order_id VARCHAR(64) NULL COMMENT 'Vmq云端订单号(getOrder/closeOrder用)',
+                  vmq_really_price DECIMAL(12,2) NULL COMMENT 'Vmq实际放款金额(金额被云端偏移时以此为准)',
                   status VARCHAR(16) NOT NULL DEFAULT 'pending' COMMENT 'pending待放款/active计息中/repaid已结清/overdue逾期/cancelled取消',
                   applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                   disburse_expire_at DATETIME NOT NULL COMMENT '放款超时时间(applied_at+loan_disburse_timeout_hours)',
@@ -960,6 +972,14 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                 ) COMMENT '贷款主表(反向提现式借款)'
                 """);
             log.info("数据库升级：创建 loans 表");
+        }
+        if (!columnExists("loans", "vmq_order_id")) {
+            jdbcTemplate.execute("ALTER TABLE loans ADD COLUMN vmq_order_id VARCHAR(64) NULL COMMENT 'Vmq云端订单号(getOrder/closeOrder用)'");
+            log.info("数据库升级：loans 增加 vmq_order_id");
+        }
+        if (!columnExists("loans", "vmq_really_price")) {
+            jdbcTemplate.execute("ALTER TABLE loans ADD COLUMN vmq_really_price DECIMAL(12,2) NULL COMMENT 'Vmq实际放款金额(金额被云端偏移时以此为准)'");
+            log.info("数据库升级：loans 增加 vmq_really_price");
         }
 
         if (!tableExists("loan_installments")) {
