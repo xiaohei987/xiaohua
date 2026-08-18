@@ -9,29 +9,33 @@ class VideoPauseOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.black38,
-      alignment: Alignment.center,
+    // 纯装饰层：Container(color:) 渲染为 ColoredBox，对命中测试是 opaque，
+    // 会吞掉整片点击导致暂停后无法恢复播放；必须放行点击给下层画面手势
+    return IgnorePointer(
       child: Container(
-        width: 72,
-        height: 72,
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black54,
-              blurRadius: 18,
-              offset: Offset(0, 6),
-            ),
-            BoxShadow(
-              color: AppColors.innerHighlight,
-              blurRadius: 2,
-              offset: Offset(0, -1),
-            ),
-          ],
+        color: Colors.black38,
+        alignment: Alignment.center,
+        child: Container(
+          width: 72,
+          height: 72,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black54,
+                blurRadius: 18,
+                offset: Offset(0, 6),
+              ),
+              BoxShadow(
+                color: AppColors.innerHighlight,
+                blurRadius: 2,
+                offset: Offset(0, -1),
+              ),
+            ],
+          ),
+          child: const Icon(Icons.play_arrow, color: AppColors.primary, size: 46),
         ),
-        child: const Icon(Icons.play_arrow, color: AppColors.primary, size: 46),
       ),
     );
   }

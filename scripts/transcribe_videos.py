@@ -13,6 +13,11 @@ import re
 import sys
 from pathlib import Path
 
+from opencc import OpenCC
+
+# Whisper 中文识别经常无征兆地输出繁体（即使语言标注 zh），统一用 OpenCC 繁转简兜底
+cc = OpenCC("t2s")
+
 GRADE_DIRS = {
     7: r"C:\Users\xiaohei\Desktop\xiaohua\reference\数学视频\全466集【初中数学动画】（七年级）初中数学三年知识点，难题轻松解决",
     8: r"C:\Users\xiaohei\Desktop\xiaohua\reference\数学视频\全466集【初中数学动画】（八年级）初中数学三年知识点，难题轻松解决",
@@ -97,11 +102,12 @@ def main():
             str(path),
             language="zh",
             vad_filter=True,
+            initial_prompt="以下是初中数学课程的普通话讲解，请使用简体中文。",
         )
         lines = []
         timeline = []
         for seg in segments:
-            text = seg.text.strip()
+            text = cc.convert(seg.text.strip())
             if not text:
                 continue
             lines.append(text)
