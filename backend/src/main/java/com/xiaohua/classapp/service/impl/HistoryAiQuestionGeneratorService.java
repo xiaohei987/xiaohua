@@ -204,7 +204,7 @@ public class HistoryAiQuestionGeneratorService {
         for (int attempt = 1; attempt <= MAX_RETRIES && remaining > 0; attempt++) {
             try {
                 log.info("[{}] 第{}次尝试生成题目（还需{}题）...", moduleName, attempt, remaining);
-                List<ExamQuestion> newQuestions = doGenerate(moduleName, prompt, remaining, category, questionType, score);
+                List<ExamQuestion> newQuestions = doGenerate(moduleName, prompt, remaining, category, questionType, score, result);
 
                 List<ExamQuestion> uniqueQuestions = filterDuplicates(newQuestions, category, result);
                 result.addAll(uniqueQuestions);
@@ -226,10 +226,11 @@ public class HistoryAiQuestionGeneratorService {
     }
 
     private List<ExamQuestion> doGenerate(String moduleName, String prompt, int count,
-                                          String category, int questionType, int score) throws Exception {
+                                          String category, int questionType, int score,
+                                          List<ExamQuestion> existingInBatch) throws Exception {
         List<Map<String, String>> messages = List.of(
                 Map.of("role", "system", "content", "你是一位资深的初中历史出题老师，擅长从真实历史事件中提取、改编高质量的初中历史考试题目。请严格按照用户要求的JSON格式返回，不要添加任何额外说明文字。"),
-                Map.of("role", "user", "content", prompt)
+                Map.of("role", "user", "content", prompt + buildAvoidanceSuffix(existingInBatch))
         );
 
         String response = aiService.chatWithException(messages);
@@ -251,6 +252,21 @@ public class HistoryAiQuestionGeneratorService {
         }
 
         return questions;
+    }
+
+    /** 重试时列出已采纳题目，避免 AI 复读同类题被查重拦截导致重试空转 */
+    private String buildAvoidanceSuffix(List<ExamQuestion> existing) {
+        if (existing == null || existing.isEmpty()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder("\n\n重要：以下题目已经采用，请考查不同知识点、从不同设问角度生成全新的题目，严禁与它们重复或高度相似：\n");
+        for (int i = 0; i < existing.size(); i++) {
+            String c = existing.get(i).getContent();
+            if (c == null || c.isBlank()) continue;
+            c = c.replaceAll("\\s+", "");
+            sb.append(i + 1).append(". ").append(c, 0, Math.min(50, c.length())).append('\n');
+        }
+        return sb.toString();
     }
 
     private ExamQuestion parseQuestion(JsonNode qNode, String category, int questionType, int score) {
