@@ -1046,29 +1046,6 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             ),
           ),
-          if (_dictSubmitted && _dictationResult != null) ...[
-            const SizedBox(height: 16),
-            ReciteErrorReviewCard.fromTextMatch(
-              title: '默写错误核对',
-              result: _dictationResult!,
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 50,
-              child: ElevatedButton(
-                onPressed: _submitting ? null : _finishDictation,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.subjectHistory,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
-                ),
-                child: const Text('进入结算',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              ),
-            ),
-          ],
         ],
       ],
     );
@@ -1161,6 +1138,29 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                       fontSize: 16, fontWeight: FontWeight.w700)),
             ),
           ),
+          if (_dictSubmitted && _dictationResult != null) ...[
+            const SizedBox(height: 16),
+            ReciteErrorReviewCard.fromTextMatch(
+              title: '默写错误核对',
+              result: _dictationResult!,
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 50,
+              child: ElevatedButton(
+                onPressed: _submitting ? null : _finishDictation,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.subjectHistory,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
+                ),
+                child: const Text('进入结算',
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              ),
+            ),
+          ],
         ],
       ],
     );
