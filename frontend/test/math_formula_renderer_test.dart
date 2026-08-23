@@ -177,5 +177,34 @@ void main() {
       expect(MathFormulaRenderer.renderLatex(r'a^m'), 'a^m');
       expect(MathFormulaRenderer.renderLatex(r'a^n'), 'aⁿ');
     });
+
+    test('错题训练选择题中的行内公式不残留 LaTeX 标记', () {
+      const options = [
+        r'\((-1)^{2023} = 1\)',
+        r'\(-1^{2023} = -1\)',
+        r'\(-3^2 = 9\)',
+        r'\((-2)^3 = -6\)',
+      ];
+
+      final rendered = options.map(MathFormulaRenderer.renderLatex).toList();
+
+      expect(rendered, [
+        '(-1)²⁰²³ = 1',
+        '-1²⁰²³ = -1',
+        '-3² = 9',
+        '(-2)³ = -6',
+      ]);
+      expect(rendered.any((text) => text.contains(r'\(')), isFalse);
+      expect(rendered.any((text) => text.contains(r'\)')), isFalse);
+    });
+
+    test('错题训练题干中的乘号和分数不残留 LaTeX 命令', () {
+      const input = r'计算 \(-2^2 + (-3)^2 \times \frac{1}{3}\) 的结果是？';
+      final output = MathFormulaRenderer.renderLatex(input);
+
+      expect(output, '计算 -2² + (-3)² × (1/3) 的结果是？');
+      expect(output, isNot(contains(r'\times')));
+      expect(output, isNot(contains(r'\frac')));
+    });
   });
 }

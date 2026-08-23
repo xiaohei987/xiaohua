@@ -6,6 +6,7 @@ import '../../config/app_config.dart';
 import '../../services/task/task_tracker.dart';
 import '../../services/wrong_question_service.dart';
 import '../../widgets/gradient_background.dart';
+import '../../widgets/mixed_math_text.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/keyboard/keyboard_controller.dart';
 import '../../widgets/keyboard/keyboard_scope.dart';
@@ -357,8 +358,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
                                 ),
                               ),
                             ),
-                          Text(
-                            question['content'] as String,
+                          MixedMathText(
+                            text: question['content'] as String,
                             style: const TextStyle(
                               fontSize: 16,
                               color: AppColors.textDark,
@@ -952,8 +953,8 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      explanation,
+                    MixedMathText(
+                      text: explanation,
                       style: TextStyle(
                         fontSize: 14,
                         color: AppColors.textGrey.withOpacity(0.9),
@@ -984,28 +985,30 @@ class _WrongQuestionTrainingPageState extends State<WrongQuestionTrainingPage>
         children: [
           Icon(icon, size: 16, color: valueColor.withOpacity(0.7)),
           const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textGrey.withOpacity(0.7),
-                  fontWeight: FontWeight.w600,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textGrey.withOpacity(0.7),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 15,
-                  color: valueColor,
-                  fontWeight: FontWeight.w700,
-                  height: 1.4,
+                const SizedBox(height: 2),
+                MixedMathText(
+                  text: value,
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: valueColor,
+                    fontWeight: FontWeight.w700,
+                    height: 1.4,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -1248,8 +1251,8 @@ class _OptionCardState extends State<_OptionCard>
               ),
               const SizedBox(width: 14),
               Expanded(
-                child: Text(
-                  widget.text,
+                child: MixedMathText(
+                  text: widget.text,
                   style: TextStyle(
                     fontSize: 14,
                     color: widget.isSelected

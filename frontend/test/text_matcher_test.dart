@@ -303,5 +303,16 @@ void main() {
       );
       expect(r.charAccuracy, 1.0);
     });
+
+    test('拼音连续匹配按句拆分且保留用户原文', () {
+      final r = TextMatcher.continuousCompare(
+        '床前明月光疑是地上霜',
+        ['床前明月光', '疑是地上霜'],
+        usePinyin: true,
+      );
+      expect(r.charAccuracy, 1.0);
+      expect(r.lineResults[0].userLine, '床前明月光');
+      expect(r.lineResults[1].userLine, '疑是地上霜');
+    });
   });
 }

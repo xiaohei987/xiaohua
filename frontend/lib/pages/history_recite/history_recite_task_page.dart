@@ -5,6 +5,7 @@ import '../../services/history_recite_service.dart';
 import '../../services/speech_service.dart';
 import '../../utils/text_matcher.dart';
 import '../../widgets/recite_question_images.dart';
+import '../../widgets/recite_error_review.dart';
 
 /// 历史背诵单题三步流程页：学习 → 填空 → 背诵 → 默写 → 结果
 class HistoryReciteTaskPage extends StatefulWidget {
@@ -42,6 +43,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   bool _dictSubmitted = false;
   bool _dictStarted = false; // 是否已点「开始默写」（之前先看原文）
   double _dictAccuracy = 0;
+  TextMatchResult? _dictationResult;
 
   // 结果
   double _reciteAccuracy = 0;
@@ -157,6 +159,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
       _dictSubmitted = false;
       _dictStarted = false;
       _dictAccuracy = 0;
+      _dictationResult = null;
       _result = null;
       _submitting = false;
     });
@@ -262,9 +265,9 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
 
   /// 用户确认识别内容（只读）后，再核对正确率（整段逐字核对，不按句拆）
   void _confirmRecite() {
-    // 整条内容合并为一整段，逐字对比
-    final fullText = _point!.fullLines.join(' ');
-    final result = TextMatcher.continuousCompare(_recognizedText, [fullText],
+    // 语音识别通常没有换行，使用连续匹配按正确答案的句子边界拆分结果。
+    final result = TextMatcher.continuousCompare(
+        _recognizedText, _point!.fullLines,
         usePinyin: true);
     setState(() {
       _reciteAccuracy = result.charAccuracy * 100;
@@ -285,18 +288,41 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
 
   void _submitDictation() {
     final lines = _point!.fullLines;
-    int matched = 0;
-    for (int i = 0; i < lines.length; i++) {
-      final (_, _, ratio) =
-          TextMatcher.lcsCompare(_dictControllers[i].text, lines[i]);
-      if (ratio >= 0.8) matched++;
-    }
+    final result = TextMatcher.lineByLineCompare(
+      _dictControllers.map((controller) => controller.text).toList(),
+      lines,
+    );
+    final matchedLines = result.lineResults
+        .take(lines.length)
+        .where((line) =>
+            !line.isMissing && !line.isExtra && line.charAccuracy >= 0.8)
+        .length;
     setState(() {
-      _dictAccuracy = lines.isEmpty ? 0 : matched * 100.0 / lines.length;
+      _dictAccuracy = lines.isEmpty ? 0 : matchedLines * 100.0 / lines.length;
+      _dictationResult = result;
       _dictSubmitted = true;
-      _step = 'result';
     });
+  }
+
+  void _finishDictation() {
+    setState(() => _step = 'result');
     _submitResult();
+  }
+
+  List<ReciteErrorItem> _fillErrorItems() {
+    if (_point == null || !_fillSubmitted) return const [];
+    final items = <ReciteErrorItem>[];
+    for (int i = 0; i < _point!.blanks.length; i++) {
+      if (!_fillCorrect[i] &&
+          TextMatcher.normalize(_point!.blanks[i]).isNotEmpty) {
+        items.add(ReciteErrorItem.fromBlank(
+          index: i + 1,
+          correctText: _point!.blanks[i],
+          userText: _fillControllers[i].text,
+        ));
+      }
+    }
+    return items;
   }
 
   /// 表格题：只考填空，提交后直接出结果。背/默写记满分（不参与达标，结果页也不显示），
@@ -459,9 +485,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                   borderRadius: BorderRadius.circular(12)),
             ),
             child: Text(
-                _point!.blanks.isEmpty && !_point!.isTable
-                    ? '开始背诵'
-                    : '开始填空',
+                _point!.blanks.isEmpty && !_point!.isTable ? '开始背诵' : '开始填空',
                 style:
                     const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           ),
@@ -1000,14 +1024,10 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                ..._reciteResult!.lineResults.map((r) => Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Text('您背诵：${r.userLine ?? '（未识别）'}',
-                          style: const TextStyle(
-                              fontSize: 13,
-                              height: 1.5,
-                              color: AppColors.textGrey)),
-                    )),
+                ReciteErrorReviewCard.fromTextMatch(
+                  title: '背诵错误核对',
+                  result: _reciteResult!,
+                ),
               ],
             ),
           ),
@@ -1026,6 +1046,29 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             ),
           ),
+          if (_dictSubmitted && _dictationResult != null) ...[
+            const SizedBox(height: 16),
+            ReciteErrorReviewCard.fromTextMatch(
+              title: '默写错误核对',
+              result: _dictationResult!,
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 50,
+              child: ElevatedButton(
+                onPressed: _submitting ? null : _finishDictation,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.subjectHistory,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
+                ),
+                child: const Text('进入结算',
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              ),
+            ),
+          ],
         ],
       ],
     );
@@ -1085,6 +1128,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                   const SizedBox(height: 8),
                   TextField(
                     controller: _dictControllers[i],
+                    readOnly: _dictSubmitted,
                     maxLines: 2,
                     style: const TextStyle(
                         fontSize: 14, color: AppColors.textDark),
@@ -1216,6 +1260,45 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
                 const SizedBox(height: 10),
                 _buildScoreRow('默写', _dictAccuracy,
                     threshold: _dictationThreshold.toDouble()),
+              ],
+              if (_point!.isTable) ...[
+                const SizedBox(height: 16),
+                ReciteErrorReviewCard(
+                  title: '填空错误核对',
+                  items: _fillErrorItems(),
+                ),
+              ] else ...[
+                const SizedBox(height: 16),
+                ReciteErrorReviewCard(
+                  title: '填空错误核对',
+                  items: _fillErrorItems(),
+                ),
+                const SizedBox(height: 12),
+                ReciteErrorReviewCard.fromTextMatch(
+                  title: '背诵错误核对',
+                  result: _reciteResult ??
+                      const TextMatchResult(
+                        lineResults: [],
+                        charMatchCount: 0,
+                        charTotalCount: 0,
+                        charAccuracy: 0,
+                        correctLineCount: 0,
+                        totalLineCount: 0,
+                      ),
+                ),
+                const SizedBox(height: 12),
+                ReciteErrorReviewCard.fromTextMatch(
+                  title: '默写错误核对',
+                  result: _dictationResult ??
+                      const TextMatchResult(
+                        lineResults: [],
+                        charMatchCount: 0,
+                        charTotalCount: 0,
+                        charAccuracy: 0,
+                        correctLineCount: 0,
+                        totalLineCount: 0,
+                      ),
+                ),
               ],
               if (passed && earned > 0) ...[
                 const SizedBox(height: 14),

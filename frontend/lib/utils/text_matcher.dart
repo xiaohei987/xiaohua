@@ -12,8 +12,7 @@ import 'pinyin_utils.dart';
 
 /// 中英文标点和空白（与旧版 [DictationResult.normalize] 一致，保持兼容）
 // 使用三引号字符串避免转义问题
-final _punctuation = RegExp(
-    r"""[，。、！？：；“”‘’（）《》,.\!?:;'"()<>[\]{}\s]""");
+final _punctuation = RegExp(r"""[，。、！？：；“”‘’（）《》,.\!?:;'"()<>[\]{}\s]""");
 
 /// 单行（单句）匹配结果
 class LineMatchResult {
@@ -117,9 +116,21 @@ class TextMatcher {
     return pinyin.replaceAll(RegExp(r'[0-9]'), '');
   }
 
-  /// 将文本转换为拼音列表（去声调）
+  /// 将文本转换为拼音列表（去声调），保持原有拼音匹配行为。
   static List<String> _toPinyinList(String text) {
     return toPinyinList(text).map(_stripTone).toList();
+  }
+
+  /// 连续背诵匹配专用：字典中没有的字符保留原字符，避免按句拆分时丢字。
+  static List<String> _toPinyinListPreservingUnknown(String text) {
+    final result = <String>[];
+    var unknownIndex = 0;
+    for (final char in normalize(text).split('')) {
+      final pinyin = toPinyinList(char);
+      result.add(_stripTone(
+          pinyin.isEmpty ? '\u0000${unknownIndex++}' : pinyin.first));
+    }
+    return result;
   }
 
   /// 计算 LCS 长度（标准 DP），同时回溯出匹配对 (userIdx, correctIdx)
@@ -132,15 +143,14 @@ class TextMatcher {
 
     // 完整 DP 表用于回溯
     // 对中文场景每句字数不会很大（<200），直接用二维列表
-    final dp = List.generate(
-        m + 1, (_) => List<int>.filled(n + 1, 0), growable: false);
+    final dp = List.generate(m + 1, (_) => List<int>.filled(n + 1, 0),
+        growable: false);
     for (var i = 1; i <= m; i++) {
       for (var j = 1; j <= n; j++) {
         if (userChars[i - 1] == correctChars[j - 1]) {
           dp[i][j] = dp[i - 1][j - 1] + 1;
         } else {
-          dp[i][j] =
-              dp[i - 1][j] > dp[i][j - 1] ? dp[i - 1][j] : dp[i][j - 1];
+          dp[i][j] = dp[i - 1][j] > dp[i][j - 1] ? dp[i - 1][j] : dp[i][j - 1];
         }
       }
     }
@@ -174,8 +184,7 @@ class TextMatcher {
     if (correctChars.isEmpty) return (0, 0, 0.0);
     if (userChars.isEmpty) return (0, correctChars.length, 0.0);
 
-    final dp = List.generate(
-        userChars.length + 1,
+    final dp = List.generate(userChars.length + 1,
         (_) => List<int>.filled(correctChars.length + 1, 0),
         growable: false);
     for (var i = 1; i <= userChars.length; i++) {
@@ -183,9 +192,7 @@ class TextMatcher {
         if (userChars[i - 1] == correctChars[j - 1]) {
           dp[i][j] = dp[i - 1][j - 1] + 1;
         } else {
-          dp[i][j] = dp[i - 1][j] > dp[i][j - 1]
-              ? dp[i - 1][j]
-              : dp[i][j - 1];
+          dp[i][j] = dp[i - 1][j] > dp[i][j - 1] ? dp[i - 1][j] : dp[i][j - 1];
         }
       }
     }
@@ -206,16 +213,14 @@ class TextMatcher {
     if (userPy.isEmpty) return (0, correctPy.length, 0.0);
 
     final dp = List.generate(
-        userPy.length + 1,
-        (_) => List<int>.filled(correctPy.length + 1, 0),
+        userPy.length + 1, (_) => List<int>.filled(correctPy.length + 1, 0),
         growable: false);
     for (var i = 1; i <= userPy.length; i++) {
       for (var j = 1; j <= correctPy.length; j++) {
         if (userPy[i - 1] == correctPy[j - 1]) {
           dp[i][j] = dp[i - 1][j - 1] + 1;
         } else {
-          dp[i][j] =
-              dp[i - 1][j] > dp[i][j - 1] ? dp[i - 1][j] : dp[i][j - 1];
+          dp[i][j] = dp[i - 1][j] > dp[i][j - 1] ? dp[i - 1][j] : dp[i][j - 1];
         }
       }
     }
@@ -312,11 +317,15 @@ class TextMatcher {
   }) {
     // 准备字符序列
     final List<String> userSeq;
+    // 拼音匹配序列与原始汉字一一对应。评分使用拼音，展示仍使用用户原文，
+    // 避免错误核对卡片把语音识别结果显示成拼音。
+    final List<String> userDisplaySeq;
     final List<String> correctFullSeq;
     final List<int> lineLens; // 每行（去标点/转拼音后）的长度
 
     if (usePinyin) {
-      userSeq = _toPinyinList(normalize(userText));
+      userSeq = _toPinyinListPreservingUnknown(userText);
+      userDisplaySeq = normalize(userText).split('');
       final all = <String>[];
       lineLens = <int>[];
       for (final line in correctLines) {
@@ -327,6 +336,7 @@ class TextMatcher {
       correctFullSeq = all;
     } else {
       userSeq = normalize(userText).split('');
+      userDisplaySeq = userSeq;
       final all = <String>[];
       lineLens = <int>[];
       for (final line in correctLines) {
@@ -348,6 +358,7 @@ class TextMatcher {
     var correctOffset = 0;
     var pairIdx = 0;
     var prevUserEnd = 0; // 上一个匹配对之后的 user 位置
+    var displayPrevUserEnd = 0;
     var correctLinesMatched = 0;
 
     for (var lineI = 0; lineI < correctLines.length; lineI++) {
@@ -356,15 +367,13 @@ class TextMatcher {
       final lineCorrectEnd = correctOffset + lineLen;
 
       // 跳过在 lineCorrectStart 之前的匹配对（不应有，但防御性）
-      while (pairIdx < pairs.length &&
-          pairs[pairIdx].$2 < lineCorrectStart) {
+      while (pairIdx < pairs.length && pairs[pairIdx].$2 < lineCorrectStart) {
         pairIdx++;
       }
 
       // 收集本行范围内的匹配对
       final linePairStart = pairIdx;
-      while (pairIdx < pairs.length &&
-          pairs[pairIdx].$2 < lineCorrectEnd) {
+      while (pairIdx < pairs.length && pairs[pairIdx].$2 < lineCorrectEnd) {
         pairIdx++;
       }
       final linePairEnd = pairIdx;
@@ -379,22 +388,22 @@ class TextMatcher {
       } else {
         userEnd = userSeq.length;
       }
-      final userSegmentChars =
-          userSeq.sublist(prevUserEnd, userEnd > prevUserEnd ? userEnd : prevUserEnd);
-      // 还原展示用字符串（拼音模式时合成空格分隔，便于调试展示）
-      final userSegment = usePinyin
-          ? userSegmentChars.join(' ')
-          : userSegmentChars.join();
+      final userSegmentChars = userDisplaySeq.sublist(displayPrevUserEnd,
+          userEnd > displayPrevUserEnd ? userEnd : displayPrevUserEnd);
+      // 展示用户原始文字；评分仍使用 userSeq 的拼音序列。
+      final userSegment = userSegmentChars.join();
 
       // 是否漏写：本行无任何匹配，且整段用户输入也用完了
       final isMissing = lineMatchedCount == 0 && prevUserEnd >= userSeq.length;
 
-      final lineAcc =
-          lineLen > 0 ? lineMatchedCount / lineLen : 0.0;
+      final lineAcc = lineLen > 0 ? lineMatchedCount / lineLen : 0.0;
       final ok = lineAcc >= 1.0 && lineMatchedCount == lineLen && lineLen > 0;
       if (ok) correctLinesMatched++;
 
-      // 推进 prevUserEnd：取本行最后一个匹配对之后
+      // 展示段落按下一句的首个匹配位置推进，避免未收录拼音的汉字被归到下一句。
+      displayPrevUserEnd = userEnd;
+
+      // 匹配游标仍按最后一个匹配对推进，保留多余内容的检测和原有结果结构。
       if (linePairEnd > linePairStart) {
         prevUserEnd = pairs[linePairEnd - 1].$1 + 1;
       }
@@ -417,9 +426,9 @@ class TextMatcher {
     // 仅当 prevUserEnd < userSeq.length 时存在；忽略不计入匹配
     // （旧实现也会作为 extra 行展示）
     if (prevUserEnd < userSeq.length) {
-      final extraChars = userSeq.sublist(prevUserEnd);
+      final extraChars = userDisplaySeq.sublist(prevUserEnd);
       results.add(LineMatchResult(
-        userLine: usePinyin ? extraChars.join(' ') : extraChars.join(),
+        userLine: extraChars.join(),
         correctLine: '',
         isCorrect: false,
         isExtra: true,
