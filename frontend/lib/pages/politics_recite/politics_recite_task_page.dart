@@ -506,6 +506,7 @@ class _PoliticsReciteTaskPageState extends State<PoliticsReciteTaskPage> {
         ],
       ),
       body: Stack(
+        fit: StackFit.expand,
         children: [
           Positioned.fill(
             child: Container(

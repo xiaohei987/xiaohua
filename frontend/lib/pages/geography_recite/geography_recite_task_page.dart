@@ -507,6 +507,7 @@ class _GeographyReciteTaskPageState extends State<GeographyReciteTaskPage> {
         ],
       ),
       body: Stack(
+        fit: StackFit.expand,
         children: [
           Positioned.fill(
             child: Container(

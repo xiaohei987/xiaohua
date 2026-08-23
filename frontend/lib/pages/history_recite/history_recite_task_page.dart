@@ -508,6 +508,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
         ],
       ),
       body: Stack(
+        fit: StackFit.expand,
         children: [
           Positioned.fill(
             child: Container(

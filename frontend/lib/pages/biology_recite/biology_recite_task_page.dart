@@ -505,6 +505,7 @@ class _BiologyReciteTaskPageState extends State<BiologyReciteTaskPage> {
         ],
       ),
       body: Stack(
+        fit: StackFit.expand,
         children: [
           Positioned.fill(
             child: Container(
