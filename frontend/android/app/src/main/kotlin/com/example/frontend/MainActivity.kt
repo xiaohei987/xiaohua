@@ -34,6 +34,13 @@ class MainActivity : FlutterActivity() {
     private var antiCheatInMultiWindow = false
     private val antiCheatHandler = Handler(Looper.getMainLooper())
     private var pendingLeaveEvent: Runnable? = null
+    private val antiCheatWindowPoll = object : Runnable {
+        override fun run() {
+            if (!antiCheatEnabled) return
+            handleMultiWindowModeChanged(currentMultiWindowState())
+            antiCheatHandler.postDelayed(this, 250L)
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -99,8 +106,10 @@ class MainActivity : FlutterActivity() {
                         cancelPendingLeaveEvent()
                         if (antiCheatEnabled) {
                             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                            startAntiCheatWindowPolling()
                         } else {
                             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                            stopAntiCheatWindowPolling()
                         }
                         antiCheatInMultiWindow = currentMultiWindowState()
                         result.success(mapOf(
@@ -126,7 +135,7 @@ class MainActivity : FlutterActivity() {
             }
         }
         pendingLeaveEvent = event
-        antiCheatHandler.postDelayed(event, 450L)
+        antiCheatHandler.postDelayed(event, 600L)
     }
 
     override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
@@ -158,7 +167,28 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun currentMultiWindowState(): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode
+        val frameworkMultiWindow =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode
+        return frameworkMultiWindow || isWindowBoundsReduced()
+    }
+
+    private fun isWindowBoundsReduced(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
+        val manager = getSystemService(WindowManager::class.java)
+        val current = manager.currentWindowMetrics.bounds
+        val maximum = manager.maximumWindowMetrics.bounds
+        if (maximum.width() <= 0 || maximum.height() <= 0) return false
+        return current.width() * 100 < maximum.width() * 90 ||
+            current.height() * 100 < maximum.height() * 90
+    }
+
+    private fun startAntiCheatWindowPolling() {
+        antiCheatHandler.removeCallbacks(antiCheatWindowPoll)
+        antiCheatHandler.postDelayed(antiCheatWindowPoll, 250L)
+    }
+
+    private fun stopAntiCheatWindowPolling() {
+        antiCheatHandler.removeCallbacks(antiCheatWindowPoll)
     }
 
     private fun cancelPendingLeaveEvent() {
@@ -182,6 +212,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         antiCheatEnabled = false
+        stopAntiCheatWindowPolling()
         cancelPendingLeaveEvent()
         window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         antiCheatChannel?.setMethodCallHandler(null)
