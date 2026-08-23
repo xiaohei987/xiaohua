@@ -22,6 +22,7 @@ class AntiCheatController extends ChangeNotifier with WidgetsBindingObserver {
   bool starting = false;
   bool syncing = false;
   bool _attentionPending = false;
+  bool _multiWindowViolationReported = false;
   bool _disposed = false;
   VoidCallback? onAttentionNeeded;
   final List<Map<String, dynamic>> _pendingEvents = [];
@@ -56,6 +57,7 @@ class AntiCheatController extends ChangeNotifier with WidgetsBindingObserver {
           {'enabled': true},
         );
         inMultiWindow = result?['inMultiWindow'] == true;
+        _multiWindowViolationReported = inMultiWindow;
         if (inMultiWindow) {
           await _registerViolation('multi_window', DateTime.now());
         }
@@ -72,6 +74,14 @@ class AntiCheatController extends ChangeNotifier with WidgetsBindingObserver {
       final args = Map<String, dynamic>.from(call.arguments as Map);
       final type = args['type']?.toString();
       if (type == 'app_switch' || type == 'multi_window') {
+        if (type == 'multi_window') {
+          inMultiWindow = true;
+          if (_multiWindowViolationReported) {
+            notifyListeners();
+            return;
+          }
+          _multiWindowViolationReported = true;
+        }
         final millis = (args['occurredAt'] as num?)?.toInt();
         await _registerViolation(
           type!,
@@ -82,11 +92,23 @@ class AntiCheatController extends ChangeNotifier with WidgetsBindingObserver {
       }
     } else if (call.method == 'onMultiWindowChanged') {
       final args = Map<String, dynamic>.from(call.arguments as Map);
-      inMultiWindow = args['inMultiWindow'] == true;
+      final nextInMultiWindow = args['inMultiWindow'] == true;
+      final enteredMultiWindow = nextInMultiWindow && !inMultiWindow;
+      inMultiWindow = nextInMultiWindow;
+      if (!nextInMultiWindow) {
+        _multiWindowViolationReported = false;
+      } else if (enteredMultiWindow && !_multiWindowViolationReported) {
+        _multiWindowViolationReported = true;
+        await _registerViolation('multi_window', DateTime.now());
+      }
       _requestAttention();
       notifyListeners();
     }
   }
+
+  @visibleForTesting
+  Future<void> handleNativeCallForTest(MethodCall call) =>
+      _handleNativeCall(call);
 
   Future<void> _registerViolation(String type, DateTime occurredAt) async {
     if (!active || terminated || sessionId == null) return;
@@ -156,6 +178,7 @@ class AntiCheatController extends ChangeNotifier with WidgetsBindingObserver {
     active = false;
     terminated = false;
     inMultiWindow = false;
+    _multiWindowViolationReported = false;
     _pendingEvents.clear();
     await _persistPending();
     await _setNativeEnabled(false);
@@ -167,6 +190,7 @@ class AntiCheatController extends ChangeNotifier with WidgetsBindingObserver {
     final id = sessionId;
     active = false;
     inMultiWindow = false;
+    _multiWindowViolationReported = false;
     await _setNativeEnabled(false);
     WidgetsBinding.instance.removeObserver(this);
     if (id != null && !terminated) {
@@ -186,6 +210,7 @@ class AntiCheatController extends ChangeNotifier with WidgetsBindingObserver {
     active = false;
     terminated = false;
     inMultiWindow = false;
+    _multiWindowViolationReported = false;
     _attentionPending = false;
     if (!_disposed) notifyListeners();
   }

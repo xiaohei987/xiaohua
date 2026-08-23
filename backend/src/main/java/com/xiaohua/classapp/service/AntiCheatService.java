@@ -247,11 +247,12 @@ public class AntiCheatService {
         User user = userMapper.selectById(session.getUserId());
         String name = user != null && user.getRealName() != null && !user.getRealName().isBlank()
                 ? user.getRealName() : (user != null ? user.getUsername() : "用户" + session.getUserId());
+        String accountLabel = user != null && "admin".equals(user.getRole()) ? "管理员测试账号" : "学生";
         String subjectName = Map.of("history", "历史", "geography", "地理",
                 "politics", "政治", "biology", "生物").get(session.getSubject());
         String type = "multi_window".equals(event.getEventType()) ? "进入分屏模式" : "切换到其他应用";
         return "防作弊监考提醒\n"
-                + "学生：" + name + "\n"
+                + accountLabel + "：" + name + "\n"
                 + "科目：" + subjectName + "\n"
                 + "知识点：" + pointTitle(session.getSubject(), session.getPointId()) + "\n"
                 + "违规：" + type + "\n"

@@ -9,6 +9,8 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import android.provider.Settings
 import android.content.ComponentName
@@ -29,6 +31,9 @@ class MainActivity : FlutterActivity() {
     private val antiCheatChannelName = "com.example.frontend/anti_cheat"
     private var antiCheatChannel: MethodChannel? = null
     private var antiCheatEnabled = false
+    private var antiCheatInMultiWindow = false
+    private val antiCheatHandler = Handler(Looper.getMainLooper())
+    private var pendingLeaveEvent: Runnable? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -91,19 +96,19 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "setEnabled" -> {
                         antiCheatEnabled = call.argument<Boolean>("enabled") == true
+                        cancelPendingLeaveEvent()
                         if (antiCheatEnabled) {
                             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                         } else {
                             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                         }
+                        antiCheatInMultiWindow = currentMultiWindowState()
                         result.success(mapOf(
                             "enabled" to antiCheatEnabled,
-                            "inMultiWindow" to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode)
+                            "inMultiWindow" to antiCheatInMultiWindow
                         ))
                     }
-                    "isInMultiWindow" -> result.success(
-                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode
-                    )
+                    "isInMultiWindow" -> result.success(currentMultiWindowState())
                     else -> result.notImplemented()
                 }
             }
@@ -112,18 +117,53 @@ class MainActivity : FlutterActivity() {
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (antiCheatEnabled) emitAntiCheatEvent("app_switch")
+        if (!antiCheatEnabled) return
+        cancelPendingLeaveEvent()
+        val event = Runnable {
+            pendingLeaveEvent = null
+            if (antiCheatEnabled && !currentMultiWindowState()) {
+                emitAntiCheatEvent("app_switch")
+            }
+        }
+        pendingLeaveEvent = event
+        antiCheatHandler.postDelayed(event, 450L)
     }
 
     override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
         super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
-        if (antiCheatEnabled) {
-            antiCheatChannel?.invokeMethod(
-                "onMultiWindowChanged",
-                mapOf("inMultiWindow" to isInMultiWindowMode)
-            )
-            if (isInMultiWindowMode) emitAntiCheatEvent("multi_window")
-        }
+        handleMultiWindowModeChanged(isInMultiWindowMode)
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean) {
+        super.onMultiWindowModeChanged(isInMultiWindowMode)
+        handleMultiWindowModeChanged(isInMultiWindowMode)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (antiCheatEnabled) handleMultiWindowModeChanged(currentMultiWindowState())
+    }
+
+    private fun handleMultiWindowModeChanged(inMultiWindow: Boolean) {
+        if (antiCheatInMultiWindow == inMultiWindow) return
+        antiCheatInMultiWindow = inMultiWindow
+        if (!antiCheatEnabled) return
+        if (inMultiWindow) cancelPendingLeaveEvent()
+        antiCheatChannel?.invokeMethod(
+            "onMultiWindowChanged",
+            mapOf("inMultiWindow" to inMultiWindow)
+        )
+        if (inMultiWindow) emitAntiCheatEvent("multi_window")
+    }
+
+    private fun currentMultiWindowState(): Boolean {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode
+    }
+
+    private fun cancelPendingLeaveEvent() {
+        pendingLeaveEvent?.let(antiCheatHandler::removeCallbacks)
+        pendingLeaveEvent = null
     }
 
     private fun emitAntiCheatEvent(type: String) {
@@ -142,6 +182,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         antiCheatEnabled = false
+        cancelPendingLeaveEvent()
         window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         antiCheatChannel?.setMethodCallHandler(null)
         antiCheatChannel = null

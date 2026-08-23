@@ -2236,7 +2236,7 @@ class _SettingsPageState extends State<SettingsPage>
                                 _buildNotifierConfigCard(),
                                 const SizedBox(height: 24),
                                 _buildSectionTitle(
-                                    '防作弊监考', '设置违规上限和每位学生的企业微信监考人'),
+                                    '防作弊监考', '设置违规上限，并为学生或管理员测试账号指定监考人'),
                                 const SizedBox(height: 12),
                                 const AdminAntiCheatCard(),
                                 const SizedBox(height: 24),

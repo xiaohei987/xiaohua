@@ -107,8 +107,9 @@ public class AdminAntiCheatController {
         if (recipients.isBlank()) throw new BusinessException(400, "该用户未设置监考人");
         String name = user.getRealName() != null && !user.getRealName().isBlank()
                 ? user.getRealName() : user.getUsername();
+        String accountLabel = "admin".equals(user.getRole()) ? "管理员测试账号" : "学生";
         boolean sent = weComAppService.trySendTextToUser(
-                "防作弊监考测试\n学生：" + name + "\n状态：监考人配置有效", recipients);
+                "防作弊监考测试\n" + accountLabel + "：" + name + "\n状态：监考人配置有效", recipients);
         if (!sent) throw new BusinessException(502, "企业微信发送失败，请检查配置");
         return ApiResponse.ok(Map.of("sent", true, "recipientCount", recipients.split("\\|").length));
     }

@@ -39,7 +39,7 @@ class _AdminAntiCheatCardState extends State<AdminAntiCheatCard> {
           Map<String, dynamic>.from(responses[0].data['data'] as Map);
       final users = (responses[1].data['data'] as List)
           .map((item) => Map<String, dynamic>.from(item as Map))
-          .where((item) => item['role'] == 'student')
+          .where((item) => item['role'] == 'student' || item['role'] == 'admin')
           .toList();
       final candidates = (responses[2].data['data'] as List)
           .map((item) => Map<String, dynamic>.from(item as Map))
@@ -159,7 +159,7 @@ class _AdminAntiCheatCardState extends State<AdminAntiCheatCard> {
   Future<void> _setProctors(
       Iterable<int> userIds, List<String> proctors) async {
     if (userIds.isEmpty) {
-      _message('请先选择学生', error: true);
+      _message('请先选择被监考账号', error: true);
       return;
     }
     setState(() => _savingUserId = userIds.length == 1 ? userIds.first : -1);
@@ -280,7 +280,7 @@ class _AdminAntiCheatCardState extends State<AdminAntiCheatCard> {
                 Row(
                   children: [
                     Expanded(
-                        child: Text('学生监考人 · 已选择 ${_selectedUserIds.length} 人',
+                        child: Text('被监考账号 · 已选择 ${_selectedUserIds.length} 人',
                             style:
                                 const TextStyle(fontWeight: FontWeight.w700))),
                     OutlinedButton.icon(
@@ -303,7 +303,7 @@ class _AdminAntiCheatCardState extends State<AdminAntiCheatCard> {
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 20),
                     child: Center(
-                        child: Text('暂无学生账号',
+                        child: Text('暂无可配置账号',
                             style: TextStyle(color: AppColors.textGrey))),
                   )
                 else
@@ -313,6 +313,7 @@ class _AdminAntiCheatCardState extends State<AdminAntiCheatCard> {
                         user['realName']?.toString().trim().isNotEmpty == true
                             ? user['realName'].toString()
                             : user['username']?.toString() ?? '学生$userId';
+                    final isAdmin = user['role'] == 'admin';
                     final proctors = (user['proctors'] as List? ?? const [])
                         .map((value) => value.toString())
                         .toList();
@@ -335,9 +336,35 @@ class _AdminAntiCheatCardState extends State<AdminAntiCheatCard> {
                                     _selectedUserIds.remove(userId);
                                   }
                                 }),
-                        title: Text(name,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w700)),
+                        title: Row(
+                          children: [
+                            Flexible(
+                              child: Text(name,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w700)),
+                            ),
+                            if (isAdmin) ...[
+                              const SizedBox(width: 8),
+                              Semantics(
+                                label: '管理员测试账号',
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 7, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: color.withOpacity(0.11),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Text('管理员 · 测试',
+                                      style: TextStyle(
+                                          color: color,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700)),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                         subtitle: Text(
                             proctors.isEmpty ? '未设置监考人' : proctors.join('、'),
                             maxLines: 2,

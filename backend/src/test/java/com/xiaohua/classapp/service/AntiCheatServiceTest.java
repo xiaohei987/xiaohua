@@ -111,6 +111,23 @@ class AntiCheatServiceTest {
         assertEquals("expired", session.getStatus());
     }
 
+    @Test
+    void multiWindowEventCountsAsViolation() {
+        AntiCheatSession session = activeSession();
+        when(sessionMapper.selectForUpdate("s1")).thenReturn(session);
+        when(proctorMapper.selectByStudentUserId(1L)).thenReturn(List.of());
+        when(eventMapper.selectByEventId("split-event")).thenReturn(null);
+
+        AntiCheatEventRequest request = event("split-event");
+        request.setEventType("multi_window");
+        service.recordEvent(1L, "s1", request);
+
+        assertEquals(1, session.getViolationCount());
+        verify(eventMapper).insert(argThat((AntiCheatEvent event) ->
+                "multi_window".equals(event.getEventType())
+                        && event.getViolationNumber() == 1));
+    }
+
     private AntiCheatSession activeSession() {
         AntiCheatSession session = new AntiCheatSession();
         session.setSessionId("s1");
