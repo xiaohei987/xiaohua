@@ -50,15 +50,27 @@ public class WeComAppService {
 
     /** 发送文本消息给指定用户（同步） */
     public void sendTextToUser(String content, String touser) {
-        sendTextToUser(content, touser, false);
+        trySendTextToUser(content, touser);
     }
 
     /** 发送文本消息给指定用户（同步，可 @所有人） */
     public void sendTextToUser(String content, String touser, boolean mentionAll) {
-        if (!checkAvailable()) return;
+        trySendTextToUser(content, touser, mentionAll);
+    }
+
+    /**
+     * 发送文本并返回企业微信是否确认成功。防作弊审计用该返回值记录通知状态；
+     * 其他既有调用仍可使用 void 版本，行为不变。
+     */
+    public boolean trySendTextToUser(String content, String touser) {
+        return trySendTextToUser(content, touser, false);
+    }
+
+    private boolean trySendTextToUser(String content, String touser, boolean mentionAll) {
+        if (!checkAvailable()) return false;
         try {
             String token = getAccessToken();
-            if (token == null) return;
+            if (token == null) return false;
 
             Map<String, Object> textBody = Map.of(
                 "content", content
@@ -72,9 +84,10 @@ public class WeComAppService {
                 body.put("safe", 0);
             }
 
-            postAndHandle(token, body);
+            return postAndHandle(token, body);
         } catch (Exception e) {
             log.warn("发送企业微信文本消息失败: {}", e.getMessage());
+            return false;
         }
     }
 
@@ -243,19 +256,19 @@ public class WeComAppService {
 
     /** 发送 POST 请求并处理返回码（支持自动重试 token 过期） */
     @SuppressWarnings("unchecked")
-    private void postAndHandle(String token, Map<String, Object> body) {
+    private boolean postAndHandle(String token, Map<String, Object> body) {
         String url = String.format(SEND_URL, token);
         try {
             Map<String, Object> resp = restTemplate.postForObject(url, body, Map.class);
             if (resp == null) {
                 log.warn("发送消息响应为空");
-                return;
+                return false;
             }
             Number errCode = (Number) resp.get("errcode");
             int code = errCode != null ? errCode.intValue() : -1;
             if (code == 0) {
                 log.debug("消息发送成功");
-                return;
+                return true;
             }
             // token 过期，清空缓存重试一次
             if (code == 40014 || code == 42001) {
@@ -268,17 +281,21 @@ public class WeComAppService {
                     Map<String, Object> retryResp = restTemplate.postForObject(retryUrl, body, Map.class);
                     if (retryResp != null) {
                         Number retryCode = (Number) retryResp.get("errcode");
-                        if (retryCode != null && retryCode.intValue() != 0) {
+                        if (retryCode != null && retryCode.intValue() == 0) {
+                            return true;
+                        }
+                        if (retryCode != null) {
                             log.warn("重发仍然失败: errcode={}, errmsg={}", retryCode, retryResp.get("errmsg"));
                         }
                     }
                 }
-                return;
+                return false;
             }
             log.warn("发送消息失败: errcode={}, errmsg={}", code, resp.get("errmsg"));
         } catch (Exception e) {
             log.warn("发送消息 HTTP 异常: {}", e.getMessage());
         }
+        return false;
     }
 
 }

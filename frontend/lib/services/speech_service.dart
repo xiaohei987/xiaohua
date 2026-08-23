@@ -14,10 +14,13 @@ class SpeechService {
 
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
   bool _available = true;
+  bool _initialized = false;
   bool _isListening = false;
   String? _recordingPath;
+  String? _lastSpeechResultId;
 
   Future<bool> init() async {
+    if (_initialized && _available) return true;
     var status = await Permission.microphone.status;
     if (!status.isGranted) {
       status = await Permission.microphone.request();
@@ -31,6 +34,7 @@ class SpeechService {
     try {
       await _recorder.openRecorder();
       _available = true;
+      _initialized = true;
       debugPrint('Speech: 录音模块初始化成功');
     } catch (e) {
       _available = false;
@@ -41,6 +45,7 @@ class SpeechService {
 
   bool get isAvailable => _available;
   bool get isListening => _isListening;
+  String? get lastSpeechResultId => _lastSpeechResultId;
 
   Future<void> startListening(Function(String) onResult) async {
     if (!_available) {
@@ -49,6 +54,7 @@ class SpeechService {
     }
 
     try {
+      _lastSpeechResultId = null;
       final tempDir = await getTemporaryDirectory();
       final dir = Directory('${tempDir.path}/speech');
       if (!await dir.exists()) {
@@ -58,7 +64,8 @@ class SpeechService {
       // Android 用 AAC（走 MediaRecorder，兼容性更好）
       // iOS/Web 也用 AAC
       final ext = kIsWeb ? 'm4a' : (Platform.isAndroid ? 'm4a' : 'wav');
-      _recordingPath = '${dir.path}/speech_${DateTime.now().millisecondsSinceEpoch}.$ext';
+      _recordingPath =
+          '${dir.path}/speech_${DateTime.now().millisecondsSinceEpoch}.$ext';
 
       if (Platform.isAndroid) {
         // Android: AAC 编码，MediaRecorder API，兼容性最好
@@ -95,7 +102,7 @@ class SpeechService {
     }
   }
 
-  Future<String?> stopListening() async {
+  Future<String?> stopListening({String? antiCheatSessionId}) async {
     if (!_isListening) return null;
     _isListening = false;
 
@@ -112,12 +119,17 @@ class SpeechService {
       debugPrint('Speech: 录音文件大小 = $size bytes');
       if (size < 1000) {
         debugPrint('Speech: 录音文件过小($size bytes)，未捕获到音频');
-        try { file.deleteSync(); } catch (_) {}
+        try {
+          file.deleteSync();
+        } catch (_) {}
         return null;
       }
 
-      final text = await _recognize(path);
-      try { file.deleteSync(); } catch (_) {}
+      final text =
+          await _recognize(path, antiCheatSessionId: antiCheatSessionId);
+      try {
+        file.deleteSync();
+      } catch (_) {}
       return text;
     } catch (e) {
       debugPrint('Speech: 停止录音失败 - $e');
@@ -125,7 +137,8 @@ class SpeechService {
     }
   }
 
-  Future<String?> _recognize(String filePath) async {
+  Future<String?> _recognize(String filePath,
+      {String? antiCheatSessionId}) async {
     try {
       final isM4a = filePath.endsWith('.m4a');
       final uploadName = isM4a ? 'audio.m4a' : 'audio.wav';
@@ -134,7 +147,9 @@ class SpeechService {
       });
 
       final response = await ApiClient.I.dio.post(
-        '/speech/recognize',
+        antiCheatSessionId == null
+            ? '/speech/recognize'
+            : '/anti-cheat/sessions/$antiCheatSessionId/speech/recognize',
         data: formData,
         options: Options(
           receiveTimeout: const Duration(seconds: 30),
@@ -145,6 +160,7 @@ class SpeechService {
       final data = response.data;
       if (data is Map && data['code'] == 200 && data['data'] != null) {
         final text = data['data']['text'] ?? '';
+        _lastSpeechResultId = data['data']['speechResultId']?.toString();
         debugPrint('Speech: 识别结果="$text"');
         return text;
       }

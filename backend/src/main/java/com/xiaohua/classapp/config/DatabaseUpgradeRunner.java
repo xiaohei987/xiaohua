@@ -55,6 +55,8 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             seedRecitePointsIfEmpty("geography_recite_points", "db/seed/geography_recite_points_seed.sql");
             fixRecitePointBlankData();
             migrateKnowledgeReciteSettings();
+            createAntiCheatTables();
+            seedAppSetting("anti_cheat_max_violations", "3", "四科闯关防作弊终止次数（1-10）");
             upgradeChatConversationsAddLanguage();
             upgradeTaskSystemV2();
             seedCoinSetting("task_daily_reward", 2, "每日任务单项完成奖励金币数");
@@ -1037,6 +1039,71 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         seedAppSetting("loan_disburse_timeout_hours", "24", "放款超时小时数(超时取消释放额度)");
         seedAppSetting("loan_max_credit_limit", "500", "信用额度上限(元)");
         seedAppSetting("loan_withdraw_ban_enabled", "1", "逾期还清后提现惩罚期开关(1=开)");
+    }
+
+    private void createAntiCheatTables() {
+        if (!tableExists("anti_cheat_sessions")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE anti_cheat_sessions (
+                  session_id VARCHAR(36) PRIMARY KEY,
+                  user_id BIGINT NOT NULL,
+                  subject VARCHAR(20) NOT NULL,
+                  point_id BIGINT NOT NULL,
+                  max_violations INT NOT NULL DEFAULT 3,
+                  violation_count INT NOT NULL DEFAULT 0,
+                  status VARCHAR(16) NOT NULL DEFAULT 'active',
+                  started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  completed_at DATETIME NULL,
+                  expires_at DATETIME NOT NULL,
+                  INDEX idx_anti_cheat_user_status (user_id, status),
+                  INDEX idx_anti_cheat_expire (expires_at)
+                ) COMMENT '四科闯关防作弊会话'
+                """);
+        }
+        if (!tableExists("anti_cheat_events")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE anti_cheat_events (
+                  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                  event_id VARCHAR(36) NOT NULL UNIQUE,
+                  session_id VARCHAR(36) NOT NULL,
+                  user_id BIGINT NOT NULL,
+                  event_type VARCHAR(32) NOT NULL,
+                  client_occurred_at DATETIME NULL,
+                  received_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  violation_number INT NOT NULL,
+                  action_taken VARCHAR(16) NOT NULL,
+                  proctor_snapshot VARCHAR(1000) NULL,
+                  notification_status VARCHAR(16) NOT NULL DEFAULT 'pending',
+                  INDEX idx_anti_cheat_event_session (session_id),
+                  INDEX idx_anti_cheat_event_user_time (user_id, received_at)
+                ) COMMENT '防作弊违规审计事件'
+                """);
+        }
+        if (!tableExists("anti_cheat_proctors")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE anti_cheat_proctors (
+                  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                  student_user_id BIGINT NOT NULL,
+                  proctor_wecom_userid VARCHAR(128) NOT NULL,
+                  created_by BIGINT NULL,
+                  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  UNIQUE KEY uk_anti_cheat_student_proctor (student_user_id, proctor_wecom_userid),
+                  INDEX idx_anti_cheat_proctor_student (student_user_id)
+                ) COMMENT '学生防作弊监考人绑定'
+                """);
+        }
+        if (!tableExists("anti_cheat_speech_results")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE anti_cheat_speech_results (
+                  speech_result_id VARCHAR(36) PRIMARY KEY,
+                  session_id VARCHAR(36) NOT NULL,
+                  user_id BIGINT NOT NULL,
+                  transcript MEDIUMTEXT NOT NULL,
+                  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  INDEX idx_anti_cheat_speech_session (session_id)
+                ) COMMENT '受保护语音识别结果'
+                """);
+        }
     }
 
     private void seedAppSetting(String key, String value, String desc) {

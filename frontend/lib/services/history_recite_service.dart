@@ -7,20 +7,24 @@ class HistoryReciteService {
 
   Future<HistoryReciteToday> getToday() async {
     final response = await ApiClient.I.dio.get('/history-recite/today');
-    return HistoryReciteToday.fromJson(response.data['data'] as Map<String, dynamic>);
+    return HistoryReciteToday.fromJson(
+        response.data['data'] as Map<String, dynamic>);
   }
 
   Future<Map<String, dynamic>> complete({
     required int pointId,
-    required double fillAccuracy,
-    required double reciteAccuracy,
-    required double dictationAccuracy,
+    required String sessionId,
+    required List<String> fillAnswers,
+    required String? speechResultId,
+    required List<String> dictationAnswers,
   }) async {
-    final response = await ApiClient.I.dio.post('/history-recite/complete', data: {
+    final response =
+        await ApiClient.I.dio.post('/history-recite/complete', data: {
       'pointId': pointId,
-      'fillAccuracy': fillAccuracy,
-      'reciteAccuracy': reciteAccuracy,
-      'dictationAccuracy': dictationAccuracy,
+      'sessionId': sessionId,
+      'fillAnswers': fillAnswers,
+      'speechResultId': speechResultId,
+      'dictationAnswers': dictationAnswers,
     });
     return response.data['data'] as Map<String, dynamic>;
   }
@@ -32,8 +36,8 @@ class HistoryReciteService {
 
   /// 全量列表分页：{total, list:[{point, status, stage}]}
   Future<Map<String, dynamic>> getPoints({int page = 1, int size = 50}) async {
-    final response = await ApiClient.I.dio
-        .get('/history-recite/points', queryParameters: {'page': page, 'size': size});
+    final response = await ApiClient.I.dio.get('/history-recite/points',
+        queryParameters: {'page': page, 'size': size});
     return response.data['data'] as Map<String, dynamic>;
   }
 

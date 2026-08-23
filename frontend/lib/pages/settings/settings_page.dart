@@ -22,6 +22,7 @@ import '../../widgets/app_update_dialog.dart';
 import '../../widgets/coin_display.dart';
 import '../../widgets/gradient_background.dart';
 import '../../widgets/user_avatar.dart';
+import 'admin_anti_cheat_card.dart';
 
 /// 设置页面 — 普通用户：设置头像 / 用户名 / 退出账号
 /// 管理员额外显示：金币奖励配置
@@ -375,7 +376,8 @@ class _SettingsPageState extends State<SettingsPage>
     // 先给所有配置项填入默认值，防止新 key 在数据库无记录时控制器为 null
     for (final key in _labels.keys) {
       if (!_controllers.containsKey(key)) {
-        _controllers[key] = TextEditingController(text: _settingDefaults[key] ?? '60');
+        _controllers[key] =
+            TextEditingController(text: _settingDefaults[key] ?? '60');
       }
     }
     try {
@@ -828,7 +830,10 @@ class _SettingsPageState extends State<SettingsPage>
     final model = _aiModelCtrl.text.trim();
     final imageEndpoint = _aiImageEndpointCtrl.text.trim();
     final imageModel = _aiImageModelCtrl.text.trim();
-    if (endpoint.isEmpty || model.isEmpty || imageEndpoint.isEmpty || imageModel.isEmpty) {
+    if (endpoint.isEmpty ||
+        model.isEmpty ||
+        imageEndpoint.isEmpty ||
+        imageModel.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('AI 接口地址和模型名称不能为空')),
       );
@@ -1029,13 +1034,13 @@ class _SettingsPageState extends State<SettingsPage>
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textDark)),
-            content: Text(
-                '请确认已向 ${req.displayName} 完成 ¥$pay 付款。确认后该提现将被标记为已到账。'),
+            content:
+                Text('请确认已向 ${req.displayName} 完成 ¥$pay 付款。确认后该提现将被标记为已到账。'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child:
-                    const Text('取消', style: TextStyle(color: AppColors.textGrey)),
+                child: const Text('取消',
+                    style: TextStyle(color: AppColors.textGrey)),
               ),
               ElevatedButton(
                 onPressed: () => Navigator.pop(ctx, true),
@@ -1092,8 +1097,8 @@ class _SettingsPageState extends State<SettingsPage>
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child:
-                    const Text('取消', style: TextStyle(color: AppColors.textGrey)),
+                child: const Text('取消',
+                    style: TextStyle(color: AppColors.textGrey)),
               ),
               ElevatedButton(
                 onPressed: () => Navigator.pop(ctx, true),
@@ -1201,7 +1206,9 @@ class _SettingsPageState extends State<SettingsPage>
           child: Text(
             count > 0 ? '$title（$count 笔）' : title,
             style: const TextStyle(
-                fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textDark),
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textDark),
           ),
         ),
         if (loading)
@@ -1246,8 +1253,10 @@ class _SettingsPageState extends State<SettingsPage>
         clipBehavior: Clip.antiAlias,
         alignment: Alignment.center,
         child: has
-            ? Image.network(_imgUrl(url), fit: BoxFit.cover,
-                width: 44, height: 44,
+            ? Image.network(_imgUrl(url),
+                fit: BoxFit.cover,
+                width: 44,
+                height: 44,
                 errorBuilder: (_, __, ___) => Icon(Icons.qr_code_2_rounded,
                     size: 22, color: color.withOpacity(0.6)))
             : Icon(Icons.qr_code_2_rounded,
@@ -1264,8 +1273,8 @@ class _SettingsPageState extends State<SettingsPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildApprovalCardHeader(color, Icons.payments_rounded,
-              '待确认提现申请', _adminWithdraws.length,
+          _buildApprovalCardHeader(
+              color, Icons.payments_rounded, '待确认提现申请', _adminWithdraws.length,
               loading: _loadingAdminWithdraws,
               onRefresh: _loadAdminWithdrawals),
           if (_loadingAdminWithdraws && _adminWithdraws.isEmpty)
@@ -1367,7 +1376,8 @@ class _SettingsPageState extends State<SettingsPage>
                   ),
                   child: Row(
                     children: [
-                      _buildQrcodeThumb(loan.displayName, loan.qrcodeUrl, color),
+                      _buildQrcodeThumb(
+                          loan.displayName, loan.qrcodeUrl, color),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -2153,8 +2163,7 @@ class _SettingsPageState extends State<SettingsPage>
                                   onPressed: _saveStoreSettings,
                                 ),
                                 const SizedBox(height: 20),
-                                _buildSectionTitle(
-                                    '提现配置', '金币兑换比例与超时时间'),
+                                _buildSectionTitle('提现配置', '金币兑换比例与超时时间'),
                                 const SizedBox(height: 12),
                                 _buildWithdrawConfigCard(),
                                 const SizedBox(height: 12),
@@ -2181,8 +2190,8 @@ class _SettingsPageState extends State<SettingsPage>
                                 const SizedBox(height: 12),
                                 _buildLoanApprovalCard(),
                                 const SizedBox(height: 20),
-                                _buildSectionTitle(
-                                    'AI 模型配置', '配置 DeepSeek 文本模型和 gpt-image-2 图片模型'),
+                                _buildSectionTitle('AI 模型配置',
+                                    '配置 DeepSeek 文本模型和 gpt-image-2 图片模型'),
                                 const SizedBox(height: 12),
                                 _buildAiConfigCard(),
                                 const SizedBox(height: 24),
@@ -2225,6 +2234,11 @@ class _SettingsPageState extends State<SettingsPage>
                                     '企业微信通知', '为学生指定通知人，接收任务完成报告'),
                                 const SizedBox(height: 12),
                                 _buildNotifierConfigCard(),
+                                const SizedBox(height: 24),
+                                _buildSectionTitle(
+                                    '防作弊监考', '设置违规上限和每位学生的企业微信监考人'),
+                                const SizedBox(height: 12),
+                                const AdminAntiCheatCard(),
                                 const SizedBox(height: 24),
                               ],
                               _buildSectionTitle('账号', '退出当前登录'),
@@ -3284,13 +3298,11 @@ class _SettingsPageState extends State<SettingsPage>
             _buildWeComTextField('文本 API Key', _aiApiKeyCtrl, aiColor,
                 isSecret: true),
             const SizedBox(height: 14),
-            _buildWeComTextField(
-                '图片接口地址', _aiImageEndpointCtrl, aiColor),
+            _buildWeComTextField('图片接口地址', _aiImageEndpointCtrl, aiColor),
             const SizedBox(height: 10),
             _buildWeComTextField('图片模型', _aiImageModelCtrl, aiColor),
             const SizedBox(height: 10),
-            _buildWeComTextField(
-                '图片 API Key', _aiImageApiKeyCtrl, aiColor,
+            _buildWeComTextField('图片 API Key', _aiImageApiKeyCtrl, aiColor,
                 isSecret: true),
             const SizedBox(height: 16),
             _AdminPrimaryButton(

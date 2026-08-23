@@ -1,7 +1,10 @@
 package com.xiaohua.classapp.controller;
 
 import com.xiaohua.classapp.common.ApiResponse;
+import com.xiaohua.classapp.dto.ProtectedReciteCompletionRequest;
 import com.xiaohua.classapp.service.PoliticsReciteService;
+import com.xiaohua.classapp.service.ProtectedReciteCompletionService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +17,7 @@ import java.util.Map;
 public class PoliticsReciteController {
 
     private final PoliticsReciteService politicsReciteService;
+    private final ProtectedReciteCompletionService protectedCompletionService;
 
     private Long currentUserId() {
         return Long.valueOf(SecurityContextHolder.getContext()
@@ -26,12 +30,8 @@ public class PoliticsReciteController {
     }
 
     @PostMapping("/complete")
-    public ApiResponse<Map<String, Object>> complete(@RequestBody Map<String, Object> body) {
-        Long pointId = ((Number) body.get("pointId")).longValue();
-        Double fill = body.get("fillAccuracy") == null ? null : ((Number) body.get("fillAccuracy")).doubleValue();
-        Double recite = body.get("reciteAccuracy") == null ? null : ((Number) body.get("reciteAccuracy")).doubleValue();
-        Double dict = body.get("dictationAccuracy") == null ? null : ((Number) body.get("dictationAccuracy")).doubleValue();
-        return ApiResponse.ok(politicsReciteService.complete(currentUserId(), pointId, fill, recite, dict));
+    public ApiResponse<Map<String, Object>> complete(@Valid @RequestBody ProtectedReciteCompletionRequest body) {
+        return ApiResponse.ok(protectedCompletionService.complete(currentUserId(), "politics", body));
     }
 
     @GetMapping("/progress")

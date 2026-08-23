@@ -12,6 +12,8 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.provider.Settings
 import android.content.ComponentName
+import android.content.res.Configuration
+import android.view.WindowManager
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -24,6 +26,9 @@ class MainActivity : FlutterActivity() {
     private var pendingDownloadId: Long = -1
     private var pendingFileName: String = "xiaohua.apk"
     private val paymentMonitorChannel = "com.example.frontend/payment_monitor"
+    private val antiCheatChannelName = "com.example.frontend/anti_cheat"
+    private var antiCheatChannel: MethodChannel? = null
+    private var antiCheatEnabled = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -78,6 +83,54 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        antiCheatChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            antiCheatChannelName
+        ).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "setEnabled" -> {
+                        antiCheatEnabled = call.argument<Boolean>("enabled") == true
+                        if (antiCheatEnabled) {
+                            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        } else {
+                            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        }
+                        result.success(mapOf(
+                            "enabled" to antiCheatEnabled,
+                            "inMultiWindow" to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode)
+                        ))
+                    }
+                    "isInMultiWindow" -> result.success(
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode
+                    )
+                    else -> result.notImplemented()
+                }
+            }
+        }
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (antiCheatEnabled) emitAntiCheatEvent("app_switch")
+    }
+
+    override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
+        super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
+        if (antiCheatEnabled) {
+            antiCheatChannel?.invokeMethod(
+                "onMultiWindowChanged",
+                mapOf("inMultiWindow" to isInMultiWindowMode)
+            )
+            if (isInMultiWindowMode) emitAntiCheatEvent("multi_window")
+        }
+    }
+
+    private fun emitAntiCheatEvent(type: String) {
+        antiCheatChannel?.invokeMethod(
+            "onEvent",
+            mapOf("type" to type, "occurredAt" to System.currentTimeMillis())
+        )
     }
 
     private fun isNotificationAccessGranted(): Boolean {
@@ -88,6 +141,10 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        antiCheatEnabled = false
+        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        antiCheatChannel?.setMethodCallHandler(null)
+        antiCheatChannel = null
         super.onDestroy()
         downloadReceiver?.let {
             try { unregisterReceiver(it) } catch (_: Exception) {}

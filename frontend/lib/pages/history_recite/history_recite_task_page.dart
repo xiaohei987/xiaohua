@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import '../../config/app_colors.dart';
 import '../../models/history_recite/history_recite_point.dart';
 import '../../services/history_recite_service.dart';
+import '../../services/anti_cheat_service.dart';
 import '../../services/speech_service.dart';
 import '../../utils/text_matcher.dart';
 import '../../widgets/recite_question_images.dart';
 import '../../widgets/recite_error_review.dart';
+import '../../widgets/anti_cheat_widgets.dart';
 
 /// 历史背诵单题三步流程页：学习 → 填空 → 背诵 → 默写 → 结果
 class HistoryReciteTaskPage extends StatefulWidget {
@@ -34,6 +36,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
 
   // 背诵
   final SpeechService _speechService = SpeechService.I;
+  final AntiCheatController _antiCheat = AntiCheatController();
+  bool _antiCheatDialogShowing = false;
   String _recognizedText = '';
   bool _listening = false;
   bool _confirming = false; // 识别文本待用户确认（只读展示，不可编辑）
@@ -60,6 +64,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   @override
   void initState() {
     super.initState();
+    _antiCheat.onAttentionNeeded = _showAntiCheatAttention;
     _load();
   }
 
@@ -74,7 +79,89 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     for (final c in _dictControllers) {
       c.dispose();
     }
+    _antiCheat.dispose();
     super.dispose();
+  }
+
+  Future<void> _startProtectedAssessment() async {
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.shield_outlined,
+            color: AppColors.subjectHistory, size: 34),
+        title: const Text('开始防作弊监考'),
+        content:
+            const Text('进入测试后将禁止截屏和录屏。切换应用或进入分屏会被记录，并立即通知监考人；达到违规上限后本次闯关终止。'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('暂不开始')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('我已了解')),
+        ],
+      ),
+    );
+    if (accepted != true || !mounted) return;
+    if (!_point!.isTable && !await _speechService.init()) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('请先允许麦克风权限再开始测试')),
+        );
+      }
+      return;
+    }
+    try {
+      await _antiCheat.start(subject: 'history', pointId: widget.pointId);
+      if (!mounted || _antiCheat.terminated) return;
+      if (_point!.blanks.isEmpty && !_point!.isTable) {
+        _enterRecite();
+      } else {
+        setState(() => _step = 'fill');
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('无法开始监考，请检查网络后重试：$e')),
+        );
+      }
+    }
+  }
+
+  void _showAntiCheatAttention() {
+    if (!mounted || _antiCheatDialogShowing || !_antiCheat.consumeAttention()) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || _antiCheatDialogShowing) return;
+      _antiCheatDialogShowing = true;
+      final terminated = _antiCheat.terminated;
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: !terminated,
+        builder: (context) => AlertDialog(
+          icon: Icon(
+              terminated ? Icons.gpp_bad_outlined : Icons.warning_amber_rounded,
+              color: AppColors.error,
+              size: 36),
+          title: Text(terminated ? '本次闯关已终止' : '检测到违规操作'),
+          content: Text(terminated
+              ? '已达到 ${_antiCheat.maxViolations} 次违规上限，本次不计成绩。你可以立即重新挑战。'
+              : '本次违规已记录并通知监考人。当前 ${_antiCheat.violationCount}/${_antiCheat.maxViolations} 次，剩余 ${_antiCheat.remainingViolations} 次。'),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(terminated ? '重新学习' : '继续答题'),
+            ),
+          ],
+        ),
+      );
+      _antiCheatDialogShowing = false;
+      if (terminated && mounted) {
+        _resetForRetry();
+        _antiCheat.resetForRetry();
+      }
+    });
   }
 
   Future<void> _load() async {
@@ -244,7 +331,9 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
 
   /// 停止录音 → 展示识别文本，等待用户确认后再评分
   Future<void> _submitRecite() async {
-    final text = await _speechService.stopListening();
+    final text = await _speechService.stopListening(
+      antiCheatSessionId: _antiCheat.sessionId,
+    );
     if (mounted && text != null && text.isNotEmpty) {
       setState(() => _recognizedText = text);
     }
@@ -339,13 +428,29 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   Future<void> _submitResult() async {
     setState(() => _submitting = true);
     try {
+      await _antiCheat.flushPending(requireSuccess: true);
+      if (_antiCheat.terminated || _antiCheat.sessionId == null) {
+        throw StateError('本次闯关已终止，请重新挑战');
+      }
       final result = await HistoryReciteService.I.complete(
         pointId: widget.pointId,
-        fillAccuracy: _fillAccuracy,
-        reciteAccuracy: _reciteAccuracy,
-        dictationAccuracy: _dictAccuracy,
+        sessionId: _antiCheat.sessionId!,
+        fillAnswers: _fillControllers.map((c) => c.text).toList(),
+        speechResultId: _speechService.lastSpeechResultId,
+        dictationAnswers: _dictControllers.map((c) => c.text).toList(),
       );
-      if (mounted) setState(() => _result = result);
+      await _antiCheat.finish();
+      if (mounted) {
+        setState(() {
+          _fillAccuracy =
+              (result['fillAccuracy'] as num?)?.toDouble() ?? _fillAccuracy;
+          _reciteAccuracy =
+              (result['reciteAccuracy'] as num?)?.toDouble() ?? _reciteAccuracy;
+          _dictAccuracy = (result['dictationAccuracy'] as num?)?.toDouble() ??
+              _dictAccuracy;
+          _result = result;
+        });
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -391,6 +496,10 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
         elevation: 0,
         actions: [
           Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Center(child: AntiCheatStatusBadge(controller: _antiCheat)),
+          ),
+          Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Center(
               child: _stepIndicator(),
@@ -398,18 +507,25 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           ),
         ],
       ),
-      body: Container(
-        color: AppColors.readPageBg,
-        child: SafeArea(
-          child: switch (_step) {
-            'learn' => _buildLearnStep(),
-            'fill' => _buildFillStep(),
-            'recite' => _buildReciteStep(),
-            'dictation' => _buildDictationStep(),
-            'result' => _buildResultStep(),
-            _ => const SizedBox.shrink(),
-          },
-        ),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Container(
+              color: AppColors.readPageBg,
+              child: SafeArea(
+                child: switch (_step) {
+                  'learn' => _buildLearnStep(),
+                  'fill' => _buildFillStep(),
+                  'recite' => _buildReciteStep(),
+                  'dictation' => _buildDictationStep(),
+                  'result' => _buildResultStep(),
+                  _ => const SizedBox.shrink(),
+                },
+              ),
+            ),
+          ),
+          AntiCheatMultiWindowBlocker(controller: _antiCheat),
+        ],
       ),
     );
   }
@@ -469,15 +585,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
         SizedBox(
           height: 50,
           child: ElevatedButton(
-            onPressed: () {
-              // 无填空标记的普通题跳过填空直接背诵；表格题仍走填空步
-              // （表格题只考填空，不能进语音背诵/默写流程）
-              if (_point!.blanks.isEmpty && !_point!.isTable) {
-                _enterRecite();
-              } else {
-                setState(() => _step = 'fill');
-              }
-            },
+            onPressed: _antiCheat.starting ? null : _startProtectedAssessment,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.subjectHistory,
               foregroundColor: Colors.white,

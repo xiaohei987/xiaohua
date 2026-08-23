@@ -673,3 +673,60 @@ ON DUPLICATE KEY UPDATE setting_value = setting_value;
 ALTER TABLE user_bank_accounts
     ADD COLUMN IF NOT EXISTS next_current_interest_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '下一次活期结息时间',
     ADD COLUMN IF NOT EXISTS next_fixed_interest_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '下一次定期结息时间';
+
+-- ==========================================================
+-- 四科闯关防作弊
+-- ==========================================================
+CREATE TABLE IF NOT EXISTS anti_cheat_sessions (
+    session_id       VARCHAR(36) PRIMARY KEY,
+    user_id          BIGINT NOT NULL,
+    subject          VARCHAR(20) NOT NULL,
+    point_id         BIGINT NOT NULL,
+    max_violations   INT NOT NULL DEFAULT 3,
+    violation_count  INT NOT NULL DEFAULT 0,
+    status            VARCHAR(16) NOT NULL DEFAULT 'active',
+    started_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    completed_at      DATETIME NULL,
+    expires_at        DATETIME NOT NULL,
+    INDEX idx_anti_cheat_user_status (user_id, status),
+    INDEX idx_anti_cheat_expire (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='四科闯关防作弊会话';
+
+CREATE TABLE IF NOT EXISTS anti_cheat_events (
+    id                  BIGINT PRIMARY KEY AUTO_INCREMENT,
+    event_id            VARCHAR(36) NOT NULL UNIQUE,
+    session_id          VARCHAR(36) NOT NULL,
+    user_id             BIGINT NOT NULL,
+    event_type          VARCHAR(32) NOT NULL,
+    client_occurred_at  DATETIME NULL,
+    received_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    violation_number    INT NOT NULL,
+    action_taken        VARCHAR(16) NOT NULL,
+    proctor_snapshot    VARCHAR(1000) NULL,
+    notification_status VARCHAR(16) NOT NULL DEFAULT 'pending',
+    INDEX idx_anti_cheat_event_session (session_id),
+    INDEX idx_anti_cheat_event_user_time (user_id, received_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='防作弊违规审计事件';
+
+CREATE TABLE IF NOT EXISTS anti_cheat_proctors (
+    id                       BIGINT PRIMARY KEY AUTO_INCREMENT,
+    student_user_id          BIGINT NOT NULL,
+    proctor_wecom_userid     VARCHAR(128) NOT NULL,
+    created_by               BIGINT NULL,
+    created_at               DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_anti_cheat_student_proctor (student_user_id, proctor_wecom_userid),
+    INDEX idx_anti_cheat_proctor_student (student_user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='学生防作弊监考人绑定';
+
+CREATE TABLE IF NOT EXISTS anti_cheat_speech_results (
+    speech_result_id VARCHAR(36) PRIMARY KEY,
+    session_id       VARCHAR(36) NOT NULL,
+    user_id          BIGINT NOT NULL,
+    transcript       MEDIUMTEXT NOT NULL,
+    created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_anti_cheat_speech_session (session_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='受保护语音识别结果';
+
+INSERT INTO app_settings (setting_key, setting_value, description) VALUES
+('anti_cheat_max_violations', '3', '四科闯关防作弊终止次数（1-10）')
+ON DUPLICATE KEY UPDATE setting_value = setting_value;
