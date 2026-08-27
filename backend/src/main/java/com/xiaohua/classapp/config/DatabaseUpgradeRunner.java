@@ -5,9 +5,16 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.nio.charset.StandardCharsets;
+import java.sql.PreparedStatement;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 数据库自动升级：启动时检查并添加缺失的字段
@@ -17,9 +24,11 @@ import java.nio.charset.StandardCharsets;
 public class DatabaseUpgradeRunner implements CommandLineRunner {
 
     private final JdbcTemplate jdbcTemplate;
+    private final TransactionTemplate transactionTemplate;
 
-    public DatabaseUpgradeRunner(JdbcTemplate jdbcTemplate) {
+    public DatabaseUpgradeRunner(JdbcTemplate jdbcTemplate, TransactionTemplate transactionTemplate) {
         this.jdbcTemplate = jdbcTemplate;
+        this.transactionTemplate = transactionTemplate;
     }
 
     @Override
@@ -54,6 +63,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             createGeographyReciteTables();
             seedRecitePointsIfEmpty("geography_recite_points", "db/seed/geography_recite_points_seed.sql");
             fixRecitePointBlankData();
+            reconcileRecitePointsWithSeed();
             migrateKnowledgeReciteSettings();
             createAntiCheatTables();
             seedAppSetting("anti_cheat_max_violations", "3", "四科闯关防作弊终止次数（1-10）");
@@ -652,6 +662,181 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
         }
         if (total == 0) {
             log.info("数据库升级：{} 挖空数据无需修复", tableName);
+        }
+    }
+
+    /** 背诵知识点表 + 对应学习记录表。 */
+    private record ReciteTable(String points, String records, String seedResource) {
+    }
+
+    private record ReciteDbRow(long id, int seq, String chapter, String title, String content, boolean table) {
+    }
+
+    /**
+     * 四科背诵种子「超长条目拆分」同步到存量库（幂等）。
+     * <p>种子文件中的超长条目（如地理"地球公转产生的现象"约 780 字/50 挖空）已拆分为
+     * 小条目以降低每日背诵量；已灌数据的库仍是旧的大条目。这里按内容对账
+     * （{@link ReciteSeedSupport}：各部分去换行拼接须精确等于原 content）：
+     * 原行就地改写为第一部分，其余部分插入为新行，学习记录按以下规则迁移——
+     * <ul>
+     *   <li>已毕业 → 拆出的新部分全部标毕业（不重背）；</li>
+     *   <li>学习中（stage≥1）→ 原行继承进度，其余部分从头学；</li>
+     *   <li>stage=0（新学未掌握）→ 删除记录，全部从头学。</li>
+     * </ul>
+     * <p>安全保证：对账不一致时整表跳过并告警（不阻断启动、绝不误删）；
+     * 对账与重编号在单事务内执行；对账一致且无差异时不产生任何写操作。
+     */
+    private void reconcileRecitePointsWithSeed() {
+        ReciteTable[] tables = {
+                new ReciteTable("history_recite_points", "history_recite_records", "db/seed/history_recite_points_seed.sql"),
+                new ReciteTable("politics_recite_points", "politics_recite_records", "db/seed/politics_recite_points_seed.sql"),
+                new ReciteTable("biology_recite_points", "biology_recite_records", "db/seed/biology_recite_points_seed.sql"),
+                new ReciteTable("geography_recite_points", "geography_recite_records", "db/seed/geography_recite_points_seed.sql"),
+        };
+        for (ReciteTable t : tables) {
+            reconcileReciteTable(t);
+        }
+    }
+
+    private void reconcileReciteTable(ReciteTable t) {
+        List<ReciteSeedSupport.SeedRow> seeds;
+        try {
+            String sql = new String(new ClassPathResource(t.seedResource()).getInputStream().readAllBytes(),
+                    StandardCharsets.UTF_8);
+            seeds = ReciteSeedSupport.parseSeed(sql);
+        } catch (Exception e) {
+            log.error("数据库升级：读取种子 {} 失败，跳过对账", t.seedResource(), e);
+            return;
+        }
+        try {
+            List<ReciteDbRow> rows = jdbcTemplate.query(
+                    "SELECT id, seq, chapter, title, content, is_table FROM " + t.points() + " ORDER BY seq, id",
+                    (rs, n) -> new ReciteDbRow(rs.getLong(1), rs.getInt(2), rs.getString(3),
+                            rs.getString(4), rs.getString(5), rs.getInt(6) == 1));
+            if (rows.isEmpty()) {
+                return; // 空表由 seedRecitePointsIfEmpty 负责导入
+            }
+            List<String> contents = rows.stream().map(ReciteDbRow::content).toList();
+            List<ReciteSeedSupport.Op> plan = ReciteSeedSupport.plan(seeds, contents);
+            boolean needsWork = plan.stream().anyMatch(op -> op.type() != ReciteSeedSupport.OpType.KEEP)
+                    || keepRowsDifferFromSeed(rows, seeds, plan);
+            if (!needsWork) {
+                log.info("数据库升级：{} 与种子一致（{} 条），无需对账", t.points(), rows.size());
+                return;
+            }
+            log.info("数据库升级：{} 开始按种子对账（拆分超长条目，{} 行 -> {} 条）...",
+                    t.points(), rows.size(), seeds.size());
+            transactionTemplate.executeWithoutResult(status ->
+                    applyRecitePlan(t, seeds, rows, plan));
+            log.info("数据库升级：{} 对账完成", t.points());
+        } catch (Exception e) {
+            log.error("数据库升级：{} 按种子对账失败，整表跳过（不阻断启动，下次启动重试）", t.points(), e);
+        }
+    }
+
+    /** 无拆分时仍需检查 KEEP 行的字段是否与种子完全一致（不一致则更新对齐）。 */
+    private boolean keepRowsDifferFromSeed(List<ReciteDbRow> rows, List<ReciteSeedSupport.SeedRow> seeds,
+                                           List<ReciteSeedSupport.Op> plan) {
+        for (ReciteSeedSupport.Op op : plan) {
+            if (op.type() != ReciteSeedSupport.OpType.KEEP) {
+                continue;
+            }
+            ReciteDbRow row = rows.get(op.dbIndex());
+            ReciteSeedSupport.SeedRow s = seeds.get(op.seedFrom());
+            if (!row.content().equals(s.content()) || !row.title().equals(s.title())
+                    || !row.chapter().equals(s.chapter()) || row.table() != s.table()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void applyRecitePlan(ReciteTable t, List<ReciteSeedSupport.SeedRow> seeds,
+                                 List<ReciteDbRow> rows, List<ReciteSeedSupport.Op> plan) {
+        List<Long> expectedOrder = new ArrayList<>(seeds.size());
+        int tmpSeq = 0;
+        for (ReciteSeedSupport.Op op : plan) {
+            switch (op.type()) {
+                case KEEP -> {
+                    ReciteDbRow row = rows.get(op.dbIndex());
+                    ReciteSeedSupport.SeedRow s = seeds.get(op.seedFrom());
+                    expectedOrder.add(row.id());
+                    if (!row.content().equals(s.content()) || !row.title().equals(s.title())
+                            || !row.chapter().equals(s.chapter()) || row.table() != s.table()) {
+                        jdbcTemplate.update("UPDATE " + t.points()
+                                        + " SET content=?, title=?, chapter=?, is_table=? WHERE id=?",
+                                s.content(), s.title(), s.chapter(), s.table() ? 1 : 0, row.id());
+                    }
+                }
+                case SPLIT -> {
+                    ReciteDbRow row = rows.get(op.dbIndex());
+                    ReciteSeedSupport.SeedRow first = seeds.get(op.seedFrom());
+                    jdbcTemplate.update("UPDATE " + t.points()
+                                    + " SET content=?, title=?, is_table=? WHERE id=?",
+                            first.content(), first.title(), first.table() ? 1 : 0, row.id());
+                    expectedOrder.add(row.id());
+                    boolean hasGraduated = Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+                            "SELECT COUNT(*) > 0 FROM " + t.records()
+                                    + " WHERE point_id=? AND (status='graduated' OR stage>6)",
+                            Boolean.class, row.id()));
+                    jdbcTemplate.update("DELETE FROM " + t.records() + " WHERE point_id=? AND stage=0", row.id());
+                    for (int i = op.seedFrom() + 1; i <= op.seedTo(); i++) {
+                        long newId = insertRecitePoint(t.points(), seeds.get(i), --tmpSeq);
+                        expectedOrder.add(newId);
+                        if (hasGraduated) {
+                            jdbcTemplate.update("INSERT INTO " + t.records()
+                                            + " (user_id, point_id, status, stage, first_learn_date, last_review_date,"
+                                            + " due_date, review_count, last_accuracy)"
+                                            + " SELECT user_id, ?, status, stage, first_learn_date, last_review_date,"
+                                            + " due_date, review_count, last_accuracy"
+                                            + " FROM " + t.records()
+                                            + " WHERE point_id=? AND (status='graduated' OR stage>6)",
+                                    newId, row.id());
+                        }
+                    }
+                    log.info("数据库升级：{} 拆分点 id={}「{}」-> {} 个小条目",
+                            t.points(), row.id(), first.title(), op.seedTo() - op.seedFrom() + 1);
+                }
+                case INSERT_TAIL -> {
+                    for (int i = op.seedFrom(); i <= op.seedTo(); i++) {
+                        expectedOrder.add(insertRecitePoint(t.points(), seeds.get(i), --tmpSeq));
+                    }
+                }
+            }
+        }
+        renumberReciteSeq(t.points(), expectedOrder);
+    }
+
+    private long insertRecitePoint(String pointsTable, ReciteSeedSupport.SeedRow s, int tmpSeq) {
+        KeyHolder kh = new GeneratedKeyHolder();
+        jdbcTemplate.update(con -> {
+            PreparedStatement ps = con.prepareStatement(
+                    "INSERT INTO " + pointsTable + " (seq, chapter, title, content, is_table, created_at)"
+                            + " VALUES (?,?,?,?,?,?)",
+                    Statement.RETURN_GENERATED_KEYS);
+            ps.setInt(1, tmpSeq);
+            ps.setString(2, s.chapter());
+            ps.setString(3, s.title());
+            ps.setString(4, s.content());
+            ps.setInt(5, s.table() ? 1 : 0);
+            ps.setString(6, s.createdAt());
+            return ps;
+        }, kh);
+        return kh.getKey().longValue();
+    }
+
+    /**
+     * 按对账后的目标顺序重编 seq（1..N）。seq 有 UNIQUE 约束，
+     * 先把正数 seq 映射为互不冲突的负数，再按序赋 1..N。
+     */
+    private void renumberReciteSeq(String pointsTable, List<Long> expectedOrder) {
+        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM " + pointsTable, Integer.class);
+        if (total == null || total != expectedOrder.size()) {
+            throw new IllegalStateException(pointsTable + " 行数 " + total + " 与预期 " + expectedOrder.size() + " 不符");
+        }
+        jdbcTemplate.update("UPDATE " + pointsTable + " SET seq = -(seq + 2000000) WHERE seq > 0");
+        for (int i = 0; i < expectedOrder.size(); i++) {
+            jdbcTemplate.update("UPDATE " + pointsTable + " SET seq = ? WHERE id = ?", i + 1, expectedOrder.get(i));
         }
     }
 
