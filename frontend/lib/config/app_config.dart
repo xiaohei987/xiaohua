@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 /// 应用全局配置
 class AppConfig {
   AppConfig._();
@@ -14,22 +12,17 @@ class AppConfig {
   ///     （Network is unreachable）。
   ///   - **不要改成云端地址做本地调试**：本机代码改动不会生效。
   ///   - 真机测试（同一局域网）：`http://你电脑IP:8080/api`
-  /// Debug builds keep the adb-reverse endpoint. Release builds default to the
-  /// production HTTPS endpoint, while API_BASE_URL can still override either
-  /// value in CI or an environment-specific build.
+  /// 发布构建通过 API_BASE_URL 注入生产地址，源码始终保留 localhost，
+  /// 避免将真实服务器地址提交到仓库。
   static const String apiBase = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: kReleaseMode
-        ? 'http://134.175.173.109/api'
-        : 'http://localhost:8080/api',
+    defaultValue: 'http://localhost:8080/api',
   );
 
   /// Keep the version check endpoint consistent with apiBase by default.
   static const String versionCheckUrl = String.fromEnvironment(
     'VERSION_CHECK_URL',
-    defaultValue: kReleaseMode
-        ? 'http://134.175.173.109/api/app/version'
-        : 'http://localhost:8080/api/app/version',
+    defaultValue: 'http://localhost:8080/api/app/version',
   );
 
   /// SharedPreferences 键
