@@ -32,8 +32,7 @@ class ScratchPadController extends ChangeNotifier {
   static const double _minPointDistance = 2.0;
 
   /// 当前题目已完成的笔画。
-  List<ScratchStroke> get strokes =>
-      _drafts.putIfAbsent(_activeKey, () => []);
+  List<ScratchStroke> get strokes => _drafts.putIfAbsent(_activeKey, () => []);
 
   /// 正在书写中的笔画。
   ScratchStroke? get currentStroke => _currentStroke;
@@ -182,6 +181,9 @@ Future<void> showScratchPadSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    // 画布需要完整接收任意方向的笔迹。若开启 BottomSheet 的全区域
+    // 下拉手势，向下书写时父级会把笔迹误判为关闭弹层。
+    enableDrag: false,
     backgroundColor: Colors.transparent,
     builder: (ctx) => _ScratchPadSheet(controller: controller),
   );
@@ -196,8 +198,10 @@ class _ScratchPadSheet extends StatefulWidget {
   State<_ScratchPadSheet> createState() => _ScratchPadSheetState();
 }
 
-class _ScratchPadSheetState extends State<_ScratchPadSheet> {
+class _ScratchPadSheetState extends State<_ScratchPadSheet>
+    with SingleTickerProviderStateMixin {
   bool _expanded = false;
+  late final AnimationController _dragOffsetController;
 
   /// 可选笔色：铅笔深灰 / 蓝 / 红。
   static const List<Color> _penColors = [
@@ -210,33 +214,96 @@ class _ScratchPadSheetState extends State<_ScratchPadSheet> {
   static const List<double> _penWidths = [2.2, 4.2];
 
   @override
+  void initState() {
+    super.initState();
+    _dragOffsetController = AnimationController.unbounded(vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _dragOffsetController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final height =
         MediaQuery.of(context).size.height * (_expanded ? 0.95 : 0.68);
-    return Container(
-      height: height,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    return AnimatedBuilder(
+      animation: _dragOffsetController,
+      child: Container(
+        key: const ValueKey('scratch-pad-sheet'),
+        height: height,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          children: [
+            _buildDragHandle(height),
+            _buildTopBar(),
+            const Divider(height: 1, color: AppColors.divider),
+            _buildToolBar(),
+            Expanded(child: _ScratchCanvas(controller: widget.controller)),
+          ],
+        ),
       ),
-      child: Column(
-        children: [
-          // 顶部拖拽把手
-          Container(
-            margin: const EdgeInsets.only(top: 8),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: AppColors.greyBorder,
-              borderRadius: BorderRadius.circular(2),
+      builder: (context, child) => Transform.translate(
+        offset: Offset(0, _dragOffsetController.value),
+        child: child,
+      ),
+    );
+  }
+
+  Widget _buildDragHandle(double sheetHeight) {
+    return Semantics(
+      label: '下拉关闭草稿纸',
+      hint: '向下拖动并超过关闭距离后松手',
+      child: GestureDetector(
+        key: const ValueKey('scratch-pad-drag-handle'),
+        behavior: HitTestBehavior.opaque,
+        onVerticalDragStart: (_) => _dragOffsetController.stop(),
+        onVerticalDragUpdate: (details) {
+          final delta = details.primaryDelta ?? 0;
+          _dragOffsetController.value =
+              (_dragOffsetController.value + delta).clamp(0.0, sheetHeight);
+        },
+        onVerticalDragEnd: (_) => _finishHandleDrag(sheetHeight),
+        onVerticalDragCancel: _restoreSheetPosition,
+        child: SizedBox(
+          width: double.infinity,
+          height: 28,
+          child: Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.greyBorder,
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
           ),
-          _buildTopBar(),
-          const Divider(height: 1, color: AppColors.divider),
-          _buildToolBar(),
-          Expanded(child: _ScratchCanvas(controller: widget.controller)),
-        ],
+        ),
       ),
+    );
+  }
+
+  void _finishHandleDrag(double sheetHeight) {
+    final dismissThreshold = (sheetHeight * 0.2).clamp(96.0, 160.0).toDouble();
+    if (_dragOffsetController.value >= dismissThreshold) {
+      Navigator.of(context).pop();
+      return;
+    }
+    _restoreSheetPosition();
+  }
+
+  void _restoreSheetPosition() {
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    _dragOffsetController.animateTo(
+      0,
+      duration:
+          reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
     );
   }
 
@@ -261,9 +328,8 @@ class _ScratchPadSheetState extends State<_ScratchPadSheet> {
                 IconButton(
                   icon: const Icon(Icons.undo, size: 20),
                   color: AppColors.textGrey,
-                  onPressed: widget.controller.canUndo
-                      ? widget.controller.undo
-                      : null,
+                  onPressed:
+                      widget.controller.canUndo ? widget.controller.undo : null,
                   tooltip: '撤销',
                 ),
                 IconButton(
