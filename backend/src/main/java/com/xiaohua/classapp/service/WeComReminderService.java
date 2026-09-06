@@ -17,7 +17,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Set;
 
 /**
  * 企业微信定时提醒服务。
@@ -37,8 +36,11 @@ public class WeComReminderService {
     private final TaskNotificationMapper taskNotificationMapper;
     private final WeComAppService weComAppService;
 
-    /** 可配置的截图打卡类型 */
-    private static final Set<String> CHECKIN_TYPES = Set.of("duolingo", "beiwords");
+    /** 打卡类型 → 消息中的展示名称（LinkedHashMap 保证顺序稳定） */
+    private static final java.util.LinkedHashMap<String, String> CHECKIN_LABELS = new java.util.LinkedHashMap<>() {{
+        put("duolingo", "多邻国打卡");
+        put("beiwords", "背单词打卡");
+    }};
 
     @Scheduled(cron = "0 0 0 * * ?")
     public void dailyReport() {
@@ -65,12 +67,12 @@ public class WeComReminderService {
 
         for (User user : users) {
             try {
-                boolean allDone = checkStudentCompletion(user, yesterday);
+                TaskBreakdown breakdown = collectBreakdown(user, yesterday);
                 String name = user.getRealName() != null ? user.getRealName() : ("用户" + user.getId());
                 String notifier = user.getWecomNotifier();
                 boolean hasNotifier = notifier != null && !notifier.isBlank();
 
-                if (allDone) {
+                if (breakdown.allDone()) {
                     if (hasNotifier) {
                         completedGroups.computeIfAbsent(notifier, k -> new java.util.ArrayList<>()).add(name);
                         log.debug("用户 {}（{}）前一天全部完成", name, user.getRole());
@@ -83,15 +85,16 @@ public class WeComReminderService {
                     // 1) 私信提醒用户本人（绑定了 wecom_userid 才发）
                     String wecomUserid = user.getWecomUserid();
                     if (wecomUserid != null && !wecomUserid.isEmpty()) {
-                        String reminder = buildReminderMessage(user, yesterday);
+                        String reminder = buildReminderMessage(name, breakdown);
                         weComAppService.sendTextToUserAsync(reminder, wecomUserid);
                         log.debug("已私信提醒用户 {} ({})", name, wecomUserid);
                     } else {
                         log.info("用户 {} 未绑定 wecom_userid，跳过私信提醒", name);
                     }
-                    // 2) 同时把未完成情况上报给该学生的通知人（合并进日报未完成名单）
+                    // 2) 同时把未完成情况上报给该学生的通知人（合并进日报未完成名单，附具体任务明细）
                     if (hasNotifier) {
-                        missedGroups.computeIfAbsent(notifier, k -> new java.util.ArrayList<>()).add(name);
+                        String detail = name + "：" + String.join("、", breakdown.missed());
+                        missedGroups.computeIfAbsent(notifier, k -> new java.util.ArrayList<>()).add(detail);
                     } else {
                         skippedNoNotifier++;
                         log.info("用户 {} 未设置通知人，未完成情况不上报", name);
@@ -129,35 +132,52 @@ public class WeComReminderService {
     }
 
     /**
-     * 检查单个学生前一天是否全部完成任务。
-     * 只检查实际拥有的任务类型。
+     * 收集单个学生当天的任务完成明细：completed / missed 两个列表。
+     * 只统计实际拥有的任务类型（每日任务 targetValue>0、两项截图打卡、艾宾浩斯复习）。
      */
-    private boolean checkStudentCompletion(User student, LocalDate date) {
+    private TaskBreakdown collectBreakdown(User student, LocalDate date) {
         Integer userId = student.getId().intValue();
+        java.util.List<String> completed = new java.util.ArrayList<>();
+        java.util.List<String> missed = new java.util.ArrayList<>();
 
         List<UserTask> dailyTasks = userTaskMapper.selectCurrentDailyTasks(userId, date);
         List<UserTask> availableTasks = dailyTasks.stream()
             .filter(task -> task.getTargetValue() != null && task.getTargetValue() > 0)
             .toList();
-        boolean dailyDone = availableTasks.isEmpty()
-            || availableTasks.stream().allMatch(t -> t.getStatus() != null && t.getStatus() == 2);
-        if (!dailyDone) return false;
+        for (UserTask task : availableTasks) {
+            String label = task.getTaskName() != null && !task.getTaskName().isBlank()
+                ? task.getTaskName() : task.getTaskType();
+            if (task.getStatus() != null && task.getStatus() == 2) {
+                completed.add(label);
+            } else {
+                int current = task.getCurrentValue() != null ? task.getCurrentValue() : 0;
+                missed.add(label + "（" + current + "/" + task.getTargetValue() + "）");
+            }
+        }
 
-        // 检查截图打卡
-        for (String type : CHECKIN_TYPES) {
+        // 检查截图打卡（逐项区分多邻国 / 背单词）
+        for (java.util.Map.Entry<String, String> entry : CHECKIN_LABELS.entrySet()) {
             long count = dailyCheckinMapper.selectCount(
                 new LambdaQueryWrapper<DailyCheckin>()
                     .eq(DailyCheckin::getUserId, userId)
                     .eq(DailyCheckin::getCheckinDate, date)
-                    .eq(DailyCheckin::getCheckinType, type)
+                    .eq(DailyCheckin::getCheckinType, entry.getKey())
             );
-            if (count == 0) return false;
+            (count > 0 ? completed : missed).add(entry.getValue());
         }
 
         // 实时完成检查会在艾宾浩斯完成时记录 completion，按日期读取该记录，避免零点后误查到今天的数据
-        if (!taskNotificationMapper.exists(userId, "completion", date)) return false;
+        boolean ebbinghausDone = taskNotificationMapper.exists(userId, "completion", date);
+        (ebbinghausDone ? completed : missed).add("艾宾浩斯复习");
 
-        return true;
+        return new TaskBreakdown(completed, missed);
+    }
+
+    /** 单个学生当天的任务完成明细 */
+    private record TaskBreakdown(java.util.List<String> completed, java.util.List<String> missed) {
+        boolean allDone() {
+            return missed.isEmpty();
+        }
     }
 
     /**
@@ -197,40 +217,27 @@ public class WeComReminderService {
     }
 
     /**
-     * 组装未完成提醒文案（私信给学生本人）
+     * 组装未完成提醒文案（私信给学生本人），逐项列出已完成与未完成的任务
      */
-    private String buildReminderMessage(User student, LocalDate date) {
-        Integer userId = student.getId().intValue();
-        String name = student.getRealName() != null ? student.getRealName() : ("用户" + userId);
-
-        List<UserTask> dailyTasks = userTaskMapper.selectCurrentDailyTasks(userId, date);
-        List<UserTask> availableTasks = dailyTasks.stream()
-            .filter(task -> task.getTargetValue() != null && task.getTargetValue() > 0)
-            .toList();
+    private String buildReminderMessage(String name, TaskBreakdown breakdown) {
         StringBuilder sb = new StringBuilder();
         sb.append("⚠️ 昨日任务提醒\n\n");
-        sb.append(name).append("同学，你昨天还有任务没完成哦：\n");
+        sb.append(name).append("同学，你昨天还有任务没完成哦：\n\n");
 
-        if (!availableTasks.isEmpty()) {
-            long done = availableTasks.stream().filter(t -> t.getStatus() != null && t.getStatus() == 2).count();
-            long total = availableTasks.size();
-            sb.append("❌ 每日任务：").append(done).append("/").append(total).append(" 未完成\n");
-        }
-        for (String type : CHECKIN_TYPES) {
-            long count = dailyCheckinMapper.selectCount(
-                new LambdaQueryWrapper<DailyCheckin>()
-                    .eq(DailyCheckin::getUserId, userId)
-                    .eq(DailyCheckin::getCheckinDate, date)
-                    .eq(DailyCheckin::getCheckinType, type)
-            );
-            if (count == 0) {
-                sb.append("❌ 截图打卡：未完成\n");
-                break;
+        if (!breakdown.completed().isEmpty()) {
+            sb.append("✅ 已完成：\n");
+            for (String item : breakdown.completed()) {
+                sb.append("  • ").append(item).append("\n");
             }
+            sb.append("\n");
+        }
+
+        sb.append("❌ 未完成：\n");
+        for (String item : breakdown.missed()) {
+            sb.append("  • ").append(item).append("\n");
         }
 
         sb.append("\n今天加油补上吧！📚");
-
         return sb.toString();
     }
 
