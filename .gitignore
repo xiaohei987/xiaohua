@@ -133,6 +133,7 @@ scripts/create_release.py
 scripts/update_version_db.py
 scripts/create_release_*.py
 scripts/update_version_*.py
+scripts/check_release_attach_size.py
 scripts/upload_chinese_videos.py
 
 # ===== 轻量清理:防止无关产物再次混入 =====
