@@ -17,8 +17,9 @@ class TaskTracker {
     String lessonId,
     int correctCount,
     int totalQuestions,
-    double accuracy,
-  ) {
+    double accuracy, {
+    String? subjectId,
+  }) {
     final pct = _toPercent(accuracy);
     _report(TaskProgressEvent(
       eventType: 'challenge_complete',
@@ -27,12 +28,26 @@ class TaskTracker {
       value: 1,
       isCorrect: correctCount == totalQuestions,
       accuracy: pct,
+      subjectId: subjectId,
     ));
     // 同时上报答题数
     _report(TaskProgressEvent(
       eventType: 'question_answer',
       value: correctCount,
       isCorrect: true,
+    ));
+  }
+
+  /// 无测验先导视频看完后，仅推进对应学科的每日主线任务。
+  void onIntroVideoComplete(String videoId, String subjectId) {
+    _report(TaskProgressEvent(
+      eventType: 'challenge_complete',
+      refType: 'lesson_id',
+      refId: videoId,
+      value: 1,
+      isCorrect: true,
+      accuracy: 100,
+      subjectId: subjectId,
     ));
   }
 

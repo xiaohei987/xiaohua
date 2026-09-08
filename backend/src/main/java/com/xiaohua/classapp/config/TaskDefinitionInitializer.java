@@ -28,7 +28,7 @@ public class TaskDefinitionInitializer implements CommandLineRunner {
         try {
             List<TaskDefinition> defs = List.of(
                     buildWeekly("weekly_exam", "\u6bcf\u5468\u8bd5\u70bc", "\u5b8c\u6210\u4e00\u6b21{subject}\u79d1\u76ee\u8bd5\u9a8c", "emoji_events", 1),
-                    build("lesson_learning", "今日课文", "完成一次{subject}课文练习", "auto_stories", "mainline", 1),
+                    build("lesson_learning", "今日课程", "完成一次{subject}学习闯关", "auto_stories", "mainline", 1),
                     build("special_practice", "今日专项", "完成一次指定专项练习", "auto_awesome", "practice", 1),
                     build("mistake_replay", "错题回炉", "完成一次错题训练", "restart_alt", "review", 1),
                     build("focus_session", "专注时段", "累计专注学习达到15分钟", "timer", "review", 2)

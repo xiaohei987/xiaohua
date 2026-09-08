@@ -17,6 +17,7 @@ import '../../services/challenge/quiz_storage.dart';
 import '../../services/coin_service.dart';
 import '../../services/task/task_tracker.dart';
 import '../../services/wrong_question_service.dart';
+import '../../services/keyboard_settings.dart';
 import '../../widgets/gradient_background.dart';
 import '../../widgets/mixed_math_text.dart';
 import '../../widgets/keyboard/keyboard_controller.dart';
@@ -31,6 +32,9 @@ final _blankPattern = RegExp(r'_{4,}');
 
 class QuizPage extends StatefulWidget {
   final String lessonId;
+
+  /// 供各学科的稳定判分与单元测试共用：大小写、全角字符、弯引号和空白归一化。
+  static String normalizeTextAnswer(String value) => _QuizPageState._normalize(value);
 
   /// 将 LaTeX 形式的答案归一化为纯文本比较形式：
   /// - \frac{a}{b} → a/b（AI 生成的答案常为 \frac{7}{10} 形式，用户填 7/10）
@@ -504,7 +508,7 @@ class _QuizPageState extends State<QuizPage> {
       }
       sb.writeCharCode(ch);
     }
-    return sb.toString().trim().toLowerCase();
+    return sb.toString().trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
   }
 
   // 带声调拼音字母 → 去调基础字母
@@ -670,6 +674,7 @@ class _QuizPageState extends State<QuizPage> {
         correctCount,
         totalQuestions,
         accuracy,
+        subjectId: widget.preset?.subject,
       );
 
       // 领取闯关金币奖励
@@ -689,7 +694,7 @@ class _QuizPageState extends State<QuizPage> {
     }
   }
 
-  /// 数学关卡结算时收集错题到错题本。
+  /// 数学和正式英语关卡结算时收集错题到对应错题本。
   ///
   /// 分类：带图片的题标记为图形题（sourceType=math_quiz_image，
   /// knowledgePoint=图形题），普通题为 math_quiz；错题训练按
@@ -697,14 +702,17 @@ class _QuizPageState extends State<QuizPage> {
   void _reportWrongQuestions(Lesson lesson) {
     // preset（语文闯关/复习）的 Lesson.type 是兜底 math，按真实学科过滤，
     // 避免语文错题以 subjectId='math' 混入数学错题本与错题训练
-    if (!_isMathLesson) return;
+    final subject = widget.preset?.subject ?? (_isMathLesson ? 'math' : null);
+    if (subject != 'math' && subject != 'english') return;
     for (final q in lesson.questions) {
       if (_allCorrect[q.id] == true) continue;
-      final isImageQuestion =
+      final isImageQuestion = subject == 'math' &&
           q.imageUrl != null && q.imageUrl!.trim().isNotEmpty;
       WrongQuestionService.I.addWrongQuestion({
-        'subjectId': 'math',
-        'sourceType': isImageQuestion ? 'math_quiz_image' : 'math_quiz',
+        'subjectId': subject,
+        'sourceType': subject == 'english'
+            ? 'english_quiz'
+            : isImageQuestion ? 'math_quiz_image' : 'math_quiz',
         'sourceId': q.id,
         'questionContent': q.content,
         'correctAnswer': q.correctAnswer,
@@ -963,6 +971,9 @@ class _QuizPageState extends State<QuizPage> {
                   // 自定义键盘面板
                   XiaohuaKeyboard(
                     controller: _keyboardController,
+                    defaultMode: widget.preset?.subject == 'english'
+                        ? InputMode.english
+                        : null,
                   ),
                 ],
               ),

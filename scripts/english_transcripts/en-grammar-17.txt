@@ -1,0 +1,493 @@
+形容词可太有用了,你能想象一个没有形容词的世界吗?
+没有帅哥、没有美女、没有小哥哥、没有小姐姐。
+好吧,没有形容词、兔子我甚至都没法表达,我很饿。
+那英语形容词有哪些核心概念呢?咱们来一起看一下吧。
+最简单直接的形容词用法就是把它直接放在要描述的对象之前,
+比如 a hungry rabbit, 一只饿了的兔子。
+这个形容词 hungry 直接起限定描述作用,所以是定语,这个好理解。
+这样的做定语的形容词一般都放在要描述的对象之前,这叫前置定语。
+当多个形容词不加连词做前置定语时,咱们还需要考虑到顺序问题,
+比如 a little white rabbit, 一只小白兔。
+要是说成 a white little rabbit, 一只白小兔,
+意思是没问题,但听上去就怪怪的。
+通常前置定语做形容词一般参照,
+限定词,也就是冠词物主代词等,加主观特征,加尺寸,加形状,加新旧,加颜色,加来源,加材料,加用途。
+比如 a beautiful big round new black chinese wooden table.
+只冠词,说限定词在最开始的位置, beautiful 是主观上比较特征的形容词,
+类似的还有 good, lovely, handsome 等。
+big 是表示事物尺寸的,从这一层开始,后面的形容词就属于客观描述形容词了。
+round 是表示形状的形容词,放在尺寸形容词之后。
+new 是表示新旧的形容词,放在形状形容词之后。
+black 是表示颜色的形容词,放在新旧形容词之后。
+chinese 是表示国籍来源的形容词,放在颜色形容词之后。
+wooden 是表示材料质地的形容词,一般会仅跟所修饰的名字。
+怎么样,形容词的多姿多彩,是不是可以构成一道彩虹?
+请注意,英文形容词顺序和中文往往不同。
+但在某些情况下,英语形容词只能后置做定语,及后置定语。
+比如用形容词修饰复合不定代词, somebody, anybody, everything, nothing 等识。
+只能说,somebody nice,某个好人,anybody absent,不在场的人,everything possible,
+所有可能的事,nothing wrong,没不对的事。
+一般说来,形容词短语会放在描述的对象之后。
+比如,carrots good for the rabbit,对兔子有好处的胡萝卜。
+再看,the rabbit eager to eat carrots,基于吃胡萝卜的兔子。
+the rabbit busy eating carrots,忙着吃胡萝卜的兔子。
+看到这两组有没有一种似曾相识的感觉?
+没错,他们用到了非谓语动词。
+如果你对英语的非谓语动词还不太熟悉,请见英语兔非谓语动词视频系列。
+以上两个短语分别是形容词加动词不定式,形容词加动名词的结构,
+所后置定语修饰名词。
+他们分别可以用定语从句替换。
+the rabbit that is eager to eat carrots,the rabbit that is busy eating carrots.
+英语兔之前在语法综述里说到过所谓系动词,也就是连系动词。
+说白了就是把系动词前面和系动词的后面联系起来,
+把后者表达的性质赋予前者。
+所以,如果咱们说the rabbit is hungry,兔子饿了,
+那么这句话中的is就是个连系动词简称系动词,
+用途就是把它后面的形容词hungry这个性质赋予前面的the rabbit。
+系动词前面的the rabbit是主语,
+后面的hungry其实就是用来补充说明主语的性质,
+所以叫主语补语,而主语补语的另一个名字就是表语。
+你可以理解为它表达主语的性质。
+怎么样,终于明白表语的原理了吧?
+请把原来如此打在公屏上。
+有些英语形容词通常只做表语,比如,
+一些以这个钱质开头的形容词,
+像是alive asleep alone,
+咱们只能说the rabbit is alive asleep alone,
+兔子是活的,睡着的,孤单的,
+他们一般不做定语and a live sleep alone rabbit,
+如果想做定语则要换词a living sleeping lonely rabbit。
+这里要提取,
+某些情况下,
+这样的形容词可做后置定语,
+如the only rabbit alive,
+无依活着的兔子,
+但这种情况将要少见,
+咱们就不能说the only rabbit alone,
+甚至不说the rabbit alive。
+某些比较身体状况的形容词如ill well,
+只能说the rabbit is ill well,
+兔子是健康的,生病的,
+而不能说an ill well rabbit。
+如果想做定语则要换词a sick healthy rabbit。
+除了最常见的做定语和表语的形容词,
+你应该还见过carats make rabbits happy,
+胡萝卜让兔子开心,
+形容词happy补充说明了宾语rabbit的状态,
+所以是宾语补语,
+还有更高级的形容词做状语的用法,
+如the rabbit came home,
+tired and hungry,
+兔子回到家又累又饿,
+形容词并列短语tired and hungry,
+在文中表现出兔子回到家时的状态,
+所以是状语。
+最常见的形容词就是hungry little white,
+这样本来就是个形容词的所谓简单形容词,
+但其实也有由多个字构成的所谓复合形容词,
+这样的构成非常多样,
+简直就是排列组合。
+不过英语统,
+我来带你试着去理解他们背后的原理。
+形容词加形容词的构成是最好理解的,
+比如a red-pot coal,
+一块红热的煤,
+像咱们之前讲的非谓语诗也提到过,
+现在分词和过去分词也可以做形容词,
+所以咱们也很好理解形容词加现在分词或过去分词的构成,
+比如a good-looking rabbit,
+这是形容词加现在分词,
+a new-born baby,
+这是形容词加过去分词,
+副词也可以放在形容词前修饰形容词,
+所以这种构成也不难理解,
+比如all-round,
+全面的就是副词加形容词,
+hard-working,
+努力的就是副词加现在分词,
+recently built,
+最近建成的就是副词加过去分词,
+形容词还可以和名字构成形容词,
+这样的构造比之前的稍特殊一点,
+比如white-head,
+白发的kind-hearted,
+好心的,善良的,
+这样的构成其实相当于从句,
+被修饰词who's hair is white,
+被修饰词who's heart is kind,
+也就是a white-head man,
+等于a man who's hair is white,
+a kind-hearted woman,
+等于a woman who's heart is kind,
+很显然,这样的从句是形容词性从句,
+或者说定语从句,
+而可想而知,
+这样的形容词,
+也往往是修饰人或动物的,
+因为人或动物,
+才有这种所有者属性嘛,
+才能用who's,
+而这样的形容词加名字的构成,
+往往要求第二个词,
+也就是名字加一例,
+这和动词过去是无关,
+如果不是这种情况,
+那么咱们也不能转称who's,
+也不能加一例,
+比如a long-distance call,
+长途电话,
+不是a long-distance call,
+它也不相当于a call
+who's distance is long,
+数词也和形容词一样,
+被做修视限定,
+所以a long-distance构成类似,
+我们也有a one-way street,
+单行街道,
+这是数词加名词,
+这种构成也稍微特殊一点,
+但实际上和刚才说的形容词从句,
+或者说定语从句,
+登校园里类似,
+如a snow-white rabbit,
+名词加形容词,
+等于a rabbit,
+that is white-like snow,
+一只雪白的兔子,
+a carrot-eating rabbit,
+名词加现在分词,
+等于a rabbit,
+that eats carrots,
+一只吃胡萝卜的兔子,
+a heart-broken rabbit,
+名词加过去分词,
+等于a rabbit whose heart is broken,
+一只心碎的兔子,
+把这种构成和从句对照,
+一下就好理解了吧,
+咱们接着看英语形容词
+一个非常关键的概念,
+比较级和最高级,
+英语跟我开头不是提到了
+帅哥美女吗,
+人用帅美独法形容一个人士,
+还会用比较的方式来增强效果,
+如圣死叛安赛过雕蝉,
+也就是比较大,
+更漂亮的意思,
+英语是more beautiful,
+这就是所谓比较级形容词,
+而白雪公主的故事中,
+有个皇后总是一根尖的问,
+模镜模镜告诉我,
+谁是世上最美的人,
+他这句话是
+magic mirror on the wall,
+who is the fairest one of all?
+这个the fairest在这里就是最美的,
+是个所谓最高级形容词,
+你怎么更美式more beautiful,
+最美式fairest,
+不太规律啊,
+的确英语形容词的比较级和最高级,
+要比中文的更帅,
+最漂亮,
+这样加更最少复杂一些,
+一般情况下,
+构成比较级和最高级形容词,
+直接在形容实词位加er-est就好,
+比如long longer longest,
+长更长最长,
+脱脱了 tallest,
+高更高最高,
+有些以一结尾的词,
+在其后加er-st,
+比如late later latest,
+池更吃最池,
+large larger largest,
+大更大最大,
+这样的规则是和你过不去吗?
+不是的,
+之所以这样是防止出现,
+这样这样的拼写,
+导致独音出错,
+把它读成happy,
+把它读成busier,
+中读为large,
+中读为large,
+在其后加er-est,
+比如happy happiest,
+快乐更快乐,
+最快乐,
+busy busiest,
+忙更忙,
+最忙,
+这样的规则是和你过不去吗?
+不是的,
+之所以这样是防止出现,
+这样这样的拼写,
+导致独音出错,
+中读避阴节单词
+先双写词为的符音字母
+再加ER EST
+比如
+Big
+Big
+Bigest
+大
+更大
+最大
+Fat
+Fattest
+胖
+更胖
+最胖
+这样的规则适合你过不去吗
+不是的
+之所以这样是防止出现
+这样这样的拼写
+导致独音出错
+把它读成Biger
+把它读成Fater
+而多音节词和部分双音节词
+此前加MORE MOST
+如
+Interesting
+More Interesting
+Most Interesting
+有趣更有趣最有趣
+Difficult
+More Difficult
+Most Difficult
+难更难最难
+这样的规则适合你过不去吗
+不是的
+Interesting
+Difficult
+这样的词也不好读啊
+虽然德国人可能表示毫无压力
+因为据我兄弟德语图说
+德语所有形容词
+都加这个和这个
+比较级最高级
+如Interesting
+I'm Interesting
+还有些形容词就是
+所谓的不规则变化喽
+如Good
+Better
+Best
+好更好最好
+Bad
+Worst
+Worst
+坏更坏最坏
+Many
+More Most
+多更多最多
+Little
+Less
+Least
+少更少最少
+比较级最基本的用法是
+什么什么比什么什么
+更什么什么
+This Carrot is bigger than that one
+这根胡萝卜比那更大
+这种句型中有
+Then
+前面是形容词比较级
+那如果不是大一点
+而是顶另一根好几根那么大
+用比较级如何表示呢
+怎么可以说
+This Carrot is three times bigger than that one
+这根胡萝卜比那更大三倍
+这里用了倍数
+Three times
+加形容词比较级
+Bigger
+那如果要表示
+什么和什么一样什么
+有一个句型也表示比较的意思
+但句中没有形容词比较级
+只有原级
+You
+This Carrot is as big as that one
+这根胡萝卜跟那根胡萝卜一样大
+不过要说三倍那么大
+在As前加个
+三倍
+Three times就好
+This Carrot is three times as big as that one
+这根胡萝卜是那根的三倍那么大
+除了具体的比较不同的事物
+比较级还可以表达
+越来越什么
+Pretty and Pretty
+越来越漂亮
+像Pretty这样的加Earth
+为构成比较级的单词
+用比较级Pretty
+加And
+加比较级Pretty
+就能表达越来越漂亮
+那像Beautiful这样
+要用More Beautiful
+来构成比较级的单词呢
+是不是More Beautiful
+and More Beautiful呢
+有点重复啰嗦
+咱们省略第一次的形容词就好
+More and More Beautiful
+越来越漂亮
+这里的确是有点小麻烦
+请不要说More and More Pretty呀
+Beautiful and Beautiful
+More Beautiful and More Beautiful
+那么兔子越来越聪明了怎么说
+当然是The Rabbit is Smarter and Smarter
+那如果我们表达
+越什么什么作为原因
+就越什么什么作为结果
+这种意思怎么办
+比如兔子吃胡萝卜越多
+就会变得越聪明
+对应的英文句型也很简单
+就是The加比较级
+作为原因
+加补充内容
+都好
+The加比较级
+作结果
+加补充内容
+The more carrots the rabbit eats
+the smarter he will become
+兔子吃越多胡萝卜
+就会变得越聪明
+刚才这句是表示假设
+那如果描述过去的事实呢
+就是
+The more carrots the rabbit ate
+the smarter he became
+有时候咱们也可以省略
+全靠与境
+The more the better
+越多越好
+这是什么意思
+他用问吗
+在这里的语境是
+你点赞投币
+越多越好吗
+之前咱们提到的
+白雪公主里
+那句皇后问魔境的话
+就很能概括最高级的用法了
+Magic mirror on the wall
+Who is the fairest one of all
+魔境魔境告诉我
+谁是世上最美的人
+看到没
+最高级的运用
+跟事先设定的一个范围有关系
+都是in 加地点
+和off 加所属范围
+这也是最高级中
+最容易出现的两种表达了
+为什么我觉得这个皇后一根尖
+如果他这样问不就好了吗
+Magic mirror on the wall
+Who is the second fairest one of all
+谁是所有人当中
+第二漂亮的女人
+在最高级前面加叙述词
+表示
+第几岁
+这时魔境肯定回答是
+皇后了
+这不结了吗
+不管怎样
+皇后你也是世界上
+最美的人之一嘛
+而形容词最高级
+在修饰名词时
+前面一般都加
+The
+Snow White is
+The most beautiful woman in the world
+白雪公主是世上最漂亮的女人
+这一点咱们在讲冠词时提到过
+之所以用
+The 就是因为最高级
+只有一个
+这种最高级的用法
+只可能是特指
+不过你也能见到这样的句子
+The queen is the most beautiful woman
+这儿不用The 该用The了
+这是咋回事
+原来
+Most在这里表示
+很 非常
+相当于very much
+所以这句的意思是
+The queen is a very beautiful woman
+皇后是一位非常漂亮的女人
+嗨
+魔境你说这句话不就行了吗
+不过那样就没气个小矮人什么事了
+也就没有
+Happily ever after
+永远幸福的结局了
+不过用语英语兔
+可是相信幸福的结尾的
+我说的当然是视频结尾
+你能来个点赞关注
+一键三连啊
+不过结束今天的形容词之前
+咱们快速总结一下
+英语的形容词
+通常充当句中的
+定语 表语 补语 壮语
+形容词做定语
+可以前置 也可以后置
+前置时往往要考虑顺序
+一般遵循以下顺序
+限定词 加主观特征
+加尺寸 加形状
+加新旧 加颜色
+加来源 加材料 加用途
+符合代词
+去形容词做后置定语
+形容词短语
+一般做后置定语
+大多数形容词
+既能做定语
+也能做表语
+但也有些形容词
+如 a sleep
+通常只做表语
+除了单个的简单形容词
+还有复合形容词
+有多种构成形式
+如这些
+形容词有比较级和最高级
+表达更 最的含义
+音节少的词
+一般构成是
+形容词加 er est
+有的是修改拼写
+以防误读
+音节多的词
+一般构成是
+more most
+加形容词
+比较级通常表达
+更什么什么
+还有个常用意思是
+越怎么样怎么样
+越怎么样怎么样
+最高级一般表达
+虽
+但也可能是
+非常

@@ -417,7 +417,7 @@ public class TaskServiceImpl implements TaskService {
 
         switch (def.getTaskType()) {
             case "lesson_learning": {
-                // 与 createDailyTask 一致：按任务日期交替绑定科目（偶数天语文、奇数天数学）
+                // 与 createDailyTask 一致：按任务日期固定循环语文、数学、英语。
                 String lessonSubject = pickDailyLessonSubject(date);
                 task.setTargetValue(1);
                 task.setParamsJson("{\"subjectId\":\"" + lessonSubject + "\"}");
@@ -531,15 +531,20 @@ public class TaskServiceImpl implements TaskService {
         return taskSubject.equals(event.getSubjectId());
     }
 
-    /**
-     * 今日课文科目绑定：任务指定了 subjectId 时，闯关课文所属科目须一致才计数。
-     * 旧任务未绑定科目、或课文科目无法识别（如视频 AI 出题的闯关不在 lessons 表）时不限制。
-     */
+    /** 今日课程科目绑定：优先使用客户端显式学科；旧客户端事件再通过课文数据反查。 */
     private boolean matchesLessonSubject(UserTask task, TaskProgressEventDTO event) {
         String taskSubject = extractSubjectId(task.getParamsJson());
+        String explicitSubject = event.getSubjectId();
+        String resolvedSubject = (explicitSubject == null || explicitSubject.isBlank())
+                ? resolveLessonSubject(event.getRefId()) : null;
+        return lessonSubjectMatches(taskSubject, explicitSubject, resolvedSubject);
+    }
+
+    static boolean lessonSubjectMatches(String taskSubject, String explicitSubject, String resolvedSubject) {
         if (taskSubject == null) return true;
-        String actualSubject = resolveLessonSubject(event.getRefId());
-        return actualSubject == null || taskSubject.equals(actualSubject);
+        String actualSubject = explicitSubject == null || explicitSubject.isBlank()
+                ? resolvedSubject : explicitSubject;
+        return actualSubject != null && taskSubject.equals(actualSubject);
     }
 
     /** 通过课文ID反查所属科目：lesson → book → textbook.subjectId */
@@ -812,7 +817,7 @@ public class TaskServiceImpl implements TaskService {
 
         switch (def.getTaskType()) {
             case "lesson_learning": {
-                // 今日课文按任务日期交替绑定科目：偶数天语文、奇数天数学
+                // 今日课程按日期固定轮换：语文 → 数学 → 英语
                 String lessonSubject = pickDailyLessonSubject(date);
                 task.setTargetValue(1);
                 task.setParamsJson("{\"slot\":\"" + def.getTaskSlot()
@@ -919,15 +924,17 @@ public class TaskServiceImpl implements TaskService {
         return passed.get(random.nextInt(passed.size()));
     }
 
-    /** 今日课文科目按任务日期交替：偶数天语文、奇数天数学（今天语文、明天数学轮换） */
-    private String pickDailyLessonSubject(LocalDate date) {
-        return date.toEpochDay() % 2 == 0 ? "chinese" : "math";
+    /** 今日课程科目按任务日期固定循环：语文 → 数学 → 英语。 */
+    static String pickDailyLessonSubject(LocalDate date) {
+        List<String> subjects = List.of("chinese", "math", "english");
+        return subjects.get((int) Math.floorMod(date.toEpochDay(), subjects.size()));
     }
 
     private String getSubjectName(String subjectId) {
         return switch (subjectId) {
             case "chinese" -> "语文";
             case "math" -> "数学";
+            case "english" -> "英语";
             case "history" -> "历史";
             case "geography" -> "地理";
             case "politics" -> "政治";

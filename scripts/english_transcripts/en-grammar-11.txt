@@ -1,0 +1,2556 @@
+英语从句之所以对咱们很多人造成困扰,
+主要是因为咱们的中文虽然有和英语从句对应的表达,
+但是往往在语句结构上很不一样。
+比如,形容词从句的构成方式可以说在中文里根本不存在。
+但是呢,在学校里很多老师一上来就直接开始讲各种不同的从句。
+就好像从句这个概念是显而易见、毋庸赘述和我们的中文相通的概念式的。
+虽然事实并非如此。
+这就导致有些同学从一开始就听得一头雾水,
+然后就会一直跟不上。
+比如英语对我自己,刚开始学英语从句那一会儿,
+他以为从句的从是随从的意思。
+所以就有一句英语前半段是主句,后半段是从句这样的误解。
+更糟糕的是,从句这块的术语也不少,很容易让人崩溃。
+比如有的资料说形容词从句,有的说定语从句,有的说关系从句。
+其实是同一个概念。
+而有的同学如果不小心,还会误以为像名词从句、主语从句、限定性从句这样的概念是同一层次上的概念,虽然并不是。
+如果你对英语从句的理解有点像这张图,
+或者你也对从句产生过困惑,请在公屏上打,我好难。
+所以英语兔我想先和你快速讲一下,
+1.英语从句的原理,
+2.英语从句的分类。
+在英语兔之前的语法综述,
+一个视频说清整个语法体系里,
+咱们讲了所谓句子的成分,
+close elements,
+和词性,或者说词类,
+parts of speech。
+咱们说过像这样一句话,
+兔子吃了根胡萝卜,
+其中兔子是主语,
+吃是谓语动词,
+胡萝卜是宾语,
+对应的英语句子是
+the rabbit ate a carrot。
+刚才这句话咱们是以上帝视角来叙述的,
+如果改成第一人称叙述呢,
+就是
+我看见这兔子吃了根胡萝卜。
+那么请问,
+这句话的句子成分分别是什么?
+这句话的结构似乎和刚才的差不多,
+不过好像又有点不一样啊。
+主语是我,
+谓语动词是看见,
+这都没问题。
+可是宾语是什么?
+是兔子吗?
+是胡萝卜吗?
+好像都不完整啊。
+这句话中我看见的到底是什么?
+其实是
+兔子吃了根胡萝卜这个动作,
+或者事件本身啊。
+所以整个原本可以单独成句的
+兔子吃了根胡萝卜,
+就是一个由句子变过来的大宾语。
+也就是说,
+中文的兔子吃了根胡萝卜,
+成了另一个句子的句子成分。
+而相应的英文是
+I saw that the rabbit ate a carrot。
+其中
+that the rabbit ate a carrot
+就是一个大宾语,
+而这个大宾语
+就是所谓宾语从句。
+这虽然只是个宾语从句的例子,
+但是咱们可以从它拓展开来说。
+在英语中,
+一个句子A
+可以成为一个整句的某种句子成分。
+你可以理解为
+A成了整句其余部分B的附属,
+服从B。
+同时也不能独立成句了,
+而B就成了A的主人。
+没错,
+这就是英语从句的原理。
+A就是所谓从句,
+subordinate clause。
+B就是所谓主句,
+main clause。
+它们合在一起是一句复杂句。
+您应该还记得英语
+英语兔之前在《语法综述》
+视频里提到过的
+复杂句这个概念吧。
+如果不记得,
+咱们来快速回忆一下。
+英语有三种句子。
+一,简单句,simple sentences。
+二,复合句,compound sentences。
+三,复杂句,complex sentences。
+简单句就是不能再拆,
+否则句一不完整的句子。
+当简单句和简单句
+由连词合在一起,
+不分主次,
+形成的句子就是第二类,
+复合句,compound sentences。
+而咱们的从句是分主次的,
+一个主句,一个从句,
+从句充当某种句子成分,
+这样的句子就是
+第三类,复杂句,complex sentences。
+这里再次提醒你一下,
+国内不少语法书和老师
+会把第二种compound sentences
+翻译为并列句,
+而把第三类,complex sentences,
+翻译为复合句。
+英语兔过不太赞成这样的翻译,
+因为容易引起混乱。
+如果你一定要用复合句
+来称呼第三类,
+最好使用
+主从复合句这个术语,
+而把第二种称作并列复合句,
+这样至少清楚一些。
+在我们明白英语从句的原理后,
+就很好理解从句的分类了。
+我们刚才说了,
+一个从句可以充当句子成分,
+所以只要把所有句子成分列出来,
+咱们就知道有哪些从句了吗?
+一句话有可能有哪些句子成分呢?
+主语,
+谓语动词,
+宾语,
+宾语补语,
+主语补语,
+也就是表语,
+定语,
+状语,
+同位语,
+除了其中最特殊的句子成分,
+谓语动词。
+还记得英语兔我之前说它是英语的核心吗?
+之外,
+每一种句子成分其实都可以由从句充当,
+也就是,
+主语从句,
+宾语从句,
+咱们刚才说的那个例句,
+I saw that the rabbit ate a carrot,
+中就有个宾语从句,
+宾语补语从句,
+主语补语从句,
+也就是表语从句,
+定语从句,
+状语从句,
+同位语从句,
+以上是按句子成分来给从句分类,
+那我们可不可以按照句子中的各种词的词类,
+或者说词性给从句分类呢?
+也可以,
+主语从句,
+宾语从句,
+主语补语从句,
+也就是表语从句,
+宾语补语从句,
+同位从句,
+一般都相当于一个大名词,
+所以它们合称为
+名词性从句,
+或者说名词从句,
+国内语法教学有时往往忽略宾语补语从句,
+可能因为出现相对较少,
+所以只讲表语从句,
+而略过宾语补语从句,
+而定语从句通常相当于一个大形容词,
+也就是有形容词的性质,
+所以往往也被称作形容词形容从句,
+我说形容词从句,
+不仅如此,
+因为定语从句往往会用到一类咱们之后会讲到的关系词,
+所以也有人称其为关系从句,
+所以请记住,
+定语从句形容词从句关系从句是意义回事,
+最后壮语从句则相当于一个大副词,
+也就是有副词的性质,
+所以自然被称作副词性从句,
+或者说副词从句,
+而这类从句的情况也比较多,
+有的有时间副词的特性,
+所以是时间副词从句,
+或者说时间壮语从句,
+有的有低一点副词的特性,
+所以叫低一点副词从句,
+或者说低点壮语从句,
+以此类推,
+还有条件原因方式比较等等类型的副词,
+或者说壮语从句。
+之前我们说到,
+从句分三大类,
+名词从句,
+形容词从句,
+副词从句。
+咱们首先研究,
+英语从句中最重要,
+内容最多,
+甚至可以说最难的一类从句,
+这里从句对某个人或事物进行描述,
+具有形容词的性质,
+所以被称作形容词从句。
+同时,
+因为它在句中充当定语这个句子成分,
+所以也被称作定语从句。
+这种从句让咱们很多中国人很头疼,
+主要因为它的构成,
+或者说造句习惯,
+和咱们中文习惯差异很大。
+而这种造句差异,
+实际上是中西方思维差异导致的。
+接下来,英语跟我来和你着重讲一下,
+一,形容词从句的思维方式,
+二,形容词从句的构成,
+三,形容词从句的限定性和非限定性。
+咱们再来看这句英语兔祖传例句,
+The rabbit is eating a carrot,
+兔子在吃一根胡萝卜。
+好吧,我知道你已经看腻了,
+所以咱们把它扩写一下,
+先看扩写后的中文,
+兔子在吃一根我买来的胡萝卜。
+这句话在咱们中国人看来很简单,
+我们会本能的这么理解或者说断句,
+兔子在吃一根我买来的胡萝卜。
+这句话里,
+我买来的是个修饰之后的胡萝卜的补充限定信息,
+所以是定语。
+可是啊,这么一句对我们中国人来说非常简单的句子,
+如果给刚学中文没多久的英美人士看,
+就可能绕不清了。
+你即使告诉他每个词的词语,
+他们还是可能这么断句,
+兔子在吃一根我买来的胡萝卜。
+兔子先吃了我,然后买了胡萝卜。
+这显然有问题啊,
+因为兔子只咬人不吃人嘛,对不对。
+但是呢,英语母语人士往往无法本能的意识到,
+这里的我买来的,是个大定语。
+如果你再来一句,
+兔子在吃一根我昨天在菜市场向
+刚从地里回来的乌龟那儿买来的胡萝卜,
+他们就更不知道怎么断句了。
+不过话说回来,这句中文也有点够呛。
+这里就体现出了中英思维方式的不同。
+在咱们中文里,无论定语是单个形容词也好,
+如好吃的,又或者是一句话充当的,
+如我买来的,
+都是放在被修饰的名词或代词之前,
+如胡萝卜。
+好吃的胡萝卜,我买来的胡萝卜。
+这个定语甚至会很长,
+就像刚才那个
+我昨天在菜市场向刚从地里回来的乌龟那儿买来的。
+中文构成定语特简单是吧?
+基本上就是形容词或句子加的。
+但是英语就不一样了。
+虽然单个形容词或多个形容词或副词加形容词做定语,
+也是放在被修饰词之前,
+如A tasty carrot,一根好吃的胡萝卜。
+但是如果定语要用一句话来描述时,
+就没有办法通过像咱们中文的形容词或句子加的这种结构来实现了。
+在英语里,一根我买来的胡萝卜要说成
+A carrot that I bought。
+这样的英语定语的思维方式你可以理解为,
+在被修饰的词之后,
+添加另一个和它有关系的词,
+然后再把这个新词放到另一个句子中进行补充说明或者逻辑参数。
+语法上这个新词叫关系词,
+它之前的被修饰的词叫先行词。
+这里的另一个句子就是定语从句或者说形容词从句,
+而因为其中包含关系词的缘故,
+这样的从句也被称作关系从句。
+所以如果以后你在不同的语法体系里看见,
+形容词从句与定语从句与关系从句,
+可别以为是三种不同的从句,
+它们是一回事儿。
+是不是感觉有点绕啊?
+你如果这么感觉,那就恰恰说明了中英思维方式的不同。
+再快速总结一下,
+中文思维,
+这兔子在吃一根我买来的胡萝卜。
+英文思维,
+这兔子在吃一根胡萝卜。
+胡萝卜的关系词,我买。
+The rabbit is eating a carrot that I bought。
+这里的that I bought就是个定语从句,
+做修饰carrot的定语。
+你可能会说,
+天呐,至于吗?
+这样的思维方式有些愈悔啊。
+但这其实只是两种语言思维方式不同吧?
+英语里没有
+The rabbit is eating a I bought the carrot。
+就好比中文里也没有
+兔子在吃一根胡萝卜
+that我买来这种思维方式一样。
+再具体一点说呢,
+咱们中文句子的定语都是前置的。
+一根好吃的胡萝卜,
+一根兔子吃了的胡萝卜,
+一个是兔子的老师,
+一个我昨天看见的老师,
+兔子吃胡萝卜的地方,
+兔子吃胡萝卜的原因。
+而对应的英语是,
+a tasty carrot,
+a carrot that the rabbit ate,
+a teacher who is a rabbit,
+a teacher whom I saw yesterday,
+the place where the rabbit ate the carrot,
+the reason why the rabbit ate the carrot.
+你看从句做定语都是后置的。
+但你能说这两种思维方式哪种更强吗?
+那个不一定。
+中文思维方式的优点是形式统一,
+但缺点是有可能定语太长。
+如一支几个月前开始在
+必占上传视频专门教英语的
+讨人喜爱的兔子。
+你看说了半天才知道是一只兔子,
+而英语多出了个关系词的概念,
+这也恰恰是我们中文母语人士不太习惯的地方。
+但是好处是,如果描述很长,
+可以无所畏惧地放在一个长从句里,
+不至于说了一大堆描述后,
+才是我们描述的对象。
+This is a rabbit who started uploading videos
+since a few months ago
+to focus on English teaching
+and is liked by many students.
+这之后甚至还能继续加从句,
+整出套娃结构。
+This is a rabbit who started uploading videos
+since a few months ago
+to focus on English teaching
+and is liked by students
+who will definitely give this video a thumbs up。
+顺便说一下,
+以上这样的句子在中英文里都不可取,
+更好的方式是拆句,
+比如,
+怎么怎么样的一只兔子,
+他几月前开始上传视频到B站,
+专门教英语,
+他喜欢吃胡萝卜,
+并他人喜欢。
+再说几句关于语言思维方式的题外话,
+可能你会觉得英语兔有点走题,
+但是会对你学习语言有好处,
+尤其是如果你打算学二外的话,
+其实很多西方语言表达带有
+长补充信息的句子
+都会使用这种后制的形词从句结构。
+比如,
+兔子正在吃我买来的胡萝卜的翻译是
+发语,
+了拉帮蒙讯咖喵QGHD,
+西班牙语,
+el conejo esta comiendo una sanaoria que compre.
+德语,
+das koninchen frist an cajota di ich gekauft habe.
+他们的结构都和英语中的结构相似,
+其中德语还有所谓
+扩展定语,
+evitetes particip de yungfa.
+Das koninchen frist an formigekauft cajota,
+其中的 formigekauft
+被我买来的恰恰就是像咱们中文里一样的大定语,
+但德语中这样的说法相对少见,
+而这也恰恰说明西方人在这一点上的思维方式的偏好
+和咱的有很大的不同,
+而这也恰恰就是形容词从据难点的根源。
+这种中西方思维方式的不同
+直接导致有些同学在平时口语和写作社会
+下意识去翻译中文,
+但是主子翻译却翻不出来,
+比如要说兔子正在吃一根我买来的胡萝卜
+但是说了一半才觉得不对劲
+在这一点上,中文和日语这两种东方语言
+反而是一样的思维方式,
+兔子在吃一根我买的胡萝卜
+当然不行,比如刚才日语句中的ga就不能用wa,
+这里俗称的大猪语小猪语
+这个日语思维方式的细节
+咱们中文思维方式里就不讲究
+好像吃太远了,咱们赶紧回到从据上来
+刚才咱们说到形容词从据里有个关系词
+用来引导形容词从据
+关系词可以分为关系代词和关系副词
+它们有什么区别呢?
+再回头看这句
+引导词所代词的作用
+所以属于关系词中的关系代词
+不只是that
+很多我们之前见过词也可以说关系代词
+比如
+这里的关系代词之所以说
+都是为了在他们引导的从据中更通顺
+因为这些词表达的逻辑关系
+实际上是从对应的成数据里变来的
+而这些从据中
+除去关系代词在开头做引导词
+其他词的语序
+与对应的成数据的语序是一致的
+这么说好像有点抽象
+那咱们来具体看一下
+充当定语的
+原本是成数据的句子
+I saw the teacher yesterday
+咱们只要先把对应的成数据中
+需要替代的词
+变作相应的关系代词
+再把关系代词一到开头
+就构成了从据
+刚才最后一个例句里的关系代词是
+which
+它代表之前的词 food
+这里其实也可以用 that
+也就是说关系代词that和which
+经常可以互换
+不过他们到底有什么区别呢
+笼统的说来
+如果先行词明确
+唯一没有其他可能是
+就要用that
+而如果很多个同类试误中
+按限定条件选择
+则不一定要用that
+也可以用which
+举个例子
+the rabbit ate the largest carrot that I've ever seen
+the largest
+已经说的是最大的
+就那么一根啊
+没得选啊
+所以关系代词只能是that
+Tony
+all the rabbits that ate carrot
+the only rabbit that ate carrot
+the first rabbit that ate carrot
+中all only first
+也表明了很明确的对象没得选啊
+所以也只能用that
+与此相对的
+the rabbit ate the carrot which I bought
+这里的意思是
+事实上胡萝卜千千万
+这兔子吃的是哪一根
+哦 是我买的那一根
+既我买的
+限定了兔子吃的胡萝卜的范围
+当然这里的which
+也依旧可以用that
+the rabbit ate the carrot that I bought
+也是对的
+你也可以这么想
+连提问都不用
+就知道的对象
+就只能用that
+而如果你还可以问
+which one are you talking about
+那么就可以用which
+或者that
+那关系词中的另一类
+关系副词是怎么回事呢
+怎么来看这几句
+this was the place
+where the rabbit ate the carrot
+this is the reason
+why the rabbit ate the carrot
+this was the day
+when the rabbit ate the carrot
+for the first time
+以上几句包含来形容自从句
+where the rabbit ate the carrot
+修饰place
+why the rabbit ate the carrot
+修饰reason
+when the rabbit ate the carrot
+for the first time
+修饰day
+其中的之前关系在此引导的差不多
+只不过这几个词where why when
+在句中的词类
+或者说词性
+不是代词
+而是副词
+自然的这些引导词
+属于关系词中的关系副词
+我们也可以把这些关系副词
+转为关系代词
+this was the place
+at which the rabbit ate the carrot
+this is the reason
+for which the rabbit ate the carrot
+this was the day
+on which the rabbit ate the carrot
+for the first time
+看出来了吗
+关系副词相当于介词
+加关系代词which
+你现在应该比较清楚
+形容词从句
+或者说定语从句的主要功能了
+即限定范围
+比如the rabbit ate the carrot
+which was on the table
+这里的从句which was on the table
+就是为了限定carrot的范围
+言下之一就是
+有好多胡萝卜
+但是这兔子吃的
+只是其中的一根
+哪一根
+在桌子上的哪一根
+这样的形容词从句
+属于限定型形容词从句
+那么
+非限定型形容词从句
+又是怎么回事呢
+古名思义
+就是没有限定作用的从句
+好吧
+这句话说了等你没说
+我们来直接看例句
+the rabbit ate the carrot
+which was on the table
+这句话相当于
+the rabbit ate the carrot
+the carrot was on the table
+你甚至可以理解为
+连续说两次
+the carrot太啰嗦
+所以咱们就用一个代词which
+来替代the carrot
+避免重复
+也就是说
+这样的从句
+其实压杆就没有限定的作用
+因为只不过是用了个代词
+接着说话而已啊
+the rabbit ate the carrot
+the carrot was on the table
+其实就是以前以后
+表达了两个信息
+兔子吃胡萝卜
+和胡萝卜在桌上
+言下之一是
+完全可能
+只有一根胡萝卜
+然后补充信息是
+这根胡萝卜恰恰
+要在桌上而已
+如果你还是不清楚
+咱们来比较一下这两句
+I have a head which is round
+I have a head which is round
+第一句的言下之一是
+我有好几个头
+其中一个是圆的
+其他的头可能是放的扁的
+第二句就比较清楚
+我有一个头
+而我这个头是圆的
+正因为非限定性形容词
+从句的这种
+非限定的
+接着补充的特性
+所以往往用来做句子的插入语
+比如
+My head which is big
+is useful when it rains
+我有大头
+下雨不愁
+The biggest carrot
+which the rabbit ate
+was on the table
+最大的那根胡萝卜
+曾在桌上
+兔子吃了它
+看出来了吧
+这两个做插入语的
+形容词从句
+都可以直接去掉
+都不影响句义
+而且正因为只是补充信息用
+所以前面加
+The biggest这样
+确定唯一的限定词
+一点问题都没有
+但是你却不能说
+The biggest carrot
+which the rabbit ate
+was on the table
+那样就变成
+限定性定语
+从句的形式了
+which
+就和前面的
+The biggest
+冲突了
+非限定性形容词
+从句更厉害的是
+不一定是补充
+某个先行词
+而是可以指代整句话
+比如
+The rabbit ate carrot
+which was not surprising
+这里的which
+不是指代 rabbit
+也不是 carrot
+而是之前的整个
+The rabbit ate the carrot
+这件事
+也就是
+兔子吃了胡萝卜
+这事不令人吃惊
+好
+形容词从句最关键的概念
+就讲到这里
+下面讲第二大类从句
+名词从句
+其中包括
+主语从句
+并语从句
+表语从句
+也就是
+主语补语从句
+同语从句
+以及有些资料
+不收录的
+并语不语从句
+咱们先说
+主语从句的原理
+和之前一样
+先从简单句开始
+the fact is obvious
+这事实是明显的
+您应该很容易看出来
+在这个简单句中
+主语是名词 fact
+而我们只要把这个
+主语 fact
+以及之前的定冠词
+the
+换成一个从句
+就得到了一个
+做主语的从句
+即
+主语从句
+如
+that the rabbit ate carrot is obvious
+其中的
+that the rabbit ate carrot
+就是引导子
+that引导的
+主语从句
+接下来
+这句话的中文翻译
+怎么办呢
+咱们可不可以直接把
+这事实
+换成
+兔子吃了胡萝卜呢
+即
+兔子吃了胡萝卜
+是明显的
+好像没什么大问题
+但是有点怪怪的
+为什么呢
+因为我们可能
+一下子断不了句
+一不小心就会想
+兔子是明显的
+或
+胡萝卜是明显的
+好像不太对啊
+你看
+这样的句子
+在咱们中文里
+缺少一个标志
+表示一个句子
+是另一个句子的
+句子成分
+但你看到英文里的
+that了吗
+我们已经知道
+这个that
+经常充当
+从句的引导词
+再具体一点说
+这个引导词
+that
+在这里
+是个
+从属连词
+它也是一个信号
+表示
+接下来
+从句开始哦
+一看
+或听到
+that the rabbit ate carrot
+英美人是会立即
+本能意识的
+啊
+这是个从句
+是整个句子的
+一部分而已
+而我们中文
+因为没有
+所谓引导词
+所以往往翻译
+这句话为
+兔子吃了
+跟胡萝卜这件事
+是明显的
+或者拆成两句
+兔子吃了跟胡萝卜
+这是明显的
+当然也有
+很明显
+兔子吃了胡萝卜
+不过这个说法
+我们先放一放
+等一下讲
+所以说白了
+主语从句
+就是句子主语
+从句充当
+而其他成分呢
+该怎么来就怎么来
+比如刚才这个句子
+that the rabbit ate carrot
+is obvious
+主语从句之后是
+is obvious
+咱们也可以把它换成
+其他的狗城
+比如名词
+被动语态
+不及无动词
+that the rabbit ate carrot
+is a secret
+that the rabbit ate carrot
+was discussed
+that the rabbit ate carrot
+happened
+咱们再回头看
+that the rabbit ate carrot
+is obvious
+这句话
+主语从句表达了
+一个很确定的信息
+即兔子吃了胡萝卜
+但其实不确定的信息
+也可以构成主语从句
+比如我们可以把
+兔子吃了胡萝卜
+这个确定的信息
+转为不确定信息
+兔子是否吃了胡萝卜
+兔子哪里吃的胡萝卜
+兔子什么时候吃的胡萝卜
+兔子怎样吃的胡萝卜
+谁吃了胡萝卜
+兔子吃的什么
+这些都可以当主语
+咱们中文怎么说呢
+兔子是否吃了胡萝卜
+是明显的
+兔子哪里吃了胡萝卜
+是明显的
+兔子什么时候吃了胡萝卜
+是明显的
+兔子怎么吃了胡萝卜
+是明显的
+谁吃了胡萝卜
+是明显的
+兔子吃了什么
+是明显的
+这些中文句子
+都很好理解吧
+很容易看出来
+他们的主语吧
+那么这些主语
+对应了这些英语
+主语从句
+whether the rabbit ate the carrot
+is obvious
+where the rabbit ate the carrot
+is obvious
+when the rabbit ate the carrot
+is obvious
+how the rabbit ate the carrot
+is obvious
+who ate the carrot
+is obvious
+whether the rabbit ate is obvious
+你看出来这几句中英
+翻译的最大区别了吗
+那就是
+主语从句
+是要以引导词开头的
+要不然怎么叫引导词呢
+这些引导词
+就是像what where when
+这样的代词
+或者副词
+他们如果出现在
+问句中
+被叫做疑问代词
+疑问副词
+这里用来引导
+从句
+也就是做从句的引导词
+属于连接代词
+或者连接副词
+而从句出去引导词
+剩下的词的词序
+和中文是基本一致的
+你明白了吗
+请和我一起把
+主语从句真简单
+打在公评上
+直到现在为止
+咱们的句子
+都是遵照通常的语序
+把主语
+也就是刚才那些
+主语从句
+放在句子的开头
+但是你有没有发现
+在这样的结构中
+开头的主语从句
+有时候会很长啊
+这样会导致说了很久
+关键信息才出来
+比如
+咱们吧
+that the rabbit ate carrot
+is obvious
+扩写一下
+that the hungry rabbit
+had already eaten the carrot
+for dinner this evening
+is obvious
+这样说话就有点吃力啊
+因为说了半天
+我们才知道
+哦 原来你说到最后
+就是想说这事很明显啊
+这句话也太
+头重矫情了吧
+因为母语人士
+往往不太习惯说这样的句子
+他们会改个形式说出来
+像这样
+it is obvious
+that the hungry rabbit
+had already eaten the carrot
+for dinner this evening
+这里的it
+不是平时指代物体的代词
+它
+而是指代后面的从句
+本身没有实际意义
+所以被称为形式主语
+它代表的是之后的
+真正的主语
+也就是之后的
+主语从句
+也就是说
+放在句子后面的从句
+才是真正的主语
+这样的形式主语
+it开头的句子构成很简单
+就是用it
+把整句话
+用之前的语续说完
+然后紧接着
+加上从句就可以了
+所以我们一开头说到的
+很明显
+兔子吃了胡萝卜
+对应的英语就是
+it is obvious
+that the rabbit ate carrot
+你千万别把这些句子翻译称
+它很明显
+什么什么
+这样的句子
+如果形式主语
+it指代的内容比较多
+我们中文就可以拆句
+比如刚才这句话
+就可以翻译称
+很明显
+兔子今天晚饭
+已经吃了羹胡萝卜
+或者
+兔子今天晚饭
+已经吃了羹胡萝卜
+这很明显
+同样的
+我们也可以把这几句话
+改成
+带有形式主语的句子
+it is a secret
+that the rabbit ate carrot
+it was discussed
+that the rabbit ate carrot
+it happened
+that the rabbit ate carrot
+同理
+我们也可以把
+不确定信息的句子
+改写一下
+it is obvious
+whether the rabbit ate carrot
+it is obvious
+where the rabbit ate carrot
+it is obvious
+when the rabbit ate carrot
+it is obvious
+how the rabbit ate carrot
+it is obvious
+who ate carrot
+it is obvious
+what the rabbit ate
+你有没有觉得
+it is
+加形容词
+加vat
+这个结构有点眼熟啊
+咱们之前还在哪里见过
+没错
+咱们在之前的
+动词虚拟语期视频中
+曾经看过这样的句子
+it is suggested
+that you should eat carrot
+看出来了吗
+这个带有动词
+虚拟语期的句子
+就是个主语冲句
+相当于
+that you should eat carrot
+is suggested
+只不过呢
+一旦句子的位于动词是
+suggest,demand,insist,order
+这样的词
+冲句中的动词
+就要使用动词的虚拟语期
+再比如
+it is demanded,insist,order
+that you should eat carrot
+这几个动词背动态
+也可以换成某些形容词
+照样使用动词虚拟语期
+比如
+it is important,essential
+necessary
+that you should eat carrot
+如果你对虚拟语期
+不是特别清楚
+请参见英语兔
+虚拟语期视频
+不过不管是否
+使用动词虚拟语期
+这些句子包含了什么冲句
+还是主语冲句吗
+主语冲句最关键的概念
+就讲到这里
+下面咱们来说
+关于名词冲句的第二大类
+宾语冲句的几个
+最重要的概念
+之前咱们说过
+宾语冲句
+其实就是
+冲句在整个复杂句中
+做宾语而已
+这样的冲句
+有可能包含确定信息
+也可能包含不确定信息
+之前咱们还看过这样一句话
+I saw that the rabbit ate carrot
+我看见这兔子
+吃了根胡萝卜
+其中的that the rabbit ate carrot
+就是个宾语冲句
+做动词
+so the直接宾语
+这里的that the rabbit ate carrot
+是个确定的信息
+而和之前主语冲句一样
+不确定的信息
+也可以做冲句
+充当句子的宾语
+如
+请注意两点
+一
+除了某些届次参与的情况
+冲句的引导词
+基本都在冲句的开头
+否则干嘛叫引导词呢
+而其他的词
+遵照正常的陈述语序
+基本也和中文一致
+第二
+你千万不要看到
+whether where when how
+这样的词
+就以为看到了包含疑问代词
+疑问副词的问句
+于是在之后
+错误的加上助动词
+以下的句子是错误的
+you told me whether does the rabbit eat carrot
+you told me where does the rabbit eat the carrot
+you told me when does the rabbit eat the carrot
+you told me how does the rabbit eat the carrot
+在口语或非证识书面语中
+宾语从句的引导词
+that往往可以省略
+比如
+所以有时候咱们有的同学看到
+I know the rabbit ate carrot
+都意识不到这里有个宾语从句
+说不定还会习惯
+为啥一个简单句有两位动词呢
+说不知
+no是主句里的动词
+or eight是从句里的动词
+不过呢
+只有引导词that可以省略
+而引导词what
+who which when where how
+等则不可以省略
+也有时候引导词that不能省略
+否则句子有奇异
+或者语法错误
+比如
+这句话实际有两个宾语
+分别是两个宾语从句
+意思是
+第一个that去掉还好
+但是如果第二个that也去掉
+那就可以这么断句
+不再是
+而是很确定的成熟
+you saw it
+再比如
+如果去掉that
+会让人一下子反映不过来
+后面是个从句
+从而认为这句话有语并
+经常咱们表达某种意见时
+会用到宾语从句
+如
+我认为这图子很聪明
+I believe that you will give me some coins
+我相信你会给我投币
+I expect that you will give this video a thumbs up
+我指望你给我视频点赞
+在做否定时
+否定往往是加在位于动词前
+而不是在从句里
+也就是
+I don't believe that you will give me some coins
+I don't expect that you will give this video a thumbs up
+而不是
+I think that the rabbit isn't smart
+I believe that you won't give me some coins
+I expect that you won't give this video a thumbs up
+其实否定加在不同地方
+会导致微email的差别
+但是从习惯上来讲
+像这样的句子
+在英语中
+绝大多数情况是把否定加在动词前的
+另外在大多数情况下
+并与从句和主句中的实态
+要保持一致
+比如
+I don't think that you are right
+如果改成过去时
+就不能光改主句
+I didn't think that you are right
+主句描述过去的动作
+但是过去的动作
+包含一般现在实态
+岂不是未不先知了吗
+所以正确的说法是
+I didn't think that you were right
+再比如
+I knew that the rabbit liked carrots
+虽然like是一个习惯性的动作行为
+但是因为它所在的从句
+仅跟过去时间的主句
+所以也要用动词过去是
+liked
+而不是like
+只有不无辨的客观现象才是例外
+如
+I knew that the sun rises in the east
+如果用了rise的过去时
+rose
+反而很奇怪
+I knew that the sun rose in the east
+这句话似乎在暗示
+太阳过去从东边升起
+可是以后就不一定了
+接下来英语兔
+我和你说一个常见的
+但是很有归类争议的句型
+即B加形容词加that这种句型
+比如
+之所以说这样的句型
+归类有争议
+是因为它往往被不同的老师
+或者学者归类为
+二
+而英语兔
+我之所以把它放在这里
+是因为同位与从句和壮与从句
+我们之后才会讲到
+而这样的句子归类为
+英语从句的理由是
+其中形容词通常都是表达
+某种看法或者判断
+而that引导的从句
+相当于看法和判断
+尤其是在中文表达中
+比如
+我确信的是什么
+我确信的就是
+that后面的信息
+所以这样的用法
+和动作后加承受着很相似
+也就是说
+以上句子相当于
+有些人认为这样的句子属于
+同位与从句
+因为
+I am sure that
+什么什么
+相当于
+I am sure of the fact that
+什么什么什么
+I am happy that
+什么什么什么
+等于
+I am happy about the fact that
+什么什么什么
+I am afraid that
+什么什么
+等于
+I am afraid of the fact that
+什么什么
+如果这样看
+那么
+that引导的从句
+实际上相当于同位与
+这么说似乎
+稍稍有些牵强
+因为句中毕竟
+本没有出现
+fact之类的词
+所以
+that引导的从句
+从形式上来看
+并不等于
+另一个词
+即同位与
+同与从句
+咱们之后还会细讲
+还有些人认为
+这样的句子
+实际上是在描述原因
+也就是
+原因状与从句
+咱们之后还会细讲
+比如
+I am happy
+that there is a carrot on the table
+等于
+I am happy
+because there is a carrot on the table
+这句话似乎是没有问题
+可是
+像I am sure that
+什么什么
+这样的句子
+如果理解为
+I am sure because
+什么什么什么
+好像又有些说不通
+总之
+这个句型还没有一个定论
+但是英语英语兔
+稍稍偏向于
+并与从句的规类
+不过话说回来
+语法的目的是
+让我们更好的使用语言
+所以更重要的是
+你知道
+怎样用这样的句子
+表达意思
+至于学术上到底怎么规类
+咱们大多数
+不搞语法研究的人
+不必过于在意
+下面咱们来说一个
+很简单的从句类型
+表语从句
+说到主语和宾语
+这两种句子成分
+咱们大多数人都很清楚
+甚至没学过
+也能本能理解
+可什么是表语呢
+英语英语兔之前
+在语法综述视频里
+和你说到过
+五种基本动词中
+有一类动词叫
+连系动词
+或者
+系动词
+它的功能
+仅次于给它
+之前和之后的部分
+划等号
+比如
+I am a rabbit
+中的系动词
+am
+就是在划等号
+The carrot tastes good
+中的系动词
+Taste
+也是在划等号
+只不过多了一层
+品尝的意思
+而这样的系动词
+之前是主语
+也包括咱们讲过的
+主语从句
+之后就是对主语
+做补充用的信息
+所以叫
+主语补语
+而主语补语的
+另一个名字就是
+表语
+两者是一一回事
+这样一来
+表语从句
+就好理解了吧
+就是用一个从句
+充当系动词之后的
+那个表语
+表语从句中
+最常见的系动词
+就是be动词
+而表语从句中的
+引导词
+和之前一样
+也有多种可能
+比如
+The problem is that
+The rabbit is hungry
+The reason is that
+There is no more carrot
+The question
+is whether the rabbit is hungry
+The question
+is what the rabbit should eat
+The question
+is where
+when
+how the rabbit should eat the carrot
+和之前我们见过的从句一样
+引导词开头
+之后的语续
+和成数据基本一致
+其实你应该看出来了吧
+表语从句
+或者说
+主语补语从句
+往往就是把
+之前讲到的主语从句
+移到系动词之后去而已
+比如之前的
+That the rabbit ate the carrot
+is a secret
+改成表语从句就是
+The secret
+is that the rabbit ate the carrot
+这两句话意思大致相同
+但是还是有些微妙区别的
+主要提前在要强调的信息
+刚才的那些例句中
+表语从句所在的复杂句中
+系动词都是be动词
+等于前面说到过
+系动词不一定是be动词
+也有可能是
+feel, seem, look, taste
+这样的系动词
+所以咱们也能看到
+这样的表语从句
+It seems that the rabbit is hungry
+It feels that you're not telling the truth
+这些句子中的It
+并不是某个物体
+它
+而是个形式主语
+没有实际意义
+你甚至可以理解为
+站个位置
+句子真正要表达的意思
+其实全部都被涵盖在了
+后面的从句中
+而后面的从句
+在语法上来说
+是的的确确的表语成分
+所以是
+表语从句
+好
+以上就是表语从句
+或者说
+主语补语从句
+最关键的概念
+下面咱们来说
+名词从句中的
+同位语从句
+咱们在语法综述视频里说过
+所谓同位语
+其实就是用不同的方式
+把一个概念再说一遍
+用逗号隔开
+否则会乱在一起嘛
+比如
+我的老师
+吐老爹
+喜欢胡萝卜
+这句话里可不是有两个主语
+分别是老师
+以及吐老爹
+他们是同一个概念
+吐老爹只不過是
+我的老师的另一个说法而已
+所以
+同样的道理
+这句话中
+我们当然可以把
+同语这个概念
+引申到从句
+也就是当一个从句来
+充当同位语时
+那么这个从句就是
+同位语从句
+这样的从句
+常在句中修饰抽象的名词
+因为抽象
+所以才要用另一种方式
+来再说一遍嘛
+比如
+兔子吃了胡萝卜这个事实
+并没有让我吃惊
+这里的
+是同一个概念
+以前以后用两种方式说出来而已
+后者显然就是
+由
+请注意这里因为用了引导词
+很容易看出
+从句从哪里开始
+所以也就不需要都好隔开了
+另外也请注意一下
+中文翻译的词序
+往往和英文不一样的
+因为咱们中文
+没有引导词的概念
+所以不能说
+这个事实兔子吃了胡萝卜
+并没有让我吃惊
+这个很好理解吧
+刚才的同位语从句
+包含了一只信息
+同位语从句
+当然也可以包含
+未知信息
+比如
+兔子是否会吃胡萝卜
+这个问题
+萦绕在我们所有人心中
+这里的
+也是个同位语从句
+把主语
+而接下来这句
+其中
+所以之后的
+其实就是把这里的
+重新定义了一番
+还是个同位语从句
+是句中
+之前我们在
+宾语从句中
+曾看到过这样的句子
+我确定
+桌上有根胡萝卜
+这样的句型
+也就是
+加形容词
+加从句
+的规类是有争议的
+具体解释
+请参见宾语从句视频
+但是
+如果把这句话改成
+那就一点争议都没有了
+因为它就成了
+纯粹的同位语从句
+你看出来了吧
+这里的
+同位语从句
+充当句子里的
+宾语
+下面咱们来说一个
+很多语法体系
+都不收入的从句
+你还记得什么是
+宾语补语吗
+咱们回应一下之前
+语法综述视频里说的
+五大类动词
+不及物动词
+单及物动词
+双及物动词
+复杂及物动词
+和连系动词
+也就是系动词
+分别对应这五大句型
+我们已经讲过的
+从句类型中
+主语从句
+宾语从句
+一般都是和
+第一 第二 第三类
+动词对应的
+而表语从句
+也就是主语补语从句
+是和第五类
+动词对应的
+而咱们这里的
+宾语补语从句
+自然是对应第三类
+需要宾语补语的动词
+比如
+call make
+consider等等
+先看一个简单句
+这句话中的
+me是复杂及物动词
+call的宾语
+而popper rabbit
+就是宾语补语
+对宾语me进行补充
+我们只要将
+popper rabbit
+这个充当宾语补语的
+专有名词
+用从句替换
+就能得到一个
+做宾语补语的从句
+即宾语补语从句
+you can call me
+what you like
+你可以叫我
+你想叫我的称号
+也就是
+你可以随便叫我什么
+这里的what you like
+就是一个宾语补语从句
+再比如
+my education made me
+who I am today
+我的教语造就了
+我今天事的这个人
+也就是
+我的教语
+成就了今天的我
+其中who I am today
+也是个宾语补语从句
+它相当于吧
+my education made me smart
+中的形容词
+smart
+这个词替换了一下而已
+这么一分析
+宾语补语从句
+也很好理解了吧
+因为宾语补语
+相对少见
+所以国内语法提起
+往往不太提这个概念
+甚至给从句分类时
+多半会略过
+宾语补语从句
+如果你看到
+别的从句分类体系里
+没有宾语补语从句
+请不要吃惊
+另外
+我们虽然把
+宾语补语从句
+放在名词从句里讲
+但是你应该看出来了
+宾语补语从句
+不见得一定有
+名词的性质
+也有可能是形容词的性质
+但如果把它放到
+形容词从句
+也有点奇怪
+不过话说回来
+从句的分类只是
+概念上的
+形式上的
+更重要的是
+知道从句背后的原理
+接下来
+咱们讨论英语
+三大类从句中的
+最后一类
+副词从句
+可想而知
+副词从句在句中
+起到副词的作用
+一般补充说明
+动词形容词
+副词等
+从句子成分上说
+它充当了句子的壮语
+所以副词从句
+也叫壮语从句
+两者是一回事
+只是英语对我在这里
+为了分类的统一性
+选取了
+副词从句这个术语
+副词从句与之前
+两大类从句
+即名词从句
+和形容词从句相比
+可以说种类很多
+因为做壮语
+在句子中
+做补充信息
+有多种可能
+这正是印证了
+兔生九子
+各有不同了
+咱们可以根据用途
+或意义
+把副词从句分类
+一 表时间
+二 表地点
+三 表条件
+四 表让步
+五 表方式
+六 表比较
+七 表原因
+八 表目的
+九 表结果
+在接下来的几期视频里
+咱们就来看看
+九子
+各有什么玄妙之处
+先来看大图
+时间副词从句
+咱们可以按时间参照点
+来分个类
+第一
+在某一时间点之前
+从句引导词
+before
+ru
+the rabbit ate a carrot at home
+before the wolf stopped by
+大卫郎串门之前
+兔子吃了根胡萝卜
+这里
+主句在从句之前
+也可以把从句提前写成
+before the wolf stopped by
+the rabbit ate a carrot at home
+但是如果从句在主句之前
+则要在从句后加上斗号
+便于断句
+第二
+在某一时间点之中
+也就是当时
+从句引导词
+when
+while
+as
+the rabbit was eating a carrot
+when I reached home
+我到家的时候
+兔子在吃胡萝卜
+the rabbit was eating a carrot
+while I was making a video
+我在做视频的过程中
+兔子在吃胡萝卜
+I ate a carrot as I made the video
+我一边吃胡萝卜
+一边做视频
+三者的不同在于
+when
+一般强调表示在某个时间点
+如当我回到家的那个时候
+实际上when有
+突然之意
+感受一下
+the rabbit was eating a carrot at home
+when the wolf stopped by
+兔子在家吃胡萝卜的时候
+突然大挥狼来串门了
+the rabbit was about to eat a carrot at home
+when the wolf stopped by
+兔子在家刚要吃胡萝卜的时候
+突然大挥狼来串门了
+在这突如其来的拜访中
+兔子感受到他
+注定要分享这根胡萝卜了
+你能体会到这种心酸吗
+while
+一般强调一个时间段内
+如当我在做视频的这个时间段之内
+as
+一般强调
+同时进行两个动作
+如同时吃胡萝卜和做视频
+第三
+在某一时间点之后
+从句引导词
+after
+如
+the rabbit ate a carrot after the wolf stopped by
+大挥狼串过门之后
+兔子吃了根胡萝卜
+结合前面的before
+兔子在没有大挥狼来串门的情况下
+吃了胡萝卜
+这不是兔子不爱分享
+而是时间点的问题
+因为是之前和之后发生的
+不可能做到分享
+在能分享的情况下
+兔子一定会分享的
+不幸接着往下看
+第四
+从之前某一时间点开始算
+从句引导词
+since
+注意
+这里是从某时间点算起的时间段
+往往暗示了对之后有影响
+而我们在之前的实态视频里提到过
+这样的情况下
+一般要使用完成状态
+比如
+the rabbit has shared three carrots
+since the wolf stopped by
+自从大挥狼来串门
+兔子已经分享了三根胡萝卜了
+这不 兔子的分享来了
+否定也是可以的
+如
+the rabbit has not stopped sharing carrots
+since the wolf stopped by
+自从大挥狼来串门
+兔子就一直在分享胡萝卜
+第五
+直到之后某一时间点
+从句引导词
+until
+这个有点像since的对立面
+即从某一时间点算起
+直到之后的某一时间点
+the rabbit waited until the wolf stopped by
+兔子一直在等直到大挥狼来串门
+你看
+兔子分享胡萝卜的决心非常坚定
+the rabbit did not eat any carrot until the wolf stopped by
+兔子直到大挥狼来串门
+才吃了一个胡萝卜
+可见这次大挥狼来串门
+一定是事先关照过了
+没有突然拜访之一
+所以兔子一定要等到大挥狼来
+一起分享胡萝卜
+第六
+一什么什么
+就什么什么
+从句引导词
+as soon as
+相当于一个动作
+仅跟着另一个动作发生
+the rabbit will eat a carrot
+as soon as the wolf leaves
+大挥狼一离开
+兔子就要吃一根胡萝卜
+哼哼
+兔子就是这么没出息
+最后再说一个
+the next time
+引导的时间装与充具
+the rabbit will share the biggest carrot
+the next time the wolf stops by
+下次大挥狼来串门
+兔子一定会一起分享最大的胡萝卜
+接下来咱们讲地点扶持充具
+相较于大兔的庞杂
+二兔就简单多了
+主要引导词就是where
+以及它的强调形式
+来表地点
+如
+the rabbit ate the carrot
+where he found it
+兔子在找到胡萝卜的地方吃了它
+where he found it
+就是个地点扶持充具
+在这里描述兔子吃胡萝卜的地方
+即他找到胡萝卜的地方
+你也许会说
+等等
+这好像和咱们之前说过的某个
+订女充具
+也就是形容词充具差不多啊
+特别是对应的中文翻译
+完全就是个订女充具嘛
+好问题
+咱们来比较一下
+the rabbit ate the carrot
+where he found it
+the rabbit ate the carrot
+at the place where he found it
+看出区别了吗
+第一句话
+也就是这里的複词充具
+直接等于地点
+而第二句话
+也就是我们之前说的订女充具
+是修饰先行词place
+记一个已经交代了的
+但是没有具体限定的地点
+咱们还可以再加两句比较一下
+this is where he found the carrot
+where he found the carrot
+is a secret
+这两句是什么充具
+你应该看出来了
+他们的结构是
+this is
+什么什么什么
+什么什么
+is a secret
+所以分别是表语
+也就是主语补语充具
+和主语充具
+所以光看见引导词where
+咱们还不能确定
+该充具是哪种充具
+得分别对待
+如果你还是一脸问好
+这意味着你该补课了
+快去看看英语
+托我之前做的关于
+订语充具
+表语充具
+和主语充具的视频
+复习真的很重要哦
+咱们再开始提到
+where的强调形式
+它有点尽随于咱们中文的
+不管哪里
+任何地方
+所有地方
+这样的引导词包括
+wherever
+everywhere
+anywhere
+比如
+the rabbit will go wherever he can find the carrot
+这句话和
+the rabbit will go where he can find the carrot
+很相似
+只不过wherever强调了
+不管哪里
+只要能发现胡萝卜
+这兔子就会去
+再看
+the rabbit sees the carrot everywhere he goes
+兔子在他到的地方
+都看见一根胡萝卜
+the rabbit can eat a carrot anywhere he likes
+兔子可以在任何他喜欢的地方
+吃一根胡萝卜
+他们的区别在于
+前者强调所有地方
+后者强调任何某一处地方
+你可以把他们理解为
+等效相应的定语重剧
+the rabbit sees the carrot at every place where he goes
+the rabbit can eat a carrot at any place where he likes
+接下来咱们讲比较复制重剧
+英语的形容词有所谓的比较级
+比如
+smart
+smarter
+聪明
+更聪明
+big
+bigger
+大
+更大
+beautiful
+more beautiful
+漂亮
+更漂亮
+可能你也见过这样的句子
+he is smarter than me
+他比我聪明
+this carrot is bigger than that one
+这根胡萝卜比那更大
+she is as beautiful as snow white
+她和白雪公主一样漂亮
+但是其实你可能不知道
+以上这些常见的句子
+都可以算是省略剧
+或者口语花用法
+他们完整的正式的形式
+都是副词
+或者说壮语重句中的比较副词
+或者说比较壮语重剧
+he is smarter than I am
+她比我聪明
+this carrot is bigger than that one is
+这根胡萝卜比那更大
+she is more beautiful than snow white is
+她比白雪公主还漂亮
+其中
+then I am
+than that one is
+then snow white is
+实际上都是副词重剧
+用比较的方式对前面的主句
+进行补充说明
+尤其是第一句这样的
+用代词宾格mi
+是口语花的形式
+正式是
+he is smarter than I am
+你是否也经常犯这样的
+语法错误呢
+请在公评上告诉我
+比较嘛
+也不一定非要更怎么样
+也可能同样的怎样
+如
+he is as smart as I am
+this carrot is as big as that one is
+she is as beautiful as snow white is
+一生也可以省略或者口语化为
+he is as smart as I
+or he is as smart as me
+this carrot is as big as that one
+she is as beautiful as snow white
+还有种常见的比较副词重剧是
+the比较级
+the比较级的形式
+比如
+the more you practice English
+the more fluent you become
+你越多练习英语
+你就越流利
+the more coins you give me
+the more videos I make
+接下来咱们讲条件副词重剧
+条件副词重剧
+其实就是咱们通常说的条件剧
+如
+if the rabbit sees a carrot
+he will eat it
+这个条件只是单纯的假设
+属于真实条件剧
+而咱们之前讲英语动词的虚拟语气的时候
+就讲到过虚拟条件剧
+既和事实相反的假设
+如
+if I saw a carrot
+I would eat it
+if I had seen a carrot
+I would have eaten it
+就是使用了动词虚拟语气的条件副词重剧
+也许你听过所谓主将重现的说法
+意思就是
+主句用将来时代
+而重剧用现在时代
+如刚才的
+if the rabbit sees a carrot
+he will eat it
+这句话等于
+the rabbit will eat the carrot
+if he sees it
+两句中
+if 引导了重剧
+使用的是一般现在时代
+之后是主句
+用一般将来时代
+有人会说
+no 你看 主将重现吗
+在英语通过看来
+这又是国内英语教学史上
+最模糊的总结之一
+不说别的
+就光说
+主将重现里面的
+将和线
+这个怎么用到另外两句
+if I saw a carrot
+I would eat it
+if I had seen a carrot
+I would have eaten it
+难道再来俩口诀
+主过去将来从过去
+主过去将来完成
+从过去完成
+所以
+到底为什么我们说
+主将重现呢
+我们先讲
+所谓主将重现中的线
+请回忆一下
+英语兔之前的
+时代系列视频中
+讲到的一般现在时代
+它真的是表示
+现在发生的动作和时间吗
+这个时代的重点
+往往不是现在这个时间
+而是一般这个状态
+什么叫一般状态
+就是简单的
+默认的普通的状态
+比如
+rabbit eat carrots
+兔子吃胡萝卜
+the sun rises in the east
+太阳从东边升起
+你看
+一般现在时代最常见的情况
+就是表达习惯或客观事实
+其中没有特别指出状态
+虽然被称作一般现在时
+却和现在没啥关系
+如果你要说
+现在正在进行的动作
+当然要有明确的
+现在进行时代
+the rabbit is eating a carrot
+the sun is rising above the earth
+所以英语兔问你
+if I see a carrot
+如果我看见一根胡萝卜
+中间真的有时间信息吗
+你也许要说
+那肯定是将来啊
+你再想想
+这真的是明确在将来发生的事吗
+如果你真确定了
+干嘛还用如果
+这不自相矛盾吗
+英语的将来时代
+指的是非常确定会发生的事
+I will eat a carrot
+是我确定我将来会吃根胡萝卜
+问题是
+这么做的条件
+我不确定是否会形成啊
+所以条件只能用一般状态
+if I see a carrot
+而不是if I will see a carrot
+这里稍微有点绕
+所以英语兔我再重复一遍
+我不确定
+我是否一定会看见一只胡萝卜
+所以条件句中
+只能去掉时间信息
+表达一个一般的
+默认的普通的状态
+使用一般现在时代
+而不是用明确的
+会发生的一般将来时代
+但是如果这个假设的条件成立
+在这种情况下
+我一定会明确的做
+吃胡萝卜这个动作
+所以主句
+也就是在这种条件
+成立的情况下
+使用一般将来时代
+表示明确在将来会发生的动作
+其实你再想想咱们自己的中文
+我们是说
+如果我将会看见一根胡萝卜
+我会吃它
+还是如果我看见一根胡萝卜
+我会吃它
+我们中文自己在表达条件时
+其实也不表达
+将来明确会发生的这个意思
+对不对
+好 以上讲的稍微有些繁琐
+主要是为了让你搞清背后的原理
+进一步从规律上说
+条件句总是比主句
+在实态上落后一个时间段
+你可以应用于虚拟语气
+如果我看见一根胡萝卜
+我会吃它
+如果我看见一根胡萝卜
+我会吃它
+你看
+他们是不是也符合
+从句比主句落后一个时间段
+也许又有人要说了
+为什么虚拟语气的条件句
+有过去式或者过去分词啊
+这恰恰就是虚拟语气的特殊之处
+虚拟语气条件句中的
+So并不是在表达时间
+不是说我明确在过去看见什么什么
+而是表达与现实相反的条件
+如果你对虚拟语气不是很了解
+请参见应语图我的虚拟语气视频
+除了if可以引导条件复字冲击
+还有unless
+其实就是把if反着说
+咱比较一下
+if you like this video
+you will give it a thumbs up
+如果你喜欢这个视频
+你会给它点赞
+也就是
+if you don't like this video
+you will not give it a thumbs up
+如果你不喜欢这个视频
+你不会给它点赞
+这个条件复字冲击中的引导词
+可以改为unless除非
+unless you like this video
+you will not give it a thumbs up
+除非你喜欢这个视频
+你不会给它点赞
+很简单吧
+除了if和unless
+这两种最主要的
+还有其他一些词和词组
+可以构成条件复字冲击
+比如
+provided that my video is excellent
+you will give it a thumbs up
+如果我的视频很棒
+你会给它点赞
+又或者
+as long as I make excellent videos
+you will remain my follower
+只要我一直做高质量视频
+你会继续关注我
+in case you don't understand
+please comment below
+如果你不明白
+请在下方评论
+他们都是条件复字冲击
+接下来的复字冲击
+叫做让步复字冲击
+它和之前的条件复字冲击
+有些相通的地方
+都是产数某种情况
+或做出某种假设
+但接下来
+会更进一步
+做出一个相反
+或相对的产数
+最常见的就是
+即使什么什么
+也什么什么
+所以才有让步这一说
+我们来看几个例子
+even if I see a carrot
+I will not eat it
+怎么样
+和条件复字冲击有些相吧
+这里的even去掉
+句子照样通顺
+只不过加了even
+就有了让步的意思
+就算是我看见胡萝卜
+这种情况发生
+我也会做出一个
+在这个语境下
+相反的动作
+即不吃它
+让步的情况
+也不一定是假设
+而可能就是事实
+比如
+although I see a carrot
+I will not eat it
+尽管我看见一个胡萝卜
+但我不会吃它
+这里是说
+我看见胡萝卜是个事实
+但是还是让步
+就算这是事实
+又怎么样呢
+我还是不会吃它
+这个引导词although
+也可以用though
+或even though
+来替代
+但是请注意
+虽然咱们中文说
+尽管或虽然
+什么什么
+但是什么什么
+英文可不能说although
+though
+even though
+but
+你想想这是为什么
+你可别说
+规则呗
+固定搭配
+或固定不搭配呗
+你想啊
+咱们是在讲从句吧
+所以这里although
+引导了从句
+后面就是主句
+不需要别的词
+就已经构成了一个
+复杂句
+complex sentence
+如果你在主句前面加个but
+那还是复杂句吗
+but这样的连词
+能构成一个复合句
+complex sentence
+如
+I see the carrot
+but I will not eat it
+可是咱们要是又用引导词although
+又用连词but
+这不就成杂交胡萝卜了吗
+although I see a carrot
+but I will not eat it
+到底是算复杂句
+还是复合句呢
+肯定不行嘛
+现在你总明白
+其中的道理了吧
+请把恍然大物
+拿在公评上
+还有一个很重要的让步
+从句用法是
+no matter
+加疑问词的形式
+刚才咱们说到让步
+都是某种具体情况
+而这里的让步
+是未知情况
+但依旧不管如何
+什么什么
+no matter what happens
+I will not eat the carrot
+不管什么事发生
+我都不会吃这胡萝卜
+no matter who orders me
+I will not eat the carrot
+不管谁命令我
+我都不会吃这胡萝卜
+no matter how hungry I am
+I will not eat the carrot
+不管我有多饿
+我都不会吃这胡萝卜
+这个no matter
+也可以用regardless of
+来取代
+ru
+regardless of
+what kind of video I make
+you will give it a thumbs up
+不管我做什么样的视频
+你都会给它点赞
+对吗
+right
+接下来咱们讲方式副词从句
+最常见的
+是两种方式
+我们来看一个例子
+I feel good
+as if I had just eaten the carrot
+我感觉良好
+就好像我刚吃了
+跟胡萝卜一样
+这里的好像
+其实就是在做一个
+与过去相反的假设
+你
+是不是听上去很耳熟
+这和虚拟语气很像啊
+如果是虚拟语气的
+条件副词从句
+咱们可能会说
+if I had eaten the carrot
+I would have felt good
+如果我刚才吃了胡萝卜的话
+这是和过去试试相反的
+这里暗示我刚才没吃胡萝卜
+我现在就会感觉良好
+看到一个微妙的区别了吧
+这里的方式副词从句的主句
+直接就交代了某种情况
+然后用从句交代一个
+与试试相反的假设
+但是不管怎么样
+那种情况已经发生了
+在这里
+I feel good是确认的情况
+而在虚拟语气中
+因为假设的条件并非事实
+所以I feel good也并不是确认的情况
+再看一个例子
+you spent so much money
+as if you were a millionaire
+一上来就交代你花很多钱
+然后再说这种情况
+也就是你花钱的效果
+就和一个虚拟的与试试相反的
+假设的情况下一样
+也就是就好像你是百万富翁
+但你并不是
+再比较这句虚拟语气
+if you were a millionaire
+you would spend a lot of money
+意思是
+如果你是百万富翁
+但你并不是
+你会花很多钱
+言下之意是
+因为你有钱是假想
+所以你并不会花很多钱
+看出区别了吧
+刚才的方式是假想
+接下来不用假想
+比如
+eat the carrot as I do
+像我吃胡萝卜一样吃胡萝卜
+leave the carrot as it is
+别动这胡萝卜
+之意是
+让这胡萝卜像原本那样别碰它
+看到没有
+这样的方式副词从句中
+虽然也描述了某种情况
+但是并不是假设
+而是某种事实的产数
+大家理解为
+正在发生的某种方式
+我们其实可以把之前的几个
+方式状与从句
+真的用包含了
+方式这个词的行字从句来表达
+如
+you spend money the way millionaires do
+eat the carrot the way I eat it
+所以你看
+要表达一个意思
+往往可以使用
+不同类型的从句
+只不过有些听上去
+更常用
+更自然
+更简洁
+接下来
+我们把最后三种
+有相同之处的副词从句
+原因副词从句
+目的副词从句
+结果副词从句
+他们的共同点在于
+都是表达了某种因果
+即A导致B这样的情况
+咱们来仔细看一下
+先是原因副词从句
+这一类再常见不过了
+比如
+the rabbit ate the carrot
+because he was hungry
+这里的because he was hungry
+就是个原因副词从句
+说不定你平时经常把because
+挂在嘴边
+都没意识到这是个从句呢
+不过也请注意
+我们中文说
+因为所以
+英语可不能说
+because the rabbit was hungry
+so he ate the carrot
+为什么不行
+这和之前解释的
+为什么不能用although
+but
+一个道理
+because引导从句
+所以从句前什么也不用加
+构成了一个复杂句
+complex sentence
+而so
+是用来构成一个复合剧
+complex sentence的连词
+比如
+the rabbit was hungry
+so he ate the carrot
+就是一个复合剧
+没毛病
+但如果
+because和so都用
+那到底是复杂句
+还是复合剧
+那就混了
+除了because
+这个引导词
+构成原因副词从句
+咱们还能用since和as
+先看since
+since you're hungry
+you can eat the carrot
+既然你饿了
+你可以吃这胡萝卜
+注意这里的since
+不是时间副词从句那个
+从某个时间点开始的意思
+而是介绍某个原因
+这句话千万别理解为
+自从你饿了的时间算起
+什么什么什么
+再看as
+as you were not here
+we ate the carrot without you
+因为你之前不在这
+所以吃胡萝卜没带你一个
+这里的as也和咱们之前说的
+方式副词从句中的
+eat the carrot as I do
+中的那个
+像什么什么一样有区别
+这里也是表原因
+也千万别理解为
+就像你之前不在这一样
+什么什么
+那你肯定要问了
+because since as
+都可以构成原因副词从句
+那么他们有什么区别呢
+有两大区别
+第一
+从因果或者说
+语气的程度上说
+because高于since
+since高于as
+because 引出的是
+实实在在的因果关系
+比如
+因为这视频很棒
+所以要点赞
+because this video is excellent
+you should give it thumbs up
+since 引出的是
+大家都已经知道的情况
+比如
+众所周知
+英语兔指出精品
+所以要点赞
+since all my videos are excellent
+you should give this video a thumbs up
+as 引出的是
+显而易见的事实
+比如
+显而易见我脸皮很厚
+所以求你点赞
+as I have thick skin
+I'm begging you for a thumbs up
+第二就是语序的区别
+because 引导的从句
+在主句前后都可以
+as、since
+和as 引导的从句
+一般只能放在主句之前
+其实
+for 这个词
+也可以表示一定的因果关系
+比如
+you must really like me
+for you have given all my videos a thumbs up
+你肯定很喜欢我英语兔
+因为你给我所有的视频都点赞了
+但是
+请特别注意
+for 构成的不是原因状语从句
+for 在这里构成
+复合句
+compound sentence
+而不是复杂句
+complex sentence
+也就是说
+刚才那剧里面的
+for you have given all my videos a thumbs up
+可不是从句
+you must really like me
+和you have given all my videos a thumbs up
+是有着同等地位的句子
+前者是个推测
+而后者补充了推测的原因
+请仔细体会这两句的区别
+because you like me
+you have given all my videos a thumbs up
+原因
+你喜欢我
+结果
+你给所有英语兔视频都点赞了
+you must really like me
+for you have given all my videos a thumbs up
+推测的结果
+你喜欢我
+这么推测的原因
+你给所有的英语兔视频都点赞了
+他们可以说是很不同的用法
+千万不要像很多人以为的那样
+for 可以直接替换because
+只不过与其弱一点而已
+接下来我们说目的状语从句
+这类复杂从句也挺好理解
+也有一定的因果关系
+只不过是使用目的的方式说出来的
+因为要达到目的 a
+从句
+所以做了 b 主句
+或者说之所以做 b 主句
+是为了达到目的 a 从句
+比如
+in order that I could finish the video in time
+I pulled an all nighter
+为了及时完成视频这个目的
+我熬夜不睡干视频
+这句话基本等于
+I pulled an all nighter
+so that I could finish the video in time
+注意 so that 不可以放在句首
+另外要注意
+目的状语从句中
+一般使用情态动词
+can, could, may, might, should, would 等
+因为这样能更好体现目的性
+这点我们马上讲下一种从句
+结果状语从句
+你就能更好体会了
+结果状语从句
+也可以由 so that 构成
+我们来看一个例子
+I ate a lot of carrots for lunch
+so that I wasn't hungry at all in the afternoon
+你能看出 so that 引导这里的结果状语从句
+和引导之前的目的状语从句有什么区别吗
+如果还不是很清楚
+咱们来看这句话
+the temperature was low so that the lake froze
+气温很低,所以湖结冰了
+显然这样的句子只能用结果来解释
+你总不能说
+气温很低,目的就是让湖面结冰吧
+这也不禁让我想起了 so
+也是表示因此事结果是
+如 I like this video so I'll give it a thumbs up
+它跟 so that 的区别在哪呢
+还记得上次讲的 because of for 的区别吗
+对 so 连接了两个并列句
+从而构成了复合句
+I like this video 和 I give it a thumbs up
+是两个同等地位的句子
+而 so that 引导的是副词从句
+它起到的作用就是
+解释说明主句的情况
+是主句动作产生的结果
+刚才那句话
+I ate a lot of carrots for lunch
+so that I wasn't hungry at all in the afternoon
+我们还可以用 so 什么什么
+that 什么什么这个结构
+I ate so many carrots for lunch
+that I felt sick afterwards
+我吃了那么多胡萝卜
+导致 也就是结果是
+我之后感到不舒服
+相似的还有 such 什么什么
+that 什么什么
+不过 such 后要接名词
+而不是形容词
+比如 it was such a tasty carrot
+that I ate it all at once
+这是个如此好吃的胡萝卜
+以致于
+结果我一下子就吃完了它
+如果你一定要用 so 什么什么
+that 什么什么
+也不是不可以
+但是要说
+it was so tasty a carrot
+that I ate it all at once
+是不是有点奇怪
+但是的确
+so 后面要接形容词
+所以只能把 a carrot
+放在形容词之后了
+好
+所有的从句就讲到这里
+希望对你有帮助
+让你对英语从句
+有了更深刻的理解

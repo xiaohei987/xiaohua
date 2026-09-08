@@ -53,6 +53,8 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             upgradeExamQuestionsCategoryIndex();
             createBiologyFigureLibraryTable();
             createChineseVideoTable();
+            createEnglishVideoTable();
+            seedEnglishVideos();
             createHistoryReciteTables();
             seedRecitePointsIfEmpty("history_recite_points", "db/seed/history_recite_points_seed.sql");
             upgradeHistoryReciteFirstLearnDateNullable();
@@ -69,6 +71,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             seedAppSetting("anti_cheat_max_violations", "3", "四科闯关防作弊终止次数（1-10）");
             upgradeChatConversationsAddLanguage();
             upgradeTaskSystemV2();
+            syncMainlineCourseTaskText();
             seedCoinSetting("task_daily_reward", 2, "每日任务单项完成奖励金币数");
             seedCoinSetting("task_weekly_reward", 10, "每周试炼完成奖励金币数");
             createWithdrawTables();
@@ -352,6 +355,73 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='语文闯关视频'
                 """);
             log.info("数据库升级：创建 chinese_videos 表");
+        }
+    }
+
+    /** 英语语法视频闯关：五篇、29 个顺序关卡，观看进度复用 user_video_progress。 */
+    private void createEnglishVideoTable() {
+        if (!tableExists("english_videos")) {
+            jdbcTemplate.execute("""
+                CREATE TABLE english_videos (
+                  id INT AUTO_INCREMENT PRIMARY KEY,
+                  video_id VARCHAR(64) NOT NULL UNIQUE COMMENT '业务ID，如 en-grammar-01',
+                  title VARCHAR(255) NOT NULL COMMENT '视频标题',
+                  section VARCHAR(64) NOT NULL COMMENT '篇章名',
+                  section_no INT NOT NULL DEFAULT 0 COMMENT '篇章序号',
+                  order_no INT NOT NULL DEFAULT 0 COMMENT '全局P序',
+                  quiz_required TINYINT NOT NULL DEFAULT 1 COMMENT '1=看完需答题 0=先导篇仅观看',
+                  video_url VARCHAR(512) NOT NULL COMMENT '视频文件URL',
+                  transcript LONGTEXT COMMENT '完整文字稿，仅用于AI出题',
+                  duration_sec INT DEFAULT 0 COMMENT '视频时长（秒）',
+                  status TINYINT DEFAULT 1 COMMENT '1=上线 0=下线',
+                  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                  UNIQUE KEY uk_english_video_order (order_no)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='英语语法闯关视频'
+                """);
+            log.info("数据库升级：创建 english_videos 表");
+        }
+    }
+
+    /** 英语课程种子 SQL 使用 ON DUPLICATE KEY UPDATE，可在每次启动时安全同步文字稿与元数据。 */
+    private void seedEnglishVideos() {
+        try {
+            ClassPathResource resource = new ClassPathResource("db/seed/english_videos_seed.sql");
+            if (!resource.exists()) {
+                log.warn("数据库升级：英语课程种子文件尚未生成");
+                return;
+            }
+            String sql = new String(resource.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            jdbcTemplate.execute(sql);
+            Integer count = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM english_videos WHERE video_id LIKE 'en-grammar-%'", Integer.class);
+            Integer ordered = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(DISTINCT order_no) FROM english_videos WHERE video_id LIKE 'en-grammar-%' " +
+                            "AND order_no BETWEEN 1 AND 29", Integer.class);
+            Integer quizCount = jdbcTemplate.queryForObject(
+                    "SELECT SUM(quiz_required) FROM english_videos WHERE video_id LIKE 'en-grammar-%'", Integer.class);
+            if (!Integer.valueOf(29).equals(count) || !Integer.valueOf(29).equals(ordered)
+                    || !Integer.valueOf(27).equals(quizCount)) {
+                throw new IllegalStateException("英语课程种子校验失败：应为29集连续P序，且27集需要测验");
+            }
+            log.info("数据库升级：英语语法课程 29 集种子数据同步完成");
+        } catch (Exception e) {
+            log.error("数据库升级：导入英语课程种子数据失败", e);
+        }
+    }
+
+    /** 将已派发但尚未完成的旧“今日课文”同步为三科通用“今日课程”。 */
+    private void syncMainlineCourseTaskText() {
+        if (!tableExists("user_tasks")) return;
+        try {
+            int updated = jdbcTemplate.update("""
+                    UPDATE user_tasks
+                    SET task_name = '今日课程',
+                        description = REPLACE(description, '课文练习', '学习闯关')
+                    WHERE task_type = 'lesson_learning' AND status <> 2
+                    """);
+            if (updated > 0) log.info("数据库升级：已同步 {} 条每日主线课程任务文案", updated);
+        } catch (Exception e) {
+            log.warn("数据库升级：同步每日主线课程任务文案失败: {}", e.getMessage());
         }
     }
 

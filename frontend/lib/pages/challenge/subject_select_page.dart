@@ -130,7 +130,7 @@ class _SubjectSelectPageState extends State<SubjectSelectPage>
   List<Subject> get _subjects {
     final subjects = LessonRepository.I.getSubjects();
     if (!widget.courseOnly) return subjects;
-    return subjects.where((subject) => subject.id == 'chinese' || subject.id == 'math').toList();
+    return subjects.where((subject) => subject.id == 'chinese' || subject.id == 'math' || subject.id == 'english').toList();
   }
 
   Widget _buildBgDecorations() {
@@ -267,6 +267,8 @@ class _SubjectCardState extends State<_SubjectCard> {
       onTap: isAvailable
           ? () => context.push(subject.id == 'chinese'
               ? '/challenge/chinese/videos'
+              : subject.id == 'english'
+                  ? '/challenge/english/videos'
               : subject.requiresGrade
                   ? '/challenge/subject/${subject.id}/grade'
                   : '/challenge/${subject.id}-recite')

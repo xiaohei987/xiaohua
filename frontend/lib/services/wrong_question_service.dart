@@ -6,7 +6,7 @@ class WrongQuestionService {
   WrongQuestionService._();
   static final WrongQuestionService I = WrongQuestionService._();
 
-  /// 上报错题（古诗/数学用）
+  /// 上报错题（含英语语法闯关）。
   Future<void> addWrongQuestion(Map<String, dynamic> data) async {
     await ApiClient.I.dio.post('/wrong-questions', data: data);
   }

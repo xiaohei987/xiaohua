@@ -1,0 +1,214 @@
+连词,顾名思义,就是把语句连接起来,增加语句逻辑性的词。
+你可能一下就想到咱们中文的,然后诞识、英词。
+它们当然在英文中都有对应。
+这样的连词,你可以理解为,
+把处于同等的并列的语法地位的单词、词组或句子连起来。
+所以这一大类连词叫并列连词,
+等下我们会细看其中的分类。
+不过,英文中还有一类连词是专门连接英文、主句和从句的。
+因为从句可以理解为主句的句子成分,从属于主句。
+所以这一大类连词叫从属连词。
+因为咱们中文没有英文那样的从句,
+所以这一类英文连词,你需要特别注意一下。
+咱们先看并列连词这一大类。
+刚才说了,并列连词连接的,
+是有着并列的同等与法地位的单词、词组和句子。
+虽然有同等与法地位,但是在逻辑上有可细分下去。
+最容易理解的就是并列连词中的表并列关系的连词。
+The rabbit is smart and cute。
+这兔子聪明且可爱。
+The rabbit teaches English and makes videos。
+兔子教英语并做视频。
+Both the rabbit and the wolf like carrots。
+兔子和狼都喜欢胡萝卜。
+The rabbit not only teaches English, but also makes videos。
+兔子不仅教英语,还做视频。
+The rabbit teaches not only English, but also German。
+兔子教的不仅是英语,还有德语。
+并列关系还可以比较否定。
+如
+The rabbit likes neither apples, nor pears。
+兔子既不喜欢苹果,也不喜欢梨子。
+Neither the rabbit nor the wolf likes apples。
+兔子和狼都不喜欢苹果。
+请注意,这里的谓语动词Likes和前面的Wolf一致,
+所以用第三人称单数。
+这个叫做究竟原则,咱们等下还要提到。
+千万别以为选择关系和并列连词冲突。
+咱们说的并列连词是连接并列语法地位的意思。
+而这种并列连词表达的逻辑意思可以是
+从什么什么选择。
+如
+What is the rabbit like?
+Apples or carrots?
+兔子喜欢什么?
+苹果还是胡萝卜?
+Either the rabbit or the wolf
+is going to the party this evening。
+不是兔子,就是狼,会去参加今晚的聚会。
+与并列关系比较否定类似,选择关系也可比较否定。
+The rabbit neither ate nor slept yesterday。
+兔子昨天既没吃也没睡。
+Hurry up or else, otherwise you'll be late。
+快点,否则你要迟到了。
+Either the rabbit or I am going to the party this evening。
+不是兔子,就是我将要参加今晚的聚会。
+注意到了吗?
+这里的谓语动词是M。
+这也是因为之前提到的旧境原则,
+即谓语动词有靠它最近的主语决定。
+其实之前的并列关系的连词
+not only but also也遵循这一原则。
+如
+not only the rabbit but also his friends
+are going to the party this evening。
+不仅兔子
+还有他的朋友们也会去参加今晚的聚会。
+转折也好理解,虽然但是嘛。
+请把虽然但是打在公屏上。
+The rabbit cooked some carrots,
+but he didn't eat any。
+兔子煮了些胡萝卜,
+但他没吃。
+这里的but还可以用it。
+The rabbit cooked some carrots,
+yet he didn't eat any。
+这里的it是并列连词比较转折,
+而不是副词表示还没有。
+请比较。
+I haven't eaten yet,
+yet I'm not hungry。
+我还没吃,
+但我还不饿。
+第一个it是副词,
+第二个才是连词。
+The rabbit is busy,
+so he won't go to the party tonight。
+兔子很忙,
+所以今天晚上他不能参加聚会了。
+连词前面是原因,
+连词后面是结果,
+这样的前因后果很好理解。
+咱们还可以用therefor来替代so。
+The rabbit is busy,
+therefor he won't go to the party tonight。
+这一听起来也有点太温舟舟了,
+因为therefor也通常用于书面。
+刚才是前因后果,
+但也可以是前果后因。
+The rabbit will skip lunch,
+for he is busy making a video。
+兔子不吃午餐了,
+因为他在忙着做视频。
+for在这里可不是表为了的介词,
+而是个表因为的连词。
+你看,兔子做视频都废情忘识了,
+你不表示一下吗?
+这里你可能要问了,
+because哪里去了?
+because不是常见的因为吗?
+这是因为啊,
+because不属于并列连词,
+而是属于第二大类连词,
+从属连词。
+开头咱们说,
+从属连词是连接英文主句和从句的。
+那么显然,
+咱们得先了解从句。
+如果你对从句还不是十分了解,
+请接英语读我的从句视频系列。
+从属连词可以分为两类,
+一类引导名词性从句,
+包括主语从句、
+并语从句、
+表语从句、同语从句,
+还有一类引导副词性从句,
+及壮语从句。
+他们在英语读从句视频里出现频率都很高。
+这里咱们复习一下,
+that引导四种名词性从句时,
+只起连接作用,
+在句中没有实际意义。
+在并语从句中可省略。
+主语从句。
+that the rabbit ate the carrot was obvious。
+兔子吃了胡萝卜,这很明显。
+并语从句。
+I saw that the rabbit ate the carrot.
+我看见兔子吃了胡萝卜。
+I don't know if the rabbit ate the carrot.
+我不知道兔子是否吃了胡萝卜。
+表语从句。
+the fact is that the rabbit ate the carrot.
+试试是兔子吃了胡萝卜。
+同语从句。
+The question whether the rabbit will eat the carrot
+is on all our minds。
+兔子是否会吃胡萝卜这个问题
+萦绕在我们所有人心中。
+再看从属连词中引导状语从句的连词。
+这样的连词就多多了。
+具体的请参见英语组从句视频。
+这里只快速列举出这些从属连词。
+时间状语从句的连词
+when while as
+before
+after
+until
+since
+地点状语从句的连词
+where
+wherever
+比较状语从句的连词
+then
+as
+条件状语从句的连词
+if
+unless
+任不状语从句的连词
+although
+though
+even though
+even if
+while
+方式状语从句的连词
+as
+as if
+as though
+原因状语从句的连词
+because
+终于看到because了。
+because是连接主句从句的从属连词
+而不是并列连词。
+注意
+它不能与并列连词so联用
+since
+as
+目的状语从句的连词
+in order that
+so that
+so
+结果状语从句的连词
+so什么什么that
+such什么什么that
+so
+还是那句话
+从属连词的细节
+请参见从句视频系列
+以上就是英语连词最核心的概念
+咱们快速总结一下
+英语连词分两大类
+并列连词和从属连词
+牵着连接处于并列的
+同等语法地位的词
+词组和句子
+后者连接主句和从句
+并列连词从逻辑上
+又可分为
+并列关系选择关系
+转折关系
+英国关系等
+而从属连词
+引导的是两大类从句
+名词性从句
+和副词性从句

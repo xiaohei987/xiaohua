@@ -1,0 +1,218 @@
+这次咱们来说独立主格结构。
+这个坑是在讲《非慰与动词》中的过去分词是挖下的。
+不知你是否还记得?
+不记得的话就说明你该去复习一下过去分词的视频了。
+可能当时你就学废了。
+不过没关系,咱们今天就要把学废的武功再学回来。
+英语吐大师可是很讲武德的。
+咱们先回忆一下《非慰与动词》对从具的简化。
+因为吐子被狼邀请了,所以吐子决定参加聚会。
+但学过《非慰与动词》后,这个句子就可以改写成
+invited by the wolf, the rabbit decided to go to the party.
+invited 就是过去分词了。
+相信你不会再感觉陌生了。
+因为句子的主语是 the rabbit。
+它跟invited这个动作之间是一种被移动的关系,
+所以使用过去分词。
+你注意到没有,相比较上一个句子,
+省略掉了because he was 这一部分,
+却同样达到了表原因这一目的,
+从而使这个句子达到了简化的效果。
+也许有人问了,你这还是在说《非慰与动词》,
+跟独立主歌结构有什么关系啊?
+别急嘛,咱们再看这句。
+because the wolf invited him,
+the rabbit decided to go to the party.
+因为狼邀请了兔子,
+所以兔子决定去参加聚会了。
+哎呀,后面的主句中是the rabbit,
+前面的原因状语从句中是the wolf.
+那咱们怎么减话?
+直接去掉because 及后面的部分,
+是这样吗?invited him,
+the rabbit decided to go to the party.
+好像不对啊,
+谁邀请兔子?the wolf?
+那 wolf 不能省略啊?
+那难道是这样?the wolf invited him,
+the rabbit decided to go to the party.
+还是有问题,
+这样一来,
+兜号连接了前后两个亿完整的句子。
+而一个句子只能有一个慰与动词,
+不是吗?
+那好,
+既然后面 rabbit 那里用了慰与动词,
+那么前面 wolf 那里就不能用慰与动词了。
+得用非慰与动词,
+而这里 wolf 是邀请者,
+是主动而不是被动,
+所以就要用现在分词了。
+那再改一下。
+the wolf inviting him,
+the rabbit decided to go to the party.
+恭喜你答对了。
+也恭喜你,
+正是了解了独立主格结构的真面目。
+嗯?
+你可能要问,
+这怎么就了解了独立主格结构的真面目了?
+你看啊,
+这个句子的主干是
+the rabbit decided to go to the party,
+而前面,
+the wolf inviting him 中,
+invite 这个动作是由 the wolf 发出的,
+而不是真正的主语,
+the rabbit 发出的动作,对不对?
+所以语法上,
+把 the wolf 称为动词 invite 的逻辑主语,
+而这就是独立主格中的主格。
+那独立又该如何理解,
+因为 the wolf 是由理于真正主语,
+the rabbit 之外的呀。
+在 the wolf inviting him 中,
+自立门户独立了出来。
+不过呀,
+这个独立的主语,
+还是不能跟真正的主语相提并论。
+要不怎么说是独立主格,
+而不是独立主语呢?
+好,
+那咱们接下来再细看一下独立主格结构对从具的简化,
+如果天气允许,
+兔子就会出门。
+这也是 if 引导的条件状与从具,
+因为从具中的 the weather 和主具中的 the rabbit 明显不同,
+那让独立主格结构来秀一下高级表达,
+the weather permitting,
+the rabbit will go out.
+如果天气允许,
+兔子就会出门。
+继续看,
+独立主格结构对从具的简化,
+继续看,
+after the work was finished,
+the rabbit went home.
+after 引导的是时间状与从具,
+从具中的主语,
+the work 与主具中的主语,
+the rabbit 显然也不一样,
+那让独立主格结构来秀一下高级表达,
+the work finished,
+the rabbit went home.
+再看一个,
+the rabbit is lying in bed,
+and a carrot is still held in his hand.
+兔子正躺在床上,
+胡萝卜仍在他手中。
+这是一个and 引导的并列句,
+这两个句子两个主语,
+动作同时发生相当于伴随的状况,
+那让独立主格结构来秀一下高级表达,
+the rabbit is lying in bed,
+a carrot still held in his hand.
+前面说了那么多,
+实际上只是独立主格的两种形式,
+名词或者代词加现在分词,
+如the wolf inviting him,
+名词和代词加过去分词,
+如a carrot held in the hand,
+其实他还有很多副面孔,
+咱们看看下面的例子,
+the rabbit to come,
+the wolf is overjoyed,
+兔子要来狼乐翻天,
+这是名词和代词加动词不定式,
+动词不定式一般表,
+相要发生的动作,
+还有many animals went to the party,
+some of them rabbits and wolves,
+许多动物去了聚会,
+他们中的一些是兔子和狼,
+这是名词或代词加名词,
+many animals went to the party,
+some of them happy,
+许多动物去了聚会,
+他们中的一些很开心,
+这是名词或代词加形容词,
+再看,the rabbit sat on the chair,
+head down,
+兔子坐在一张椅子上,
+头吹着,这是名词或代词加副词,
+还没完,the rabbit came in,
+carrot in hand,
+兔子进来了,手里拿着胡萝卜,
+这是名词或代词加介词短语,
+你是否注意到,
+实际上他们更像是,
+包含be动词的独立主格,
+也就是名词或代词加be动词的
+现在分词,being,
+然后再把being省略掉,比如,
+many animals went to the party,
+some of them being rabbits and wolves,
+many animals went to the party,
+some of them being happy,
+the rabbit sat on the chair,
+head being down,
+the rabbit came in,
+carrot being in hand,
+这样还能省略,你说高不高级?
+你有没有发现,
+在学习独立主格的主要形式时,
+其实还是不能脱离,
+非为与动词这一概念,
+过去分词表示,
+逻辑主语和动作是一种,
+被动完成的关系,
+现在分词表示,
+逻辑主语和动作是一种,
+主动进行的关系,
+动词不定是,
+表示逻辑主语,
+将要发生的动作,
+而其他的形式,
+更像是省略了,
+现在分词being的一种,
+简化形式,
+所以,要学会独立主格,
+一定要把,
+非为与动词的基础答好哦!
+如果你还不了解非为与动词,
+再次提醒你要好好学习,
+非为与动词的视频哦!
+顺便说一下,
+你可能经常会见到,
+with 加宾语,
+加宾语补语这样的,
+复合结构,
+那你有没有意识到,
+它就是独立主格结构呢?
+比如还是这句,
+The work finished, the rabbit went home,
+咱们可以直接加上with,
+来表达,
+with the work finished,
+the rabbit went home,
+也就是说,
+这个例子里,
+with 是可以省略掉的,
+其他部分不变,
+但是呢,
+通常英语独立主格省略with后,
+甚至也会进一步
+简化句子结构,
+比如,
+the rabbit came in with a carrot in his hand,
+可以进一步简化成,
+the rabbit came in carrot in hand,
+连贯子和物主代字都省略掉了,
+这也是更细节的用法,
+咱们以后有机会再说。
+独立主格结构的基础之势,
+咱们就介绍到这儿,
+希望你不会觉得它是一个很复杂的东西了,
+你可以把它想成,
+是为了咱们人类培养懒哀,
+更进一步而产生的。

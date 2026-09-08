@@ -36,6 +36,11 @@ class _WrongQuestionHomePageState extends State<WrongQuestionHomePage>
         icon: Icons.calculate_rounded,
         color: AppColors.subjectMath),
     const _SubjectItem(
+        id: 'english',
+        name: '英语',
+        icon: Icons.translate_rounded,
+        color: AppColors.subjectEnglish),
+    const _SubjectItem(
         id: 'history',
         name: '历史',
         icon: Icons.history_edu_rounded,

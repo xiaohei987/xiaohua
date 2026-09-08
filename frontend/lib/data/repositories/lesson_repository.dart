@@ -59,8 +59,8 @@ class LessonRepository {
         name: '英语',
         icon: Icons.translate,
         color: AppColors.subjectEnglish,
-        isAvailable: false,
-        comingSoonText: '敬请期待',
+        isAvailable: true,
+        requiresGrade: false,
       ),
       const Subject(
         id: 'history',

@@ -45,6 +45,7 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
     private static final Map<String, String> SUBJECT_NAMES = Map.of(
         "chinese", "语文",
         "math", "数学",
+        "english", "英语",
         "history", "历史",
         "geography", "地理",
         "politics", "政治",

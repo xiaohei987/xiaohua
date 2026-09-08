@@ -180,12 +180,13 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
 
     switch (task.taskType) {
       case 'lesson_learning':
-        // 语文主线已切换为视频闯关，任务入口应与学科选择页保持一致；
-        // 数学仍先选年级，旧任务未绑定科目时回退到课程选科页。
+        // 语文、英语直达视频课程；数学仍先选择年级。
         final lessonSubject = task.params?['subjectId'] as String?;
         await context.push(
           lessonSubject == 'chinese'
               ? '/challenge/chinese/videos'
+              : lessonSubject == 'english'
+                  ? '/challenge/english/videos'
               : lessonSubject == 'math'
                   ? '/challenge/subject/math/grade'
                   : '/challenge/course-subject',
