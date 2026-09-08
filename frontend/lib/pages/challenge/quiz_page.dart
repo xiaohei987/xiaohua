@@ -36,6 +36,16 @@ class QuizPage extends StatefulWidget {
   /// 供各学科的稳定判分与单元测试共用：大小写、全角字符、弯引号和空白归一化。
   static String normalizeTextAnswer(String value) => _QuizPageState._normalize(value);
 
+  /// 英语闯关的默认键盘模式：题目不一定是纯英文（题干以中文为主，填空答案
+  /// 也可能是语法术语或中文释义），答案含中文时返回 null 沿用全局默认输入法，
+  /// 纯英文/数字答案才默认英文键盘。
+  static InputMode? englishKeyboardDefaultMode(String? correctAnswer) {
+    if (correctAnswer == null) return InputMode.english;
+    return RegExp(r'[\u4e00-\u9fff]').hasMatch(correctAnswer)
+        ? null
+        : InputMode.english;
+  }
+
   /// 将 LaTeX 形式的答案归一化为纯文本比较形式：
   /// - \frac{a}{b} → a/b（AI 生成的答案常为 \frac{7}{10} 形式，用户填 7/10）
   /// - 去掉 \( \) $ 分隔符
@@ -968,11 +978,13 @@ class _QuizPageState extends State<QuizPage> {
                             ),
                     ),
                   ),
-                  // 自定义键盘面板
+                  // 自定义键盘面板。英语科目按当前题答案语言自适应默认模式：
+                  // 纯英文答案用英文键盘，含中文答案（术语、释义）沿用全局默认
                   XiaohuaKeyboard(
                     controller: _keyboardController,
                     defaultMode: widget.preset?.subject == 'english'
-                        ? InputMode.english
+                        ? QuizPage.englishKeyboardDefaultMode(
+                            question.correctAnswer)
                         : null,
                   ),
                 ],

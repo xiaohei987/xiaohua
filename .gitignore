@@ -141,6 +141,7 @@ scripts/upload_chinese_videos.py
 .agents/
 .codex/
 .zcode/
+.mimosa/
 AGENTS.md
 CLAUDE.md
 **/CLAUDE.md

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xiaohua_class/models/challenge/english_video.dart';
 import 'package:xiaohua_class/pages/challenge/english_video_list_page.dart';
 import 'package:xiaohua_class/pages/challenge/quiz_page.dart';
+import 'package:xiaohua_class/services/keyboard_settings.dart';
 
 EnglishVideo video(int n, {required bool quiz, bool watched = false}) =>
     EnglishVideo(
@@ -55,5 +56,18 @@ void main() {
   test('English answers normalize case, full-width text, quotes and spaces',
       () {
     expect(QuizPage.normalizeTextAnswer('  Ｈｅ  said “YES”  '), 'he said "yes"');
+  });
+
+  test('English keyboard default adapts to answer language', () {
+    // 纯英文/字母数字答案 → 英文键盘
+    expect(QuizPage.englishKeyboardDefaultMode('goes'), InputMode.english);
+    expect(QuizPage.englishKeyboardDefaultMode('A. does'), InputMode.english);
+    expect(QuizPage.englishKeyboardDefaultMode('2024'), InputMode.english);
+    expect(QuizPage.englishKeyboardDefaultMode(null), InputMode.english);
+    // 答案含中文（语法术语、中文释义）→ 沿用全局默认输入法
+    expect(QuizPage.englishKeyboardDefaultMode('一般现在时'), isNull);
+    expect(QuizPage.englishKeyboardDefaultMode('美丽的'), isNull);
+    expect(
+        QuizPage.englishKeyboardDefaultMode('be动词 的中文意思'), isNull);
   });
 }

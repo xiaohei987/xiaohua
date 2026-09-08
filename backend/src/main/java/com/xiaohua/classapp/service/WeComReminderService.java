@@ -42,6 +42,11 @@ public class WeComReminderService {
         put("beiwords", "背单词打卡");
     }};
 
+    /** 消息分隔线（全角横线，企微客户端下对齐效果稳定） */
+    private static final String SEPARATOR = "━━━━━━━━━━━━━━━━";
+
+    private static final String[] WEEKDAYS = {"周一", "周二", "周三", "周四", "周五", "周六", "周日"};
+
     @Scheduled(cron = "0 0 0 * * ?")
     public void dailyReport() {
         log.info("开始执行每日任务完成情况检查...");
@@ -61,7 +66,7 @@ public class WeComReminderService {
 
         // 按通知人分组：完成 / 未完成分别收集，最后合并为一份日报发给每个通知人
         java.util.Map<String, java.util.List<String>> completedGroups = new java.util.LinkedHashMap<>();
-        java.util.Map<String, java.util.List<String>> missedGroups = new java.util.LinkedHashMap<>();
+        java.util.Map<String, java.util.List<MissedStudent>> missedGroups = new java.util.LinkedHashMap<>();
         int missedCount = 0;
         int skippedNoNotifier = 0;
 
@@ -85,7 +90,7 @@ public class WeComReminderService {
                     // 1) 私信提醒用户本人（绑定了 wecom_userid 才发）
                     String wecomUserid = user.getWecomUserid();
                     if (wecomUserid != null && !wecomUserid.isEmpty()) {
-                        String reminder = buildReminderMessage(name, breakdown);
+                        String reminder = buildReminderMessage(name, breakdown, yesterday);
                         weComAppService.sendTextToUserAsync(reminder, wecomUserid);
                         log.debug("已私信提醒用户 {} ({})", name, wecomUserid);
                     } else {
@@ -93,8 +98,8 @@ public class WeComReminderService {
                     }
                     // 2) 同时把未完成情况上报给该学生的通知人（合并进日报未完成名单，附具体任务明细）
                     if (hasNotifier) {
-                        String detail = name + "：" + String.join("、", breakdown.missed());
-                        missedGroups.computeIfAbsent(notifier, k -> new java.util.ArrayList<>()).add(detail);
+                        missedGroups.computeIfAbsent(notifier, k -> new java.util.ArrayList<>())
+                            .add(new MissedStudent(name, breakdown.missed()));
                     } else {
                         skippedNoNotifier++;
                         log.info("用户 {} 未设置通知人，未完成情况不上报", name);
@@ -118,7 +123,7 @@ public class WeComReminderService {
         int totalMissedReported = 0;
         for (String notifier : notifiers) {
             java.util.List<String> done = completedGroups.getOrDefault(notifier, java.util.Collections.emptyList());
-            java.util.List<String> missed = missedGroups.getOrDefault(notifier, java.util.Collections.emptyList());
+            java.util.List<MissedStudent> missed = missedGroups.getOrDefault(notifier, java.util.Collections.emptyList());
             totalCompleted += done.size();
             totalMissedReported += missed.size();
 
@@ -180,16 +185,28 @@ public class WeComReminderService {
         }
     }
 
+    /** 未完成学生（供日报排版：姓名 + 未完成任务明细分开渲染） */
+    private record MissedStudent(String name, java.util.List<String> missedTasks) {
+    }
+
     /**
-     * 组装日报文案：同时列出该通知人名下「已完成」与「未完成」的学生名单。
+     * 组装日报文案：同时列出该通知人名下「已完成」与「未完成」的学生名单，
+     * 未完成的学生逐项缩进列出任务明细，头部附日期与完成率。
      * 任一组的名单为空时，对应段落自动省略。
      */
-    private String buildSummaryMessage(List<String> completedNames, List<String> missedNames, LocalDate date) {
+    private String buildSummaryMessage(List<String> completedNames, List<MissedStudent> missedNames, LocalDate date) {
         StringBuilder sb = new StringBuilder();
-        sb.append("📊 昨日任务报告 — ").append(date).append("\n\n");
+        sb.append("📊 每日任务报告\n");
+        sb.append("📅 ").append(date).append("（").append(WEEKDAYS[date.getDayOfWeek().getValue() - 1]).append("）\n");
+        int total = completedNames.size() + missedNames.size();
+        if (total > 0) {
+            sb.append("🎯 完成率 ").append(Math.round(completedNames.size() * 100.0 / total))
+              .append("%（").append(completedNames.size()).append("/").append(total).append("）\n");
+        }
+        sb.append(SEPARATOR).append("\n\n");
 
         if (!completedNames.isEmpty()) {
-            sb.append("✅ 已完成（").append(completedNames.size()).append("人）：\n");
+            sb.append("✅ 已完成 · ").append(completedNames.size()).append("人\n");
             for (int i = 0; i < completedNames.size(); i++) {
                 sb.append("  ").append(i + 1).append(". ").append(completedNames.get(i)).append("\n");
             }
@@ -197,9 +214,13 @@ public class WeComReminderService {
         }
 
         if (!missedNames.isEmpty()) {
-            sb.append("❌ 未完成（").append(missedNames.size()).append("人）：\n");
+            sb.append("❌ 未完成 · ").append(missedNames.size()).append("人\n");
             for (int i = 0; i < missedNames.size(); i++) {
-                sb.append("  ").append(i + 1).append(". ").append(missedNames.get(i)).append("\n");
+                MissedStudent student = missedNames.get(i);
+                sb.append("  ").append(i + 1).append(". ").append(student.name()).append("\n");
+                for (String task : student.missedTasks()) {
+                    sb.append("     ✘ ").append(task).append("\n");
+                }
             }
             sb.append("\n");
         }
@@ -208,7 +229,7 @@ public class WeComReminderService {
         if (completedNames.isEmpty() && missedNames.isEmpty()) {
             sb.append("（暂无数据）");
         } else if (missedNames.isEmpty()) {
-            sb.append("💪 大家继续保持！");
+            sb.append("🎉 全员完成，继续保持！");
         } else {
             sb.append("📚 未完成的同学今天记得补上！");
         }
@@ -219,25 +240,28 @@ public class WeComReminderService {
     /**
      * 组装未完成提醒文案（私信给学生本人），逐项列出已完成与未完成的任务
      */
-    private String buildReminderMessage(String name, TaskBreakdown breakdown) {
+    private String buildReminderMessage(String name, TaskBreakdown breakdown, LocalDate date) {
         StringBuilder sb = new StringBuilder();
-        sb.append("⚠️ 昨日任务提醒\n\n");
-        sb.append(name).append("同学，你昨天还有任务没完成哦：\n\n");
+        sb.append("⚠️ 昨日任务提醒\n");
+        sb.append("📅 ").append(date).append("（").append(WEEKDAYS[date.getDayOfWeek().getValue() - 1]).append("）\n");
+        sb.append(SEPARATOR).append("\n\n");
+
+        sb.append(name).append("同学，你昨天还有 ").append(breakdown.missed().size()).append(" 项任务未完成：\n\n");
 
         if (!breakdown.completed().isEmpty()) {
-            sb.append("✅ 已完成：\n");
+            sb.append("✅ 已完成 · ").append(breakdown.completed().size()).append("项\n");
             for (String item : breakdown.completed()) {
-                sb.append("  • ").append(item).append("\n");
+                sb.append("  ✔ ").append(item).append("\n");
             }
             sb.append("\n");
         }
 
-        sb.append("❌ 未完成：\n");
+        sb.append("❌ 未完成 · ").append(breakdown.missed().size()).append("项\n");
         for (String item : breakdown.missed()) {
-            sb.append("  • ").append(item).append("\n");
+            sb.append("  ✘ ").append(item).append("\n");
         }
 
-        sb.append("\n今天加油补上吧！📚");
+        sb.append("\n💪 今天记得补上，加油哦！");
         return sb.toString();
     }
 

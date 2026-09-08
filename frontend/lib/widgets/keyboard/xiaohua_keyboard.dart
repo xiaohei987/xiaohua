@@ -127,6 +127,11 @@ class _XiaohuaKeyboardState extends State<XiaohuaKeyboard>
       old.controller.removeListener(_onStateChanged);
       widget.controller.addListener(_onStateChanged);
     }
+    // 页面按题目动态传入 defaultMode（如英语闯关按答案语言切英文/默认键盘），
+    // 变化时同步当前模式；不变则保留用户手动切换的模式
+    if (widget.defaultMode != old.defaultMode) {
+      _currentMode = widget.defaultMode ?? KeyboardSettings.I.defaultMode;
+    }
     // 更新自动绑定
     if (old.focusNode != widget.focusNode) {
       old.focusNode?.removeListener(_onDirectFocusChange);

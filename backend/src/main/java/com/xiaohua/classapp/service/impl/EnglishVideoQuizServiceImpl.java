@@ -96,10 +96,10 @@ public class EnglishVideoQuizServiceImpl implements EnglishVideoQuizService {
             %s
 
             要求：
-            1. 题干和解析以中文为主，考查内容、术语和例句使用英语；只覆盖本集，不得超纲，不得使用图片。
+            1. 题干和解析以中文为主，考查的单词、短语和例句使用英语；只覆盖本集，不得超纲，不得使用图片。
             2. 覆盖文字稿前、中、后不同阶段的知识点，尤其不能只根据开头出题。
             3. 单选题必须恰有4个选项，分别以“A. ”“B. ”“C. ”“D. ”开头且只有一个正确答案；correctAnswer写完整选项。
-            4. 填空题用____标出1至2个空；答案简短、唯一、可稳定判分，不要给多个备选答案。
+            4. 填空题用____标出1至2个空；答案简短、唯一、可稳定判分，不要给多个备选答案。填英语单词或短语；考查语法术语、中文释义时也可填中文词（如“一般现在时”）。
             5. explanation不超过80字；knowledgePoint写本集的具体语法点。
             6. 这是第%d次补齐请求，必须严格满足上述数量。
             仅返回JSON：{"questions":[{"content":"...","options":["A. ...","B. ...","C. ...","D. ..."],"correctAnswer":"A. ...","explanation":"...","knowledgePoint":"..."},{"content":"...____","correctAnswer":"...","explanation":"...","knowledgePoint":"..."}]}
