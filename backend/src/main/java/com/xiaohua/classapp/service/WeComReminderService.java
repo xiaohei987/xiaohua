@@ -65,7 +65,7 @@ public class WeComReminderService {
         }
 
         // 按通知人分组：完成 / 未完成分别收集，最后合并为一份日报发给每个通知人
-        java.util.Map<String, java.util.List<String>> completedGroups = new java.util.LinkedHashMap<>();
+        java.util.Map<String, java.util.List<CompletedStudent>> completedGroups = new java.util.LinkedHashMap<>();
         java.util.Map<String, java.util.List<MissedStudent>> missedGroups = new java.util.LinkedHashMap<>();
         int missedCount = 0;
         int skippedNoNotifier = 0;
@@ -79,7 +79,8 @@ public class WeComReminderService {
 
                 if (breakdown.allDone()) {
                     if (hasNotifier) {
-                        completedGroups.computeIfAbsent(notifier, k -> new java.util.ArrayList<>()).add(name);
+                        completedGroups.computeIfAbsent(notifier, k -> new java.util.ArrayList<>())
+                            .add(new CompletedStudent(name, breakdown.completed()));
                         log.debug("用户 {}（{}）前一天全部完成", name, user.getRole());
                     } else {
                         skippedNoNotifier++;
@@ -122,7 +123,7 @@ public class WeComReminderService {
         int totalCompleted = 0;
         int totalMissedReported = 0;
         for (String notifier : notifiers) {
-            java.util.List<String> done = completedGroups.getOrDefault(notifier, java.util.Collections.emptyList());
+            java.util.List<CompletedStudent> done = completedGroups.getOrDefault(notifier, java.util.Collections.emptyList());
             java.util.List<MissedStudent> missed = missedGroups.getOrDefault(notifier, java.util.Collections.emptyList());
             totalCompleted += done.size();
             totalMissedReported += missed.size();
@@ -185,30 +186,38 @@ public class WeComReminderService {
         }
     }
 
+    /** 已完成学生（供日报排版：姓名 + 当天完成任务明细分开渲染） */
+    private record CompletedStudent(String name, java.util.List<String> completedTasks) {
+    }
+
     /** 未完成学生（供日报排版：姓名 + 未完成任务明细分开渲染） */
     private record MissedStudent(String name, java.util.List<String> missedTasks) {
     }
 
     /**
      * 组装日报文案：同时列出该通知人名下「已完成」与「未完成」的学生名单，
-     * 未完成的学生逐项缩进列出任务明细，头部附日期与完成率。
-     * 任一组的名单为空时，对应段落自动省略。
+     * 已完成的学生逐项列出当天完成的任务，未完成的学生逐项缩进列出未完成任务明细，
+     * 头部附日期与完成率。任一组的名单为空时，对应段落自动省略。
      */
-    private String buildSummaryMessage(List<String> completedNames, List<MissedStudent> missedNames, LocalDate date) {
+    private String buildSummaryMessage(List<CompletedStudent> completedStudents, List<MissedStudent> missedNames, LocalDate date) {
         StringBuilder sb = new StringBuilder();
         sb.append("📊 每日任务报告\n");
         sb.append("📅 ").append(date).append("（").append(WEEKDAYS[date.getDayOfWeek().getValue() - 1]).append("）\n");
-        int total = completedNames.size() + missedNames.size();
+        int total = completedStudents.size() + missedNames.size();
         if (total > 0) {
-            sb.append("🎯 完成率 ").append(Math.round(completedNames.size() * 100.0 / total))
-              .append("%（").append(completedNames.size()).append("/").append(total).append("）\n");
+            sb.append("🎯 完成率 ").append(Math.round(completedStudents.size() * 100.0 / total))
+              .append("%（").append(completedStudents.size()).append("/").append(total).append("）\n");
         }
         sb.append(SEPARATOR).append("\n\n");
 
-        if (!completedNames.isEmpty()) {
-            sb.append("✅ 已完成 · ").append(completedNames.size()).append("人\n");
-            for (int i = 0; i < completedNames.size(); i++) {
-                sb.append("  ").append(i + 1).append(". ").append(completedNames.get(i)).append("\n");
+        if (!completedStudents.isEmpty()) {
+            sb.append("✅ 已完成 · ").append(completedStudents.size()).append("人\n");
+            for (int i = 0; i < completedStudents.size(); i++) {
+                CompletedStudent student = completedStudents.get(i);
+                sb.append("  ").append(i + 1).append(". ").append(student.name()).append("\n");
+                for (String task : student.completedTasks()) {
+                    sb.append("     ✔ ").append(task).append("\n");
+                }
             }
             sb.append("\n");
         }
@@ -226,7 +235,7 @@ public class WeComReminderService {
         }
 
         // 兜底：理论上 notifier 至少有一组名单才会进入此方法
-        if (completedNames.isEmpty() && missedNames.isEmpty()) {
+        if (completedStudents.isEmpty() && missedNames.isEmpty()) {
             sb.append("（暂无数据）");
         } else if (missedNames.isEmpty()) {
             sb.append("🎉 全员完成，继续保持！");

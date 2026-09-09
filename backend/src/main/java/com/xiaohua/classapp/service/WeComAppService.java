@@ -14,6 +14,7 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,6 +32,9 @@ public class WeComAppService {
     private static final String TOKEN_URL = "https://qyapi.weixin.qq.com/cgi-bin/gettoken?corpid=%s&corpsecret=%s";
     private static final String SEND_URL = "https://qyapi.weixin.qq.com/cgi-bin/message/send?access_token=%s";
     private static final String UPLOAD_URL = "https://qyapi.weixin.qq.com/cgi-bin/media/upload?access_token=%s&type=image";
+
+    /** 企业微信文本消息 content 上限 2048 字节（UTF-8） */
+    private static final int TEXT_MAX_BYTES = 2048;
 
     private final RestTemplate restTemplate;
     private final WeComConfigProvider configProvider;
@@ -72,6 +76,7 @@ public class WeComAppService {
             String token = getAccessToken();
             if (token == null) return false;
 
+            content = truncateUtf8(content);
             Map<String, Object> textBody = Map.of(
                 "content", content
             );
@@ -194,6 +199,21 @@ public class WeComAppService {
     /** 检查企业微信是否已正确配置（外部可通过此方法判断） */
     public boolean isAvailable() {
         return configProvider.isAvailable();
+    }
+
+    /**
+     * 超过企业微信文本 2048 字节上限时按 UTF-8 字符边界截断并追加提示，
+     * 避免整条消息被企业微信拒绝导致通知丢失。
+     */
+    private static String truncateUtf8(String content) {
+        if (content == null) return null;
+        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length <= TEXT_MAX_BYTES) return content;
+        String suffix = "\n…(内容过长已截断)";
+        int limit = TEXT_MAX_BYTES - suffix.getBytes(StandardCharsets.UTF_8).length;
+        int end = Math.min(limit, bytes.length);
+        while (end > 0 && (bytes[end] & 0xC0) == 0x80) end--; // 回退到 UTF-8 字符边界
+        return new String(bytes, 0, end, StandardCharsets.UTF_8) + suffix;
     }
 
     private boolean checkAvailable() {

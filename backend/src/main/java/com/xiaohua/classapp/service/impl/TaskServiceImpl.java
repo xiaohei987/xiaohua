@@ -94,8 +94,11 @@ public class TaskServiceImpl implements TaskService {
         return USER_LOCKS.computeIfAbsent(userId, k -> new Object());
     }
 
-    /** 可配置的截图打卡类型 */
-    private static final java.util.Set<String> CHECKIN_TYPES = java.util.Set.of("duolingo", "beiwords");
+    /** 截图打卡类型 → 消息中的展示名称（LinkedHashMap 保证顺序稳定） */
+    private static final java.util.LinkedHashMap<String, String> CHECKIN_LABELS = new java.util.LinkedHashMap<>() {{
+        put("duolingo", "多邻国打卡");
+        put("beiwords", "背单词打卡");
+    }};
 
     /** 知识点背诵/默写任务做科目均衡的科目集 */
     private static final List<String> KNOWLEDGE_SUBJECTS = List.of("history", "geography", "biology", "politics");
@@ -596,7 +599,7 @@ public class TaskServiceImpl implements TaskService {
 
     /**
      * 检查用户当天是否全部完成任务（只检查实际拥有的任务类型），
-     * 全部完成则推送 🎉 通知到配置账号。
+     * 全部完成则推送 🎉 通知到配置账号，并逐项列出当天完成的任务明细。
      */
     private void checkAndNotifyCompletion(Integer userId, LocalDate today) {
         try {
@@ -609,8 +612,9 @@ public class TaskServiceImpl implements TaskService {
                 || availableTasks.stream().allMatch(t -> t.getStatus() != null && t.getStatus() == 2);
             if (!dailyDone) return;
 
-            // 检查截图打卡：用户用过的打卡类型必须完成，没用过的不强制
-            for (String type : CHECKIN_TYPES) {
+            // 检查截图打卡：用户用过的打卡类型必须完成，没用过的不强制；同时收集当天已完成的打卡项
+            List<String> completedCheckins = new ArrayList<>();
+            for (String type : CHECKIN_LABELS.keySet()) {
                 // 先查今天是否已打卡
                 long todayCount = dailyCheckinMapper.selectCount(
                     new LambdaQueryWrapper<DailyCheckin>()
@@ -618,7 +622,10 @@ public class TaskServiceImpl implements TaskService {
                         .eq(DailyCheckin::getCheckinDate, today)
                         .eq(DailyCheckin::getCheckinType, type)
                 );
-                if (todayCount > 0) continue; // 已完成
+                if (todayCount > 0) {
+                    completedCheckins.add(CHECKIN_LABELS.get(type)); // 已完成
+                    continue;
+                }
                 // 查用户历史上是否用过此打卡类型
                 long totalCount = dailyCheckinMapper.selectCount(
                     new LambdaQueryWrapper<DailyCheckin>()
@@ -630,7 +637,8 @@ public class TaskServiceImpl implements TaskService {
             }
 
             // 艾宾浩斯四个学科的今日新学/复习内容也必须全部完成
-            if (!isEbbinghausComplete(userId.longValue())) return;
+            List<Map<String, Object>> ebbinghausTasks = buildEbbinghausTasks(userId.longValue());
+            if (ebbinghausTasks.stream().anyMatch(t -> !Boolean.TRUE.equals(t.get("completed")))) return;
 
             // 防止重复发送
             if (taskNotificationMapper.exists(userId, "completion", today)) {
@@ -642,18 +650,24 @@ public class TaskServiceImpl implements TaskService {
             User user = userMapper.selectById(userId);
             String userName = (user != null && user.getRealName() != null) ? user.getRealName() : ("用户" + userId);
 
-            // 组装通知文案（动态：只显示实际存在的分类）
+            // 组装通知文案：逐项列出当天完成的任务明细（只显示实际存在的分类）
             StringBuilder sb = new StringBuilder();
             sb.append("🎉 ").append(userName).append(" 同学已完成了今天的全部任务！\n");
             sb.append("📅 日期：").append(today).append("\n");
-            if (!availableTasks.isEmpty()) {
-                long done = availableTasks.stream().filter(t -> t.getStatus() != null && t.getStatus() == 2).count();
-                sb.append("✅ 每日任务：").append(done).append("/").append(availableTasks.size()).append("\n");
+            sb.append("📋 今日完成明细：\n");
+            for (UserTask task : availableTasks) {
+                sb.append("  ✔ ").append(taskLabel(task)).append("\n");
             }
-            if (!CHECKIN_TYPES.isEmpty()) {
-                sb.append("✅ 截图打卡：全部完成\n");
+            for (String checkin : completedCheckins) {
+                sb.append("  ✔ ").append(checkin).append("\n");
             }
-            sb.append("✅ 艾宾浩斯任务：全部完成\n");
+            for (Map<String, Object> task : ebbinghausTasks) {
+                int doneCount = numberValue(task.get("doneCount"));
+                if (doneCount > 0) {
+                    sb.append("  ✔ ").append(task.get("subjectName")).append("复习（")
+                      .append(doneCount).append("项）\n");
+                }
+            }
             sb.append("💪 继续加油！");
 
             // 发送到用户的个人通知人
@@ -679,9 +693,10 @@ public class TaskServiceImpl implements TaskService {
         }
     }
 
-    private boolean isEbbinghausComplete(Long userId) {
-        return buildEbbinghausTasks(userId).stream()
-            .allMatch(task -> Boolean.TRUE.equals(task.get("completed")));
+    /** 任务在通知文案中的展示名称：优先任务名，缺失时退回任务类型 */
+    private String taskLabel(UserTask task) {
+        return task.getTaskName() != null && !task.getTaskName().isBlank()
+            ? task.getTaskName() : task.getTaskType();
     }
 
     // ============================================================
