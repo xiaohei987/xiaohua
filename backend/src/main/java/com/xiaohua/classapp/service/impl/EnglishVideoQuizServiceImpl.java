@@ -61,10 +61,12 @@ public class EnglishVideoQuizServiceImpl implements EnglishVideoQuizService {
         Set<String> seen = new HashSet<>();
         for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
             try {
+                List<GeneratedQuizQuestion> accepted = new ArrayList<>(choices);
+                accepted.addAll(fills);
                 List<GeneratedQuizQuestion> batch = generateBatch(video,
-                        CHOICE_COUNT - choices.size(), FILL_COUNT - fills.size(), attempt, seen);
+                        CHOICE_COUNT - choices.size(), FILL_COUNT - fills.size(), attempt, accepted);
                 for (GeneratedQuizQuestion question : batch) {
-                    String key = normalizeContent(question.getContent());
+                    String key = buildDuplicateKey(question);
                     if (key.isEmpty() || !seen.add(key)) continue;
                     if (question.getQuestionType() == 1 && choices.size() < CHOICE_COUNT) choices.add(question);
                     else if (question.getQuestionType() == 2 && fills.size() < FILL_COUNT) fills.add(question);
@@ -83,9 +85,15 @@ public class EnglishVideoQuizServiceImpl implements EnglishVideoQuizService {
     }
 
     private List<GeneratedQuizQuestion> generateBatch(EnglishVideo video, int choices, int fills,
-                                                       int attempt, Set<String> seen) throws Exception {
+                                                       int attempt, List<GeneratedQuizQuestion> accepted) throws Exception {
         if (choices + fills == 0) return List.of();
-        String duplicateHint = seen.isEmpty() ? "" : "\n已生成题目的去重特征：" + String.join("；", seen) + "，请勿重复。";
+        StringBuilder acceptedStems = new StringBuilder();
+        for (GeneratedQuizQuestion question : accepted) {
+            if (acceptedStems.length() > 0) acceptedStems.append("；");
+            acceptedStems.append(normalizeContent(question.getContent()));
+        }
+        String duplicateHint = acceptedStems.length() == 0 ? ""
+                : "\n已生成题目的去重特征：" + acceptedStems + "，请勿重复。";
         String prompt = """
             你是一位严谨、通俗的英语语法老师。请只根据下面这一集视频的完整文字稿，生成%d道闯关题（%d道单选、%d道填空）。
 
@@ -170,6 +178,23 @@ public class EnglishVideoQuizServiceImpl implements EnglishVideoQuizService {
 
     private String normalizeContent(String content) {
         return content == null ? "" : content.replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * 选择题的去重键必须包含选项：题干相同、选项不同的题目是有效题目，
+     * 仅按题干去重会误杀，导致重试也无法凑齐题目数。
+     */
+    private String buildDuplicateKey(GeneratedQuizQuestion question) {
+        String key = normalizeContent(question.getContent());
+        if (key.isEmpty()) {
+            return "";
+        }
+        if (question.getOptions() != null) {
+            for (String option : question.getOptions()) {
+                key += "|" + normalizeContent(option);
+            }
+        }
+        return key;
     }
 
     private String extractJson(String response) {

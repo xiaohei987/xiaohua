@@ -93,7 +93,7 @@ public class ChineseVideoQuizServiceImpl implements ChineseVideoQuizService {
                                 List<GeneratedQuizQuestion> fillBlanks,
                                 Set<String> acceptedContents) {
         for (GeneratedQuizQuestion question : batch) {
-            String contentKey = normalizeContent(question.getContent());
+            String contentKey = buildDuplicateKey(question);
             if (contentKey.isEmpty() || acceptedContents.contains(contentKey)) {
                 continue;
             }
@@ -109,6 +109,24 @@ public class ChineseVideoQuizServiceImpl implements ChineseVideoQuizService {
 
     private String normalizeContent(String content) {
         return content == null ? "" : content.replaceAll("\\s+", "").trim();
+    }
+
+    /**
+     * 选择题的去重键必须包含选项：语文选择题常为题干相同、选项不同的形态
+     * （如"下列成语使用正确的一项是"），仅按题干去重会误杀大量有效题目，
+     * 导致重试也无法凑齐题目数。
+     */
+    private String buildDuplicateKey(GeneratedQuizQuestion question) {
+        String key = normalizeContent(question.getContent());
+        if (key.isEmpty()) {
+            return "";
+        }
+        if (question.getOptions() != null) {
+            for (String option : question.getOptions()) {
+                key += "|" + normalizeContent(option);
+            }
+        }
+        return key;
     }
 
     private boolean isAdmin() {

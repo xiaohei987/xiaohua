@@ -102,7 +102,7 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
                                 List<GeneratedQuizQuestion> fillBlanks,
                                 Set<String> acceptedContents) {
         for (GeneratedQuizQuestion question : batch) {
-            String contentKey = normalizeContent(question.getContent());
+            String contentKey = buildDuplicateKey(question);
             if (contentKey.isEmpty() || acceptedContents.contains(contentKey)) {
                 continue;
             }
@@ -118,6 +118,23 @@ public class MathVideoQuizServiceImpl implements MathVideoQuizService {
 
     private String normalizeContent(String content) {
         return content == null ? "" : content.replaceAll("\\s+", "").trim();
+    }
+
+    /**
+     * 选择题的去重键必须包含选项：题干相同、选项不同的题目
+     * （如"下列说法正确的是"）是有效题目，仅按题干去重会误杀。
+     */
+    private String buildDuplicateKey(GeneratedQuizQuestion question) {
+        String key = normalizeContent(question.getContent());
+        if (key.isEmpty()) {
+            return "";
+        }
+        if (question.getOptions() != null) {
+            for (String option : question.getOptions()) {
+                key += "|" + normalizeContent(option);
+            }
+        }
+        return key;
     }
 
     private boolean isAdmin() {
