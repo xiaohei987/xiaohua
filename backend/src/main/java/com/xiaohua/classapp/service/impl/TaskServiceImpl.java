@@ -579,6 +579,17 @@ public class TaskServiceImpl implements TaskService {
         taskEventMapper.insert(taskEvent);
 
         // 2. 只更新当前版本的每日任务；艾宾浩斯任务由四科复习服务独立维护。
+        // 用户可能从首页直接开始学习而未进入任务页，此时当天每日任务尚未生成，
+        // 进度事件将无法推进任何任务，先确保当日任务已存在再更新。
+        if (userTaskMapper.countCurrentDailyTasks(userId, today) < DAILY_SLOTS.size()) {
+            try {
+                synchronized (userLock(userId)) {
+                    ensureDailyTasks(userId, today);
+                }
+            } finally {
+                USER_LOCKS.remove(userId);
+            }
+        }
         List<UserTask> activeTasks = new ArrayList<>(userTaskMapper.selectActiveTasks(userId, today));
         activeTasks.addAll(userTaskMapper.selectActiveWeeklyTasks(userId, weekStart(today)));
         for (UserTask task : activeTasks) {
