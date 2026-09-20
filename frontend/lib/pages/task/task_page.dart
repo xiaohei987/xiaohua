@@ -50,11 +50,14 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
 
   Future<void> _loadTasks() async {
     try {
+      // 先结算本分钟尚未上报的时长，再读取云端进度。
+      await TaskTracker.I.flushStudyTime?.call();
       // 先发送积压事件
       await TaskTracker.I.flushPending();
       // 重发此前网络异常时积压的闯关/练习上报，避免后端漏记录导致通关/解锁判定异常
       await CoinService.I.flushBackfills();
       final data = await TaskService.I.getTodayTasks();
+      if (!mounted) return;
       setState(() {
         _dailyTasks = (data['daily'] as List? ?? [])
             .map((e) => Task.fromJson(e as Map<String, dynamic>))
@@ -69,6 +72,7 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
       });
       _loadCheckin();
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _loading = false;
       });

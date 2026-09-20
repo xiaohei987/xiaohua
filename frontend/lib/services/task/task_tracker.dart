@@ -11,6 +11,8 @@ class TaskTracker {
   static final TaskTracker I = TaskTracker._();
 
   final List<TaskProgressEvent> _pendingEvents = [];
+  Future<void> Function()? flushStudyTime;
+  Future<void> _reports = Future<void>.value();
 
   /// 学习闯关完成
   void onChallengeComplete(
@@ -139,9 +141,9 @@ class TaskTracker {
   }
 
   /// 学习时长
-  void onStudyTime(int seconds) {
-    if (seconds < 10) return;
-    _report(TaskProgressEvent(
+  Future<void> onStudyTime(int seconds) async {
+    if (seconds <= 0) return;
+    await _report(TaskProgressEvent(
       eventType: 'study_time',
       value: seconds,
     ));
@@ -149,14 +151,20 @@ class TaskTracker {
 
   double _toPercent(double ratio) => (ratio * 100).clamp(0.0, 100.0);
 
-  void _report(TaskProgressEvent event) {
-    TaskService.I.reportEvent(event).catchError((e) {
-      _pendingEvents.add(event);
+  Future<void> _report(TaskProgressEvent event) {
+    _reports = _reports.then((_) async {
+      try {
+        await TaskService.I.reportEvent(event);
+      } catch (_) {
+        _pendingEvents.add(event);
+      }
     });
+    return _reports;
   }
 
   /// 批量重试上报积压事件
   Future<void> flushPending() async {
+    await _reports;
     while (_pendingEvents.isNotEmpty) {
       final event = _pendingEvents.removeAt(0);
       try {
