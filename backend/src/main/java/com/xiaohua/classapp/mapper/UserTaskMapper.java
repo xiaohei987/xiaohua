@@ -13,6 +13,10 @@ import java.util.List;
 @Mapper
 public interface UserTaskMapper extends BaseMapper<UserTask> {
 
+    /** 在事务首次读取前串行化同一用户的任务生成和进度更新。 */
+    @Select("SELECT id FROM users WHERE id = #{userId} FOR UPDATE")
+    Integer lockUserTasks(@Param("userId") Integer userId);
+
     @Select("SELECT COUNT(*) FROM user_tasks WHERE user_id = #{userId} AND task_date = #{date} AND category = #{category}")
     int countByUserAndDate(@Param("userId") Integer userId,
                            @Param("date") LocalDate date,

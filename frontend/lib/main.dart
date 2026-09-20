@@ -78,6 +78,7 @@ import 'config/app_colors.dart';
 import 'services/api_client.dart';
 import 'services/app_update_service.dart';
 import 'services/task/task_tracker.dart';
+import 'services/task/study_time_clock.dart';
 import 'services/keyboard_settings.dart';
 import 'services/payment_monitor_service.dart';
 import 'services/token_storage.dart';
@@ -127,7 +128,9 @@ class XiaohuaApp extends StatefulWidget {
 }
 
 class _XiaohuaAppState extends State<XiaohuaApp> with WidgetsBindingObserver {
-  DateTime? _lastTrackTime;
+  final _studyClock = StudyTimeClock();
+  String? _studyToken;
+  bool _foreground = true;
   Timer? _reportTimer;
   Timer? _updateCheckTimer;
   bool _updateCheckInProgress = false;
@@ -137,6 +140,8 @@ class _XiaohuaAppState extends State<XiaohuaApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    appRouter.routerDelegate.addListener(_syncStudyAccount);
+    TaskTracker.I.flushStudyTime = _reportStudyTime;
     _startStudyTimeTracking();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkUpdate();
@@ -152,6 +157,8 @@ class _XiaohuaAppState extends State<XiaohuaApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     _stopStudyTimeTracking();
+    TaskTracker.I.flushStudyTime = null;
+    appRouter.routerDelegate.removeListener(_syncStudyAccount);
     _updateCheckTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -159,9 +166,11 @@ class _XiaohuaAppState extends State<XiaohuaApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused) {
+    if (state != AppLifecycleState.resumed) {
+      _foreground = false;
       _pauseStudyTimeTracking();
     } else if (state == AppLifecycleState.resumed) {
+      _foreground = true;
       _startStudyTimeTracking();
       WidgetsBinding.instance.addPostFrameCallback((_) => _ensurePaymentMonitor());
       // APP 从后台恢复时检查更新
@@ -183,30 +192,36 @@ class _XiaohuaAppState extends State<XiaohuaApp> with WidgetsBindingObserver {
   }
 
   void _startStudyTimeTracking() {
-    _lastTrackTime = DateTime.now();
+    _syncStudyAccount();
+    if (_studyToken != null) _studyClock.start();
     _reportTimer?.cancel();
     _reportTimer =
         Timer.periodic(const Duration(seconds: 60), (_) => _reportStudyTime());
   }
 
   void _pauseStudyTimeTracking() {
+    _studyClock.pause();
     _reportStudyTime();
     _reportTimer?.cancel();
     _reportTimer = null;
   }
 
   void _stopStudyTimeTracking() {
-    _reportStudyTime();
-    _reportTimer?.cancel();
-    _reportTimer = null;
+    _pauseStudyTimeTracking();
   }
 
-  void _reportStudyTime() {
-    if (_lastTrackTime == null) return;
-    final seconds = DateTime.now().difference(_lastTrackTime!).inSeconds;
-    _lastTrackTime = DateTime.now();
-    if (seconds < 10) return;
-    TaskTracker.I.onStudyTime(seconds);
+  void _syncStudyAccount() {
+    final token = TokenStorage.I.token;
+    if (token == _studyToken) return;
+    _studyClock.reset();
+    _studyToken = token;
+    if (token != null && token.isNotEmpty && _foreground) _studyClock.start();
+  }
+
+  Future<void> _reportStudyTime() async {
+    _syncStudyAccount();
+    if (_studyToken == null || _studyToken!.isEmpty) return;
+    await TaskTracker.I.onStudyTime(_studyClock.takeSeconds());
   }
 
   Future<void> _checkUpdate() async {

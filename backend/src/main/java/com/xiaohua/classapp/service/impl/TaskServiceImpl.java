@@ -128,6 +128,7 @@ public class TaskServiceImpl implements TaskService {
     @Override
     @Transactional
     public Map<String, Object> getTodayTasks(Integer userId) {
+        userTaskMapper.lockUserTasks(userId);
         LocalDate today = LocalDate.now();
         log.info("getTodayTasks userId={}, today={}", userId, today);
 
@@ -147,6 +148,7 @@ public class TaskServiceImpl implements TaskService {
 
         // 查询每日任务和当前周试炼；限时任务继续保持空数组兼容旧客户端。
         List<UserTask> dailyTasks = userTaskMapper.selectCurrentDailyTasks(userId, today);
+        reconcileFocusProgress(userId, today, dailyTasks);
         LocalDate currentWeekStart = weekStart(today);
         List<UserTask> weeklyTasks = userTaskMapper.selectByUserAndWeek(userId, currentWeekStart, 2);
         log.info("getTodayTasks result: daily={}, weekly={}", dailyTasks.size(), weeklyTasks.size());
@@ -564,6 +566,9 @@ public class TaskServiceImpl implements TaskService {
     @Override
     @Transactional
     public void handleProgressEvent(Integer userId, TaskProgressEventDTO event) {
+        if ("study_time".equals(event.getEventType())
+                && (event.getValue() == null || event.getValue() <= 0)) return;
+        userTaskMapper.lockUserTasks(userId);
         LocalDate today = LocalDate.now();
 
         // 1. 记录事件
@@ -606,6 +611,22 @@ public class TaskServiceImpl implements TaskService {
     @Override
     public void checkAndNotifyCompletion(Integer userId) {
         checkAndNotifyCompletion(userId, LocalDate.now());
+    }
+
+    private void reconcileFocusProgress(Integer userId, LocalDate date, List<UserTask> tasks) {
+        TaskProgressEventDTO studyEvent = new TaskProgressEventDTO();
+        studyEvent.setEventType("study_time");
+        // 仅触发对账；累计值取自当日事件，不再叠加这个值。
+        studyEvent.setValue(1);
+        boolean changed = false;
+        for (UserTask task : tasks) {
+            if ("focus_session".equals(task.getTaskType()) && task.getStatus() < 2
+                    && updateTaskProgress(task, studyEvent)) {
+                userTaskMapper.updateById(task);
+                changed = true;
+            }
+        }
+        if (changed) checkAndNotifyCompletion(userId, date);
     }
 
     /**
@@ -1097,9 +1118,12 @@ public class TaskServiceImpl implements TaskService {
                 }
                 break;
             case "focus_session":
-                if ("study_time".equals(eventType) && event.getValue() != null) {
-                    task.setCurrentValue(task.getCurrentValue() + event.getValue());
-                    progressed = true;
+                if ("study_time".equals(eventType) && event.getValue() != null && event.getValue() > 0) {
+                    int seconds = taskEventMapper.sumStudySeconds(task.getUserId(), task.getTaskDate());
+                    if (seconds > task.getCurrentValue()) {
+                        task.setCurrentValue(seconds);
+                        progressed = true;
+                    }
                 }
                 break;
             case "poem_recite":
@@ -1316,6 +1340,7 @@ public class TaskServiceImpl implements TaskService {
     @Override
     @Transactional
     public Map<String, Object> refreshTodayTasks(Integer userId) {
+        userTaskMapper.lockUserTasks(userId);
         LocalDate today = LocalDate.now();
         log.info("管理员刷新用户 {} 的今日任务", userId);
 
@@ -1345,6 +1370,7 @@ public class TaskServiceImpl implements TaskService {
     @Override
     @Transactional
     public Map<String, Object> swapTask(Integer userId, String taskId) {
+        userTaskMapper.lockUserTasks(userId);
         LocalDate today = LocalDate.now();
         log.info("管理员更换用户 {} 的任务 {}", userId, taskId);
 
