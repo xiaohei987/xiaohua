@@ -11,7 +11,7 @@ public interface WrongQuestionService {
     List<WrongQuestion> listBySubject(Integer userId, String subjectId, int page, int size);
     void deleteWrongQuestion(Integer userId, Long id);
     Map<String, Object> startTraining(Integer userId, String subjectId);
-    Map<String, Object> submitAnswer(String sessionId, int questionOrder, String userAnswer);
+    Map<String, Object> submitAnswer(Integer userId, String sessionId, int questionOrder, String userAnswer);
     TrainingResultDTO finishTraining(Integer userId, String sessionId);
-    List<Map<String, Object>> getTrainingQuestions(String sessionId);
+    List<Map<String, Object>> getTrainingQuestions(Integer userId, String sessionId);
 }

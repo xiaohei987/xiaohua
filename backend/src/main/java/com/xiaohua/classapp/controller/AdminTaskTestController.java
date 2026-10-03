@@ -47,7 +47,11 @@ public class AdminTaskTestController {
     @PostMapping("/swap")
     public ApiResponse<Map<String, Object>> swapTask(@RequestBody Map<String, Object> body) {
         checkAdmin();
-        Integer userId = ((Number) body.get("userId")).intValue();
+        // 非数字/缺失时给出 400，而不是 NPE 500
+        Integer userId = body.get("userId") instanceof Number n ? n.intValue() : null;
+        if (userId == null) {
+            throw new BusinessException(400, "userId 不能为空");
+        }
         String taskId = (String) body.get("taskId");
         if (taskId == null || taskId.isBlank()) {
             throw new BusinessException(400, "taskId 不能为空");

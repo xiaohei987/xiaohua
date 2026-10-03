@@ -607,8 +607,10 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
                   color: Colors.white.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(12),
                   image: DecorationImage(
+                    // 后端返回的 screenshotUrl 已带 /api 前缀，而 apiBase 也以 /api
+                    // 结尾，直接拼接会变成 /api/api/... 导致图片永远 404
                     image: NetworkImage(
-                      AppConfig.apiBase + screenshotUrl,
+                      _checkinImageUrl(screenshotUrl),
                     ),
                     fit: BoxFit.cover,
                   ),
@@ -649,6 +651,15 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
     );
   }
 
+  /// 后端返回的打卡截图 URL 已带 /api 前缀，apiBase 本身也以 /api 结尾，
+  /// 直接拼接会出现 /api/api/file/...，图片加载必然 404，这里去掉重复前缀。
+  static String _checkinImageUrl(String screenshotUrl) {
+    if (screenshotUrl.startsWith('/api/')) {
+      return AppConfig.apiBase + screenshotUrl.substring(4);
+    }
+    return AppConfig.apiBase + screenshotUrl;
+  }
+
   void _showCheckinPreview(String screenshotUrl) {
     showDialog(
       context: context,
@@ -660,7 +671,7 @@ class _TaskPageState extends State<TaskPage> with WidgetsBindingObserver {
             ClipRRect(
               borderRadius: BorderRadius.circular(16),
               child: Image.network(
-                AppConfig.apiBase + screenshotUrl,
+                _checkinImageUrl(screenshotUrl),
                 fit: BoxFit.contain,
                 errorBuilder: (_, __, ___) => Container(
                   width: 200,

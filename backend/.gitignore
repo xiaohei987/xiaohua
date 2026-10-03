@@ -35,6 +35,9 @@ build/
 ### AI config ###
 src/main/resources/ai_config.json
 
+### 外部服务运行时配置（含企业微信 secret，禁止入库）###
+/config/
+
 ### Logs ###
 *.log
 logs/

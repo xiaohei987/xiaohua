@@ -565,10 +565,12 @@ public class ExamServiceImpl implements ExamService {
     }
 
     @Override
-    public Map<String, Object> getExamResultDetail(String resultId) {
+    public Map<String, Object> getExamResultDetail(Integer userId, String resultId) {
+        // 必须校验归属：resultId 是 UUID，一旦泄露（截图/分享）不能让他人读到答题记录
         ExamUserResult result = examUserResultMapper.selectOne(
             new LambdaQueryWrapper<ExamUserResult>()
-                .eq(ExamUserResult::getResultId, resultId));
+                .eq(ExamUserResult::getResultId, resultId)
+                .eq(ExamUserResult::getUserId, userId));
         if (result == null) {
             throw new BusinessException(404, "考试记录不存在");
         }

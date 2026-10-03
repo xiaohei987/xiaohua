@@ -34,6 +34,7 @@ class _ExamResultPageState extends State<ExamResultPage> {
   Future<void> _loadResult() async {
     try {
       final detail = await ExamRepository.I.getResultDetail(widget.resultId);
+      if (!mounted) return;
       setState(() {
         final resultJson = detail['result'] as Map<String, dynamic>;
         // 注入金币奖励信息
@@ -46,6 +47,7 @@ class _ExamResultPageState extends State<ExamResultPage> {
         _loading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = e.toString();
         _loading = false;

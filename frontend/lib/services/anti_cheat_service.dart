@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -161,6 +162,16 @@ class AntiCheatController extends ChangeNotifier with WidgetsBindingObserver {
           _pendingEvents.removeAt(0);
           await _persistPending();
         } catch (e) {
+          // 毒消息处理：会话不存在(404)/已过期或已结束(409)时事件永远无法被服务端接受，
+          // 若一直保留会让 start() 每次都抛错，把整个背诵功能卡死。直接丢弃该事件。
+          if (e is DioException && e.error is ApiException) {
+            final code = (e.error as ApiException).code;
+            if (code == 404 || code == 409) {
+              _pendingEvents.removeAt(0);
+              await _persistPending();
+              continue;
+            }
+          }
           lastError = e;
           break;
         }
@@ -268,9 +279,13 @@ class AntiCheatController extends ChangeNotifier with WidgetsBindingObserver {
     if (_pendingEvents.isNotEmpty) return;
     final preferences = await SharedPreferences.getInstance();
     final encoded = preferences.getStringList(_pendingStorageKey) ?? const [];
+    // 服务端会话 24 小时后过期：恢复时丢弃更老的事件，避免过期事件把 flush 卡死
+    final expireBefore =
+        DateTime.now().subtract(const Duration(hours: 24)).toIso8601String();
     for (final value in encoded) {
       final fields = value.split('|');
       if (fields.length != 4 || fields.any((field) => field.isEmpty)) continue;
+      if (fields[3].compareTo(expireBefore) < 0) continue;
       _pendingEvents.add({
         'sessionId': fields[0],
         'eventId': fields[1],

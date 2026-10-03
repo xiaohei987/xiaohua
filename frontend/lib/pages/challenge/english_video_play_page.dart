@@ -58,7 +58,13 @@ class _EnglishVideoPlayPageState extends State<EnglishVideoPlayPage> {
       final admin = await UnlockService.I.isAdmin();
       final controller = VideoPlayerController.networkUrl(
           Uri.parse(EnglishVideoRepository.I.getVideoUrl(video)));
-      await controller.initialize();
+      try {
+        await controller.initialize();
+      } catch (e) {
+        // 初始化失败必须释放：不释放会泄漏原生播放器纹理与网络连接，点一次重试叠一个
+        controller.dispose();
+        rethrow;
+      }
       controller.addListener(_handleProgress);
       final saved = await EnglishVideoRepository.I.getPosition(widget.videoId);
       if (saved > 0) await controller.seekTo(Duration(seconds: saved));
@@ -108,6 +114,7 @@ class _EnglishVideoPlayPageState extends State<EnglishVideoPlayPage> {
 
   Future<void> _markWatched() async {
     if (_watched) return;
+    if (!mounted) return;
     setState(() {
       _watched = true;
       _reviewMode = true;
@@ -157,6 +164,9 @@ class _EnglishVideoPlayPageState extends State<EnglishVideoPlayPage> {
     setState(() => _generating = true);
     await _controller?.pause();
     if (!mounted) return;
+    // barrierDismissible 挡不住系统返回键：记录弹窗是否仍在，
+    // 只有弹窗还开着才 pop，否则会把播放页自己弹掉（math 页同款处理）
+    var dialogOpen = true;
     showDialog<void>(
         context: context,
         barrierDismissible: false,
@@ -166,12 +176,15 @@ class _EnglishVideoPlayPageState extends State<EnglishVideoPlayPage> {
                 SizedBox(width: 18),
                 Expanded(child: Text('AI 正在根据整集内容出题…'))
               ]),
-            ));
+            ),
+    ).then((_) => dialogOpen = false);
     try {
       final questions =
           await EnglishVideoRepository.I.generateQuiz(widget.videoId);
       if (!mounted) return;
-      Navigator.of(context, rootNavigator: true).pop();
+      if (dialogOpen) {
+        Navigator.of(context, rootNavigator: true).pop();
+      }
       await context.push('/challenge/lesson/${widget.videoId}/quiz',
           extra: QuizPreset(
               title: _video?.title ?? '英语语法闯关',
@@ -179,7 +192,9 @@ class _EnglishVideoPlayPageState extends State<EnglishVideoPlayPage> {
               subject: 'english'));
     } catch (_) {
       if (mounted) {
-        Navigator.of(context, rootNavigator: true).pop();
+        if (dialogOpen) {
+          Navigator.of(context, rootNavigator: true).pop();
+        }
         ScaffoldMessenger.of(context)
             .showSnackBar(const SnackBar(content: Text('AI 出题失败，请稍后重试')));
       }

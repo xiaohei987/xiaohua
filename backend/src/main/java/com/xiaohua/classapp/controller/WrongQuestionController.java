@@ -58,13 +58,13 @@ public class WrongQuestionController {
 
     @GetMapping("/training/{sessionId}")
     public ApiResponse<List<Map<String, Object>>> getTrainingQuestions(@PathVariable String sessionId) {
-        return ApiResponse.ok(wrongQuestionService.getTrainingQuestions(sessionId));
+        return ApiResponse.ok(wrongQuestionService.getTrainingQuestions(getCurrentUserId(), sessionId));
     }
 
     @PostMapping("/training/submit")
     public ApiResponse<Map<String, Object>> submitAnswer(@RequestBody @Valid TrainingSubmitRequest request) {
         return ApiResponse.ok(wrongQuestionService.submitAnswer(
-            request.getSessionId(), request.getQuestionOrder(), request.getUserAnswer()));
+            getCurrentUserId(), request.getSessionId(), request.getQuestionOrder(), request.getUserAnswer()));
     }
 
     @PostMapping("/training/finish")

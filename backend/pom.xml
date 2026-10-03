@@ -22,6 +22,10 @@
         <java.version>17</java.version>
         <mybatis-plus.version>3.5.7</mybatis-plus.version>
         <jjwt.version>0.12.6</jjwt.version>
+        <!-- 覆盖 Spring Boot 管理的 Lombok 版本：JDK 23+ 编译需 1.18.42+ -->
+        <lombok.version>1.18.48</lombok.version>
+        <!-- 覆盖 Spring Boot 管理的 ByteBuddy 版本：JDK 25 下 Mockito 需 1.17+ 才能插桩 -->
+        <byte-buddy.version>1.18.14</byte-buddy.version>
     </properties>
 
     <dependencies>
@@ -100,6 +104,20 @@
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <!-- JDK 23+ 默认禁用隐式注解处理，显式声明 Lombok 处理器 -->
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

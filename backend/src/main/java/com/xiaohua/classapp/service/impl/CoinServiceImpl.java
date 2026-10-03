@@ -27,8 +27,12 @@ public class CoinServiceImpl implements CoinService {
     private final CoinTransactionMapper coinTransactionMapper;
     private final ActiveEffectMapper activeEffectMapper;
 
+    // 双倍金币卡只应翻倍"学习奖励"类入账。
+    // 非奖励类（自转账/管理员操作/退款）必须排除，否则：
+    // 双倍卡激活期间银行转出/提现退款会被翻倍，形成无限刷金币漏洞。
     private static final java.util.Set<String> NON_REWARD_SOURCES = java.util.Set.of(
-            "store_purchase", "admin_add", "admin_set", "bank_deposit", "bank_interest"
+            "store_purchase", "admin_add", "admin_set",
+            "bank_deposit", "bank_interest", "bank_withdraw", "withdraw_refund"
     );
 
     @Override

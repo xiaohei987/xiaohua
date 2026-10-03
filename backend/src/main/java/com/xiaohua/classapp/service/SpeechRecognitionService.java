@@ -15,6 +15,8 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -25,9 +27,18 @@ public class SpeechRecognitionService {
     @Value("${xiaohua.speech.model-dir:/opt/xiaohua/sensevoice}") private String modelDir;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    /** 识别进程并发上限：每个请求都会加载 ASR 模型（重 CPU/内存），不限并发会打满服务器 */
+    private static final int MAX_CONCURRENT_RECOGNITIONS = 2;
+    private final Semaphore recognitionSlots = new Semaphore(MAX_CONCURRENT_RECOGNITIONS);
+
     public Map<String, Object> recognize(MultipartFile audio) {
         Path audioFile = null;
+        boolean acquired = false;
         try {
+            acquired = recognitionSlots.tryAcquire();
+            if (!acquired) {
+                throw new BusinessException(429, "识别排队已满，请稍后重试");
+            }
             Path uploadPath = Path.of(uploadDir, "speech").toAbsolutePath();
             Files.createDirectories(uploadPath);
             String originalFilename = audio.getOriginalFilename();
@@ -41,7 +52,12 @@ public class SpeechRecognitionService {
             Process process = pb.start();
             CompletableFuture<String> stdout = CompletableFuture.supplyAsync(() -> read(process.getInputStream()));
             CompletableFuture<String> stderr = CompletableFuture.supplyAsync(() -> read(process.getErrorStream()));
-            int exitCode = process.waitFor();
+            // 无限等待的子进程会永久占用请求线程与并发槽，必须带超时强杀
+            if (!process.waitFor(60, TimeUnit.SECONDS)) {
+                process.destroyForcibly();
+                throw new BusinessException(504, "语音识别超时，请重试");
+            }
+            int exitCode = process.exitValue();
             String output = stdout.join();
             String errorOutput = stderr.join();
             if (!errorOutput.isBlank()) log.debug("语音识别 stderr={}", truncate(errorOutput));
@@ -55,6 +71,7 @@ public class SpeechRecognitionService {
             log.error("语音识别失败", e);
             throw new BusinessException(500, "语音识别失败: " + e.getMessage());
         } finally {
+            if (acquired) recognitionSlots.release();
             if (audioFile != null) try { Files.deleteIfExists(audioFile); } catch (Exception ignored) {}
         }
     }

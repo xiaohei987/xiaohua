@@ -24,7 +24,7 @@ public interface ExamService {
 
     List<ExamHistoryItemVO> getUserExamHistory(Integer userId);
 
-    Map<String, Object> getExamResultDetail(String resultId);
+    Map<String, Object> getExamResultDetail(Integer userId, String resultId);
 
     Map<String, Object> getOngoingExam(Integer userId);
 

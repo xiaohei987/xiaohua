@@ -86,7 +86,8 @@ class _PoemRecitePageState extends State<PoemRecitePage>
           });
         } catch (e) {
           debugPrint('Speech auto-restart failed: $e');
-          setState(() => _isListening = false);
+          // await 期间页面可能已销毁
+          if (mounted) setState(() => _isListening = false);
         }
       }
     });
@@ -298,9 +299,8 @@ class _PoemRecitePageState extends State<PoemRecitePage>
     _timerActive = false;
     _listenStateTimer?.cancel();
     _countdownTimer?.cancel();
-    if (_isListening) {
-      _speechService.stopListening();
-    }
+    // 无条件请求停止：录音可能正处于启动过程中（页面 _isListening 还是 false）
+    _speechService.stopListening();
     super.dispose();
   }
 

@@ -76,7 +76,7 @@ public class ProgressController {
         Integer userId = getCurrentUserId();
         String poemId = (String) body.get("poemId");
         String type = (String) body.get("type");
-        double accuracy = ((Number) body.get("accuracy")).doubleValue();
+        double accuracy = body.get("accuracy") instanceof Number n ? n.doubleValue() : 0.0;
         poemProgressService.saveProgress(userId, poemId, type, accuracy);
         return ApiResponse.ok(null);
     }

@@ -46,6 +46,10 @@ public class StoreServiceImpl implements StoreService {
         if (quantity <= 0) {
             throw new BusinessException(400, "兑换数量必须大于0");
         }
+        // 上限校验：超大 quantity 会让 int 乘法溢出成小正数（花 40 币买 21 亿张卡）
+        if (quantity > 1000) {
+            throw new BusinessException(400, "单次兑换数量不能超过1000");
+        }
 
         int price = getIntSetting(item.priceKey, 20);
         int perPack = getIntSetting(item.quantityKey, 5);
@@ -108,6 +112,9 @@ public class StoreServiceImpl implements StoreService {
     private Map<String, Object> purchaseDoubleCoins(Integer userId, int quantity) {
         if (quantity <= 0) {
             throw new BusinessException(400, "兑换数量必须大于0");
+        }
+        if (quantity > 1000) {
+            throw new BusinessException(400, "单次兑换数量不能超过1000");
         }
 
         int price = getDoubleCoinsPrice();

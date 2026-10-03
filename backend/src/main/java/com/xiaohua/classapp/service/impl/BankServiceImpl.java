@@ -108,12 +108,14 @@ public class BankServiceImpl implements BankService {
             throw new BusinessException(400, "账户类型错误");
         }
 
-        // 扣除用户金币
+        // 统一锁顺序（先银行行、后金币行），与 withdraw 一致：
+        // 否则同用户并发"存入+转出"会形成 AB-BA 死锁，被 InnoDB 杀掉的一侧看到 500
+        getOrCreateAccount(userId);
+        UserBankAccount account = accountMapper.selectByUserIdForUpdate(userId);
+
+        // 扣除用户金币（金币扣减是原子条件 SQL，余额不足直接抛错并回滚整个事务，银行余额不动）
         coinService.deductCoins(userId, amount, "bank_deposit", null,
                 "存入" + ("current".equals(accountType) ? "活期" : "定期") + "存款 " + amount + " 金币");
-
-        // 获取账户
-        UserBankAccount account = getOrCreateAccount(userId);
 
         // 更新存款余额
         if ("current".equals(accountType)) {
@@ -152,8 +154,9 @@ public class BankServiceImpl implements BankService {
             throw new BusinessException(400, "账户类型错误");
         }
 
-        // 获取账户
-        UserBankAccount account = getOrCreateAccount(userId);
+        // 确保账户存在后，行锁读取余额：防止两个并发转出都通过余额检查、各自写回旧值减额（等于凭空提币）
+        getOrCreateAccount(userId);
+        UserBankAccount account = accountMapper.selectByUserIdForUpdate(userId);
 
         boolean isCurrent = "current".equals(accountType);
         BigDecimal balance = isCurrent ? account.getCurrentBalance() : account.getFixedBalance();
@@ -276,8 +279,14 @@ public class BankServiceImpl implements BankService {
             transactionManager.commit(status);
             if (paid) {
                 log.info("懒加载银行结息完成: userId={}", account.getUserId());
+                // payAccountInterest 以行锁副本为准更新余额，提交后重读，保证返回前端的余额是最新的
+                UserBankAccount fresh = accountMapper.selectOne(
+                        new LambdaQueryWrapper<UserBankAccount>().eq(UserBankAccount::getUserId, account.getUserId()));
+                if (fresh != null) {
+                    return fresh;
+                }
             }
-            // payAccountInterest 已将 nextPayout 写回数据库，这里同步内存对象，保证返回前端的下次结息时间是未来时刻
+            // 未结息或重读失败：同步 nextPayout 到内存对象，保证下次结息时间是未来时刻
             if (currentDue) {
                 account.setNextCurrentInterestAt(nextPayout);
             }
@@ -343,6 +352,13 @@ public class BankServiceImpl implements BankService {
                                        BigDecimal fixedRate, LocalDateTime nextPayout) {
         boolean paid = false;
         Integer userId = account.getUserId();
+
+        // 结息同样以行锁读取的最新余额为准：与并发的存取款串行化，
+        // 避免用在事务外加载的旧余额计算利息并绝对写回、覆盖并发存款
+        UserBankAccount locked = accountMapper.selectByUserIdForUpdate(userId);
+        if (locked != null) {
+            account = locked;
+        }
 
         // 活期结息
         LocalDateTime currentAt = account.getNextCurrentInterestAt();

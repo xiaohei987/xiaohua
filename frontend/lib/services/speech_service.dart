@@ -16,6 +16,8 @@ class SpeechService {
   bool _available = true;
   bool _initialized = false;
   bool _isListening = false;
+  bool _starting = false;
+  bool _stopRequestedDuringStart = false;
   String? _recordingPath;
   String? _lastSpeechResultId;
 
@@ -52,9 +54,15 @@ class SpeechService {
       debugPrint('Speech: 录音不可用');
       return;
     }
+    // 重入防护：启动是异步的（权限弹窗/初始化可能超过 1 秒），诗词/知识点页的
+    // 自动重启定时器会在启动未完成时再次调用。并发第二次 startRecorder 会抛
+    // "already recording"，让页面误以为录音失败而麦克风实际还在转
+    if (_starting) return;
 
+    _starting = true;
     try {
       _lastSpeechResultId = null;
+      _stopRequestedDuringStart = false;
       final tempDir = await getTemporaryDirectory();
       final dir = Directory('${tempDir.path}/speech');
       if (!await dir.exists()) {
@@ -96,13 +104,28 @@ class SpeechService {
 
       _isListening = true;
       debugPrint('Speech: 开始录音 -> $_recordingPath');
+      // 启动过程中页面可能已经 dispose 并请求停止：立即停掉刚启动的录音，
+      // 否则麦克风会无人认领地一直开着
+      if (_stopRequestedDuringStart) {
+        debugPrint('Speech: 启动期间收到停止请求，立即停止录音');
+        await _recorder.stopRecorder();
+        _isListening = false;
+        _stopRequestedDuringStart = false;
+      }
     } catch (e) {
       debugPrint('Speech: 录音启动失败 - $e');
       rethrow;
+    } finally {
+      _starting = false;
     }
   }
 
   Future<String?> stopListening({String? antiCheatSessionId}) async {
+    // 录音正在启动（权限弹窗/初始化）时请求停止：startListening 完成后会自动停
+    if (_starting) {
+      _stopRequestedDuringStart = true;
+      return null;
+    }
     if (!_isListening) return null;
     _isListening = false;
 

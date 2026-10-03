@@ -277,6 +277,16 @@ class _SettingsPageState extends State<SettingsPage>
     for (final c in _controllers.values) {
       c.dispose();
     }
+    for (final c in _bankControllers.values) {
+      c.dispose();
+    }
+    for (final c in _storeControllers.values) {
+      c.dispose();
+    }
+    for (final c in _loanControllers.values) {
+      c.dispose();
+    }
+    _setCoinsCtrl.dispose();
     _weComCorpIdCtrl.dispose();
     _weComAgentIdCtrl.dispose();
     _weComSecretCtrl.dispose();
@@ -372,6 +382,13 @@ class _SettingsPageState extends State<SettingsPage>
     }
   }
 
+  /// 替换 map 中的控制器时先释放旧实例，避免重新加载配置时泄漏
+  void _replaceController(Map<String, TextEditingController> map, String key,
+      TextEditingController fresh) {
+    map[key]?.dispose();
+    map[key] = fresh;
+  }
+
   Future<void> _loadSettings() async {
     // 先给所有配置项填入默认值，防止新 key 在数据库无记录时控制器为 null
     for (final key in _labels.keys) {
@@ -386,8 +403,12 @@ class _SettingsPageState extends State<SettingsPage>
       if (mounted) {
         setState(() {
           for (final entry in data.entries) {
-            _controllers[entry.key] = TextEditingController(
-              text: (entry.value as num).toInt().toString(),
+            _replaceController(
+              _controllers,
+              entry.key,
+              TextEditingController(
+                text: (entry.value as num).toInt().toString(),
+              ),
             );
           }
         });
@@ -408,8 +429,10 @@ class _SettingsPageState extends State<SettingsPage>
       if (mounted) {
         setState(() {
           for (final entry in data.entries) {
-            _bankControllers[entry.key] = TextEditingController(
-              text: entry.value.toString(),
+            _replaceController(
+              _bankControllers,
+              entry.key,
+              TextEditingController(text: entry.value.toString()),
             );
           }
         });
@@ -483,8 +506,11 @@ class _SettingsPageState extends State<SettingsPage>
       if (mounted) {
         setState(() {
           for (final entry in data.entries) {
-            _loanControllers[entry.key] =
-                TextEditingController(text: entry.value.toString());
+            _replaceController(
+              _loanControllers,
+              entry.key,
+              TextEditingController(text: entry.value.toString()),
+            );
           }
         });
       }
@@ -543,8 +569,10 @@ class _SettingsPageState extends State<SettingsPage>
       if (mounted) {
         setState(() {
           for (final entry in data.entries) {
-            _storeControllers[entry.key] = TextEditingController(
-              text: entry.value.toString(),
+            _replaceController(
+              _storeControllers,
+              entry.key,
+              TextEditingController(text: entry.value.toString()),
             );
           }
         });
@@ -625,6 +653,7 @@ class _SettingsPageState extends State<SettingsPage>
       final list = (response.data['data'] as List<dynamic>?)
               ?.cast<Map<String, dynamic>>() ??
           [];
+      if (!mounted) return;
       setState(() {
         _taskUsers = list.where((u) => u['role'] != 'teacher').toList();
         _loadingTaskUsers = false;
@@ -681,6 +710,7 @@ class _SettingsPageState extends State<SettingsPage>
       final list = (response.data['data'] as List<dynamic>?)
               ?.cast<Map<String, dynamic>>() ??
           [];
+      if (!mounted) return;
       setState(() {
         // 显示所有用户（含学生/管理员/老师），按通知人数降序排列（有通知人的排在前面）
         _notifierUsers = list.toList()
@@ -710,6 +740,7 @@ class _SettingsPageState extends State<SettingsPage>
       final list = (response.data['data'] as List<dynamic>?)
               ?.cast<Map<String, dynamic>>() ??
           [];
+      if (!mounted) return;
       setState(() {
         _testUsers = list;
         _loadingTestUsers = false;
@@ -1517,13 +1548,12 @@ class _SettingsPageState extends State<SettingsPage>
         data: {'wecomNotifier': notifier.trim()},
       );
       await _loadNotifierConfig();
+      if (!mounted) return;
       setState(() => _editingStudentId = null);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('✅ 通知人设置成功'), backgroundColor: AppColors.success),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('✅ 通知人设置成功'), backgroundColor: AppColors.success),
+      );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1541,13 +1571,12 @@ class _SettingsPageState extends State<SettingsPage>
     try {
       await ApiClient.I.dio.delete('/admin/users/wecom/$userId/notifier');
       await _loadNotifierConfig();
+      if (!mounted) return;
       setState(() => _editingStudentId = null);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('✅ 已清除通知人'), backgroundColor: AppColors.success),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('✅ 已清除通知人'), backgroundColor: AppColors.success),
+      );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1589,17 +1618,16 @@ class _SettingsPageState extends State<SettingsPage>
         );
       }
       await _loadNotifierConfig();
+      if (!mounted) return;
       _batchNotifierChips = [];
       _batchSelectedIds.clear();
       setState(() => _showBatchSection = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('✅ 已为 $count 名学生设置通知人'),
-            backgroundColor: AppColors.success,
-          ),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('✅ 已为 $count 名学生设置通知人'),
+          backgroundColor: AppColors.success,
+        ),
+      );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1645,6 +1673,7 @@ class _SettingsPageState extends State<SettingsPage>
         }
       }
       await _loadNotifierConfig();
+      if (!mounted) return;
       _batchNotifierChips = [];
       _batchSelectedIds.clear();
       setState(() => _showBatchSection = false);
@@ -1997,7 +2026,8 @@ class _SettingsPageState extends State<SettingsPage>
           ),
         ],
       ),
-    );
+      // 对话框无论以何种方式关闭都要释放控制器
+    ).whenComplete(controller.dispose);
   }
 
   Future<void> _updateRealName(String realName) async {

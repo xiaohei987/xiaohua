@@ -158,7 +158,10 @@ public class UserServiceImpl implements UserService {
         if (user == null) {
             throw new BusinessException(400, "账号不存在");
         }
-        if (!user.getRealName().equals(req.getRealName().trim())) {
+        // real_name 可能为 NULL（历史数据），必须空安全比较，否则 500
+        String expected = user.getRealName();
+        String provided = req.getRealName() == null ? "" : req.getRealName().trim();
+        if (expected == null || !expected.equals(provided)) {
             throw new BusinessException(400, "名字与账号不匹配");
         }
         userMapper.update(

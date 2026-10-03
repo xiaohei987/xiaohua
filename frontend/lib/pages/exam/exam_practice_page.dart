@@ -41,6 +41,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
   Timer? _timer;
   int _remainingSeconds = 0; // 倒计时剩余秒数
   bool _timerActive = false; // 防止重复启动定时器
+  bool _finishing = false; // 交卷请求在途时阻止重复交卷
+  bool _finished = false; // 已成功交卷的终态标志（防确认框期间自动交卷后的二次交卷）
 
   // 填空题控制器
   final List<TextEditingController> _fillControllers = [];
@@ -111,13 +113,14 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
       // 检查是否有未完成的考试
       ExamResult? result;
       final ongoingData = await ExamRepository.I.getOngoingExam();
-      if (ongoingData != null) {
-        final ongoingPaperId = ongoingData['result']['paperId'] as String?;
+      final ongoingResult =
+          ongoingData?['result'] as Map<String, dynamic>?;
+      if (ongoingResult != null) {
+        final ongoingPaperId = ongoingResult['paperId'] as String?;
         if (ongoingPaperId == widget.paperId) {
           // 恢复已有考试
-          result = ExamResult.fromJson(
-              ongoingData['result'] as Map<String, dynamic>);
-          _restoreAnswers(ongoingData['answers'] as List<dynamic>);
+          result = ExamResult.fromJson(ongoingResult);
+          _restoreAnswers(ongoingData!['answers'] as List<dynamic>);
         }
       }
 
@@ -138,6 +141,8 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
       final elapsedSeconds = result.timeSpent;
       final remaining = timeLimitSeconds - elapsedSeconds;
 
+      // 加载期间用户可能已退出页面
+      if (!mounted) return;
       setState(() {
         _paper = paper;
         _questions = questions;
@@ -157,6 +162,7 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
       // 随机试卷加载失败，可能是旧试卷已被清理
       final isRandomPaper = widget.paperId.startsWith('rand-');
       final errMsg = e.toString();
+      if (!mounted) return;
       setState(() {
         _error = isRandomPaper && errMsg.contains('不存在')
             ? '该试卷已失效，请返回重新生成新试卷'
@@ -592,12 +598,12 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
         );
       }
     } catch (e) {
-      // API 失败，回滚 UI 状态
-      setState(() {
-        _answers.remove(q.questionId);
-        _submitted.remove(q.questionId);
-      });
+      // API 失败，回滚 UI 状态（提交期间用户可能已退出页面）
       if (mounted) {
+        setState(() {
+          _answers.remove(q.questionId);
+          _submitted.remove(q.questionId);
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('提交失败: $e')),
         );
@@ -606,6 +612,19 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
   }
 
   Future<void> _finishExam({bool autoFinish = false}) async {
+    if (_result == null) return;
+    // 交卷请求在途时禁止再次触发（确认弹窗双击/倒计时与手动交卷并发）
+    // _finished：自动交卷在确认框打开期间完成后，用户再点确认不得二次交卷
+    if (_finishing || _finished) return;
+    _finishing = true;
+    try {
+      await _doFinishExam(autoFinish: autoFinish);
+    } finally {
+      _finishing = false;
+    }
+  }
+
+  Future<void> _doFinishExam({bool autoFinish = false}) async {
     if (_result == null) return;
 
     if (!autoFinish) {
@@ -631,7 +650,16 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
         ),
       );
 
-      if (confirmed != true) return;
+      if (confirmed != true) {
+        // 确认框打开期间倒计时可能已归零（定时器自 canceled 且自动交卷被
+        // _finishing 标志吞掉）。此时选"继续答题"必须重新交卷，否则学生可以
+        // 在超过截止时间后继续答题。直接调 _doFinishExam：此刻仍在 _finishExam
+        // 的调用栈内，_finishing 还是 true，再走 _finishExam 会被入口守卫拦掉
+        if (_remainingSeconds <= 0) {
+          await _doFinishExam(autoFinish: true);
+        }
+        return;
+      }
     }
 
     _timerActive = false;
@@ -639,6 +667,7 @@ class _ExamPracticePageState extends State<ExamPracticePage> {
 
     try {
       final result = await ExamRepository.I.finishExam(_result!.resultId);
+      _finished = true;
       // 上报任务进度
       TaskTracker.I.onExamComplete(
         result.resultId,

@@ -19,7 +19,7 @@ public class StoreController {
     @PostMapping("/purchase")
     public ApiResponse<Map<String, Object>> purchase(@RequestBody Map<String, Object> request) {
         String itemId = (String) request.get("itemId");
-        int quantity = ((Number) request.getOrDefault("quantity", 1)).intValue();
+        int quantity = request.get("quantity") instanceof Number n ? n.intValue() : 1;
         return ApiResponse.ok(storeService.purchase(getCurrentUserId(), itemId, quantity));
     }
 
@@ -36,7 +36,7 @@ public class StoreController {
     @PostMapping("/use-item")
     public ApiResponse<Map<String, Object>> useItem(@RequestBody Map<String, Object> request) {
         String itemId = (String) request.get("itemId");
-        int quantity = ((Number) request.getOrDefault("quantity", 1)).intValue();
+        int quantity = request.get("quantity") instanceof Number n ? n.intValue() : 1;
         return ApiResponse.ok(storeService.useItem(getCurrentUserId(), itemId, quantity));
     }
 

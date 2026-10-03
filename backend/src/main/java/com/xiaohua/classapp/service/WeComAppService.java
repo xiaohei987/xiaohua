@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class WeComAppService {
 
     private static final Logger log = LoggerFactory.getLogger(WeComAppService.class);
-    private static final String TOKEN_URL = "https://qyapi.weixin.qq.com/cgi-bin/gettoken?corpid=%s&corpsecret=%s";
+    private static final String TOKEN_URL = "https://qyapi.weixin.qq.com/cgi-bin/gettoken?corpid={corpId}&corpsecret={secret}";
     private static final String SEND_URL = "https://qyapi.weixin.qq.com/cgi-bin/message/send?access_token=%s";
     private static final String UPLOAD_URL = "https://qyapi.weixin.qq.com/cgi-bin/media/upload?access_token=%s&type=image";
 
@@ -91,7 +91,8 @@ public class WeComAppService {
 
             return postAndHandle(token, body);
         } catch (Exception e) {
-            log.warn("发送企业微信文本消息失败: {}", e.getMessage());
+            // 与 getAccessToken 一致：不打 e.getMessage()，防异常信息携带带 token 的 URL 进日志
+            log.warn("发送企业微信文本消息失败: {}", e.getClass().getSimpleName());
             return false;
         }
     }
@@ -131,7 +132,8 @@ public class WeComAppService {
 
             postAndHandle(token, body);
         } catch (Exception e) {
-            log.warn("发送企业微信图片消息失败: {}", e.getMessage());
+            // 与 getAccessToken 一致：不打 e.getMessage()，防异常信息携带带 token 的 URL 进日志
+            log.warn("发送企业微信图片消息失败: {}", e.getClass().getSimpleName());
         }
     }
 
@@ -170,7 +172,8 @@ public class WeComAppService {
                 }
             }
         } catch (Exception e) {
-            log.warn("图片上传异常: {}", e.getMessage());
+            // 不打 e.getMessage()：HTTP 异常信息带完整请求 URL，会把 access_token 写进日志
+            log.warn("图片上传异常: {}", e.getClass().getSimpleName());
         }
         return null;
     }
@@ -241,9 +244,9 @@ public class WeComAppService {
             WeComConfig cfg = configProvider.getConfig();
             if (cfg == null) return null;
 
-            String url = String.format(TOKEN_URL, cfg.getCorpId(), cfg.getSecret());
             try {
-                Map<?, ?> resp = restTemplate.getForObject(url, Map.class);
+                // uriVariables 形式会自动做 URL 编码，且异常信息不会暴露完整请求 URL
+                Map<?, ?> resp = restTemplate.getForObject(TOKEN_URL, Map.class, cfg.getCorpId(), cfg.getSecret());
                 if (resp == null) {
                     log.warn("获取 access_token 响应为空");
                     return null;
@@ -254,12 +257,12 @@ public class WeComAppService {
                     return null;
                 }
                 String token = (String) resp.get("access_token");
-                Integer expiresIn = (Integer) resp.get("expires_in"); // 默认 7200 秒
+                Number expiresIn = (Number) resp.get("expires_in"); // 默认 7200 秒
                 if (token == null) return null;
 
                 // 提前 5 分钟刷新；同时对极小 expires_in 做下限保护，
                 // 避免算出过期时间为过去时间导致缓存立即失效、每次发送都重新获取 token（可能触发企业微信频控）
-                int expires = expiresIn != null ? expiresIn : 7200;
+                int expires = expiresIn != null ? expiresIn.intValue() : 7200;
                 long nowSec = Instant.now().getEpochSecond();
                 long expireAt = nowSec + expires - 300;
                 expireAt = Math.max(expireAt, nowSec + 60);
@@ -268,7 +271,8 @@ public class WeComAppService {
                 log.debug("access_token 获取成功，有效期 {} 秒", expires);
                 return token;
             } catch (Exception e) {
-                log.warn("获取 access_token 异常: {}", e.getMessage());
+                // 不能打印 e.getMessage()：HTTP 异常信息里带完整请求 URL，会把 corpsecret 写进日志
+                log.warn("获取 access_token 异常: {}", e.getClass().getSimpleName());
                 return null;
             }
         }
@@ -313,7 +317,8 @@ public class WeComAppService {
             }
             log.warn("发送消息失败: errcode={}, errmsg={}", code, resp.get("errmsg"));
         } catch (Exception e) {
-            log.warn("发送消息 HTTP 异常: {}", e.getMessage());
+            // 不打 e.getMessage()：HTTP 异常信息带完整请求 URL，会把 access_token 写进日志
+            log.warn("发送消息 HTTP 异常: {}", e.getClass().getSimpleName());
         }
         return false;
     }

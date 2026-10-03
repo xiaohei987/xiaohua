@@ -379,7 +379,16 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
 
     @Override
     @Transactional
-    public Map<String, Object> submitAnswer(String sessionId, int questionOrder, String userAnswer) {
+    public Map<String, Object> submitAnswer(Integer userId, String sessionId, int questionOrder, String userAnswer) {
+        // 会话归属校验：sessionId 泄露（日志/截图）不能让他人替答、拿到正确答案
+        WrongTrainingSession session = sessionMapper.selectById(sessionId);
+        if (session == null) {
+            throw new BusinessException(404, "训练会话不存在");
+        }
+        if (!session.getUserId().equals(userId)) {
+            throw new BusinessException(403, "无权访问该训练会话");
+        }
+
         LambdaQueryWrapper<WrongTrainingAnswer> wrapper = Wrappers.lambdaQuery();
         wrapper.eq(WrongTrainingAnswer::getSessionId, sessionId)
                .eq(WrongTrainingAnswer::getQuestionOrder, questionOrder);
@@ -390,9 +399,7 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
         }
 
         // 查询会话获取学科名，用于 AI 批改的教师身份（不同学科判分尺度不同）
-        WrongTrainingSession session = sessionMapper.selectById(sessionId);
-        String subjectName = session != null
-                ? SUBJECT_NAMES.getOrDefault(session.getSubjectId(), "") : "";
+        String subjectName = SUBJECT_NAMES.getOrDefault(session.getSubjectId(), "");
 
         boolean isCorrect = false;
         int score = 0;
@@ -711,7 +718,16 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
     }
 
     @Override
-    public List<Map<String, Object>> getTrainingQuestions(String sessionId) {
+    public List<Map<String, Object>> getTrainingQuestions(Integer userId, String sessionId) {
+        // 会话归属校验，与 submitAnswer/finishTraining 保持一致
+        WrongTrainingSession session = sessionMapper.selectById(sessionId);
+        if (session == null) {
+            throw new BusinessException(404, "训练会话不存在");
+        }
+        if (!session.getUserId().equals(userId)) {
+            throw new BusinessException(403, "无权访问该训练会话");
+        }
+
         LambdaQueryWrapper<WrongTrainingAnswer> wrapper = Wrappers.lambdaQuery();
         wrapper.eq(WrongTrainingAnswer::getSessionId, sessionId)
                .orderByAsc(WrongTrainingAnswer::getQuestionOrder);
@@ -731,7 +747,7 @@ public class WrongQuestionServiceImpl implements WrongQuestionService {
                     q.put("options", List.of());
                 }
             }
-            q.put("correctAnswer", a.getCorrectAnswer());
+            // 不下发 correctAnswer：抓包即可全对通关领金币；正确答案只随 submitAnswer 的判分结果返回
             q.put("score", a.getScore());
             if (a.getImageUrl() != null && !a.getImageUrl().isEmpty()) {
                 q.put("imageUrl", a.getImageUrl());

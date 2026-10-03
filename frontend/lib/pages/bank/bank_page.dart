@@ -24,6 +24,7 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
   List<Map<String, dynamic>> _inventory = [];
   bool _loading = true;
   bool _purchasing = false;
+  bool _transacting = false;
   late TabController _tabController;
   Timer? _effectTimer;
   List<Map<String, dynamic>> _activeEffects = [];
@@ -149,6 +150,9 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
   }
 
   Future<void> _deposit() async {
+    // 请求在途时忽略重复点击：客户端余额校验用的是尚未更新的 _coins，
+    // 双击会连发两个请求，只能依赖后端拦截
+    if (_transacting) return;
     final amount = int.tryParse(_depositController.text) ?? 0;
     if (amount <= 0) {
       _showSnackBar('请输入有效的存入金额');
@@ -158,6 +162,7 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
       _showSnackBar('金币余额不足');
       return;
     }
+    _transacting = true;
     try {
       final account = await BankService.I.deposit(_depositType, amount);
       _depositController.clear();
@@ -171,10 +176,13 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
       }
     } catch (e) {
       _showSnackBar('存入失败: $e');
+    } finally {
+      if (mounted) setState(() => _transacting = false);
     }
   }
 
   Future<void> _withdraw() async {
+    if (_transacting) return;
     final amount = int.tryParse(_withdrawController.text) ?? 0;
     if (amount <= 0) {
       _showSnackBar('请输入有效的转出金额');
@@ -221,6 +229,7 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
       if (confirmed != true) return;
     }
 
+    _transacting = true;
     try {
       final account = await BankService.I.withdraw(_withdrawType, amount);
       _withdrawController.clear();
@@ -236,6 +245,8 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
       }
     } catch (e) {
       _showSnackBar('转出失败: $e');
+    } finally {
+      if (mounted) setState(() => _transacting = false);
     }
   }
 
@@ -249,6 +260,8 @@ class _BankPageState extends State<BankPage> with SingleTickerProviderStateMixin
   }
 
   void _showSnackBar(String message) {
+    // 页面可能在 await 期间被退出，ScaffoldMessenger.of(context) 会抛错
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
     );

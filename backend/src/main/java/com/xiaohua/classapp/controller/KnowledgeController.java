@@ -75,7 +75,7 @@ public class KnowledgeController {
         String userSpeech = (String) body.get("userSpeech");
         Integer matchedKeywords = (Integer) body.get("matchedKeywords");
         Integer totalKeywords = (Integer) body.get("totalKeywords");
-        Double accuracy = ((Number) body.get("accuracy")).doubleValue();
+        Double accuracy = body.get("accuracy") instanceof Number n ? n.doubleValue() : 0.0;
 
         Map<String, Object> result = knowledgeReciteService.submitRecite(
                 userId, pointId, mode, userSpeech, matchedKeywords, totalKeywords, accuracy);

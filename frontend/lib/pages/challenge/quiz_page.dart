@@ -625,11 +625,22 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   int _earnedCoins = 0;
+  bool _finishing = false;
 
   Future<void> _finishQuiz() async {
     final lesson = _lesson;
     if (lesson == null) return;
+    // 结算含多个网络请求（阈值/发奖），双击会重复上报进度并重复领奖
+    if (_finishing) return;
+    _finishing = true;
+    try {
+      await _doFinishQuiz(lesson);
+    } finally {
+      _finishing = false;
+    }
+  }
 
+  Future<void> _doFinishQuiz(Lesson lesson) async {
     final totalQuestions = lesson.questions.length;
     final correctCount = _allCorrect.values.where((v) => v).length;
     final totalScore = totalQuestions * 10;
@@ -927,7 +938,7 @@ class _QuizPageState extends State<QuizPage> {
                     width: double.infinity,
                     height: 52,
                     child: ElevatedButton(
-                      onPressed: _isAiGrading
+                      onPressed: _isAiGrading || _finishing
                           ? null
                           : (_hasSubmitted ? _nextQuestion : _submitAnswer),
                       style: ElevatedButton.styleFrom(

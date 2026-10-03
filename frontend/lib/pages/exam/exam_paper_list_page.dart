@@ -56,12 +56,14 @@ class _ExamPaperListPageState extends State<ExamPaperListPage> {
         gradeId: widget.gradeId,
         semester: widget.semester,
       );
+      if (!mounted) return;
       setState(() {
         _allPapers = papers;
         _applyFilters();
         _loading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = e.toString();
         _loading = false;

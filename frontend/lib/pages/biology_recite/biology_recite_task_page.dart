@@ -70,9 +70,9 @@ class _BiologyReciteTaskPageState extends State<BiologyReciteTaskPage> {
 
   @override
   void dispose() {
-    if (_listening) {
-      _speechService.stopListening();
-    }
+    // 无条件请求停止：录音可能正处于启动过程中（页面 _listening 还是 false），
+    // SpeechService 会在启动完成后立即停止，避免麦克风无人认领地常开
+    _speechService.stopListening();
     for (final c in _fillControllers) {
       c.dispose();
     }
@@ -343,6 +343,8 @@ class _BiologyReciteTaskPageState extends State<BiologyReciteTaskPage> {
       }
       return;
     }
+    // stopListening 内含最长 30s 的语音上传，期间用户可能已退出页面
+    if (!mounted) return;
     setState(() {
       _listening = false;
       _confirming = true;
@@ -423,6 +425,8 @@ class _BiologyReciteTaskPageState extends State<BiologyReciteTaskPage> {
   }
 
   Future<void> _submitResult() async {
+    // 提交含网络请求（违规同步+完成上报），双击会重复结算
+    if (_submitting) return;
     setState(() => _submitting = true);
     try {
       await _antiCheat.flushPending(requireSuccess: true);
@@ -1310,7 +1314,7 @@ class _BiologyReciteTaskPageState extends State<BiologyReciteTaskPage> {
                     width: double.infinity,
                     height: 48,
                     child: ElevatedButton(
-                      onPressed: _submitResult,
+                      onPressed: _submitting ? null : _submitResult,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,

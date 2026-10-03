@@ -67,7 +67,7 @@ public class ExamController {
 
     @GetMapping("/results/{resultId}")
     public ApiResponse<Map<String, Object>> getResultDetail(@PathVariable String resultId) {
-        return ApiResponse.ok(examService.getExamResultDetail(resultId));
+        return ApiResponse.ok(examService.getExamResultDetail(getCurrentUserId(), resultId));
     }
 
     // ============ 随机组卷接口 ============

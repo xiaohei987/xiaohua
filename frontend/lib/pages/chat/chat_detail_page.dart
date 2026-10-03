@@ -519,7 +519,8 @@ class _ChatDetailPageState extends State<ChatDetailPage>
           ),
         ],
       ),
-    );
+      // 对话框无论以何种方式关闭都要释放控制器，否则每次重命名泄漏一个
+    ).whenComplete(controller.dispose);
   }
 
   void _togglePin(String conversationId) {

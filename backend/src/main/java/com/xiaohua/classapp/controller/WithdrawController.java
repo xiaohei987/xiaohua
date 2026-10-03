@@ -36,7 +36,8 @@ public class WithdrawController {
     /** 发起提现 */
     @PostMapping("/apply")
     public ApiResponse<Map<String, Object>> apply(@RequestBody Map<String, Object> body) {
-        int coinAmount = ((Number) body.get("coinAmount")).intValue();
+        // 非数字/缺失时落到 0，由 service 的金额校验返回 400，而不是 NPE 500
+        int coinAmount = body.get("coinAmount") instanceof Number n ? n.intValue() : 0;
         String channel = (String) body.get("channel");
         Map<String, Object> detail = withdrawService.apply(getCurrentUserId(), coinAmount, channel);
         return ApiResponse.ok(Map.of(

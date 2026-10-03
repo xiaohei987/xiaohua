@@ -23,7 +23,8 @@ public class BankController {
     @PostMapping("/deposit")
     public ApiResponse<Map<String, Object>> deposit(@RequestBody Map<String, Object> request) {
         String accountType = (String) request.get("accountType");
-        int amount = ((Number) request.get("amount")).intValue();
+        // 非数字/缺失时落到 0，由 service 的 amount<=0 校验返回 400，而不是 NPE 500
+        int amount = request.get("amount") instanceof Number n ? n.intValue() : 0;
         bankService.deposit(getCurrentUserId(), accountType, amount);
         // 返回完整账户详情（含预计下次利息计算），保证前端存入后立即看到利息变化，
         // 而不是要重新进入页面才刷新。直接返回实体会缺失 currentInterest/fixedInterest 等动态字段。
@@ -36,7 +37,7 @@ public class BankController {
     @PostMapping("/withdraw")
     public ApiResponse<Map<String, Object>> withdraw(@RequestBody Map<String, Object> request) {
         String accountType = (String) request.get("accountType");
-        int amount = ((Number) request.get("amount")).intValue();
+        int amount = request.get("amount") instanceof Number n ? n.intValue() : 0;
         bankService.withdraw(getCurrentUserId(), accountType, amount);
         return ApiResponse.ok(Map.of(
                 "account", bankService.getAccountDetail(getCurrentUserId()),

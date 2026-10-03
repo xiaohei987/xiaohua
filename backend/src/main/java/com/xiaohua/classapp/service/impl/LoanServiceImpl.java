@@ -567,6 +567,7 @@ public class LoanServiceImpl implements LoanService {
     // ============================================================
 
     @Override
+    @Transactional
     public Map<String, Object> repayInstallment(Integer userId, Integer installmentId) {
         LoanInstallment inst = installmentMapper.selectById(installmentId);
         if (inst == null) throw new BusinessException(404, "分期不存在");
@@ -579,12 +580,16 @@ public class LoanServiceImpl implements LoanService {
             throw new BusinessException(400, "当前贷款状态不可还款");
         }
         int coin = inst.getCoinAmount();
+        // 先 CAS 认领本期还款、再扣金币：若自动扣款扫描并发抢先标记，CAS 返回 0 直接报错，
+        // 金币分文不动。旧顺序（先扣币后 CAS）在 CAS 失败时金币凭空消失。
+        // 扣币余额不足抛错时整个事务回滚，CAS 一并撤销。
+        int rows = installmentMapper.casMarkPaid(inst.getId(), coin);
+        if (rows == 0) {
+            throw new BusinessException(400, "该期已还清");
+        }
         coinService.deductCoins(userId, coin, "loan_repay", String.valueOf(inst.getId()),
                 "第" + inst.getInstallmentNo() + "期还款 " + coin + " 金币");
-        int rows = installmentMapper.casMarkPaid(inst.getId(), coin);
-        if (rows > 0) {
-            settleIfFullyPaid(loan);
-        }
+        settleIfFullyPaid(loan);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("paidCoins", coin);
         result.put("coinBalance", coinService.getBalance(userId));
@@ -637,6 +642,24 @@ public class LoanServiceImpl implements LoanService {
     // 取消待放款
     // ============================================================
 
+    /**
+     * markDisbursed 带 @Transactional，但本类内部经 this 调用会绕过 Spring 代理，
+     * 导致 casDisburse 与 generateInstallments 不在同一事务（分期插一半失败会留下
+     * 无分期的 active 贷款）。这里用编程式事务保证原子性。
+     */
+    private boolean markDisbursedInTx(String loanNo, String payAmount) {
+        TransactionStatus status = transactionManager.getTransaction(new DefaultTransactionDefinition());
+        try {
+            boolean r = markDisbursed(loanNo, payAmount);
+            transactionManager.commit(status);
+            return r;
+        } catch (Exception e) {
+            transactionManager.rollback(status);
+            log.warn("放款补偿处理失败并已回滚: loanNo={}, error={}", loanNo, e.getMessage());
+            return false;
+        }
+    }
+
     @Override
     public void cancelPending(Integer userId, Integer loanId) {
         Loan loan = loanMapper.selectById(loanId);
@@ -645,7 +668,7 @@ public class LoanServiceImpl implements LoanService {
         if (!"pending".equals(loan.getStatus())) throw new BusinessException(400, "当前状态不可取消");
         // 取消前先对账：Vmq 可能已检测到放款但回调尚未送达，此时按放款处理而不是取消
         if (Boolean.TRUE.equals(vmqClient.queryOrderPaid(loan.getVmqOrderId()))) {
-            if (markDisbursed(loan.getLoanNo(), payableStr(loan))) {
+            if (markDisbursedInTx(loan.getLoanNo(), payableStr(loan))) {
                 throw new BusinessException(400, "已检测到放款到账，借款已生效，无法取消");
             }
         }
@@ -723,7 +746,7 @@ public class LoanServiceImpl implements LoanService {
             try {
                 // 判超时前先向 Vmq 对账：可能已放款但回调丢失（云端 state=2 不会重发回调）
                 if (Boolean.TRUE.equals(vmqClient.queryOrderPaid(loan.getVmqOrderId()))) {
-                    if (markDisbursed(loan.getLoanNo(), payableStr(loan))) {
+                    if (markDisbursedInTx(loan.getLoanNo(), payableStr(loan))) {
                         log.info("借款超时前对账补偿成功: loanNo={}", loan.getLoanNo());
                         continue;
                     }
@@ -768,23 +791,29 @@ public class LoanServiceImpl implements LoanService {
         if (due.isEmpty()) return;
         log.info("借款分期扣款扫描：发现 {} 期到期", due.size());
         for (LoanInstallment inst : due) {
+            // 每期独立事务：CAS 认领 + 扣币 + 结清判定必须原子，单期失败不影响其他期
+            TransactionStatus status = transactionManager.getTransaction(new DefaultTransactionDefinition());
             try {
                 Loan loan = loanMapper.selectById(inst.getLoanId());
                 if (loan == null || (!"active".equals(loan.getStatus()) && !"overdue".equals(loan.getStatus()))) {
+                    transactionManager.commit(status);
                     continue;
                 }
                 int coin = inst.getCoinAmount();
                 if (coinService.getBalance(inst.getUserId()) >= coin) {
-                    coinService.deductCoins(inst.getUserId(), coin, "loan_repay", String.valueOf(inst.getId()),
-                            "第" + inst.getInstallmentNo() + "期自动还款 " + coin + " 金币");
+                    // 先 CAS 再扣币（与手动还款同序）：余额不足抛错回滚，CAS 撤销，分期保持待还
                     int rows = installmentMapper.casMarkPaid(inst.getId(), coin);
                     if (rows > 0) {
+                        coinService.deductCoins(inst.getUserId(), coin, "loan_repay", String.valueOf(inst.getId()),
+                                "第" + inst.getInstallmentNo() + "期自动还款 " + coin + " 金币");
                         settleIfFullyPaid(loan);
                         log.info("借款分期自动扣款成功: loanId={}, 期{}", loan.getId(), inst.getInstallmentNo());
                     }
                 }
                 // 余额不足则跳过，留给 overdueScan 标逾期/继续累罚息
+                transactionManager.commit(status);
             } catch (Exception e) {
+                transactionManager.rollback(status);
                 log.error("借款分期扣款异常: installmentId={}, error={}", inst.getId(), e.getMessage());
             }
         }

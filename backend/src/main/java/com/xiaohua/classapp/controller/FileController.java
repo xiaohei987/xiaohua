@@ -19,6 +19,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -30,6 +32,22 @@ import java.util.UUID;
 @RequestMapping("/api/file")
 @RequiredArgsConstructor
 public class FileController {
+
+    /** 允许上传的扩展名（本项目所有上传均为图片：头像/打卡截图/收款码）。
+     *  下载接口 permitAll 且以 inline 方式渲染，放行 html/svg 会形成存储型 XSS。 */
+    private static final Set<String> ALLOWED_EXTENSIONS =
+            Set.of(".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".heic");
+
+    /** 校验原始文件扩展名是否在白名单内，返回小写扩展名（含点）；不合法返回 null */
+    public static String safeImageExtension(String originalFilename) {
+        if (originalFilename == null || !originalFilename.contains(".")) {
+            return null;
+        }
+        String ext = originalFilename
+                .substring(originalFilename.lastIndexOf("."))
+                .toLowerCase(Locale.ROOT);
+        return ALLOWED_EXTENSIONS.contains(ext) ? ext : null;
+    }
 
     @Value("${xiaohua.file.upload-dir:uploads}")
     private String uploadDir;
@@ -58,11 +76,10 @@ public class FileController {
                 return ApiResponse.error(400, "文件为空");
             }
 
-            // 生成唯一文件名
-            String originalFilename = file.getOriginalFilename();
-            String extension = "";
-            if (originalFilename != null && originalFilename.contains(".")) {
-                extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+            // 生成唯一文件名（扩展名白名单校验，防止上传可执行/可脚本内容后经 inline 渲染）
+            String extension = safeImageExtension(file.getOriginalFilename());
+            if (extension == null) {
+                return ApiResponse.error(400, "仅支持图片格式（jpg/jpeg/png/webp/gif/bmp/heic）");
             }
             String filename = UUID.randomUUID().toString() + extension;
 
@@ -70,8 +87,8 @@ public class FileController {
             Path targetPath = rootPath.resolve(filename);
             Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
 
-            log.info("文件上传成功: {} -> {}", originalFilename, filename);
-            
+            log.info("文件上传成功: {} -> {}", file.getOriginalFilename(), filename);
+
             // 返回相对路径
             return ApiResponse.ok("/api/file/download/" + filename);
             
@@ -116,6 +133,8 @@ public class FileController {
 
             return ResponseEntity.ok()
                     .contentType(MediaType.parseMediaType(contentType))
+                    // 禁止浏览器嗅探为其他类型，配合扩展名白名单杜绝存储型 XSS
+                    .header("X-Content-Type-Options", "nosniff")
                     .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filePath.getFileName() + "\"")
                     .body(resource);
 

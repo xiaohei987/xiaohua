@@ -86,7 +86,13 @@ class _MathVideoPlayPageState extends State<MathVideoPlayPage> {
       final controller = VideoPlayerController.networkUrl(
         Uri.parse(MathVideoRepository.I.getVideoUrl(video)),
       );
-      await controller.initialize();
+      try {
+        await controller.initialize();
+      } catch (e) {
+        // 初始化失败必须释放：不释放会泄漏原生播放器纹理与网络连接，点一次重试叠一个
+        controller.dispose();
+        rethrow;
+      }
       controller.addListener(_handleProgress);
       if (!mounted) {
         controller.dispose();

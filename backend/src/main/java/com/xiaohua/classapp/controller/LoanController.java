@@ -28,8 +28,15 @@ public class LoanController {
     /** 申请借款 */
     @PostMapping("/apply")
     public ApiResponse<Map<String, Object>> apply(@RequestBody Map<String, Object> body) {
-        BigDecimal principal = new BigDecimal(body.get("principal").toString());
-        int termDays = ((Number) body.get("termDays")).intValue();
+        // principal 缺失/非数字、termDays 缺失时给 400，而不是 NPE/格式异常 500
+        Object principalRaw = body.get("principal");
+        BigDecimal principal;
+        try {
+            principal = new BigDecimal(String.valueOf(principalRaw));
+        } catch (NumberFormatException e) {
+            principal = BigDecimal.ZERO;
+        }
+        int termDays = body.get("termDays") instanceof Number n ? n.intValue() : 0;
         String channel = (String) body.get("channel");
         Map<String, Object> detail = loanService.apply(getCurrentUserId(), principal, termDays, channel);
         return ApiResponse.ok(Map.of("loan", detail, "message", "借款申请已提交，等待放款"));

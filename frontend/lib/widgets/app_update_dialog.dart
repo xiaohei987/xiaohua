@@ -49,12 +49,15 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
 
     try {
       final result = await widget.onDownload((progress) {
+        // 下载是长操作，期间对话框可能已被关闭（页面退出）
+        if (!mounted) return;
         setState(() => _progress = progress);
       });
 
       // Android 后台下载：结果为 downloadId 字符串
       if (Platform.isAndroid && int.tryParse(result) != null) {
         final downloadId = int.parse(result);
+        if (!mounted) return;
         setState(() {
           _backgroundStarted = true;
           _downloading = false;
@@ -112,7 +115,9 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: !widget.forceUpdate && !_backgroundStarted,
+      // 前台下载进行中也不允许关闭：对话框销毁后下载进度回调会
+      // setState after dispose，且安装器会在无对话框的情况下自行弹出
+      canPop: !widget.forceUpdate && !_downloading && !_backgroundStarted,
       child: Dialog(
         backgroundColor: Colors.transparent,
         insetPadding: const EdgeInsets.all(24),

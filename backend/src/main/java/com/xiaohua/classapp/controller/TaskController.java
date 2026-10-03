@@ -61,7 +61,7 @@ public class TaskController {
     @PostMapping("/challenge/reward")
     public ApiResponse<Map<String, Object>> rewardChallenge(@RequestBody Map<String, Object> body) {
         String lessonId = (String) body.get("lessonId");
-        double accuracy = ((Number) body.get("accuracy")).doubleValue();
+        double accuracy = body.get("accuracy") instanceof Number n ? n.doubleValue() : 0.0;
         int earned = challengeCoinService.rewardChallengeCompletion(getCurrentUserId(), lessonId, accuracy);
         return ApiResponse.ok(Map.of("earnedCoins", earned));
     }
@@ -69,7 +69,7 @@ public class TaskController {
     @PostMapping("/practice/reward")
     public ApiResponse<Map<String, Object>> rewardPractice(@RequestBody Map<String, Object> body) {
         String practiceType = (String) body.get("practiceType");
-        double accuracy = ((Number) body.get("accuracy")).doubleValue();
+        double accuracy = body.get("accuracy") instanceof Number n ? n.doubleValue() : 0.0;
         int earned = challengeCoinService.rewardPracticeCompletion(getCurrentUserId(), practiceType, accuracy);
         return ApiResponse.ok(Map.of("earnedCoins", earned));
     }
@@ -157,10 +157,10 @@ public class TaskController {
             throw new BusinessException(400, "请选择截图");
         }
 
-        String originalFilename = file.getOriginalFilename();
-        String extension = "";
-        if (originalFilename != null && originalFilename.contains(".")) {
-            extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+        // 扩展名白名单：截图上传只允许图片，防止上传 html/svg 等经 inline 渲染造成 XSS
+        String extension = FileController.safeImageExtension(file.getOriginalFilename());
+        if (extension == null) {
+            throw new BusinessException(400, "截图仅支持图片格式（jpg/jpeg/png/webp/gif/bmp/heic）");
         }
         String filename = UUID.randomUUID().toString() + extension;
 

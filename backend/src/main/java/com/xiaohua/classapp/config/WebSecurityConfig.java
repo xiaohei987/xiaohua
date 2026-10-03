@@ -43,11 +43,11 @@ public class WebSecurityConfig implements WebMvcConfigurer {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        // 生产环境请替换为实际前端域名
+        // 本服务是无 Cookie 的 Bearer-token API：不开 allowCredentials，
+        // 避免"任意来源 + 携带凭证"组合把未来任何凭据型能力暴露给所有站点
         config.setAllowedOriginPatterns(Arrays.asList("*"));
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(Arrays.asList("*"));
-        config.setAllowCredentials(true);
         config.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
@@ -80,7 +80,7 @@ public class WebSecurityConfig implements WebMvcConfigurer {
                 .requestMatchers("/recite_question_images/**").permitAll()
                 .requestMatchers("/api/config/**").permitAll()
                 .requestMatchers("/api/app/**").permitAll()
-                .requestMatchers("/api/speech/**").permitAll()
+                // /api/speech/** 需要登录：识别会派生重 CPU 的 ASR 进程，匿名放开等于免费 DoS 入口
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated()
             )
