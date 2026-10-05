@@ -10,8 +10,8 @@ package com.xiaohua.classapp.common;
 public enum ReciteSubject {
     HISTORY("history", "历史", "history_recite_points", "history_recite_records"),
     GEOGRAPHY("geography", "地理", "geography_recite_points", "geography_recite_records"),
-    POLITICS("politics", "政治", "politics_recite_points", "politics_recite_records"),
-    BIOLOGY("biology", "生物", "biology_recite_points", "biology_recite_records");
+    BIOLOGY("biology", "生物", "biology_recite_points", "biology_recite_records"),
+    POLITICS("politics", "政治", "politics_recite_points", "politics_recite_records");
 
     private final String id;
     private final String label;
