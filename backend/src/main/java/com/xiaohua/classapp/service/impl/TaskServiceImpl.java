@@ -32,12 +32,10 @@ import com.xiaohua.classapp.mapper.UserLessonCompletionMapper;
 import com.xiaohua.classapp.mapper.UserMapper;
 import com.xiaohua.classapp.mapper.UserTaskMapper;
 import com.xiaohua.classapp.mapper.WrongQuestionMapper;
+import com.xiaohua.classapp.common.ReciteSubject;
 import com.xiaohua.classapp.service.CoinService;
+import com.xiaohua.classapp.service.SubjectReciteService;
 import com.xiaohua.classapp.service.CoinSettingService;
-import com.xiaohua.classapp.service.BiologyReciteService;
-import com.xiaohua.classapp.service.GeographyReciteService;
-import com.xiaohua.classapp.service.HistoryReciteService;
-import com.xiaohua.classapp.service.PoliticsReciteService;
 import com.xiaohua.classapp.service.TaskService;
 import com.xiaohua.classapp.service.WeComAppService;
 import lombok.RequiredArgsConstructor;
@@ -79,10 +77,7 @@ public class TaskServiceImpl implements TaskService {
     private final ExamRandomPaperMapper examRandomPaperMapper;
     private final ExamUserResultMapper examUserResultMapper;
     private final ObjectMapper objectMapper;
-    private final HistoryReciteService historyReciteService;
-    private final GeographyReciteService geographyReciteService;
-    private final BiologyReciteService biologyReciteService;
-    private final PoliticsReciteService politicsReciteService;
+    private final SubjectReciteService reciteService;
 
     /** 每用户任务生成锁，避免并发请求重复生成任务（单实例方案；多实例需改 Redis 锁） */
     private static final ConcurrentHashMap<Integer, Object> USER_LOCKS = new ConcurrentHashMap<>();
@@ -101,7 +96,8 @@ public class TaskServiceImpl implements TaskService {
     }};
 
     /** 知识点背诵/默写任务做科目均衡的科目集 */
-    private static final List<String> KNOWLEDGE_SUBJECTS = List.of("history", "geography", "biology", "politics");
+    private static final List<String> KNOWLEDGE_SUBJECTS =
+            java.util.Arrays.stream(ReciteSubject.values()).map(ReciteSubject::id).toList();
 
     private static final List<String> DAILY_SLOTS = List.of("mainline", "practice", "review");
     private static final Map<String, String> DAILY_SLOT_NAMES = Map.of(
@@ -199,10 +195,9 @@ public class TaskServiceImpl implements TaskService {
 
     private List<Map<String, Object>> buildEbbinghausTasks(Long userId) {
         List<Map<String, Object>> tasks = new ArrayList<>();
-        tasks.add(toEbbinghausTask("history", "历史", historyReciteService.getToday(userId)));
-        tasks.add(toEbbinghausTask("geography", "地理", geographyReciteService.getToday(userId)));
-        tasks.add(toEbbinghausTask("biology", "生物", biologyReciteService.getToday(userId)));
-        tasks.add(toEbbinghausTask("politics", "政治", politicsReciteService.getToday(userId)));
+        for (ReciteSubject subject : ReciteSubject.values()) {
+            tasks.add(toEbbinghausTask(subject.id(), subject.label(), reciteService.getToday(subject, userId)));
+        }
         return tasks;
     }
 

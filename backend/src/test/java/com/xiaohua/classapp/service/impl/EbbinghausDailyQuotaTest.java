@@ -1,13 +1,8 @@
 package com.xiaohua.classapp.service.impl;
 
-import com.xiaohua.classapp.mapper.BiologyRecitePointMapper;
-import com.xiaohua.classapp.mapper.BiologyReciteRecordMapper;
-import com.xiaohua.classapp.mapper.GeographyRecitePointMapper;
-import com.xiaohua.classapp.mapper.GeographyReciteRecordMapper;
-import com.xiaohua.classapp.mapper.HistoryRecitePointMapper;
-import com.xiaohua.classapp.mapper.HistoryReciteRecordMapper;
-import com.xiaohua.classapp.mapper.PoliticsRecitePointMapper;
-import com.xiaohua.classapp.mapper.PoliticsReciteRecordMapper;
+import com.xiaohua.classapp.common.ReciteSubject;
+import com.xiaohua.classapp.entity.RecitePoint;
+import com.xiaohua.classapp.mapper.ReciteStoreMapper;
 import com.xiaohua.classapp.service.CoinService;
 import com.xiaohua.classapp.service.CoinSettingService;
 import org.junit.jupiter.api.Test;
@@ -17,106 +12,50 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 class EbbinghausDailyQuotaTest {
 
     @Test
-    void historyDoesNotReplaceNewTaskAfterDailyQuotaIsComplete() {
-        HistoryRecitePointMapper pointMapper = mock(HistoryRecitePointMapper.class);
-        HistoryReciteRecordMapper recordMapper = mock(HistoryReciteRecordMapper.class);
-        CoinSettingService settings = defaultSettings();
-        when(recordMapper.selectDueList(anyLong(), any(LocalDate.class))).thenReturn(List.of());
-        when(recordMapper.countLearnedToday(anyLong(), any(LocalDate.class))).thenReturn(1);
-        when(pointMapper.selectUnfinishedNew(anyLong())).thenReturn(List.of());
+    void doesNotReplaceNewTaskAfterDailyQuotaIsComplete() {
+        for (ReciteSubject subject : ReciteSubject.values()) {
+            ReciteStoreMapper store = storeWithLearnedToday(subject, 1, List.of());
 
-        HistoryReciteServiceImpl service = new HistoryReciteServiceImpl(
-                pointMapper, recordMapper, mock(CoinService.class), settings);
+            SubjectReciteServiceImpl service = new SubjectReciteServiceImpl(
+                    store, mock(CoinService.class), defaultSettings());
 
-        Map<String, Object> result = service.getToday(7L);
+            Map<String, Object> result = service.getToday(subject, 7L);
 
-        assertEquals(0, ((List<?>) result.get("newPoints")).size());
-        verify(pointMapper, never()).selectNewForUser(anyLong(), anyInt());
+            assertEquals(0, ((List<?>) result.get("newPoints")).size());
+            verify(store, never()).selectNewForUser(anyString(), anyString(), anyLong(), anyInt());
+        }
     }
 
     @Test
-    void unfinishedHistoryNewTaskRemainsEvenWhenQuotaWasReached() {
-        HistoryRecitePointMapper pointMapper = mock(HistoryRecitePointMapper.class);
-        HistoryReciteRecordMapper recordMapper = mock(HistoryReciteRecordMapper.class);
-        CoinSettingService settings = defaultSettings();
-        when(recordMapper.selectDueList(anyLong(), any(LocalDate.class))).thenReturn(List.of());
-        when(recordMapper.countLearnedToday(anyLong(), any(LocalDate.class))).thenReturn(1);
-        when(pointMapper.selectUnfinishedNew(anyLong()))
-                .thenReturn(List.of(new com.xiaohua.classapp.entity.HistoryRecitePoint()));
+    void unfinishedNewTaskRemainsEvenWhenQuotaWasReached() {
+        ReciteSubject subject = ReciteSubject.HISTORY;
+        ReciteStoreMapper store = storeWithLearnedToday(subject, 1, List.of(new RecitePoint()));
 
-        HistoryReciteServiceImpl service = new HistoryReciteServiceImpl(
-                pointMapper, recordMapper, mock(CoinService.class), settings);
+        SubjectReciteServiceImpl service = new SubjectReciteServiceImpl(
+                store, mock(CoinService.class), defaultSettings());
 
-        Map<String, Object> result = service.getToday(7L);
+        Map<String, Object> result = service.getToday(subject, 7L);
 
         assertEquals(1, ((List<?>) result.get("newPoints")).size());
-        verify(pointMapper, never()).selectNewForUser(anyLong(), anyInt());
+        verify(store, never()).selectNewForUser(anyString(), anyString(), anyLong(), anyInt());
     }
 
-    @Test
-    void geographyDoesNotReplaceNewTaskAfterDailyQuotaIsComplete() {
-        GeographyRecitePointMapper pointMapper = mock(GeographyRecitePointMapper.class);
-        GeographyReciteRecordMapper recordMapper = mock(GeographyReciteRecordMapper.class);
-        CoinSettingService settings = defaultSettings();
-        when(recordMapper.selectDueList(anyLong(), any(LocalDate.class))).thenReturn(List.of());
-        when(recordMapper.countLearnedToday(anyLong(), any(LocalDate.class))).thenReturn(1);
-        when(pointMapper.selectUnfinishedNew(anyLong())).thenReturn(List.of());
-
-        GeographyReciteServiceImpl service = new GeographyReciteServiceImpl(
-                pointMapper, recordMapper, mock(CoinService.class), settings);
-
-        Map<String, Object> result = service.getToday(7L);
-
-        assertEquals(0, ((List<?>) result.get("newPoints")).size());
-        verify(pointMapper, never()).selectNewForUser(anyLong(), anyInt());
-    }
-
-    @Test
-    void biologyDoesNotReplaceNewTaskAfterDailyQuotaIsComplete() {
-        BiologyRecitePointMapper pointMapper = mock(BiologyRecitePointMapper.class);
-        BiologyReciteRecordMapper recordMapper = mock(BiologyReciteRecordMapper.class);
-        CoinSettingService settings = defaultSettings();
-        when(recordMapper.selectDueList(anyLong(), any(LocalDate.class))).thenReturn(List.of());
-        when(recordMapper.countLearnedToday(anyLong(), any(LocalDate.class))).thenReturn(1);
-        when(pointMapper.selectUnfinishedNew(anyLong())).thenReturn(List.of());
-
-        BiologyReciteServiceImpl service = new BiologyReciteServiceImpl(
-                pointMapper, recordMapper, mock(CoinService.class), settings);
-
-        Map<String, Object> result = service.getToday(7L);
-
-        assertEquals(0, ((List<?>) result.get("newPoints")).size());
-        verify(pointMapper, never()).selectNewForUser(anyLong(), anyInt());
-    }
-
-    @Test
-    void politicsDoesNotReplaceNewTaskAfterDailyQuotaIsComplete() {
-        PoliticsRecitePointMapper pointMapper = mock(PoliticsRecitePointMapper.class);
-        PoliticsReciteRecordMapper recordMapper = mock(PoliticsReciteRecordMapper.class);
-        CoinSettingService settings = defaultSettings();
-        when(recordMapper.selectDueList(anyLong(), any(LocalDate.class))).thenReturn(List.of());
-        when(recordMapper.countLearnedToday(anyLong(), any(LocalDate.class))).thenReturn(1);
-        when(pointMapper.selectUnfinishedNew(anyLong())).thenReturn(List.of());
-
-        PoliticsReciteServiceImpl service = new PoliticsReciteServiceImpl(
-                pointMapper, recordMapper, mock(CoinService.class), settings);
-
-        Map<String, Object> result = service.getToday(7L);
-
-        assertEquals(0, ((List<?>) result.get("newPoints")).size());
-        verify(pointMapper, never()).selectNewForUser(anyLong(), anyInt());
+    private ReciteStoreMapper storeWithLearnedToday(ReciteSubject subject, int learnedToday,
+                                                    List<RecitePoint> unfinishedNew) {
+        ReciteStoreMapper store = mock(ReciteStoreMapper.class);
+        when(store.selectDueRecords(eq(subject.recordTable()), anyLong(), any(LocalDate.class)))
+                .thenReturn(List.of());
+        when(store.countLearnedToday(eq(subject.recordTable()), anyLong(), any(LocalDate.class)))
+                .thenReturn(learnedToday);
+        when(store.selectUnfinishedNew(eq(subject.pointTable()), eq(subject.recordTable()), anyLong()))
+                .thenReturn(unfinishedNew);
+        return store;
     }
 
     private CoinSettingService defaultSettings() {

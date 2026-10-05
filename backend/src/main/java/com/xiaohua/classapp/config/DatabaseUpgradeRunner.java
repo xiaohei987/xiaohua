@@ -552,7 +552,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
 
     /**
      * 政治背诵（艾宾浩斯）：知识点表 + 用户进度表 + 默认配置。
-     * 与历史背诵同构，独立表/配置；调度算法复用 HistoryReciteSchedule。
+     * 与历史背诵同构，独立表/配置；调度算法复用 ReciteSchedule。
      */
     private void createPoliticsReciteTables() {
         if (!tableExists("politics_recite_points")) {
