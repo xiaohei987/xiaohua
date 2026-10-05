@@ -4,10 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:xiaohua_class/pages/biology_recite/biology_recite_task_page.dart';
-import 'package:xiaohua_class/pages/geography_recite/geography_recite_task_page.dart';
-import 'package:xiaohua_class/pages/history_recite/history_recite_task_page.dart';
-import 'package:xiaohua_class/pages/politics_recite/politics_recite_task_page.dart';
+import 'package:xiaohua_class/pages/recite/recite_task_page.dart';
 import 'package:xiaohua_class/services/api_client.dart';
 
 class _ReciteTodayAdapter implements HttpClientAdapter {
@@ -47,11 +44,11 @@ class _ReciteTodayAdapter implements HttpClientAdapter {
 }
 
 void main() {
-  final pages = <String, Widget>{
-    '历史': const HistoryReciteTaskPage(pointId: 1),
-    '地理': const GeographyReciteTaskPage(pointId: 1),
-    '政治': const PoliticsReciteTaskPage(pointId: 1),
-    '生物': const BiologyReciteTaskPage(pointId: 1),
+  final pages = <String, String>{
+    '历史': 'history',
+    '地理': 'geography',
+    '政治': 'politics',
+    '生物': 'biology',
   };
 
   for (final entry in pages.entries) {
@@ -62,7 +59,8 @@ void main() {
         ApiClient.I.dio.httpClientAdapter = originalAdapter;
       });
 
-      await tester.pumpWidget(MaterialApp(home: entry.value));
+      await tester.pumpWidget(MaterialApp(
+          home: ReciteTaskPage(subjectId: entry.value, pointId: 1)));
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);

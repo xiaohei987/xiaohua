@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../config/app_colors.dart';
-import '../../models/history_recite/history_recite_point.dart';
-import '../../services/history_recite_service.dart';
+import '../../config/subject_catalog.dart';
+import '../../models/recite/recite_point.dart';
+import '../../services/recite_service.dart';
 import '../../services/anti_cheat_service.dart';
 import '../../services/speech_service.dart';
 import '../../utils/text_matcher.dart';
@@ -9,19 +10,22 @@ import '../../widgets/recite_question_images.dart';
 import '../../widgets/recite_error_review.dart';
 import '../../widgets/anti_cheat_widgets.dart';
 
-/// 历史背诵单题三步流程页：学习 → 填空 → 背诵 → 默写 → 结果
-class HistoryReciteTaskPage extends StatefulWidget {
+/// 学科背诵单题三步流程页：学习 → 填空 → 背诵 → 默写 → 结果。
+/// history / politics / geography / biology 四学科共用，差异全部来自
+/// [subjectId]（学科色 / 标题 / 反作弊与配图参数 / 端点前缀）。
+class ReciteTaskPage extends StatefulWidget {
+  final String subjectId;
   final int pointId;
-  const HistoryReciteTaskPage({super.key, required this.pointId});
+  const ReciteTaskPage({super.key, required this.subjectId, required this.pointId});
 
   @override
-  State<HistoryReciteTaskPage> createState() => _HistoryReciteTaskPageState();
+  State<ReciteTaskPage> createState() => _ReciteTaskPageState();
 }
 
-class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
+class _ReciteTaskPageState extends State<ReciteTaskPage> {
   // 步骤: learn / fill / recite / dictation / result
   String _step = 'learn';
-  HistoryRecitePoint? _point;
+  RecitePoint? _point;
   bool _loading = true;
 
   int _fillThreshold = 100; // 填空达标阈值（设置可调）
@@ -61,6 +65,9 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
   static const Color _paperLine = Color(0xFFE4DCCB);
   static final RegExp _blankRe = RegExp(r'\{([^{}]*)\}');
 
+  /// 学科主题色（来自学科目录）
+  Color get _accent => SubjectCatalog.colorOf(widget.subjectId);
+
   @override
   void initState() {
     super.initState();
@@ -87,8 +94,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     final accepted = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        icon: const Icon(Icons.shield_outlined,
-            color: AppColors.subjectHistory, size: 34),
+        icon: Icon(Icons.shield_outlined, color: _accent, size: 34),
         title: const Text('开始防作弊监考'),
         content:
             const Text('进入测试后将禁止截屏和录屏。切换应用或进入分屏会被记录，并立即通知监考人；达到违规上限后本次闯关终止。'),
@@ -112,7 +118,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
       return;
     }
     try {
-      await _antiCheat.start(subject: 'history', pointId: widget.pointId);
+      await _antiCheat.start(subject: widget.subjectId, pointId: widget.pointId);
       if (!mounted || _antiCheat.terminated) return;
       if (_point!.blanks.isEmpty && !_point!.isTable) {
         _enterRecite();
@@ -166,8 +172,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
 
   Future<void> _load() async {
     try {
-      final today = await HistoryReciteService.I.getToday();
-      HistoryRecitePoint? found;
+      final today = await ReciteService.I.getToday(widget.subjectId);
+      RecitePoint? found;
       for (final item in [...today.newPoints, ...today.reviewPoints]) {
         if (item.point.id == widget.pointId) {
           found = item.point;
@@ -175,10 +181,11 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
         }
       }
       if (found == null) {
-        // 任选题（如重做历史题）：从全部列表取
-        final page = await HistoryReciteService.I.getPoints(page: 1, size: 500);
+        // 任选题（如重做本题）：从全部列表取
+        final page =
+            await ReciteService.I.getPoints(widget.subjectId, page: 1, size: 500);
         for (final item in (page['list'] as List)) {
-          final p = HistoryRecitePoint.fromJson(
+          final p = RecitePoint.fromJson(
               (item as Map<String, dynamic>)['point'] as Map<String, dynamic>);
           if (p.id == widget.pointId) {
             found = p;
@@ -207,7 +214,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     }
   }
 
-  void _initFill(HistoryRecitePoint? point) {
+  void _initFill(RecitePoint? point) {
     _fillControllers.clear();
     _fillCorrect.clear();
     if (point == null) return;
@@ -217,7 +224,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     }
   }
 
-  void _initDict(HistoryRecitePoint? point) {
+  void _initDict(RecitePoint? point) {
     _dictControllers.clear();
     if (point == null) return;
     for (final _ in point.fullLines) {
@@ -436,7 +443,8 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
       if (_antiCheat.terminated || _antiCheat.sessionId == null) {
         throw StateError('本次闯关已终止，请重新挑战');
       }
-      final result = await HistoryReciteService.I.complete(
+      final result = await ReciteService.I.complete(
+        subjectId: widget.subjectId,
         pointId: widget.pointId,
         sessionId: _antiCheat.sessionId!,
         fillAnswers: _fillControllers.map((c) => c.text).toList(),
@@ -482,7 +490,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
       return Scaffold(
         backgroundColor: AppColors.scaffoldBg,
         appBar: AppBar(
-            title: const Text('历史背诵'),
+            title: Text('${SubjectCatalog.nameOf(widget.subjectId)}背诵'),
             backgroundColor: Colors.transparent,
             foregroundColor: AppColors.secondary),
         body: const Center(
@@ -562,7 +570,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           margin: const EdgeInsets.only(left: 4),
           decoration: BoxDecoration(
             color: active
-                ? AppColors.subjectHistory
+                ? _accent
                 : AppColors.textGrey.withOpacity(0.3),
             shape: BoxShape.circle,
           ),
@@ -592,7 +600,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           child: ElevatedButton(
             onPressed: _antiCheat.starting ? null : _startProtectedAssessment,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.subjectHistory,
+              backgroundColor: _accent,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12)),
@@ -727,7 +735,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           child: ElevatedButton(
             onPressed: _fillSubmitted ? null : _submitFill,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.subjectHistory,
+              backgroundColor: _accent,
               foregroundColor: Colors.white,
               disabledBackgroundColor: Colors.grey.shade300,
               shape: RoundedRectangleBorder(
@@ -749,7 +757,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
               // 表格题只考填空，直接出结果；普通题进入背诵（先看原文，再开始背诵）
               onPressed: _point!.isTable ? _finishTableFill : _enterRecite,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.subjectHistory,
+                backgroundColor: _accent,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12)),
@@ -816,14 +824,14 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
         hintStyle: const TextStyle(fontSize: 13, color: AppColors.textGrey),
         enabledBorder: UnderlineInputBorder(
           borderSide: BorderSide(
-              color: AppColors.subjectHistory.withOpacity(0.55), width: 2),
+              color: _accent.withOpacity(0.55), width: 2),
         ),
-        focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: AppColors.subjectHistory, width: 2.5),
+        focusedBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: _accent, width: 2.5),
         ),
         disabledBorder: UnderlineInputBorder(
           borderSide: BorderSide(
-              color: AppColors.subjectHistory.withOpacity(0.35), width: 2),
+              color: _accent.withOpacity(0.35), width: 2),
         ),
         errorBorder: const UnderlineInputBorder(
           borderSide: BorderSide(color: AppColors.warning, width: 2),
@@ -876,7 +884,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
               color:
-                  isHeader ? AppColors.subjectHistory.withOpacity(0.10) : null,
+                  isHeader ? _accent.withOpacity(0.10) : null,
               child: cellWidget,
             );
           }),
@@ -1060,7 +1068,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
             child: ElevatedButton(
               onPressed: _startRecite,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.subjectHistory,
+                backgroundColor: _accent,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16)),
@@ -1263,7 +1271,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
               child: ElevatedButton(
                 onPressed: _submitting ? null : _finishDictation,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.subjectHistory,
+                  backgroundColor: _accent,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16)),
@@ -1522,7 +1530,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
     );
   }
 
-  /// 章节色标条（历史学科棕红），讲义纸顶部标记所属单元。
+  /// 章节色标条（学科主题色），讲义纸顶部标记所属单元。
   Widget _buildChapterBand() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1531,7 +1539,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: AppColors.subjectHistory,
+            color: _accent,
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text(
@@ -1545,9 +1553,9 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
           ),
         ),
         ReciteQuestionImages(
-          subject: 'history',
+          subject: widget.subjectId,
           sequence: _point!.seq,
-          accentColor: AppColors.subjectHistory,
+          accentColor: _accent,
         ),
       ],
     );
@@ -1575,7 +1583,7 @@ class _HistoryReciteTaskPageState extends State<HistoryReciteTaskPage> {
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
               color:
-                  isHeader ? AppColors.subjectHistory.withOpacity(0.10) : null,
+                  isHeader ? _accent.withOpacity(0.10) : null,
               child: cellBuilder(raw, isHeader),
             );
           }),
