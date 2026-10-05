@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../config/app_colors.dart';
+import '../../../config/subject_catalog.dart';
 import '../../../models/task/task.dart';
 
 class WeeklyTaskCard extends StatelessWidget {
@@ -157,20 +158,5 @@ class WeeklyTaskCard extends StatelessWidget {
     return '${start.month}月${start.day}日 - ${end.month}月${end.day}日';
   }
 
-  Color _subjectColor(String? subjectId) {
-    switch (subjectId) {
-      case 'history':
-        return AppColors.subjectHistory;
-      case 'geography':
-        return AppColors.subjectGeography;
-      case 'biology':
-        return AppColors.subjectBiology;
-      case 'politics':
-        return AppColors.subjectPolitics;
-      case 'math':
-        return AppColors.subjectMath;
-      default:
-        return AppColors.primary;
-    }
-  }
+  Color _subjectColor(String? subjectId) => SubjectCatalog.colorOf(subjectId);
 }

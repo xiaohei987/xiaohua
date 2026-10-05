@@ -1,8 +1,6 @@
 import 'dart:developer' as developer;
 
-import 'package:flutter/material.dart';
-
-import '../../config/app_colors.dart';
+import '../../config/subject_catalog.dart';
 import '../../models/challenge/grade.dart';
 import '../../models/challenge/lesson.dart';
 import '../../models/challenge/question.dart';
@@ -39,62 +37,7 @@ class LessonRepository {
   }
 
   List<Subject> getSubjects() {
-    return [
-      const Subject(
-        id: 'chinese',
-        name: '语文',
-        icon: Icons.menu_book,
-        color: AppColors.subjectChinese,
-        isAvailable: true,
-      ),
-      const Subject(
-        id: 'math',
-        name: '数学',
-        icon: Icons.calculate,
-        color: AppColors.subjectMath,
-        isAvailable: true,
-      ),
-      const Subject(
-        id: 'english',
-        name: '英语',
-        icon: Icons.translate,
-        color: AppColors.subjectEnglish,
-        isAvailable: true,
-        requiresGrade: false,
-      ),
-      const Subject(
-        id: 'history',
-        name: '历史',
-        icon: Icons.account_balance,
-        color: AppColors.subjectHistory,
-        isAvailable: true,
-        requiresGrade: false,
-      ),
-      const Subject(
-        id: 'geography',
-        name: '地理',
-        icon: Icons.public,
-        color: AppColors.subjectGeography,
-        isAvailable: true,
-        requiresGrade: false,
-      ),
-      const Subject(
-        id: 'politics',
-        name: '政治',
-        icon: Icons.gavel,
-        color: AppColors.subjectPolitics,
-        isAvailable: true,
-        requiresGrade: false,
-      ),
-      const Subject(
-        id: 'biology',
-        name: '生物',
-        icon: Icons.biotech,
-        color: AppColors.subjectBiology,
-        isAvailable: true,
-        requiresGrade: false,
-      ),
-    ];
+    return SubjectCatalog.all();
   }
 
   Future<List<Textbook>> getTextbooks(String gradeId, String subjectId) async {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../config/app_colors.dart';
+import '../../config/subject_catalog.dart';
 import '../../models/knowledge/knowledge_subject.dart';
 import '../../services/knowledge/knowledge_repository.dart';
 import '../../widgets/gradient_background.dart';
@@ -41,31 +42,11 @@ class _KnowledgeSubjectPageState extends State<KnowledgeSubjectPage> {
     }
   }
 
-  Color _getSubjectColor(String subjectId) {
-    return switch (subjectId) {
-      'history' => AppColors.subjectHistory,
-      'geography' => AppColors.subjectGeography,
-      'biology' => AppColors.subjectBiology,
-      'politics' => AppColors.subjectPolitics,
-      'chinese' => AppColors.subjectChinese,
-      'math' => AppColors.subjectMath,
-      'english' => AppColors.subjectEnglish,
-      _ => AppColors.secondary,
-    };
-  }
+  Color _getSubjectColor(String subjectId) =>
+      SubjectCatalog.colorOf(subjectId, fallback: AppColors.secondary);
 
-  IconData _getSubjectIcon(String subjectId) {
-    return switch (subjectId) {
-      'history' => Icons.account_balance_rounded,
-      'geography' => Icons.public_rounded,
-      'biology' => Icons.eco_rounded,
-      'politics' => Icons.gavel_rounded,
-      'chinese' => Icons.menu_book_rounded,
-      'math' => Icons.calculate_rounded,
-      'english' => Icons.translate_rounded,
-      _ => Icons.school_rounded,
-    };
-  }
+  IconData _getSubjectIcon(String subjectId) =>
+      SubjectCatalog.iconOf(subjectId, fallback: Icons.school_rounded);
 
   void _onSubjectTap(KnowledgeSubject subject) {
     if (!subject.isAvailable) return;

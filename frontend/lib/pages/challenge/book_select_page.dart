@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/grade_7/textbook_7a.dart';
 import '../../config/app_colors.dart';
+import '../../config/subject_catalog.dart';
+import '../../data/grade_7/textbook_7a.dart';
 import '../../data/repositories/lesson_repository.dart';
 import '../../models/challenge/textbook.dart';
 import '../../services/api_client.dart';
@@ -88,17 +89,8 @@ class _BookSelectPageState extends State<BookSelectPage> {
     }
   }
 
-  String _subjectName(String subjectId) {
-    switch (subjectId) {
-      case 'math': return '数学';
-      case 'english': return '英语';
-      case 'history': return '历史';
-      case 'geography': return '地理';
-      case 'politics': return '政治';
-      case 'biology': return '生物';
-      default: return '语文';
-    }
-  }
+  String _subjectName(String subjectId) =>
+      SubjectCatalog.nameOf(subjectId, fallback: '语文');
 
   Set<String> _collectLessonIds(Textbook book) {
     final ids = <String>{};

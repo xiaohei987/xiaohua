@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/app_colors.dart';
+import '../../config/subject_catalog.dart';
 import '../../services/coin_service.dart';
 import '../../models/knowledge/knowledge_point.dart';
 import '../../services/auth_service.dart';
@@ -378,16 +379,8 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
     super.dispose();
   }
 
-  Color get _subjectColor {
-    final subjectId = _point?.bookId.split('_').firstOrNull ?? '';
-    return switch (subjectId) {
-      'history' => AppColors.subjectHistory,
-      'geography' => AppColors.subjectGeography,
-      'biology' => AppColors.subjectBiology,
-      'politics' => AppColors.subjectPolitics,
-      _ => AppColors.primary,
-    };
-  }
+  Color get _subjectColor =>
+      SubjectCatalog.colorOf(_point?.bookId.split('_').firstOrNull);
 
   @override
   Widget build(BuildContext context) {

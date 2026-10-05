@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../config/app_colors.dart';
+import '../../../config/subject_catalog.dart';
 import '../../../models/task/ebbinghaus_task.dart';
 
 class EbbinghausTaskCard extends StatelessWidget {
@@ -149,35 +150,10 @@ class EbbinghausTaskCard extends StatelessWidget {
     );
   }
 
-  Color _accentColor(String subjectId) {
-    switch (subjectId) {
-      case 'history':
-        return const Color(0xFFB65C3A);
-      case 'geography':
-        return const Color(0xFF2196F3);
-      case 'biology':
-        return const Color(0xFF2E7D32);
-      case 'politics':
-        return const Color(0xFF9C27B0);
-      default:
-        return AppColors.primary;
-    }
-  }
+  Color _accentColor(String subjectId) => SubjectCatalog.colorOf(subjectId);
 
-  IconData _subjectIcon(String subjectId) {
-    switch (subjectId) {
-      case 'history':
-        return Icons.account_balance_rounded;
-      case 'geography':
-        return Icons.public_rounded;
-      case 'biology':
-        return Icons.eco_rounded;
-      case 'politics':
-        return Icons.policy_rounded;
-      default:
-        return Icons.menu_book_rounded;
-    }
-  }
+  IconData _subjectIcon(String subjectId) =>
+      SubjectCatalog.iconOf(subjectId, fallback: Icons.menu_book_rounded);
 }
 
 class _CountLabel extends StatelessWidget {

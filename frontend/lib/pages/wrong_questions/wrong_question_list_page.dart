@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/app_colors.dart';
+import '../../config/subject_catalog.dart';
 import '../../models/wrong_question.dart';
 import '../../services/wrong_question_service.dart';
 import '../../widgets/gradient_background.dart';
@@ -27,29 +28,9 @@ class _WrongQuestionListPageState extends State<WrongQuestionListPage>
 
   late final AnimationController _listController;
 
-  String get _subjectName {
-    return switch (widget.subjectId) {
-      'chinese' => '语文',
-      'math' => '数学',
-      'history' => '历史',
-      'geography' => '地理',
-      'politics' => '政治',
-      'biology' => '生物',
-      _ => widget.subjectId,
-    };
-  }
+  String get _subjectName => SubjectCatalog.nameOf(widget.subjectId);
 
-  Color get _subjectColor {
-    return switch (widget.subjectId) {
-      'chinese' => AppColors.subjectChinese,
-      'math' => AppColors.subjectMath,
-      'history' => AppColors.subjectHistory,
-      'geography' => AppColors.subjectGeography,
-      'politics' => AppColors.subjectPolitics,
-      'biology' => AppColors.subjectBiology,
-      _ => AppColors.primary,
-    };
-  }
+  Color get _subjectColor => SubjectCatalog.colorOf(widget.subjectId);
 
   @override
   void initState() {

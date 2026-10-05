@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/app_colors.dart';
+import '../../config/subject_catalog.dart';
 import '../../data/history/history_knowledge.dart';
 import '../../data/politics/politics_knowledge.dart';
 import '../../data/biology/biology_knowledge.dart';
@@ -163,17 +164,8 @@ class _LessonListPageState extends State<LessonListPage> {
     );
   }
 
-  String _subjectName(String subjectId) {
-    switch (subjectId) {
-      case 'math': return '数学';
-      case 'english': return '英语';
-      case 'history': return '历史';
-      case 'geography': return '地理';
-      case 'politics': return '政治';
-      case 'biology': return '生物';
-      default: return '语文';
-    }
-  }
+  String _subjectName(String subjectId) =>
+      SubjectCatalog.nameOf(subjectId, fallback: '语文');
 
   /// 提取单元显示名称：优先按中文冒号分割，否则按空格分割（数学/地理等科目）。
   String _unitDisplayName(String unitName) {
