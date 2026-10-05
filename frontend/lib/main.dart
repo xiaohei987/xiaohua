@@ -42,7 +42,6 @@ import 'pages/history_recite/history_recite_home_page.dart';
 import 'pages/history_recite/history_recite_list_page.dart';
 import 'pages/politics_recite/politics_recite_home_page.dart';
 import 'pages/politics_recite/politics_recite_list_page.dart';
-import 'pages/politics_recite/politics_recite_task_page.dart';
 import 'pages/biology_recite/biology_recite_home_page.dart';
 import 'pages/biology_recite/biology_recite_list_page.dart';
 import 'pages/biology_recite/biology_recite_task_page.dart';
@@ -577,7 +576,8 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/challenge/politics-recite/task/:pointId',
       pageBuilder: (context, state) => _buildPage(
-        PoliticsReciteTaskPage(
+        ReciteTaskPage(
+            subjectId: 'politics',
             pointId: int.parse(state.pathParameters['pointId']!)),
         state,
       ),
