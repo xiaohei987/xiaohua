@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../config/app_colors.dart';
-import '../../models/biology_recite/biology_recite_point.dart';
-import '../../services/biology_recite_service.dart';
+import '../../models/recite/recite_point.dart';
+import '../../services/recite_service.dart';
 import '../../services/unlock_service.dart';
 
-class BiologyReciteListPage extends StatefulWidget {
-  const BiologyReciteListPage({super.key});
+/// 学科背诵全部知识点列表页（管理员可点击进入流程页）。四学科共用。
+class ReciteListPage extends StatefulWidget {
+  final String subjectId;
+  const ReciteListPage({super.key, required this.subjectId});
   @override
-  State<BiologyReciteListPage> createState() => _BiologyReciteListPageState();
+  State<ReciteListPage> createState() => _ReciteListPageState();
 }
 
-class _BiologyReciteListPageState extends State<BiologyReciteListPage> {
-  final List<BiologyRecitePoint> _points = [];
+class _ReciteListPageState extends State<ReciteListPage> {
+  final List<RecitePoint> _points = [];
   final Map<int, String> _statusMap = {}; // pointId -> status
   int _total = 0;
   int _page = 1;
@@ -48,7 +50,7 @@ class _BiologyReciteListPageState extends State<BiologyReciteListPage> {
   Future<void> _load() async {
     setState(() => _loading = true);
     try {
-      final data = await BiologyReciteService.I.getPoints(page: 1, size: 50);
+      final data = await ReciteService.I.getPoints(widget.subjectId, page: 1, size: 50);
       _apply(data);
     } catch (e) {
       if (mounted) {
@@ -63,7 +65,7 @@ class _BiologyReciteListPageState extends State<BiologyReciteListPage> {
     if (_loading || !_hasMore) return;
     setState(() => _loading = true);
     try {
-      final data = await BiologyReciteService.I.getPoints(page: _page + 1, size: 50);
+      final data = await ReciteService.I.getPoints(widget.subjectId, page: _page + 1, size: 50);
       _apply(data);
     } catch (_) {
       // 静默失败，下次滚动重试
@@ -79,7 +81,7 @@ class _BiologyReciteListPageState extends State<BiologyReciteListPage> {
     } else {
       for (final item in list) {
         final map = item as Map<String, dynamic>;
-        final point = BiologyRecitePoint.fromJson(map['point'] as Map<String, dynamic>);
+        final point = RecitePoint.fromJson(map['point'] as Map<String, dynamic>);
         _points.add(point);
         _statusMap[point.id] = (map['status'] as String?) ?? 'new';
       }
@@ -90,7 +92,7 @@ class _BiologyReciteListPageState extends State<BiologyReciteListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final grouped = <String, List<BiologyRecitePoint>>{};
+    final grouped = <String, List<RecitePoint>>{};
     for (final p in _points) {
       grouped.putIfAbsent(p.chapter, () => []).add(p);
     }
@@ -166,7 +168,7 @@ class _BiologyReciteListPageState extends State<BiologyReciteListPage> {
     );
   }
 
-  Widget _buildPointTile(BiologyRecitePoint p) {
+  Widget _buildPointTile(RecitePoint p) {
     final status = _statusMap[p.id] ?? 'new';
     final Color badgeColor = switch (status) {
       'graduated' => Colors.green,
@@ -225,7 +227,7 @@ class _BiologyReciteListPageState extends State<BiologyReciteListPage> {
     if (!_isAdmin) return card;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => context.push('/challenge/biology-recite/task/${p.id}'),
+      onTap: () => context.push('/challenge/${widget.subjectId}-recite/task/${p.id}'),
       child: card,
     );
   }

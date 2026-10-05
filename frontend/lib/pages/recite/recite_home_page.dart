@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../config/app_colors.dart';
-import '../../models/politics_recite/politics_recite_today.dart';
-import '../../services/politics_recite_service.dart';
+import '../../config/subject_catalog.dart';
+import '../../models/recite/recite_today.dart';
+import '../../services/recite_service.dart';
 
-class PoliticsReciteHomePage extends StatefulWidget {
-  const PoliticsReciteHomePage({super.key});
+/// 学科背诵首页（今日新学/复习列表）。四学科共用，差异来自 [subjectId]。
+class ReciteHomePage extends StatefulWidget {
+  final String subjectId;
+  const ReciteHomePage({super.key, required this.subjectId});
   @override
-  State<PoliticsReciteHomePage> createState() => _PoliticsReciteHomePageState();
+  State<ReciteHomePage> createState() => _ReciteHomePageState();
 }
 
-class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
-  PoliticsReciteToday? _today;
+class _ReciteHomePageState extends State<ReciteHomePage> {
+  ReciteToday? _today;
   bool _loading = true;
   String? _error;
+
+  String get _base => '/challenge/${widget.subjectId}-recite';
 
   @override
   void initState() {
@@ -27,7 +32,7 @@ class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
       _error = null;
     });
     try {
-      final today = await PoliticsReciteService.I.getToday();
+      final today = await ReciteService.I.getToday(widget.subjectId);
       if (mounted) setState(() => _today = today);
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
@@ -42,8 +47,8 @@ class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
       backgroundColor: AppColors.scaffoldBg,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text('政治背诵',
-            style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+        title: Text('${SubjectCatalog.nameOf(widget.subjectId)}背诵',
+            style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1.5)),
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.secondary,
         elevation: 0,
@@ -52,12 +57,12 @@ class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
             icon: const Icon(Icons.menu_book_rounded),
             tooltip: '查看原资料',
             onPressed: () =>
-                context.push('/challenge/politics-recite/reference'),
+                context.push('$_base/reference'),
           ),
           IconButton(
             icon: const Icon(Icons.format_list_numbered),
             tooltip: '全部知识点',
-            onPressed: () => context.push('/challenge/politics-recite/list'),
+            onPressed: () => context.push('$_base/list'),
           ),
         ],
       ),
@@ -65,8 +70,7 @@ class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
         color: AppColors.readPageBg,
         child: SafeArea(
           child: _loading
-              ? const Center(
-                  child: CircularProgressIndicator(color: AppColors.primary))
+              ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
               : _error != null
                   ? _buildError()
                   : RefreshIndicator(
@@ -80,18 +84,14 @@ class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
                           if (_today!.newPoints.isEmpty)
                             _buildEmptyHint('今天没有新学知识点')
                           else
-                            ..._today!.newPoints.map(
-                                (item) => _buildTaskCard(item, isNew: true)),
+                            ..._today!.newPoints.map((item) => _buildTaskCard(item, isNew: true)),
                           const SizedBox(height: 20),
-                          _buildSectionTitle(
-                              '今日复习', _today!.reviewPoints.length),
+                          _buildSectionTitle('今日复习', _today!.reviewPoints.length),
                           if (_today!.reviewPoints.isEmpty)
                             _buildEmptyHint('今天没有到期复习')
                           else
-                            ..._today!.reviewPoints.map(
-                                (item) => _buildTaskCard(item, isNew: false)),
-                          if (_today!.newPoints.isEmpty &&
-                              _today!.reviewPoints.isEmpty)
+                            ..._today!.reviewPoints.map((item) => _buildTaskCard(item, isNew: false)),
+                          if (_today!.newPoints.isEmpty && _today!.reviewPoints.isEmpty)
                             _buildAllDoneCard(),
                         ],
                       ),
@@ -106,8 +106,7 @@ class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('加载失败，请检查网络后重试',
-              style: TextStyle(color: AppColors.textGrey, fontSize: 13)),
+          const Text('加载失败，请检查网络后重试', style: TextStyle(color: AppColors.textGrey, fontSize: 13)),
           const SizedBox(height: 12),
           ElevatedButton(onPressed: _load, child: const Text('重试')),
         ],
@@ -118,13 +117,11 @@ class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
   Widget _buildStatsCard() {
     final stats = _today!.stats;
     final done = stats.learnedToday + stats.reviewedToday;
-    final totalTasks =
-        done + _today!.newPoints.length + _today!.reviewPoints.length;
+    final totalTasks = done + _today!.newPoints.length + _today!.reviewPoints.length;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-            colors: [AppColors.primary, Color(0xFF8B4513)]),
+        gradient: const LinearGradient(colors: [AppColors.primary, Color(0xFF8B4513)]),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -135,16 +132,12 @@ class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
               Expanded(
                 child: Text(
                   '今日完成 $done / $totalTasks',
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700),
+                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
                 ),
               ),
               Text(
                 '累计毕业 ${stats.graduated}/${stats.total}',
-                style: TextStyle(
-                    color: Colors.white.withOpacity(0.85), fontSize: 13),
+                style: TextStyle(color: Colors.white.withOpacity(0.85), fontSize: 13),
               ),
             ],
           ),
@@ -161,8 +154,7 @@ class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
           const SizedBox(height: 10),
           Text(
             '学习中 ${stats.learning} · 今日新学完成 ${stats.learnedToday} · 今日复习完成 ${stats.reviewedToday}',
-            style:
-                TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 12),
+            style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 12),
           ),
         ],
       ),
@@ -174,10 +166,7 @@ class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
       padding: const EdgeInsets.only(left: 4, bottom: 10),
       child: Text(
         '$title（$count）',
-        style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: AppColors.secondary),
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.secondary),
       ),
     );
   }
@@ -189,8 +178,7 @@ class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
         color: Colors.white.withOpacity(0.6),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Text(text,
-          style: const TextStyle(color: AppColors.textGrey, fontSize: 13)),
+      child: Text(text, style: const TextStyle(color: AppColors.textGrey, fontSize: 13)),
     );
   }
 
@@ -206,21 +194,19 @@ class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
         children: [
           Icon(Icons.celebration, size: 48, color: AppColors.primary),
           SizedBox(height: 12),
-          Text('今日任务已完成 🎉',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          Text('今日任务已完成 🎉', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           SizedBox(height: 6),
-          Text('明天再来复习吧',
-              style: TextStyle(fontSize: 13, color: AppColors.textGrey)),
+          Text('明天再来复习吧', style: TextStyle(fontSize: 13, color: AppColors.textGrey)),
         ],
       ),
     );
   }
 
-  Widget _buildTaskCard(PoliticsReciteTaskItem item, {required bool isNew}) {
+  Widget _buildTaskCard(ReciteTaskItem item, {required bool isNew}) {
     final point = item.point;
     final stage = item.record?.stage ?? 0;
     return GestureDetector(
-      onTap: () => context.push('/challenge/politics-recite/task/${point.id}'),
+      onTap: () => context.push('$_base/task/${point.id}'),
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(16),
@@ -228,12 +214,7 @@ class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
           color: Colors.white.withOpacity(0.92),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.white.withOpacity(0.7)),
-          boxShadow: [
-            BoxShadow(
-                color: AppColors.secondary.withOpacity(0.06),
-                blurRadius: 20,
-                offset: const Offset(0, 8))
-          ],
+          boxShadow: [BoxShadow(color: AppColors.secondary.withOpacity(0.06), blurRadius: 20, offset: const Offset(0, 8))],
         ),
         child: Row(
           children: [
@@ -241,8 +222,7 @@ class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                color: (isNew ? AppColors.primary : AppColors.subjectEnglish)
-                    .withOpacity(0.12),
+                color: (isNew ? AppColors.primary : AppColors.subjectEnglish).withOpacity(0.12),
                 borderRadius: BorderRadius.circular(12),
               ),
               alignment: Alignment.center,
@@ -261,23 +241,18 @@ class _PoliticsReciteHomePageState extends State<PoliticsReciteHomePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('第 ${point.seq} 条 · ${point.chapter}',
-                      style: const TextStyle(
-                          fontSize: 11, color: AppColors.textGrey)),
+                      style: const TextStyle(fontSize: 11, color: AppColors.textGrey)),
                   const SizedBox(height: 4),
                   Text(point.fullTitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textDark)),
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textDark)),
                   if (!isNew && item.record != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                         '第 ${item.record!.stage} 轮复习',
-                        style: const TextStyle(
-                            fontSize: 11, color: AppColors.warning),
+                        style: const TextStyle(fontSize: 11, color: AppColors.warning),
                       ),
                     ),
                 ],

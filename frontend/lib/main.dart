@@ -38,15 +38,9 @@ import 'pages/forgot_password_page.dart';
 import 'pages/game/dino_run_game_page.dart';
 import 'pages/game/game_center_page.dart';
 import 'pages/home_placeholder_page.dart';
-import 'pages/history_recite/history_recite_home_page.dart';
-import 'pages/history_recite/history_recite_list_page.dart';
-import 'pages/politics_recite/politics_recite_home_page.dart';
-import 'pages/politics_recite/politics_recite_list_page.dart';
-import 'pages/biology_recite/biology_recite_home_page.dart';
-import 'pages/biology_recite/biology_recite_list_page.dart';
-import 'pages/geography_recite/geography_recite_home_page.dart';
-import 'pages/geography_recite/geography_recite_list_page.dart';
 import 'pages/recite/recite_task_page.dart';
+import 'pages/recite/recite_home_page.dart';
+import 'pages/recite/recite_list_page.dart';
 import 'pages/recite_reference_gallery_page.dart';
 import 'pages/login_page.dart';
 import 'pages/poem/poem_dictation_page.dart';
@@ -292,6 +286,54 @@ class _XiaohuaAppState extends State<XiaohuaApp> with WidgetsBindingObserver {
   }
 }
 
+/// 学科背诵路由配置：四学科共用统一页面组，差异只在学科参数与复习资料数据。
+const _reciteSubjectRoutesConfig = <(String, String, String, int, Color)>[
+  ('history', '历史复习资料', 'history_reference_pages', 16, Color(0xFFB65C3A)),
+  ('politics', '政治复习资料', 'politics_reference_pages', 30, Color(0xFF9C27B0)),
+  ('biology', '生物复习资料', 'biology_reference_pages', 25, Color(0xFF2E7D32)),
+  ('geography', '地理复习资料', 'geography_reference_pages', 71, Color(0xFF2196F3)),
+];
+
+/// 为每个学科生成 4 条背诵路由：reference / home / task / list。
+List<GoRoute> _reciteSubjectRoutes() {
+  return [
+    for (final (subject, refTitle, refDir, refCount, refAccent)
+        in _reciteSubjectRoutesConfig) ...[
+      GoRoute(
+        path: '/challenge/$subject-recite/reference',
+        pageBuilder: (context, state) => _buildPage(
+          ReferenceGalleryPage(
+            title: refTitle,
+            imageDirectory: refDir,
+            pageCount: refCount,
+            accentColor: refAccent,
+          ),
+          state,
+        ),
+      ),
+      GoRoute(
+        path: '/challenge/$subject-recite',
+        pageBuilder: (context, state) =>
+            _buildPage(ReciteHomePage(subjectId: subject), state),
+      ),
+      GoRoute(
+        path: '/challenge/$subject-recite/task/:pointId',
+        pageBuilder: (context, state) => _buildPage(
+          ReciteTaskPage(
+              subjectId: subject,
+              pointId: int.parse(state.pathParameters['pointId']!)),
+          state,
+        ),
+      ),
+      GoRoute(
+        path: '/challenge/$subject-recite/list',
+        pageBuilder: (context, state) =>
+            _buildPage(ReciteListPage(subjectId: subject), state),
+      ),
+    ],
+  ];
+}
+
 final appRouter = GoRouter(
   navigatorKey: _navigatorKey,
   initialLocation:
@@ -523,130 +565,7 @@ final appRouter = GoRouter(
         );
       },
     ),
-    GoRoute(
-      path: '/challenge/history-recite/reference',
-      pageBuilder: (context, state) => _buildPage(
-        const ReferenceGalleryPage(
-          title: '历史复习资料',
-          imageDirectory: 'history_reference_pages',
-          pageCount: 16,
-          accentColor: Color(0xFFB65C3A),
-        ),
-        state,
-      ),
-    ),
-    GoRoute(
-      path: '/challenge/history-recite',
-      pageBuilder: (context, state) =>
-          _buildPage(const HistoryReciteHomePage(), state),
-    ),
-    GoRoute(
-      path: '/challenge/history-recite/task/:pointId',
-      pageBuilder: (context, state) => _buildPage(
-        ReciteTaskPage(
-            subjectId: 'history',
-            pointId: int.parse(state.pathParameters['pointId']!)),
-        state,
-      ),
-    ),
-    GoRoute(
-      path: '/challenge/history-recite/list',
-      pageBuilder: (context, state) =>
-          _buildPage(const HistoryReciteListPage(), state),
-    ),
-    GoRoute(
-      path: '/challenge/politics-recite/reference',
-      pageBuilder: (context, state) => _buildPage(
-        const ReferenceGalleryPage(
-          title: '政治复习资料',
-          imageDirectory: 'politics_reference_pages',
-          pageCount: 30,
-          accentColor: Color(0xFF9C27B0),
-        ),
-        state,
-      ),
-    ),
-    GoRoute(
-      path: '/challenge/politics-recite',
-      pageBuilder: (context, state) =>
-          _buildPage(const PoliticsReciteHomePage(), state),
-    ),
-    GoRoute(
-      path: '/challenge/politics-recite/task/:pointId',
-      pageBuilder: (context, state) => _buildPage(
-        ReciteTaskPage(
-            subjectId: 'politics',
-            pointId: int.parse(state.pathParameters['pointId']!)),
-        state,
-      ),
-    ),
-    GoRoute(
-      path: '/challenge/politics-recite/list',
-      pageBuilder: (context, state) =>
-          _buildPage(const PoliticsReciteListPage(), state),
-    ),
-    GoRoute(
-      path: '/challenge/biology-recite/reference',
-      pageBuilder: (context, state) => _buildPage(
-        const ReferenceGalleryPage(
-          title: '生物复习资料',
-          imageDirectory: 'biology_reference_pages',
-          pageCount: 25,
-          accentColor: Color(0xFF2E7D32),
-        ),
-        state,
-      ),
-    ),
-    GoRoute(
-      path: '/challenge/biology-recite',
-      pageBuilder: (context, state) =>
-          _buildPage(const BiologyReciteHomePage(), state),
-    ),
-    GoRoute(
-      path: '/challenge/biology-recite/task/:pointId',
-      pageBuilder: (context, state) => _buildPage(
-        ReciteTaskPage(
-            subjectId: 'biology',
-            pointId: int.parse(state.pathParameters['pointId']!)),
-        state,
-      ),
-    ),
-    GoRoute(
-      path: '/challenge/biology-recite/list',
-      pageBuilder: (context, state) =>
-          _buildPage(const BiologyReciteListPage(), state),
-    ),
-    GoRoute(
-      path: '/challenge/geography-recite/reference',
-      pageBuilder: (context, state) => _buildPage(
-        const ReferenceGalleryPage(
-          title: '地理复习资料',
-          imageDirectory: 'geography_reference_pages',
-          pageCount: 71,
-          accentColor: Color(0xFF2196F3),
-        ),
-        state,
-      ),
-    ),
-    GoRoute(
-      path: '/challenge/geography-recite',
-      pageBuilder: (context, state) =>
-          _buildPage(const GeographyReciteHomePage(), state),
-    ),
-    GoRoute(
-      path: '/challenge/geography-recite/task/:pointId',
-      pageBuilder: (context, state) => _buildPage(
-        ReciteTaskPage(
-            subjectId: 'geography',
-            pointId: int.parse(state.pathParameters['pointId']!)),
-        state,
-      ),
-    ),
-    GoRoute(
-      path: '/challenge/geography-recite/list',
-      pageBuilder: (context, state) =>
-          _buildPage(const GeographyReciteListPage(), state),
-    ),
+    ..._reciteSubjectRoutes(),
     GoRoute(
       path: '/knowledge/select',
       pageBuilder: (context, state) {
