@@ -1,6 +1,7 @@
 package com.xiaohua.classapp.service;
 
 import com.xiaohua.classapp.common.BusinessException;
+import com.xiaohua.classapp.common.ReciteSubject;
 import com.xiaohua.classapp.dto.ProtectedReciteCompletionRequest;
 import com.xiaohua.classapp.entity.AntiCheatSession;
 import com.xiaohua.classapp.entity.AntiCheatSpeechResult;
@@ -17,10 +18,7 @@ import java.util.Objects;
 public class ProtectedReciteCompletionService {
     private final AntiCheatService antiCheatService;
     private final ProtectedReciteGrader grader;
-    private final HistoryReciteService historyReciteService;
-    private final GeographyReciteService geographyReciteService;
-    private final PoliticsReciteService politicsReciteService;
-    private final BiologyReciteService biologyReciteService;
+    private final SubjectReciteService reciteService;
 
     @Transactional
     public Map<String, Object> complete(Long userId, String subject, ProtectedReciteCompletionRequest request) {
@@ -38,13 +36,13 @@ public class ProtectedReciteCompletionService {
         ProtectedReciteGrader.Scores scores = grader.grade(
                 antiCheatService.pointContent(subject, request.getPointId()), table,
                 request.getFillAnswers(), transcript, request.getDictationAnswers());
-        Map<String, Object> progress = switch (subject) {
-            case "history" -> historyReciteService.complete(userId, request.getPointId(), scores.fillAccuracy(), scores.reciteAccuracy(), scores.dictationAccuracy());
-            case "geography" -> geographyReciteService.complete(userId, request.getPointId(), scores.fillAccuracy(), scores.reciteAccuracy(), scores.dictationAccuracy());
-            case "politics" -> politicsReciteService.complete(userId, request.getPointId(), scores.fillAccuracy(), scores.reciteAccuracy(), scores.dictationAccuracy());
-            case "biology" -> biologyReciteService.complete(userId, request.getPointId(), scores.fillAccuracy(), scores.reciteAccuracy(), scores.dictationAccuracy());
-            default -> throw new BusinessException(400, "不支持的科目");
-        };
+        ReciteSubject reciteSubject = ReciteSubject.byId(subject);
+        if (reciteSubject == null) {
+            throw new BusinessException(400, "不支持的科目");
+        }
+        Map<String, Object> progress = reciteService.complete(
+                reciteSubject, userId, request.getPointId(),
+                scores.fillAccuracy(), scores.reciteAccuracy(), scores.dictationAccuracy());
         antiCheatService.completeSession(session);
         Map<String, Object> result = new LinkedHashMap<>(progress);
         result.put("fillAccuracy", scores.fillAccuracy());

@@ -11,20 +11,17 @@ import static org.mockito.Mockito.*;
 
 class ProtectedReciteCompletionServiceTest {
     private AntiCheatService antiCheatService;
-    private HistoryReciteService historyService;
+    private SubjectReciteService reciteService;
     private ProtectedReciteCompletionService service;
 
     @BeforeEach
     void setUp() {
         antiCheatService = mock(AntiCheatService.class);
-        historyService = mock(HistoryReciteService.class);
+        reciteService = mock(SubjectReciteService.class);
         service = new ProtectedReciteCompletionService(
                 antiCheatService,
                 mock(ProtectedReciteGrader.class),
-                historyService,
-                mock(GeographyReciteService.class),
-                mock(PoliticsReciteService.class),
-                mock(BiologyReciteService.class));
+                reciteService);
     }
 
     @Test
@@ -37,7 +34,7 @@ class ProtectedReciteCompletionServiceTest {
 
         assertThrows(BusinessException.class,
                 () -> service.complete(1L, "history", request));
-        verifyNoInteractions(historyService);
+        verifyNoInteractions(reciteService);
     }
 
     @Test
@@ -49,7 +46,7 @@ class ProtectedReciteCompletionServiceTest {
 
         assertThrows(BusinessException.class,
                 () -> service.complete(1L, "history", request));
-        verifyNoInteractions(historyService);
+        verifyNoInteractions(reciteService);
     }
 
     private AntiCheatSession session() {

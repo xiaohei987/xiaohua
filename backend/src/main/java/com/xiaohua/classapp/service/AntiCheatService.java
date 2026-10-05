@@ -3,6 +3,7 @@ package com.xiaohua.classapp.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.xiaohua.classapp.common.BusinessException;
+import com.xiaohua.classapp.common.ReciteSubject;
 import com.xiaohua.classapp.dto.AntiCheatEventRequest;
 import com.xiaohua.classapp.entity.*;
 import com.xiaohua.classapp.mapper.*;
@@ -28,10 +29,7 @@ public class AntiCheatService {
     private final AntiCheatSpeechResultMapper speechResultMapper;
     private final AppSettingService appSettingService;
     private final UserMapper userMapper;
-    private final HistoryRecitePointMapper historyPointMapper;
-    private final GeographyRecitePointMapper geographyPointMapper;
-    private final PoliticsRecitePointMapper politicsPointMapper;
-    private final BiologyRecitePointMapper biologyPointMapper;
+    private final ReciteStoreMapper reciteStoreMapper;
     private final AntiCheatNotificationService notificationService;
 
     @Transactional
@@ -181,46 +179,30 @@ public class AntiCheatService {
     }
 
     public String pointContent(String subject, Long pointId) {
-        return switch (subject) {
-            case "history" -> historyPointMapper.selectById(pointId).getContent();
-            case "geography" -> geographyPointMapper.selectById(pointId).getContent();
-            case "politics" -> politicsPointMapper.selectById(pointId).getContent();
-            case "biology" -> biologyPointMapper.selectById(pointId).getContent();
-            default -> throw new BusinessException(400, "不支持的科目");
-        };
+        return point(subject, pointId).getContent();
     }
 
     public boolean pointIsTable(String subject, Long pointId) {
-        Integer value = switch (subject) {
-            case "history" -> historyPointMapper.selectById(pointId).getIsTable();
-            case "geography" -> geographyPointMapper.selectById(pointId).getIsTable();
-            case "politics" -> politicsPointMapper.selectById(pointId).getIsTable();
-            case "biology" -> biologyPointMapper.selectById(pointId).getIsTable();
-            default -> 0;
-        };
+        Integer value = point(subject, pointId).getIsTable();
         return value != null && value == 1;
     }
 
     private void validateSubjectAndPoint(String subject, Long pointId) {
         if (!SUBJECTS.contains(subject)) throw new BusinessException(400, "仅支持历史、地理、政治、生物闯关");
-        Object point = switch (subject) {
-            case "history" -> historyPointMapper.selectById(pointId);
-            case "geography" -> geographyPointMapper.selectById(pointId);
-            case "politics" -> politicsPointMapper.selectById(pointId);
-            case "biology" -> biologyPointMapper.selectById(pointId);
-            default -> null;
-        };
-        if (point == null) throw new BusinessException(404, "知识点不存在");
+        if (point(subject, pointId) == null) throw new BusinessException(404, "知识点不存在");
+    }
+
+    private RecitePoint point(String subject, Long pointId) {
+        ReciteSubject reciteSubject = ReciteSubject.byId(subject);
+        if (reciteSubject == null) throw new BusinessException(400, "不支持的科目");
+        return reciteStoreMapper.selectPointById(reciteSubject.pointTable(), pointId);
     }
 
     private String pointTitle(String subject, Long pointId) {
-        return switch (subject) {
-            case "history" -> historyPointMapper.selectById(pointId).getTitle();
-            case "geography" -> geographyPointMapper.selectById(pointId).getTitle();
-            case "politics" -> politicsPointMapper.selectById(pointId).getTitle();
-            case "biology" -> biologyPointMapper.selectById(pointId).getTitle();
-            default -> "未知知识点";
-        };
+        ReciteSubject reciteSubject = ReciteSubject.byId(subject);
+        if (reciteSubject == null) return "未知知识点";
+        RecitePoint point = reciteStoreMapper.selectPointById(reciteSubject.pointTable(), pointId);
+        return point == null ? "未知知识点" : point.getTitle();
     }
 
     private Map<String, Object> sessionView(AntiCheatSession session) {

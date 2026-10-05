@@ -6,7 +6,7 @@ import com.xiaohua.classapp.common.BusinessException;
 import com.xiaohua.classapp.dto.AntiCheatEventRequest;
 import com.xiaohua.classapp.entity.AntiCheatEvent;
 import com.xiaohua.classapp.entity.AntiCheatSession;
-import com.xiaohua.classapp.entity.HistoryRecitePoint;
+import com.xiaohua.classapp.entity.RecitePoint;
 import com.xiaohua.classapp.mapper.*;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
@@ -31,10 +31,7 @@ class AntiCheatServiceTest {
     @Mock AntiCheatSpeechResultMapper speechResultMapper;
     @Mock AppSettingService appSettingService;
     @Mock UserMapper userMapper;
-    @Mock HistoryRecitePointMapper historyPointMapper;
-    @Mock GeographyRecitePointMapper geographyPointMapper;
-    @Mock PoliticsRecitePointMapper politicsPointMapper;
-    @Mock BiologyRecitePointMapper biologyPointMapper;
+    @Mock ReciteStoreMapper reciteStoreMapper;
     @Mock AntiCheatNotificationService notificationService;
 
     private AntiCheatService service;
@@ -50,15 +47,14 @@ class AntiCheatServiceTest {
     void setUp() {
         service = new AntiCheatService(sessionMapper, eventMapper, proctorMapper,
                 speechResultMapper, appSettingService, userMapper,
-                historyPointMapper, geographyPointMapper, politicsPointMapper,
-                biologyPointMapper, notificationService);
+                reciteStoreMapper, notificationService);
     }
 
     @Test
     void startSnapshotsConfiguredLimitAndAbandonsPreviousSession() {
-        HistoryRecitePoint point = new HistoryRecitePoint();
+        RecitePoint point = new RecitePoint();
         point.setId(9L);
-        when(historyPointMapper.selectById(9L)).thenReturn(point);
+        when(reciteStoreMapper.selectPointById("history_recite_points", 9L)).thenReturn(point);
         when(appSettingService.getString("anti_cheat_max_violations", "3")).thenReturn("5");
 
         var result = service.start(1L, "history", 9L);

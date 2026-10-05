@@ -2,7 +2,8 @@ package com.xiaohua.classapp.controller;
 
 import com.xiaohua.classapp.common.ApiResponse;
 import com.xiaohua.classapp.dto.ProtectedReciteCompletionRequest;
-import com.xiaohua.classapp.service.HistoryReciteService;
+import com.xiaohua.classapp.common.ReciteSubject;
+import com.xiaohua.classapp.service.SubjectReciteService;
 import com.xiaohua.classapp.service.ProtectedReciteCompletionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,8 +17,10 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class HistoryReciteController {
 
-    private final HistoryReciteService historyReciteService;
+    private final SubjectReciteService reciteService;
     private final ProtectedReciteCompletionService protectedCompletionService;
+
+    private static final ReciteSubject SUBJECT = ReciteSubject.HISTORY;
 
     private Long currentUserId() {
         return Long.valueOf(SecurityContextHolder.getContext()
@@ -26,7 +29,7 @@ public class HistoryReciteController {
 
     @GetMapping("/today")
     public ApiResponse<Map<String, Object>> getToday() {
-        return ApiResponse.ok(historyReciteService.getToday(currentUserId()));
+        return ApiResponse.ok(reciteService.getToday(SUBJECT, currentUserId()));
     }
 
     @PostMapping("/complete")
@@ -36,18 +39,18 @@ public class HistoryReciteController {
 
     @GetMapping("/progress")
     public ApiResponse<Map<String, Object>> getProgress() {
-        return ApiResponse.ok(historyReciteService.getProgress(currentUserId()));
+        return ApiResponse.ok(reciteService.getProgress(SUBJECT, currentUserId()));
     }
 
     @GetMapping("/points")
     public ApiResponse<Map<String, Object>> getPoints(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "50") int size) {
-        return ApiResponse.ok(historyReciteService.getPoints(currentUserId(), page, size));
+        return ApiResponse.ok(reciteService.getPoints(SUBJECT, currentUserId(), page, size));
     }
 
     @GetMapping("/settings")
     public ApiResponse<Map<String, Object>> getSettings() {
-        return ApiResponse.ok(historyReciteService.getSettings());
+        return ApiResponse.ok(reciteService.getSettings());
     }
 }
