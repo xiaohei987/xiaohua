@@ -37,20 +37,22 @@ class ReciteScheduleTest {
     void daysForStage_matchesEbbinghausIntervals() {
         int[] expected = {3, 8, 20};
         for (int stage = 1; stage <= 3; stage++) {
-            assertEquals(expected[stage - 1], ReciteSchedule.daysForStage(stage));
+            assertEquals(expected[stage - 1], ReciteSchedule.daysForStage(ReciteSchedule.INTERVALS, stage));
         }
     }
 
     @Test
     void daysForStage_invalidStageThrows() {
-        assertThrows(IllegalArgumentException.class, () -> ReciteSchedule.daysForStage(0));
-        assertThrows(IllegalArgumentException.class, () -> ReciteSchedule.daysForStage(4));
+        assertThrows(IllegalArgumentException.class,
+                () -> ReciteSchedule.daysForStage(ReciteSchedule.INTERVALS, 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> ReciteSchedule.daysForStage(ReciteSchedule.INTERVALS, 4));
     }
 
     @Test
     void graduated_afterThreeReviews() {
-        assertFalse(ReciteSchedule.isGraduated(3));
-        assertTrue(ReciteSchedule.isGraduated(4));
+        assertFalse(ReciteSchedule.isGraduated(ReciteSchedule.INTERVALS, 3));
+        assertTrue(ReciteSchedule.isGraduated(ReciteSchedule.INTERVALS, 4));
     }
 
     @Test
@@ -81,10 +83,15 @@ class ReciteScheduleTest {
     }
 
     @Test
-    void validateIntervals_rejectsNonPositiveDays() {
-        assertNull(ReciteSchedule.validateIntervals(new int[]{3, 8, 20}));
-        assertNotNull(ReciteSchedule.validateIntervals(new int[]{3, 0, 20}));
-        assertNotNull(ReciteSchedule.validateIntervals(new int[]{-1}));
+    void validateIntervals_rejectsBadRoundsOrDays() {
+        // 合法阶梯通过
+        assertNull(ReciteSchedule.validateIntervals(3, i -> switch (i) { case 1 -> 3; case 2 -> 8; default -> 20; }));
+        // 轮数越界
+        assertNotNull(ReciteSchedule.validateIntervals(0, i -> 3));
+        assertNotNull(ReciteSchedule.validateIntervals(13, i -> 30));
+        // 天数缺失或 <1
+        assertNotNull(ReciteSchedule.validateIntervals(3, i -> i == 2 ? 0 : 8));
+        assertNotNull(ReciteSchedule.validateIntervals(2, i -> i == 2 ? null : 8));
     }
 
     @Test

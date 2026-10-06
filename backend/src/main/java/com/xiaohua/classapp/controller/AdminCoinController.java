@@ -56,7 +56,7 @@ public class AdminCoinController {
         return ApiResponse.ok(null);
     }
 
-    /** 复习阶梯相关键（轮数/各轮间隔）保存前校验：轮数 1~12、各轮间隔 ≥1；未随请求提供的键按现值/默认参与校验 */
+    /** 复习阶梯相关键（轮数/各轮间隔）保存前校验：请求未带的键按现值/默认参与校验，非法拒绝保存 */
     private void validateReciteIntervals(Map<String, Integer> settings) {
         boolean touchesIntervals = settings.containsKey(ReciteSchedule.ROUNDS_KEY)
                 || settings.keySet().stream().anyMatch(k -> k.startsWith(ReciteSchedule.INTERVAL_KEY_PREFIX));
@@ -65,16 +65,9 @@ public class AdminCoinController {
         }
         int rounds = settings.getOrDefault(ReciteSchedule.ROUNDS_KEY,
                 coinSettingService.getValue(ReciteSchedule.ROUNDS_KEY, ReciteSchedule.INTERVALS.length));
-        if (rounds < 1 || rounds > ReciteSchedule.MAX_ROUNDS) {
-            throw new BusinessException(400, "复习轮数必须在 1~" + ReciteSchedule.MAX_ROUNDS + " 之间");
-        }
-        int[] intervals = new int[rounds];
-        for (int i = 1; i <= rounds; i++) {
-            String key = ReciteSchedule.intervalKey(i);
-            intervals[i - 1] = settings.getOrDefault(key,
-                    coinSettingService.getValue(key, ReciteSchedule.defaultInterval(i)));
-        }
-        String error = ReciteSchedule.validateIntervals(intervals);
+        String error = ReciteSchedule.validateIntervals(rounds,
+                i -> settings.getOrDefault(ReciteSchedule.intervalKey(i),
+                        coinSettingService.getValue(ReciteSchedule.intervalKey(i), ReciteSchedule.defaultInterval(i))));
         if (error != null) {
             throw new BusinessException(400, error);
         }

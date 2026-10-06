@@ -31,22 +31,12 @@ public class ReciteSchedule {
         return fill >= fillThreshold && recite >= reciteThreshold && dictation >= dictationThreshold;
     }
 
-    /** 第 stage 轮复习通过后，距下次复习的天数（默认阶梯） */
-    public static int daysForStage(int stage) {
-        return daysForStage(INTERVALS, stage);
-    }
-
     /** 第 stage 轮复习通过后，距下次复习的天数（按指定阶梯） */
     public static int daysForStage(int[] intervals, int stage) {
         if (stage < 1 || stage > intervals.length) {
             throw new IllegalArgumentException("stage 超出范围: " + stage);
         }
         return intervals[stage - 1];
-    }
-
-    /** stage 超过阶梯轮数表示已毕业（默认阶梯） */
-    public static boolean isGraduated(int stage) {
-        return isGraduated(INTERVALS, stage);
     }
 
     /** stage 超过阶梯轮数表示已毕业（按指定阶梯） */
@@ -73,11 +63,16 @@ public class ReciteSchedule {
         return intervals;
     }
 
-    /** 保存时校验各轮间隔：全部 ≥1 返回 null，否则返回错误信息（轮数范围由调用方先验） */
-    public static String validateIntervals(int[] intervals) {
-        for (int i = 0; i < intervals.length; i++) {
-            if (intervals[i] < 1) {
-                return "第 " + (i + 1) + " 轮复习间隔必须不小于 1 天";
+    /** 保存时校验阶梯：intervalAt 供给第 i 轮的天数（调用方负责合并请求值与现值）；
+     *  轮数越界或任一轮天数缺失/<1 返回错误信息，全部合法返回 null */
+    public static String validateIntervals(int rounds, IntFunction<Integer> intervalAt) {
+        if (rounds < 1 || rounds > MAX_ROUNDS) {
+            return "复习轮数必须在 1~" + MAX_ROUNDS + " 之间";
+        }
+        for (int i = 1; i <= rounds; i++) {
+            Integer days = intervalAt.apply(i);
+            if (days == null || days < 1) {
+                return "第 " + i + " 轮复习间隔必须不小于 1 天";
             }
         }
         return null;
