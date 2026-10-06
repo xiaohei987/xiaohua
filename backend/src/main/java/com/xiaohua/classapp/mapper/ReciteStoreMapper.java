@@ -4,6 +4,7 @@ import com.xiaohua.classapp.entity.RecitePoint;
 import com.xiaohua.classapp.entity.ReciteRecord;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
@@ -67,12 +68,15 @@ public interface ReciteStoreMapper {
                               @Param("userId") Long userId,
                               @Param("pointId") Long pointId);
 
+    // 必须回填自增 id：complete() 首次建档后会立刻按 id 更新 stage/due_date，
+    // 不回填时 UPDATE ... WHERE id = NULL 命中 0 行，首次通过会静默丢失
     @Insert("INSERT INTO ${recordTable} " +
             "(user_id, point_id, status, stage, first_learn_date, last_review_date, " +
             "due_date, review_count, last_accuracy, last_coin_date) VALUES " +
             "(#{record.userId}, #{record.pointId}, #{record.status}, #{record.stage}, " +
             "#{record.firstLearnDate}, #{record.lastReviewDate}, #{record.dueDate}, " +
             "#{record.reviewCount}, #{record.lastAccuracy}, #{record.lastCoinDate})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertRecord(@Param("recordTable") String recordTable,
                      @Param("record") ReciteRecord record);
 
