@@ -1704,18 +1704,22 @@ class _SettingsPageState extends State<SettingsPage>
     }
   }
 
-  /// 由 rounds + interval_1..N 整型键拼出阶梯输入框文本；键缺失时保持默认 3,8,20
+  /// 由 rounds + interval_1..N 整型键拼出阶梯输入框文本。
+  /// 与后端解析口径一致：缺失/非法的轮间隔按默认补（第 1~3 轮 3/8/20，之后 30），
+  /// 轮数缺失或越界时保持默认 3,8,20（后端同样整体回退默认阶梯）。
   void _syncReciteIntervalsCtrl(Map<String, dynamic> data) {
     final rounds = data['knowledge_recite_rounds'];
     if (rounds is! num) return;
-    final parts = <String>[];
-    for (var i = 1; i <= rounds.toInt(); i++) {
-      final v = data['knowledge_recite_interval_$i'];
-      if (v is num) parts.add(v.toInt().toString());
-    }
-    if (parts.isNotEmpty && parts.length == rounds.toInt()) {
-      _reciteIntervalsCtrl.text = parts.join(',');
-    }
+    final n = rounds.toInt();
+    if (n < 1 || n > 12) return;
+    const defaults = [3, 8, 20];
+    final parts = List.generate(n, (i) {
+      final v = data['knowledge_recite_interval_${i + 1}'];
+      final def = i < defaults.length ? defaults[i] : 30;
+      final day = v is num && v.toInt() >= 1 ? v.toInt() : def;
+      return day.toString();
+    });
+    _reciteIntervalsCtrl.text = parts.join(',');
   }
 
   Future<void> _saveSettings() async {
