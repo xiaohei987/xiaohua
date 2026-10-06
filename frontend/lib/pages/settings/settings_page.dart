@@ -123,6 +123,8 @@ class _SettingsPageState extends State<SettingsPage>
   late Animation<Offset> _slideAnim;
 
   final _setCoinsCtrl = TextEditingController();
+  // 四科背诵复习阶梯：一个逗号分隔的输入框，加载时由 rounds+interval_N 拼出，保存时拆回整型键
+  final _reciteIntervalsCtrl = TextEditingController(text: '3,8,20');
   final Map<String, TextEditingController> _controllers = {};
   final Map<String, TextEditingController> _bankControllers = {};
   final Map<String, TextEditingController> _storeControllers = {};
@@ -287,6 +289,7 @@ class _SettingsPageState extends State<SettingsPage>
       c.dispose();
     }
     _setCoinsCtrl.dispose();
+    _reciteIntervalsCtrl.dispose();
     _weComCorpIdCtrl.dispose();
     _weComAgentIdCtrl.dispose();
     _weComSecretCtrl.dispose();
@@ -411,6 +414,7 @@ class _SettingsPageState extends State<SettingsPage>
               ),
             );
           }
+          _syncReciteIntervalsCtrl(data);
         });
       }
     } catch (e) {
@@ -1700,6 +1704,20 @@ class _SettingsPageState extends State<SettingsPage>
     }
   }
 
+  /// 由 rounds + interval_1..N 整型键拼出阶梯输入框文本；键缺失时保持默认 3,8,20
+  void _syncReciteIntervalsCtrl(Map<String, dynamic> data) {
+    final rounds = data['knowledge_recite_rounds'];
+    if (rounds is! num) return;
+    final parts = <String>[];
+    for (var i = 1; i <= rounds.toInt(); i++) {
+      final v = data['knowledge_recite_interval_$i'];
+      if (v is num) parts.add(v.toInt().toString());
+    }
+    if (parts.isNotEmpty && parts.length == rounds.toInt()) {
+      _reciteIntervalsCtrl.text = parts.join(',');
+    }
+  }
+
   Future<void> _saveSettings() async {
     setState(() => _saving = true);
     try {
@@ -1711,6 +1729,7 @@ class _SettingsPageState extends State<SettingsPage>
         }
         settings[entry.key] = value;
       }
+      _expandReciteIntervals(settings);
 
       await ApiClient.I.dio.post('/admin/coin-settings', data: settings);
 
@@ -1730,6 +1749,25 @@ class _SettingsPageState extends State<SettingsPage>
       }
     } finally {
       if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  /// 把阶梯输入框（如 3,8,20）拆成 rounds + interval_N 整型键；非法输入抛 FormatException
+  void _expandReciteIntervals(Map<String, int> settings) {
+    final parts = _reciteIntervalsCtrl.text
+        .split(RegExp(r'[，,\s]+'))
+        .where((s) => s.isNotEmpty)
+        .toList();
+    if (parts.isEmpty || parts.length > 12) {
+      throw const FormatException('四科背诵复习阶梯需为 1~12 个逗号分隔的天数，如 3,8,20');
+    }
+    final days = parts.map((s) => int.tryParse(s)).toList();
+    if (days.any((d) => d == null || d < 1)) {
+      throw const FormatException('四科背诵复习阶梯的天数必须都是不小于 1 的整数');
+    }
+    settings['knowledge_recite_rounds'] = days.length;
+    for (var i = 0; i < days.length; i++) {
+      settings['knowledge_recite_interval_${i + 1}'] = days[i]!;
     }
   }
 
@@ -2736,9 +2774,11 @@ class _SettingsPageState extends State<SettingsPage>
                   style:
                       const TextStyle(fontSize: 11, color: AppColors.textGrey),
                 ),
-                children: group.keys
-                    .map((key) => _buildConfigRow(key, group.color))
-                    .toList(),
+                children: [
+                  ...group.keys.map((key) => _buildConfigRow(key, group.color)),
+                  if (group.title == '背诵与默写')
+                    _buildReciteIntervalsRow(group.color),
+                ],
               ),
             ),
           ),
@@ -2799,6 +2839,52 @@ class _SettingsPageState extends State<SettingsPage>
                       ),
                     ),
                   ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 复习阶梯输入行：一个逗号分隔的天数输入框（如 3,8,20），比普通整型键宽
+  Widget _buildReciteIntervalsRow(Color accentColor) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          const Expanded(
+            child: Text(
+              '四科背诵复习阶梯(天,逗号分隔,1~12轮)(四科共用)',
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textDark,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 130,
+            child: TextField(
+              controller: _reciteIntervalsCtrl,
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: accentColor,
+              ),
+              decoration: InputDecoration(
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                filled: true,
+                fillColor: accentColor.withOpacity(0.06),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none,
+                ),
+                isDense: true,
+              ),
+            ),
           ),
         ],
       ),
