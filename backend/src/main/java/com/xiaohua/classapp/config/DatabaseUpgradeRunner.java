@@ -1,5 +1,6 @@
 package com.xiaohua.classapp.config;
 
+import com.xiaohua.classapp.service.ReciteSchedule;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.ClassPathResource;
@@ -67,6 +68,7 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
             fixRecitePointBlankData();
             reconcileRecitePointsWithSeed();
             migrateKnowledgeReciteSettings();
+            seedReciteIntervalSettings();
             createAntiCheatTables();
             seedAppSetting("anti_cheat_max_violations", "3", "四科闯关防作弊终止次数（1-10）");
             upgradeChatConversationsAddLanguage();
@@ -234,6 +236,16 @@ public class DatabaseUpgradeRunner implements CommandLineRunner {
                         subject + "_recite_" + item[0]);
             }
             jdbcTemplate.update("DELETE FROM coin_settings WHERE setting_key = ?", subject + "_recite_reward");
+        }
+    }
+
+    /** 复习阶梯改为可配：播种默认 3 轮 {3,8,20}（减负版艾宾浩斯），四科共用 */
+    private void seedReciteIntervalSettings() {
+        seedCoinSetting(ReciteSchedule.ROUNDS_KEY, ReciteSchedule.INTERVALS.length,
+                "四科共用：艾宾浩斯复习轮数(1-12)");
+        for (int i = 1; i <= ReciteSchedule.INTERVALS.length; i++) {
+            seedCoinSetting(ReciteSchedule.intervalKey(i), ReciteSchedule.INTERVALS[i - 1],
+                    "四科共用：第 " + i + " 轮复习距上一轮天数");
         }
     }
 

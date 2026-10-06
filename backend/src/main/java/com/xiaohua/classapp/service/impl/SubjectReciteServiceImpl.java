@@ -36,6 +36,13 @@ public class SubjectReciteServiceImpl implements SubjectReciteService {
         return coinSettingService.getValue(key, def);
     }
 
+    /** 当前复习阶梯（来自 coin_settings 配置）：缺失/非法时回退代码默认 {3,8,20}，排期永不中断 */
+    private int[] resolveIntervals() {
+        int rounds = coinSettingService.getValue(ReciteSchedule.ROUNDS_KEY, ReciteSchedule.INTERVALS.length);
+        return ReciteSchedule.resolveIntervals(rounds,
+                i -> coinSettingService.getValue(ReciteSchedule.intervalKey(i), ReciteSchedule.defaultInterval(i)));
+    }
+
     private Map<String, Object> pointVo(RecitePoint p) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", p.getId());
@@ -59,7 +66,9 @@ public class SubjectReciteServiceImpl implements SubjectReciteService {
     @Override
     public Map<String, Object> getToday(ReciteSubject subject, Long userId) {
         LocalDate today = LocalDate.now();
-        List<ReciteRecord> dueList = storeMapper.selectDueRecords(subject.recordTable(), userId, today);
+        int maxStage = resolveIntervals().length;
+        List<ReciteRecord> dueList = storeMapper.selectDueRecords(
+                subject.recordTable(), userId, today, maxStage);
         List<Map<String, Object>> reviewPoints = new ArrayList<>();
         for (ReciteRecord r : dueList) {
             RecitePoint p = storeMapper.selectPointById(subject.pointTable(), r.getPointId());
@@ -71,7 +80,7 @@ public class SubjectReciteServiceImpl implements SubjectReciteService {
         }
 
         int dailyNew = threshold("knowledge_recite_daily_new", 1);
-        Map<String, Object> stats = getProgress(subject, userId);
+        Map<String, Object> stats = getProgress(subject, userId, maxStage);
         int learnedToday = numberValue(stats.get("learnedToday"));
         int remainingNewQuota = Math.max(0, dailyNew - learnedToday);
         // 新学池：优先保留「学了但还没掌握」的（stage=0）；只有当今日配额未完成时才补充全新的
@@ -126,6 +135,7 @@ public class SubjectReciteServiceImpl implements SubjectReciteService {
         int dictationThreshold = threshold("knowledge_recite_dictation_threshold", 100);
         boolean passed = ReciteSchedule.isPassed(fill, recite, dict,
                 fillThreshold, reciteThreshold, dictationThreshold);
+        int[] intervals = resolveIntervals();
         int earnedCoins = 0;
 
         if (passed) {
@@ -143,10 +153,10 @@ public class SubjectReciteServiceImpl implements SubjectReciteService {
                     // 首次学会：记录学会日期，用于「今日新学完成」统计
                     record.setFirstLearnDate(today);
                 }
-                if (ReciteSchedule.isGraduated(stage)) {
+                if (ReciteSchedule.isGraduated(intervals, stage)) {
                     record.setStatus("graduated");
                 } else {
-                    record.setDueDate(today.plusDays(ReciteSchedule.daysForStage(stage)));
+                    record.setDueDate(today.plusDays(ReciteSchedule.daysForStage(intervals, stage)));
                 }
             }
         } else {
@@ -194,11 +204,17 @@ public class SubjectReciteServiceImpl implements SubjectReciteService {
 
     @Override
     public Map<String, Object> getProgress(ReciteSubject subject, Long userId) {
+        return getProgress(subject, userId, resolveIntervals().length);
+    }
+
+    private Map<String, Object> getProgress(ReciteSubject subject, Long userId, int maxStage) {
         String recordTable = subject.recordTable();
+        // stage 超过阶梯轮数的在途记录（阶梯缩短前遗留）不再进入复习池，进度上按已毕业计
+        int beyond = storeMapper.countLearningBeyondStage(recordTable, userId, maxStage);
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("total", storeMapper.countTotalPoints(subject.pointTable()));
-        m.put("learning", storeMapper.countLearning(recordTable, userId));
-        m.put("graduated", storeMapper.countGraduated(recordTable, userId));
+        m.put("learning", storeMapper.countLearning(recordTable, userId) - beyond);
+        m.put("graduated", storeMapper.countGraduated(recordTable, userId) + beyond);
         m.put("learnedToday", storeMapper.countLearnedToday(recordTable, userId, LocalDate.now()));
         m.put("reviewedToday", storeMapper.countReviewedToday(recordTable, userId, LocalDate.now()));
         return m;
@@ -210,11 +226,12 @@ public class SubjectReciteServiceImpl implements SubjectReciteService {
                 subject.pointTable(), (page - 1) * size, size);
 
         List<Map<String, Object>> items = new ArrayList<>();
+        int maxStage = resolveIntervals().length;
         for (RecitePoint p : list) {
             ReciteRecord r = storeMapper.selectRecord(subject.recordTable(), userId, p.getId());
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("point", pointVo(p));
-            item.put("status", r == null ? "new" : r.getStatus());
+            item.put("status", displayStatus(r, maxStage));
             item.put("stage", r == null ? 0 : r.getStage());
             items.add(item);
         }
@@ -222,6 +239,15 @@ public class SubjectReciteServiceImpl implements SubjectReciteService {
         m.put("total", storeMapper.countTotalPoints(subject.pointTable()));
         m.put("list", items);
         return m;
+    }
+
+    /** 列表展示状态：stage 超过阶梯轮数的 learning 记录按已毕业展示（不改库，轮数恢复即还原） */
+    private String displayStatus(ReciteRecord r, int maxStage) {
+        if (r == null) return "new";
+        if ("learning".equals(r.getStatus()) && r.getStage() > maxStage) {
+            return "graduated";
+        }
+        return r.getStatus();
     }
 
     @Override

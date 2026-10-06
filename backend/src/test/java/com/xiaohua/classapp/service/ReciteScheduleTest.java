@@ -35,8 +35,8 @@ class ReciteScheduleTest {
 
     @Test
     void daysForStage_matchesEbbinghausIntervals() {
-        int[] expected = {1, 2, 4, 7, 15, 30};
-        for (int stage = 1; stage <= 6; stage++) {
+        int[] expected = {3, 8, 20};
+        for (int stage = 1; stage <= 3; stage++) {
             assertEquals(expected[stage - 1], ReciteSchedule.daysForStage(stage));
         }
     }
@@ -44,12 +44,48 @@ class ReciteScheduleTest {
     @Test
     void daysForStage_invalidStageThrows() {
         assertThrows(IllegalArgumentException.class, () -> ReciteSchedule.daysForStage(0));
-        assertThrows(IllegalArgumentException.class, () -> ReciteSchedule.daysForStage(7));
+        assertThrows(IllegalArgumentException.class, () -> ReciteSchedule.daysForStage(4));
     }
 
     @Test
-    void graduated_afterSixReviews() {
-        assertFalse(ReciteSchedule.isGraduated(6));
-        assertTrue(ReciteSchedule.isGraduated(7));
+    void graduated_afterThreeReviews() {
+        assertFalse(ReciteSchedule.isGraduated(3));
+        assertTrue(ReciteSchedule.isGraduated(4));
+    }
+
+    @Test
+    void resolveIntervals_usesConfiguredRoundsAndDays() {
+        assertArrayEquals(new int[]{5, 10}, ReciteSchedule.resolveIntervals(2, i -> i == 1 ? 5 : 10));
+    }
+
+    @Test
+    void resolveIntervals_clampsRoundsAndFillsDefaults() {
+        // 轮数越界收敛到 [1,12]
+        assertArrayEquals(new int[]{3}, ReciteSchedule.resolveIntervals(0, i -> null));
+        int[] twelve = ReciteSchedule.resolveIntervals(99, i -> null);
+        assertEquals(12, twelve.length);
+        // 缺失间隔回退默认：前 3 轮 3/8/20，之后固定 30
+        assertEquals(3, twelve[0]);
+        assertEquals(8, twelve[1]);
+        assertEquals(20, twelve[2]);
+        assertEquals(30, twelve[3]);
+        assertEquals(30, twelve[11]);
+        // 非法间隔（<1）回退该轮默认
+        assertArrayEquals(new int[]{7, 8, 7}, ReciteSchedule.resolveIntervals(3, i -> i == 2 ? 0 : 7));
+    }
+
+    @Test
+    void validateIntervals_rejectsNonPositiveDays() {
+        assertNull(ReciteSchedule.validateIntervals(new int[]{3, 8, 20}));
+        assertNotNull(ReciteSchedule.validateIntervals(new int[]{3, 0, 20}));
+        assertNotNull(ReciteSchedule.validateIntervals(new int[]{-1}));
+    }
+
+    @Test
+    void arrayOverloadsFollowGivenLadder() {
+        int[] ladder = {2, 6};
+        assertEquals(6, ReciteSchedule.daysForStage(ladder, 2));
+        assertFalse(ReciteSchedule.isGraduated(ladder, 2));
+        assertTrue(ReciteSchedule.isGraduated(ladder, 3));
     }
 }

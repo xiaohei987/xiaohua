@@ -55,13 +55,23 @@ public interface ReciteStoreMapper {
 
     // ── 进度记录 ──
 
-    /** 到期复习列表：已掌握(stage>0)、learning 且 due_date <= 今天，按 due_date 升序。
-     *  stage=0（新学未掌握）不进复习池，仍留在「今日新学」。 */
+    /** 到期复习列表：已掌握(0 < stage <= maxStage)、learning 且 due_date <= 今天，按 due_date 升序。
+     *  stage=0（新学未掌握）不进复习池，仍留在「今日新学」；
+     *  stage 超过阶梯轮数的在途记录不进复习池（等效毕业，轮数恢复后自动回归）。 */
     @Select("SELECT * FROM ${recordTable} WHERE user_id = #{userId} " +
-            "AND status = 'learning' AND stage > 0 AND due_date <= #{today} ORDER BY due_date, id")
+            "AND status = 'learning' AND stage > 0 AND stage <= #{maxStage} AND due_date <= #{today} " +
+            "ORDER BY due_date, id")
     List<ReciteRecord> selectDueRecords(@Param("recordTable") String recordTable,
                                         @Param("userId") Long userId,
-                                        @Param("today") LocalDate today);
+                                        @Param("today") LocalDate today,
+                                        @Param("maxStage") int maxStage);
+
+    /** status 仍为 learning 但 stage 已超过阶梯轮数的记录数：进度统计将其计为已毕业 */
+    @Select("SELECT COUNT(*) FROM ${recordTable} WHERE user_id = #{userId} " +
+            "AND status = 'learning' AND stage > #{maxStage}")
+    int countLearningBeyondStage(@Param("recordTable") String recordTable,
+                                 @Param("userId") Long userId,
+                                 @Param("maxStage") int maxStage);
 
     @Select("SELECT * FROM ${recordTable} WHERE user_id = #{userId} AND point_id = #{pointId}")
     ReciteRecord selectRecord(@Param("recordTable") String recordTable,

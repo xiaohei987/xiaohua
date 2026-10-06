@@ -49,7 +49,7 @@ class EbbinghausDailyQuotaTest {
     private ReciteStoreMapper storeWithLearnedToday(ReciteSubject subject, int learnedToday,
                                                     List<RecitePoint> unfinishedNew) {
         ReciteStoreMapper store = mock(ReciteStoreMapper.class);
-        when(store.selectDueRecords(eq(subject.recordTable()), anyLong(), any(LocalDate.class)))
+        when(store.selectDueRecords(eq(subject.recordTable()), anyLong(), any(LocalDate.class), anyInt()))
                 .thenReturn(List.of());
         when(store.countLearnedToday(eq(subject.recordTable()), anyLong(), any(LocalDate.class)))
                 .thenReturn(learnedToday);

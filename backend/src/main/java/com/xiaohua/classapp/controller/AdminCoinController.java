@@ -5,6 +5,7 @@ import com.xiaohua.classapp.common.BusinessException;
 import com.xiaohua.classapp.entity.User;
 import com.xiaohua.classapp.service.CoinService;
 import com.xiaohua.classapp.service.CoinSettingService;
+import com.xiaohua.classapp.service.ReciteSchedule;
 import com.xiaohua.classapp.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -50,8 +51,33 @@ public class AdminCoinController {
     @PostMapping
     public ApiResponse<Void> updateSettings(@RequestBody Map<String, Integer> settings) {
         checkAdmin();
+        validateReciteIntervals(settings);
         coinSettingService.updateSettings(settings);
         return ApiResponse.ok(null);
+    }
+
+    /** 复习阶梯相关键（轮数/各轮间隔）保存前校验：轮数 1~12、各轮间隔 ≥1；未随请求提供的键按现值/默认参与校验 */
+    private void validateReciteIntervals(Map<String, Integer> settings) {
+        boolean touchesIntervals = settings.containsKey(ReciteSchedule.ROUNDS_KEY)
+                || settings.keySet().stream().anyMatch(k -> k.startsWith("knowledge_recite_interval_"));
+        if (!touchesIntervals) {
+            return;
+        }
+        int rounds = settings.getOrDefault(ReciteSchedule.ROUNDS_KEY,
+                coinSettingService.getValue(ReciteSchedule.ROUNDS_KEY, ReciteSchedule.INTERVALS.length));
+        if (rounds < 1 || rounds > ReciteSchedule.MAX_ROUNDS) {
+            throw new BusinessException(400, "复习轮数必须在 1~" + ReciteSchedule.MAX_ROUNDS + " 之间");
+        }
+        int[] intervals = new int[rounds];
+        for (int i = 1; i <= rounds; i++) {
+            String key = ReciteSchedule.intervalKey(i);
+            intervals[i - 1] = settings.getOrDefault(key,
+                    coinSettingService.getValue(key, ReciteSchedule.defaultInterval(i)));
+        }
+        String error = ReciteSchedule.validateIntervals(intervals);
+        if (error != null) {
+            throw new BusinessException(400, error);
+        }
     }
 
     /** 管理员给用户增加或直接设置金币余额 */
