@@ -59,12 +59,18 @@ class ReciteScheduleTest {
     }
 
     @Test
-    void resolveIntervals_clampsRoundsAndFillsDefaults() {
-        // 轮数越界收敛到 [1,12]
-        assertArrayEquals(new int[]{3}, ReciteSchedule.resolveIntervals(0, i -> null));
-        int[] twelve = ReciteSchedule.resolveIntervals(99, i -> null);
+    void resolveIntervals_invalidRoundsFallBackToDefaultLadder() {
+        // 轮数越界整体回退默认 {3,8,20}，而非收敛
+        assertArrayEquals(new int[]{3, 8, 20}, ReciteSchedule.resolveIntervals(0, i -> 5));
+        assertArrayEquals(new int[]{3, 8, 20}, ReciteSchedule.resolveIntervals(-7, i -> null));
+        assertArrayEquals(new int[]{3, 8, 20}, ReciteSchedule.resolveIntervals(99, i -> null));
+    }
+
+    @Test
+    void resolveIntervals_fillsDefaultDaysForMissingOrInvalid() {
+        // 合法轮数下：缺失间隔回退默认（第 1~3 轮 3/8/20，之后固定 30）
+        int[] twelve = ReciteSchedule.resolveIntervals(12, i -> null);
         assertEquals(12, twelve.length);
-        // 缺失间隔回退默认：前 3 轮 3/8/20，之后固定 30
         assertEquals(3, twelve[0]);
         assertEquals(8, twelve[1]);
         assertEquals(20, twelve[2]);

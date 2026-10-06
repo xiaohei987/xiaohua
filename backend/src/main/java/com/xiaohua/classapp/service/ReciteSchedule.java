@@ -14,6 +14,9 @@ public class ReciteSchedule {
     /** 配置键：复习轮数（存 coin_settings，整型） */
     public static final String ROUNDS_KEY = "knowledge_recite_rounds";
 
+    /** 配置键前缀：第 N 轮间隔键 knowledge_recite_interval_1..N */
+    public static final String INTERVAL_KEY_PREFIX = "knowledge_recite_interval_";
+
     /** 配置键：第 round 轮复习距上一轮的天数（存 coin_settings，整型） */
     public static String intervalKey(int round) {
         return "knowledge_recite_interval_" + round;
@@ -56,11 +59,14 @@ public class ReciteSchedule {
         return round <= INTERVALS.length ? INTERVALS[round - 1] : 30;
     }
 
-    /** 解析配置阶梯：rounds 收敛到 [1,MAX_ROUNDS]；intervalAt 返回第 i 轮配置天数，缺失或 <1 时回退默认 */
+    /** 解析配置阶梯：rounds 越界（<1 或 >MAX_ROUNDS）整体回退默认阶梯；
+     *  intervalAt 返回第 i 轮配置天数，缺失或 <1 时回退该轮默认 */
     public static int[] resolveIntervals(int rounds, IntFunction<Integer> intervalAt) {
-        int n = Math.max(1, Math.min(MAX_ROUNDS, rounds));
-        int[] intervals = new int[n];
-        for (int i = 1; i <= n; i++) {
+        if (rounds < 1 || rounds > MAX_ROUNDS) {
+            return INTERVALS.clone();
+        }
+        int[] intervals = new int[rounds];
+        for (int i = 1; i <= rounds; i++) {
             Integer configured = intervalAt.apply(i);
             intervals[i - 1] = configured == null || configured < 1 ? defaultInterval(i) : configured;
         }

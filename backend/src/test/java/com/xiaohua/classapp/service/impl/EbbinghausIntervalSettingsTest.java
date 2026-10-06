@@ -48,19 +48,20 @@ class EbbinghausIntervalSettingsTest {
     }
 
     @Test
-    void invalidRoundsFallBackToClampedLadder() {
+    void invalidRoundsFallBackToDefaultLadder() {
         ReciteStoreMapper store = emptyStore();
-        // 轮数 -7 收敛到 1：到期池 maxStage=1，第 1 轮通过即毕业
+        // 轮数 -7 非法：整体回退默认 3 轮 {3,8,20}，第 1 轮通过后排第 2 轮（+8 天）、不毕业
         ReciteRecord record = recordAtStage(1);
         when(store.selectRecord(anyString(), anyLong(), anyLong())).thenReturn(record);
         CoinSettingService settings = settingsWith(Map.of("knowledge_recite_rounds", -7));
 
         SubjectReciteServiceImpl service = new SubjectReciteServiceImpl(store, coinService(), settings);
         service.getToday(ReciteSubject.POLITICS, 7L);
-        verify(store).selectDueRecords(anyString(), anyLong(), any(LocalDate.class), eq(1));
+        verify(store).selectDueRecords(anyString(), anyLong(), any(LocalDate.class), eq(3));
 
         Map<String, Object> result = service.complete(ReciteSubject.POLITICS, 7L, 1L, 100.0, 70.0, 100.0);
-        assertEquals(true, result.get("graduated"));
+        assertEquals(false, result.get("graduated"));
+        assertEquals(LocalDate.now().plusDays(8), record.getDueDate());
     }
 
     // ---- helpers ----

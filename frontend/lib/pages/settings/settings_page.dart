@@ -2776,7 +2776,8 @@ class _SettingsPageState extends State<SettingsPage>
                 ),
                 children: [
                   ...group.keys.map((key) => _buildConfigRow(key, group.color)),
-                  if (group.title == '背诵与默写')
+                  // 用稳定 key 锚定而非分组标题文案，改名不会静默丢行
+                  if (group.keys.contains('knowledge_recite_daily_new'))
                     _buildReciteIntervalsRow(group.color),
                 ],
               ),
