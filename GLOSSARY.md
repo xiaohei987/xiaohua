@@ -15,11 +15,11 @@ App 的七个学习学科：语文（chinese）、数学（math）、英语（en
 
 ## 背诵进度（ReciteRecord）
 
-用户对某个背诵点的艾宾浩斯学习记录：stage（复习轮次 0-6，>6 毕业）、dueDate（下次到期日）、firstLearnDate（首次学会日期，用于「今日新学」统计）。存储在 `{subject}_recite_records`。
+用户对某个背诵点的艾宾浩斯学习记录：stage（复习轮次，0=学了未掌握，1~轮数=复习中，>轮数 毕业）、dueDate（下次到期日）、firstLearnDate（首次学会日期，用于「今日新学」统计）。存储在 `{subject}_recite_records`。
 
 ## 背诵任务（ReciteTask）
 
-背诵点的一次闯关流程，五步：学习 → 填空 → 背诵（语音识别）→ 默写 → 结果。三步得分均达阈值（`knowledge_recite_*` 设置，四科共用）才算通过；通过后按艾宾浩斯间隔（1-2-4-7-15-30 天）排期复习，六轮毕业。
+背诵点的一次闯关流程，五步：学习 → 填空 → 背诵（语音识别）→ 默写 → 结果。三步得分均达阈值（`knowledge_recite_*` 设置，四科共用）才算通过；通过后按复习阶梯排期，走完阶梯全部轮数即毕业。
 
 - 前端统一入口：`ReciteTaskPage(subjectId, pointId)`；后端统一接口：`SubjectReciteService`。
 - 完成判分走防作弊保护路径：`ProtectedReciteCompletionService`（校验监考会话后委托判分）。
@@ -30,4 +30,4 @@ App 的七个学习学科：语文（chinese）、数学（math）、英语（en
 
 ## 排期算法（ReciteSchedule）
 
-艾宾浩斯复习间隔与达标判定的纯静态算法（后端 `ReciteSchedule`，前端阈值展示一致）：四学科共用。
+艾宾浩斯复习间隔与达标判定的纯静态算法（后端 `ReciteSchedule`，前端阈值展示一致）：四学科共用。默认阶梯 3-8-20 天、3 轮毕业（减负版），可由 `coin_settings` 的 `knowledge_recite_rounds` + `knowledge_recite_interval_N` 覆盖；配置缺失或非法时回退默认。阶梯缩短后，stage 已超过轮数的在途记录不再进入复习池，进度按已毕业计（不改库，轮数调回即恢复）。
