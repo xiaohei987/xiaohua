@@ -125,6 +125,8 @@ class _SettingsPageState extends State<SettingsPage>
   final _setCoinsCtrl = TextEditingController();
   // 四科背诵复习阶梯：一个逗号分隔的输入框，加载时由 rounds+interval_N 拼出，保存时拆回整型键
   final _reciteIntervalsCtrl = TextEditingController(text: '3,8,20');
+  // 轮数上限与后端 ReciteSchedule.MAX_ROUNDS 一致，调整上限需两端同步
+  static const _maxReciteRounds = 12;
   final Map<String, TextEditingController> _controllers = {};
   final Map<String, TextEditingController> _bankControllers = {};
   final Map<String, TextEditingController> _storeControllers = {};
@@ -1711,7 +1713,7 @@ class _SettingsPageState extends State<SettingsPage>
     final rounds = data['knowledge_recite_rounds'];
     if (rounds is! num) return;
     final n = rounds.toInt();
-    if (n < 1 || n > 12) return;
+    if (n < 1 || n > _maxReciteRounds) return;
     const defaults = [3, 8, 20];
     final parts = List.generate(n, (i) {
       final v = data['knowledge_recite_interval_${i + 1}'];
@@ -1756,14 +1758,15 @@ class _SettingsPageState extends State<SettingsPage>
     }
   }
 
-  /// 把阶梯输入框（如 3,8,20）拆成 rounds + interval_N 整型键；非法输入抛 FormatException
+  /// 把阶梯输入框（如 3,8,20）拆成 rounds + interval_N 整型键；非法输入抛 FormatException。
   void _expandReciteIntervals(Map<String, int> settings) {
     final parts = _reciteIntervalsCtrl.text
         .split(RegExp(r'[，,\s]+'))
         .where((s) => s.isNotEmpty)
         .toList();
-    if (parts.isEmpty || parts.length > 12) {
-      throw const FormatException('四科背诵复习阶梯需为 1~12 个逗号分隔的天数，如 3,8,20');
+    if (parts.isEmpty || parts.length > _maxReciteRounds) {
+      throw const FormatException(
+          '四科背诵复习阶梯需为 1~$_maxReciteRounds 个逗号分隔的天数，如 3,8,20');
     }
     final days = parts.map((s) => int.tryParse(s)).toList();
     if (days.any((d) => d == null || d < 1)) {
@@ -2858,7 +2861,7 @@ class _SettingsPageState extends State<SettingsPage>
         children: [
           const Expanded(
             child: Text(
-              '四科背诵复习阶梯(天,逗号分隔,1~12轮)(四科共用)',
+              '四科背诵复习阶梯(天,逗号分隔,1~$_maxReciteRounds轮)(四科共用)',
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w500,

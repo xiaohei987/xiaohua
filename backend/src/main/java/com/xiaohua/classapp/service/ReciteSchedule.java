@@ -19,7 +19,7 @@ public class ReciteSchedule {
 
     /** 配置键：第 round 轮复习距上一轮的天数（存 coin_settings，整型） */
     public static String intervalKey(int round) {
-        return "knowledge_recite_interval_" + round;
+        return INTERVAL_KEY_PREFIX + round;
     }
 
     private ReciteSchedule() {

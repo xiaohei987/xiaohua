@@ -143,6 +143,7 @@ scripts/upload_chinese_videos.py
 .codex/
 .zcode/
 .mimosa/
+.scratch/
 AGENTS.md
 CLAUDE.md
 **/CLAUDE.md

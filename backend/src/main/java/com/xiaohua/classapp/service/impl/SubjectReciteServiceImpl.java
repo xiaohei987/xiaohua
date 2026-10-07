@@ -143,7 +143,10 @@ public class SubjectReciteServiceImpl implements SubjectReciteService {
             // 同日重复提交（超时重试/重复点击）：只更新分数，不推进 stage、不重复发金币
             boolean alreadyReviewedToday = record.getLastReviewDate() != null
                     && record.getLastReviewDate().equals(today);
-            if (!alreadyReviewedToday) {
+            // 阶梯轮数已刷满的记录（已毕业，或阶梯调短后的高阶段在途）：等效毕业，
+            // 重复通过只更新分数——不推进 stage、不写死 graduated，轮数调回后才能回归复习池
+            boolean beyondLadder = ReciteSchedule.isGraduated(intervals, record.getStage());
+            if (!alreadyReviewedToday && !beyondLadder) {
                 int prevStage = record.getStage();
                 int stage = prevStage + 1;
                 record.setStage(stage);

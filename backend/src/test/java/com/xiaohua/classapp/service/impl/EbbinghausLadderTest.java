@@ -71,6 +71,29 @@ class EbbinghausLadderTest {
     }
 
     @Test
+    void completingBeyondStageRecordKeepsItReversible() {
+        ReciteStoreMapper store = mock(ReciteStoreMapper.class);
+        // 旧 6 轮阶梯下已到 stage 4 的在途记录，新阶梯 {3,8,20} 视其为等效毕业
+        ReciteRecord record = recordAtStage(4);
+        LocalDate dueDate = record.getDueDate();
+        when(store.selectRecord(anyString(), anyLong(), anyLong())).thenReturn(record);
+        stubEmptyToday(store);
+        SubjectReciteServiceImpl service = service(store);
+
+        Map<String, Object> result = service.complete(
+                ReciteSubject.HISTORY, 7L, 1L, 100.0, 70.0, 100.0);
+
+        // 重复通过只更新分数：不推进 stage、不写死 graduated、不动排期字段，
+        // 轮数调回后记录才能凭 stage/due_date 自动回归复习池（等效毕业必须可逆）
+        assertEquals(false, result.get("graduated"));
+        assertEquals(4, result.get("stage"));
+        assertEquals("learning", record.getStatus());
+        assertEquals(4, record.getReviewCount());
+        assertEquals(dueDate, record.getDueDate());
+        verify(store).updateRecordById(anyString(), same(record));
+    }
+
+    @Test
     void listMarksBeyondStageRecordsAsGraduated() {
         ReciteStoreMapper store = mock(ReciteStoreMapper.class);
         RecitePoint point = new RecitePoint();
