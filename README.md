@@ -5,7 +5,7 @@
 ## 项目简介
 
 - **应用名称**：小桦补习班（xiaohua_class）
-- **当前版本**：1.0.116+4118
+- **当前版本**：1.0.141+4143
 - **架构**：Flutter 移动端（Android） + Spring Boot 后端
 
 ## 技术栈
@@ -25,19 +25,22 @@
 - **框架**：Spring Boot + MyBatis-Plus
 - **数据库**：MySQL（数据库名 `xiaohua_class`）
 - **认证**：Spring Security + JWT
-- **AI 能力**：DeepSeek 大模型（题目批改、综合题评分）
+- **AI 能力**：DeepSeek 大模型（题目批改、综合题评分、AI 随机组卷）
+- **语音识别**：SenseVoice（Python 脚本），用于背诵任务的语音判分
 - **企业微信**：应用消息推送（任务完成通知、每日报告、家长提醒）
 
 ## 功能模块
 
 | 模块 | 说明 |
 |------|------|
+| 📅 每日任务 | 主线/练习/复习三类任务按日生成，含艾宾浩斯复习聚合 |
 | 📚 错题本 | 错题收集、智能训练、AI 批改、金币奖励 |
-| 📝 题库 | 多学科题库，选择/填空/简答/综合题型 |
+| 📝 题库与考试 | 多学科题库，选择/填空/简答/综合题型，AI 随机组卷，防作弊监考 |
 | 🎯 挑战 | 课文阅读、知识点闯关 |
-| 📖 背诵 | 古诗词/课文默写，智能匹配判分 |
+| 📖 背诵与复习 | 四学科背诵点闯关（学习→填空→语音背诵→默写），艾宾浩斯复习阶梯排期直至毕业 |
+| 🎮 小游戏 | 小游戏中心、恐龙跑酷 |
+| 🏦 银行与商店 | 金币体系、存取/贷款、奖励兑换 |
 | 📊 分析 | 学习数据可视化、薄弱点分析 |
-| 💰 商店 | 金币兑换奖励机制 |
 | 💬 企业微信通知 | 家长接收孩子学习报告、任务完成提醒 |
 
 ## 目录结构
@@ -51,6 +54,7 @@ xiaohua/
 │   │   ├── services/       # API/存储/语音服务
 │   │   ├── data/           # 各学科静态内容
 │   │   ├── models/         # 数据模型
+│   │   ├── config/         # 全局配置（API 地址、学科目录、主题色）
 │   │   └── utils/          # 工具类（文本匹配、拼音）
 │   ├── assets/             # 手写识别字典、拼音字典
 │   └── android/            # Android 配置
@@ -60,10 +64,12 @@ xiaohua/
 │       ├── service/        # 业务逻辑
 │       ├── entity/         # 数据实体
 │       ├── mapper/         # MyBatis-Plus Mapper
+│       ├── dto/            # 传输对象
+│       ├── common/         # 通用响应、异常处理
 │       └── config/         # 配置（含企业微信）
 ├── database/               # 建表与种子数据 SQL
-├── tools/                  # 数据导入工具
-└── tasks/                  # 产品需求文档（PRD）
+├── scripts/                # 数据生成脚本与本地开发启停脚本
+└── tools/                  # 题库数据导入工具
 ```
 
 ## 快速开始
@@ -71,18 +77,25 @@ xiaohua/
 ### 后端
 ```bash
 cd backend
-# 配置数据库（修改 application.yml 或设置环境变量）
+# 必需环境变量（不提供则启动失败，无默认值）
 # export DB_PASSWORD=你的数据库密码
 # export JWT_SECRET=你的JWT密钥
 mvn spring-boot:run
 # 默认运行在 http://localhost:8080
 ```
 
+> 可选：`INIT_TEST_USERS=true` + `INIT_TEST_PASSWORD` 仅用于本地初始化测试账号，生产环境不得设置。
+> 可选：如需企业微信推送，在 `backend/config/` 下放置 `wecom_config.json` / `wecom_accounts.json`（不入库）。
+
 ### 前端
 ```bash
 cd frontend
 flutter pub get
 flutter run
+# 默认连接 http://localhost:8080/api
+# 模拟器调试依赖 adb reverse tcp:8080 tcp:8080（VSCode F5 任务会自动执行）
+# 真机/生产环境用 --dart-define 注入后端地址：
+# flutter run --dart-define=API_BASE_URL=http://<服务器地址>:8080/api
 ```
 
 > ⚠️ `application.yml` 中的数据库密码已脱敏为占位符，运行前必须通过 `DB_PASSWORD` 环境变量配置真实密码。
@@ -97,3 +110,4 @@ APK 下载请访问：[Releases](https://gitee.com/xiaoheiyaya/xiaohua/releases)
 - access_token 采用双重检查锁缓存，提前 5 分钟刷新，过期自动重试
 - 前端自研输入法避免系统键盘弹出，保证练习场景的一致性
 - 题目选项支持 AI 生成后自动打乱顺序，避免位置偏差
+- 背诵完成判分走防作弊保护路径（校验监考会话后委托判分）
