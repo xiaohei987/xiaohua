@@ -107,6 +107,8 @@ backend/backend/
 
 # 数据库中间产物（PDF 提取的文本）
 database/extracts/
+# 临时导入 SQL（一次性中间产物，不入库）
+database/tmp_*.sql
 
 # 一次性运维脚本（含服务器/数据库凭证，不适合进版本库）
 backend/scripts/
@@ -129,6 +131,9 @@ tools/import_sql.py
 
 # Whisper 转写产物（150 个视频转录文本，体积大，不入库）
 scripts/transcripts/
+# 转写备份副本（备份/中间产物，不入库）
+scripts/transcripts_backup*/
+
 scripts/create_release.py
 scripts/update_version_db.py
 scripts/create_release_*.py
