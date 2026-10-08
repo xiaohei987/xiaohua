@@ -133,6 +133,12 @@ tools/import_sql.py
 scripts/transcripts/
 # 转写备份副本（备份/中间产物，不入库）
 scripts/transcripts_backup*/
+# 大体积一次性 SQL 数据（生成脚本的输出，导入服务器后不再入库；本地保留以防重导）
+scripts/fix_traditional_subtitles.sql
+scripts/math_videos_seed.sql
+scripts/math_videos_subtitles.sql
+# 题库工具样例数据（无引用）
+tools/sample_data/
 
 scripts/create_release.py
 scripts/update_version_db.py
