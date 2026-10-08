@@ -147,6 +147,7 @@ scripts/upload_chinese_videos.py
 .agents/
 .codex/
 .zcode/
+.zcodeignore
 .mimosa/
 .scratch/
 AGENTS.md
@@ -158,6 +159,15 @@ CLAUDE.md
 
 # Windows 系统缓存
 /Microsoft/
+
+# 后端 API 本地调试转储（接口请求/响应快照，勿入库）
+backend/generate_req.json
+backend/generate_response.json
+backend/request.json
+backend/response.json
+
+# 发布流程产物（每次发版重新生成）
+scripts/release_body.txt
 
 # 临时状态/报告文件
 ALL_DONE.txt
