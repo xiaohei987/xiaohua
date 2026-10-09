@@ -86,7 +86,9 @@ public interface ReciteStoreMapper {
             "(#{record.userId}, #{record.pointId}, #{record.status}, #{record.stage}, " +
             "#{record.firstLearnDate}, #{record.lastReviewDate}, #{record.dueDate}, " +
             "#{record.reviewCount}, #{record.lastAccuracy}, #{record.lastCoinDate})")
-    @Options(useGeneratedKeys = true, keyProperty = "id")
+    // keyProperty 必须带参数名前缀：本方法有多个 @Param 参数，裸 "id" 会让
+    // MyBatis 无法定位回填目标并在运行时抛 ExecutorException
+    @Options(useGeneratedKeys = true, keyProperty = "record.id")
     int insertRecord(@Param("recordTable") String recordTable,
                      @Param("record") ReciteRecord record);
 
