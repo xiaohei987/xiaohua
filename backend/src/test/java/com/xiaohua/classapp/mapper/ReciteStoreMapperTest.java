@@ -37,7 +37,7 @@ class ReciteStoreMapperTest {
     void setUp() throws Exception {
         JdbcDataSource dataSource = new JdbcDataSource();
         // MODE=MySQL 兼容 AUTO_INCREMENT 写法；每个测试实例独立的内存库
-        dataSource.setURL("jdbc:h2:mem:recite_mapper_" + UUID.randomUUID() + ";MODE=MySQL;DB_CLOSE_DELAY=-1");
+        dataSource.setURL("jdbc:h2:mem:recite_mapper_" + UUID.randomUUID() + ";MODE=MySQL");
 
         Configuration configuration = new Configuration(
                 new Environment("test", new JdbcTransactionFactory(), dataSource));
@@ -64,28 +64,30 @@ class ReciteStoreMapperTest {
 
     @Test
     void backfilledIdLetsImmediateUpdateHitRow() {
-        // complete() 首次建档后立刻按 id 更新 stage/due_date：
-        // id 未回填时这条 UPDATE 静默命中 0 行，首次通过记录丢失
+        // complete() 首次建档后立刻按回填 id 更新 stage/due_date——
+        // keyProperty 写错时这条链路在 insert 处即抛 ExecutorException 断裂，
+        // 这里验证回填的 id 能让紧随其后的 UPDATE 命中刚插入的行
         ReciteRecord record = newRecord();
         mapper.insertRecord(RECORD_TABLE, record);
 
+        // 复刻 complete() 首次通过的实体变更：stage 0→1、记首次学会/复习日期
+        record.setLastAccuracy(0.85);
         record.setStage(1);
-        record.setDueDate(LocalDate.now().plusDays(1));
+        record.setReviewCount(record.getReviewCount() + 1);
+        record.setLastReviewDate(LocalDate.now());
+        record.setFirstLearnDate(LocalDate.now());
         assertEquals(1, mapper.updateRecordById(RECORD_TABLE, record));
     }
 
+    /** 复刻 complete() 首次建档形态：日期/分数列全部为 null，仅其余 6 列非空 */
     private ReciteRecord newRecord() {
         ReciteRecord record = new ReciteRecord();
         record.setUserId(1L);
         record.setPointId(101L);
         record.setStatus("learning");
         record.setStage(0);
-        record.setFirstLearnDate(LocalDate.now());
-        record.setLastReviewDate(LocalDate.now());
-        record.setDueDate(LocalDate.now());
+        record.setDueDate(LocalDate.now().plusDays(1));
         record.setReviewCount(0);
-        record.setLastAccuracy(0.85);
-        record.setLastCoinDate(LocalDate.now());
         return record;
     }
 }
