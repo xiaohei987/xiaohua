@@ -8,7 +8,7 @@ CREATE TABLE history_recite_records (
     user_id BIGINT NOT NULL,
     point_id BIGINT NOT NULL,
     status VARCHAR(16) NOT NULL DEFAULT 'learning',
-    stage INT NOT NULL DEFAULT 0,
+    stage INT NOT NULL DEFAULT 1,
     first_learn_date DATE DEFAULT NULL,
     last_review_date DATE DEFAULT NULL,
     due_date DATE NOT NULL,

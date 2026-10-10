@@ -70,16 +70,18 @@ class ReciteStoreMapperTest {
         ReciteRecord record = newRecord();
         mapper.insertRecord(RECORD_TABLE, record);
 
-        // 复刻 complete() 首次通过的实体变更：stage 0→1、记首次学会/复习日期
+        // 复刻 complete() 首次通过的实体变更：记分数、stage 0→1、复习次数+1、
+        // 首次学会/复习日期，并按阶梯首轮（{3,8,20} 的 3 天）重排 due_date
         record.setLastAccuracy(0.85);
         record.setStage(1);
         record.setReviewCount(record.getReviewCount() + 1);
         record.setLastReviewDate(LocalDate.now());
         record.setFirstLearnDate(LocalDate.now());
+        record.setDueDate(LocalDate.now().plusDays(3));
         assertEquals(1, mapper.updateRecordById(RECORD_TABLE, record));
     }
 
-    /** 复刻 complete() 首次建档形态：日期/分数列全部为 null，仅其余 6 列非空 */
+    /** 复刻 complete() 首次建档形态：first_learn_date/last_review_date/last_accuracy/last_coin_date 均为 null */
     private ReciteRecord newRecord() {
         ReciteRecord record = new ReciteRecord();
         record.setUserId(1L);
