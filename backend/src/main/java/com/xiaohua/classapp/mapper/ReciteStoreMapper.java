@@ -78,16 +78,15 @@ public interface ReciteStoreMapper {
                               @Param("userId") Long userId,
                               @Param("pointId") Long pointId);
 
-    // 必须回填自增 id：complete() 首次建档后会立刻按 id 更新 stage/due_date，
-    // 不回填时 UPDATE ... WHERE id = NULL 命中 0 行，首次通过会静默丢失
+    // id 必须回填：complete() 首次建档后会立刻按 id 更新 stage/due_date。
+    // 本方法有多个 @Param 参数，keyProperty 必须带参数名前缀——裸 "id" 会让
+    // MyBatis 无法定位回填目标，insert 直接抛 ExecutorException
     @Insert("INSERT INTO ${recordTable} " +
             "(user_id, point_id, status, stage, first_learn_date, last_review_date, " +
             "due_date, review_count, last_accuracy, last_coin_date) VALUES " +
             "(#{record.userId}, #{record.pointId}, #{record.status}, #{record.stage}, " +
             "#{record.firstLearnDate}, #{record.lastReviewDate}, #{record.dueDate}, " +
             "#{record.reviewCount}, #{record.lastAccuracy}, #{record.lastCoinDate})")
-    // keyProperty 必须带参数名前缀：本方法有多个 @Param 参数，裸 "id" 会让
-    // MyBatis 无法定位回填目标并在运行时抛 ExecutorException
     @Options(useGeneratedKeys = true, keyProperty = "record.id")
     int insertRecord(@Param("recordTable") String recordTable,
                      @Param("record") ReciteRecord record);
