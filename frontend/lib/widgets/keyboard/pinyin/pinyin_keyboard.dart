@@ -238,10 +238,8 @@ class _PinyinKeyboardState extends State<PinyinKeyboard> {
       _associationCandidates = [];
       return;
     }
-    _associationCandidates = _engine.getAssociationCandidates(
-      _lastInsertedChar,
-      singleCharOnly: KeyboardSettings.I.singleCharOnly,
-    );
+    _associationCandidates =
+        _engine.getAssociationCandidates(_lastInsertedChar);
   }
 
   // ========================================

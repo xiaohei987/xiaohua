@@ -49,7 +49,7 @@ class SpeechService {
   bool get isListening => _isListening;
   String? get lastSpeechResultId => _lastSpeechResultId;
 
-  Future<void> startListening(Function(String) onResult) async {
+  Future<void> startListening() async {
     if (!_available) {
       debugPrint('Speech: 录音不可用');
       return;
@@ -190,7 +190,9 @@ class SpeechService {
       return null;
     } catch (e) {
       debugPrint('Speech: 识别失败 - $e');
-      return e is DioException ? '网络错误' : null;
+      // 网络失败时返回 null（与识别失败一致），不能把错误文案当成听写文本
+      // 返回给页面——页面会把非 null 结果当作有效语音输入填入答案。
+      return null;
     }
   }
 }

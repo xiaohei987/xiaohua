@@ -15,6 +15,7 @@ import '../../services/store_service.dart';
 import '../../services/unlock_service.dart';
 import '../../services/task/task_tracker.dart';
 import '../../utils/pinyin_utils.dart';
+import '../../utils/text_matcher.dart';
 import '../../widgets/gradient_background.dart';
 
 /// 古诗背诵页面
@@ -79,11 +80,7 @@ class _PoemRecitePageState extends State<PoemRecitePage>
       if (_isListening && !serviceListening && !_explicitlyStopped) {
         debugPrint('Speech auto-restart: unexpected stop detected');
         try {
-          await _speechService.startListening((text) {
-            if (mounted && text.isNotEmpty) {
-              setState(() => _recognizedText = text);
-            }
-          });
+          await _speechService.startListening();
         } catch (e) {
           debugPrint('Speech auto-restart failed: $e');
           // await 期间页面可能已销毁
@@ -169,7 +166,7 @@ class _PoemRecitePageState extends State<PoemRecitePage>
         _recognizedText = '';
       });
       try {
-        await _speechService.startListening((_) {});
+        await _speechService.startListening();
       } catch (e) {
         if (mounted) {
           setState(() => _isListening = false);
@@ -270,7 +267,7 @@ class _PoemRecitePageState extends State<PoemRecitePage>
       await StoreService.I.useItem('hint_pack');
       if (!mounted) return;
       final hint = _poem.lines.map((line) {
-        final clean = line.replaceAll(RegExp(r'[，。、！？：；""''（）《》s]'), '');
+        final clean = TextMatcher.normalize(line);
         return clean.isNotEmpty ? '${clean[0]}...' : '';
       }).join('\n');
       setState(() => _hintText = hint);
@@ -1089,9 +1086,8 @@ class _PoemRecitePageState extends State<PoemRecitePage>
   }
 
   Widget _buildKeywordComparison() {
-    final re = RegExp(r'[，。、！？：；""''（）《》s,.!?:;\'"()<>[]{}]');
-    final userClean = _recognizedText.replaceAll(re, '').trim();
-    final correctClean = _poem.fullText.replaceAll(re, '').trim();
+    final userClean = TextMatcher.normalize(_recognizedText);
+    final correctClean = TextMatcher.normalize(_poem.fullText);
 
     // 拼音对比
     final userPinyin = toPinyinList(userClean);
@@ -1102,7 +1098,7 @@ class _PoemRecitePageState extends State<PoemRecitePage>
     int correctPos = 0;
 
     for (final line in _poem.lines) {
-      final lineClean = line.replaceAll(re, '').trim();
+      final lineClean = TextMatcher.normalize(line);
       final lineLen = lineClean.length;
 
       // 字上拼音色块

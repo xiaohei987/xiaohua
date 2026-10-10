@@ -156,6 +156,11 @@ class TaskTracker {
       try {
         await TaskService.I.reportEvent(event);
       } catch (_) {
+        // 离线期间事件持续累积（学习时长每分钟一条），封顶防止内存无限增长，
+        // 超出后丢弃最旧的事件。
+        if (_pendingEvents.length >= 200) {
+          _pendingEvents.removeAt(0);
+        }
         _pendingEvents.add(event);
       }
     });

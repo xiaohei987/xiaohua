@@ -174,6 +174,19 @@ class TextMatcher {
     return pairs.reversed.toList();
   }
 
+  /// 逐字匹配索引（用于错字高亮展示）。
+  ///
+  /// 对 [normalize] 后的用户文本与正确答案做 LCS，返回正确答案侧被
+  /// 匹配到的字符索引集合；展示层据此给「对的字」着绿色、其余着红色，
+  /// 与评分口径（同为 LCS）保持一致，避免位置对齐导致的级联标红。
+  static Set<int> matchedCorrectCharIndices(String userText, String correctText) {
+    final pairs = _lcsPairs(
+      normalize(userText).split(''),
+      normalize(correctText).split(''),
+    );
+    return pairs.map((p) => p.$2).toSet();
+  }
+
   /// 基于 LCS 的精确字符匹配
   ///
   /// 返回 (matchedChars, totalCorrectChars, accuracy)。

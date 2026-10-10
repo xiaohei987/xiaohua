@@ -12,7 +12,9 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Semaphore;
@@ -31,6 +33,23 @@ public class SpeechRecognitionService {
     private static final int MAX_CONCURRENT_RECOGNITIONS = 2;
     private final Semaphore recognitionSlots = new Semaphore(MAX_CONCURRENT_RECOGNITIONS);
 
+    /** 允许的音频扩展名；扩展名取自客户端文件名，必须白名单校验，防止携带路径字符 */
+    private static final Set<String> ALLOWED_AUDIO_EXTS =
+            Set.of(".m4a", ".wav", ".mp3", ".aac", ".ogg", ".amr", ".webm");
+
+    /** 从原始文件名提取白名单内的小写扩展名；缺失或非法时回退 .m4a。 */
+    private static String sanitizeAudioExt(String originalFilename) {
+        if (originalFilename != null && originalFilename.contains(".")) {
+            String ext = originalFilename
+                    .substring(originalFilename.lastIndexOf('.'))
+                    .toLowerCase(Locale.ROOT);
+            if (ALLOWED_AUDIO_EXTS.contains(ext)) {
+                return ext;
+            }
+        }
+        return ".m4a";
+    }
+
     public Map<String, Object> recognize(MultipartFile audio) {
         Path audioFile = null;
         boolean acquired = false;
@@ -42,8 +61,7 @@ public class SpeechRecognitionService {
             Path uploadPath = Path.of(uploadDir, "speech").toAbsolutePath();
             Files.createDirectories(uploadPath);
             String originalFilename = audio.getOriginalFilename();
-            String ext = originalFilename != null && originalFilename.contains(".")
-                    ? originalFilename.substring(originalFilename.lastIndexOf('.')) : ".m4a";
+            String ext = sanitizeAudioExt(originalFilename);
             audioFile = uploadPath.resolve(UUID.randomUUID() + ext);
             audio.transferTo(audioFile.toFile());
             ProcessBuilder pb = new ProcessBuilder(pythonCmd, scriptPath, audioFile.toString());

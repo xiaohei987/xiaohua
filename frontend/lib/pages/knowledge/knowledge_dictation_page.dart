@@ -69,11 +69,10 @@ class _DictationResult {
     return 0;
   }
 
-  static final _punctuation =
-      RegExp('[，。、！？：；""' '（）《》\\s,.!?:;\'"()()<>[\\]{}]');
-
+  /// 去标点归一化，与评分侧保持同一实现（含全角折半、圈号序号删除等规则），
+  /// 保证逐字高亮索引与 TextMatcher 的匹配索引对齐。
   static String normalize(String s) {
-    return s.replaceAll(_punctuation, '').trim();
+    return TextMatcher.normalize(s);
   }
 
   static _DictationResult compute(KnowledgePoint point, String userInput) {
@@ -1306,61 +1305,39 @@ class _KnowledgeDictationPageState extends State<KnowledgeDictationPage> {
     );
   }
 
-  /// 逐字对比着色：显示原文，对的绿色，错的红色
+  /// 逐字对比着色：显示原文，对的绿色，错的红色。
+  /// 着色与评分同口径（LCS 匹配），避免位置对齐导致的级联标红。
   Widget _buildCharDiff(String userText, String correctText) {
-    final userChars = _DictationResult.normalize(userText).split('');
     final correctChars = _DictationResult.normalize(correctText).split('');
+    final matchedIdx =
+        TextMatcher.matchedCorrectCharIndices(userText, correctText);
     final spans = <InlineSpan>[];
 
     for (var i = 0; i < correctChars.length; i++) {
-      if (i < userChars.length) {
-        final match = userChars[i] == correctChars[i];
-        spans.add(WidgetSpan(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-            decoration: BoxDecoration(
-              color: match ? AppColors.successBg : AppColors.errorLight,
-              borderRadius: BorderRadius.circular(3),
-              border: Border.all(
-                color: match
-                    ? AppColors.success.withOpacity(0.3)
-                    : AppColors.error.withOpacity(0.3),
-                width: 0.5,
-              ),
-            ),
-            child: Text(
-              correctChars[i],
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: match ? AppColors.secondary : AppColors.error,
-              ),
+      final match = matchedIdx.contains(i);
+      spans.add(WidgetSpan(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+          decoration: BoxDecoration(
+            color: match ? AppColors.successBg : AppColors.errorLight,
+            borderRadius: BorderRadius.circular(3),
+            border: Border.all(
+              color: match
+                  ? AppColors.success.withOpacity(0.3)
+                  : AppColors.error.withOpacity(0.3),
+              width: 0.5,
             ),
           ),
-        ));
-      } else {
-        spans.add(WidgetSpan(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-            decoration: BoxDecoration(
-              color: AppColors.errorLight,
-              borderRadius: BorderRadius.circular(3),
-              border: Border.all(
-                color: AppColors.error.withOpacity(0.3),
-                width: 0.5,
-              ),
-            ),
-            child: Text(
-              correctChars[i],
-              style: const TextStyle(
-                fontSize: 16,
-                color: AppColors.error,
-                fontWeight: FontWeight.w600,
-              ),
+          child: Text(
+            correctChars[i],
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: match ? AppColors.secondary : AppColors.error,
             ),
           ),
-        ));
-      }
+        ),
+      ));
     }
 
     return RichText(text: TextSpan(children: spans));

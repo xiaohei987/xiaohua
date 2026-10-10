@@ -92,11 +92,7 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
       if (_isListening && !serviceListening && !_explicitlyStopped) {
         debugPrint('Speech auto-restart: unexpected stop detected');
         try {
-          await _speechService.startListening((text) {
-            if (mounted && text.isNotEmpty) {
-              setState(() => _recognizedText = text);
-            }
-          });
+          await _speechService.startListening();
         } catch (e) {
           debugPrint('Speech auto-restart failed: $e');
           // await 期间页面可能已销毁
@@ -205,7 +201,7 @@ class _KnowledgeRecitePageState extends State<KnowledgeRecitePage>
         _recognizedText = '';
       });
       try {
-        await _speechService.startListening((_) {});
+        await _speechService.startListening();
       } catch (e) {
         if (mounted) {
           setState(() => _isListening = false);

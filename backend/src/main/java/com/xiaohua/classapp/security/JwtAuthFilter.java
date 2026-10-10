@@ -1,5 +1,7 @@
 package com.xiaohua.classapp.security;
 
+import com.xiaohua.classapp.entity.User;
+import com.xiaohua.classapp.mapper.UserMapper;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -25,9 +27,11 @@ import java.util.List;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final UserMapper userMapper;
 
-    public JwtAuthFilter(JwtUtil jwtUtil) {
+    public JwtAuthFilter(JwtUtil jwtUtil, UserMapper userMapper) {
         this.jwtUtil = jwtUtil;
+        this.userMapper = userMapper;
     }
 
     @Override
@@ -42,14 +46,23 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             try {
                 Claims claims = jwtUtil.parse(token);
                 String userId = claims.getSubject();
-                String role = claims.get("role", String.class);
-                UsernamePasswordAuthenticationToken auth =
-                        new UsernamePasswordAuthenticationToken(
-                                userId,
-                                null,
-                                List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase())));
-                auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(auth);
+                // token 有效期最长 2 天，期间账号可能被禁用或降权；
+                // 按库内最新状态鉴权（主键查询，与 Admin*Controller 的
+                // checkAdmin 同口径），禁用账号的存量 token 立即失效。
+                User user = userMapper.selectById(Long.valueOf(userId));
+                if (user == null || (user.getStatus() != null && user.getStatus() == 0)) {
+                    log.debug("JWT 用户不存在或已禁用: {}", userId);
+                    SecurityContextHolder.clearContext();
+                } else {
+                    String role = user.getRole() == null ? "student" : user.getRole();
+                    UsernamePasswordAuthenticationToken auth =
+                            new UsernamePasswordAuthenticationToken(
+                                    userId,
+                                    null,
+                                    List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase())));
+                    auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(auth);
+                }
             } catch (Exception e) {
                 log.debug("JWT 校验失败: {}", e.getMessage());
                 // 不抛异常，让后续 Security 链返回 401/403

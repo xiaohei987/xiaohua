@@ -321,9 +321,7 @@ class _ReciteTaskPageState extends State<ReciteTaskPage> {
         }
         return;
       }
-      await _speechService.startListening((text) {
-        if (mounted) setState(() => _recognizedText = text);
-      });
+      await _speechService.startListening();
     } catch (e) {
       if (mounted) {
         setState(() {

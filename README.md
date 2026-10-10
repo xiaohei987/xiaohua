@@ -18,7 +18,7 @@
 - **核心特性**：
   - 自研屏幕内输入法（拼音 QWERTY、T9 九宫格、数字键盘、手写识别）
   - 手写识别基于 HanziLookup 算法，覆盖 9507 个汉字
-  - 语音朗读 / 听写（speech_service）
+  - 语音听写（speech_service，录音上传后端识别）
   - 默写/背诵智能匹配（基于 LCS 的 text_matcher）
 
 ### 后端（backend/）
@@ -111,3 +111,4 @@ APK 下载请访问：[Releases](https://gitee.com/xiaoheiyaya/xiaohua/releases)
 - 前端自研输入法避免系统键盘弹出，保证练习场景的一致性
 - 题目选项支持 AI 生成后自动打乱顺序，避免位置偏差
 - 背诵完成判分走防作弊保护路径（校验监考会话后委托判分）
+- 限流按 `remoteAddr` 维度计数：生产部署在 nginx 反代之后，若 nginx 未设置 `X-Forwarded-For`，所有用户会共享同一限流桶；启用转发头需同时在 nginx 配置 `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` 并在后端开启 `server.forward-headers-strategy: framework`

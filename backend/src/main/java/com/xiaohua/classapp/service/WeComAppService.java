@@ -16,8 +16,9 @@ import org.springframework.web.client.RestTemplate;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 企业微信自建应用消息推送服务。
@@ -77,17 +78,17 @@ public class WeComAppService {
             if (token == null) return false;
 
             content = truncateUtf8(content);
-            Map<String, Object> textBody = Map.of(
-                "content", content
-            );
-            Map<String, Object> body = new ConcurrentHashMap<>();
+            Map<String, Object> textBody = new HashMap<>();
+            textBody.put("content", content);
+            if (mentionAll) {
+                // @所有人 走 text.mentioned_list；safe 是消息加密标志，与 @ 无关
+                textBody.put("mentioned_list", List.of("@all"));
+            }
+            Map<String, Object> body = new HashMap<>();
             body.put("touser", touser);
             body.put("msgtype", "text");
             body.put("agentid", configProvider.getConfig().getAgentId());
             body.put("text", textBody);
-            if (mentionAll) {
-                body.put("safe", 0);
-            }
 
             return postAndHandle(token, body);
         } catch (Exception e) {
@@ -121,10 +122,10 @@ public class WeComAppService {
             }
 
             // 2. 发送图片消息（使用 media_id）
-            Map<String, Object> imageBody = new ConcurrentHashMap<>();
+            Map<String, Object> imageBody = new HashMap<>();
             imageBody.put("media_id", mediaId);
 
-            Map<String, Object> body = new ConcurrentHashMap<>();
+            Map<String, Object> body = new HashMap<>();
             body.put("touser", touser);
             body.put("msgtype", "image");
             body.put("agentid", configProvider.getConfig().getAgentId());

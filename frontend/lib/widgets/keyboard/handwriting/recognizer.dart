@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// 本地手写汉字识别引擎（基于 HanziLookup 算法移植）。
@@ -53,8 +54,7 @@ class HandwritingRecognizer {
       _loaded = true;
     } catch (e) {
       // 加载失败时保持 _loaded = false
-      // ignore: avoid_print
-      print('手写识别引擎加载失败: $e');
+      debugPrint('手写识别引擎加载失败: $e');
     }
   }
 

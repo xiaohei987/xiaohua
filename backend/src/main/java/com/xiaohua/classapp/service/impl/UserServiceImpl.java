@@ -164,6 +164,13 @@ public class UserServiceImpl implements UserService {
         if (expected == null || !expected.equals(provided)) {
             throw new BusinessException(400, "名字与账号不匹配");
         }
+        // 名字在同学间众所周知，仅凭用户名+名字即可接管任意账号；
+        // 注册手机号是额外验证因子，必须完全匹配才能重置密码。
+        String registeredPhone = user.getPhone();
+        if (registeredPhone == null || registeredPhone.isBlank()
+                || req.getPhone() == null || !registeredPhone.equals(req.getPhone().trim())) {
+            throw new BusinessException(400, "手机号与账号不匹配");
+        }
         userMapper.update(
                 null,
                 new LambdaUpdateWrapper<User>()

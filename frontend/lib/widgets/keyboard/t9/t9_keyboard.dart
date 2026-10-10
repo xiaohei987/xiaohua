@@ -152,10 +152,8 @@ class _T9KeyboardState extends State<T9Keyboard> {
       _associationCandidates = [];
       return;
     }
-    _associationCandidates = _engine.getAssociationCandidates(
-      _lastInsertedChar,
-      singleCharOnly: KeyboardSettings.I.singleCharOnly,
-    );
+    _associationCandidates =
+        _engine.getAssociationCandidates(_lastInsertedChar);
   }
 
   // ========================================

@@ -12,6 +12,7 @@ import '../../services/progress_sync_service.dart';
 import '../../services/store_service.dart';
 import '../../services/task/task_tracker.dart';
 import '../../services/wrong_question_service.dart';
+import '../../utils/text_matcher.dart';
 import '../../widgets/gradient_background.dart';
 import '../../widgets/keyboard/keyboard_controller.dart';
 import '../../widgets/keyboard/keyboard_scope.dart';
@@ -1138,61 +1139,39 @@ class _PoemDictationPageState extends State<PoemDictationPage> {
     );
   }
 
-  /// 逐字对比着色：显示原文，对的绿色，错的红色
+  /// 逐字对比着色：显示原文，对的绿色，错的红色。
+  /// 着色与评分同口径（LCS 匹配），避免位置对齐导致的级联标红。
   Widget _buildCharDiff(String userText, String correctText) {
-    final userChars = DictationResult.normalize(userText).split('');
     final correctChars = DictationResult.normalize(correctText).split('');
+    final matchedIdx =
+        TextMatcher.matchedCorrectCharIndices(userText, correctText);
     final spans = <InlineSpan>[];
 
     for (var i = 0; i < correctChars.length; i++) {
-      if (i < userChars.length) {
-        final match = userChars[i] == correctChars[i];
-        spans.add(WidgetSpan(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-            decoration: BoxDecoration(
-              color: match ? AppColors.successBg : AppColors.errorLight,
-              borderRadius: BorderRadius.circular(3),
-              border: Border.all(
-                color: match
-                    ? AppColors.success.withOpacity(0.3)
-                    : AppColors.error.withOpacity(0.3),
-                width: 0.5,
-              ),
-            ),
-            child: Text(
-              correctChars[i],
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: match ? AppColors.secondary : AppColors.error,
-              ),
+      final match = matchedIdx.contains(i);
+      spans.add(WidgetSpan(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+          decoration: BoxDecoration(
+            color: match ? AppColors.successBg : AppColors.errorLight,
+            borderRadius: BorderRadius.circular(3),
+            border: Border.all(
+              color: match
+                  ? AppColors.success.withOpacity(0.3)
+                  : AppColors.error.withOpacity(0.3),
+              width: 0.5,
             ),
           ),
-        ));
-      } else {
-        spans.add(WidgetSpan(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-            decoration: BoxDecoration(
-              color: AppColors.errorLight,
-              borderRadius: BorderRadius.circular(3),
-              border: Border.all(
-                color: AppColors.error.withOpacity(0.3),
-                width: 0.5,
-              ),
-            ),
-            child: Text(
-              correctChars[i],
-              style: const TextStyle(
-                fontSize: 16,
-                color: AppColors.error,
-                fontWeight: FontWeight.w600,
-              ),
+          child: Text(
+            correctChars[i],
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: match ? AppColors.secondary : AppColors.error,
             ),
           ),
-        ));
-      }
+        ),
+      ));
     }
 
     return RichText(text: TextSpan(children: spans));

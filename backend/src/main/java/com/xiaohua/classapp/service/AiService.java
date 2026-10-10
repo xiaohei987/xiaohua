@@ -361,6 +361,14 @@ public class AiService {
                 throw new com.xiaohua.classapp.common.BusinessException(400, "无效的 AI 配置项: " + key);
             }
         }
+        // endpoint 请求会附带 Bearer API Key：限定 http(s) 且必须有 host，
+        // 防止 file: 等奇怪 scheme 或畸形值把密钥发往不可控位置。
+        for (String endpointKey : List.of("endpoint", "imageEndpoint")) {
+            String v = settings.get(endpointKey);
+            if (v != null && !v.isBlank()) {
+                validateEndpointUrl(endpointKey, v.trim());
+            }
+        }
         Map<String, String> values = new LinkedHashMap<>();
         copyIfPresent(settings, "endpoint", TEXT_ENDPOINT_KEY, values);
         copyIfPresent(settings, "model", TEXT_MODEL_KEY, values);
@@ -380,6 +388,22 @@ public class AiService {
             }
             target.put(targetKey, value);
         }
+    }
+
+    /** endpoint 仅允许带 host 的 http(s) URL（请求会附带 Bearer API Key）。 */
+    private static void validateEndpointUrl(String sourceKey, String value) {
+        String scheme;
+        try {
+            URI uri = URI.create(value);
+            scheme = uri.getScheme();
+            if (uri.getHost() != null
+                    && ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))) {
+                return;
+            }
+        } catch (IllegalArgumentException e) {
+            // 落到下面的统一报错
+        }
+        throw new com.xiaohua.classapp.common.BusinessException(400, sourceKey + " 必须是 http(s) URL");
     }
 
     private void copySecretIfChanged(Map<String, String> source, String sourceKey,

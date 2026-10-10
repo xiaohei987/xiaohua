@@ -384,38 +384,8 @@ class _XiaohuaKeyboardState extends State<XiaohuaKeyboard>
   // ========================================
 
   Widget _buildCustomContent() {
-    return widget.builder != null
-        ? widget.builder!(context, widget.controller)
-        : _buildPlaceholder();
-  }
-
-  /// 默认占位面板（无 builder 时显示）。
-  Widget _buildPlaceholder() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.keyboard, size: 40, color: Colors.grey.shade400),
-            const SizedBox(height: 12),
-            Text(
-              '自定义输入法',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.grey.shade500,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '拼音/手写键盘将在后续版本添加',
-              style: TextStyle(fontSize: 13, color: Colors.grey.shade400),
-            ),
-          ],
-        ),
-      ),
-    );
+    // 仅在 widget.builder != null 时被调用（见 _useBuiltIn 分支）。
+    return widget.builder!(context, widget.controller);
   }
 }
 

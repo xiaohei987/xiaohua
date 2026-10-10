@@ -142,9 +142,9 @@ enum InputMode {
 
 /// 手写灵敏度枚举。
 enum Sensitivity {
-  fast, // 快：500ms
-  medium, // 中：800ms
-  slow; // 慢：1200ms
+  fast, // 快：800ms
+  medium, // 中：1200ms
+  slow; // 慢：1800ms
 
   /// 对应的笔画超时毫秒数。
   int get timeoutMs => switch (this) {

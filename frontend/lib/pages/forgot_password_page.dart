@@ -18,6 +18,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   final _formKey = GlobalKey<FormState>();
   final _username = TextEditingController();
   final _realName = TextEditingController();
+  final _phone = TextEditingController();
   final _password = TextEditingController();
   final _password2 = TextEditingController();
   bool _loading = false;
@@ -28,6 +29,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   void dispose() {
     _username.dispose();
     _realName.dispose();
+    _phone.dispose();
     _password.dispose();
     _password2.dispose();
     super.dispose();
@@ -40,6 +42,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       await AuthService.I.resetPassword(
         username: _username.text.trim(),
         realName: _realName.text.trim(),
+        phone: _phone.text.trim(),
         newPassword: _password.text,
       );
       if (!mounted) return;
@@ -109,7 +112,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '请输入账号和名字以验证身份',
+                      '请输入账号、名字和注册时的手机号以验证身份',
                       style: TextStyle(
                         color: Colors.grey.shade600,
                         fontSize: 13,
@@ -169,6 +172,21 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                 final s = (v ?? '').trim();
                                 if (s.isEmpty) return '请输入名字';
                                 if (s.length > 50) return '名字长度不能超过 50 位';
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 14),
+                            _field(
+                              controller: _phone,
+                              hint: '请输入注册时的手机号',
+                              icon: Icons.phone_android_outlined,
+                              keyboardType: TextInputType.phone,
+                              validator: (v) {
+                                final s = (v ?? '').trim();
+                                if (s.isEmpty) return '请输入手机号';
+                                if (!RegExp(r'^1\d{10}$').hasMatch(s)) {
+                                  return '手机号格式不正确';
+                                }
                                 return null;
                               },
                             ),

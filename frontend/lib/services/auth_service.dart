@@ -39,11 +39,13 @@ class AuthService {
   Future<void> resetPassword({
     required String username,
     required String realName,
+    required String phone,
     required String newPassword,
   }) async {
     await ApiClient.I.dio.post('/auth/reset-password', data: {
       'username': username,
       'realName': realName,
+      'phone': phone,
       'newPassword': newPassword,
     });
   }

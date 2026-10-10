@@ -94,22 +94,14 @@ class PinyinEngine {
   /// 根据上次输入的字获取联想候选。
   ///
   /// [lastChar] 上次插入的汉字。
-  /// [singleCharOnly] 为 true 时只返回单字联想（默认 true）。
   /// 返回最多 6 个联想候选字，按频率排序。
-  List<String> getAssociationCandidates(String lastChar,
-      {bool singleCharOnly = true}) {
+  List<String> getAssociationCandidates(String lastChar) {
     if (!_loaded || lastChar.isEmpty) return [];
 
     final associated = _associationMap[lastChar];
     if (associated == null) return [];
 
-    if (singleCharOnly) {
-      // 单字模式：只取前 6 个单字
-      return associated.take(6).toList();
-    } else {
-      // 词组模式：返回联想字（后续可扩展为词组联想）
-      return associated.take(6).toList();
-    }
+    return associated.take(6).toList();
   }
 
   /// 根据当前拼音输入获取候选字词列表。
