@@ -37,6 +37,12 @@
 | [speech-spec.md](spec/speech-spec.md) | 语音识别 | Python SenseVoice 子进程 ASR、并发限制、防作弊语音管线 |
 | [app-update-spec.md](spec/app-update-spec.md) | 版本更新 | 版本检查接口、应用内 APK 下载安装、发版流程约定 |
 
+## 联调测试
+
+| 文档 | 内容 |
+|------|------|
+| [harness-tests.md](harness-tests.md) | 后端 HTTP API 联调测试索引：`harness/` 下 22 个测试文件逐条说明（验证什么 / 覆盖端点 / 风险级别），以及外部服务红线（AI/企微/Vmq/语音子进程只打不外呼的错误分支）与已知怪癖断言口径 |
+
 ## 文档格式约定
 
 每份 Spec 遵循统一结构（无对应章节的模块可裁剪）：

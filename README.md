@@ -102,6 +102,15 @@ flutter run
 
 > ⚠️ `application.yml` 中的数据库密码已脱敏为占位符，运行前必须通过 `DB_PASSWORD` 环境变量配置真实密码。
 
+### 后端联调测试（harness）
+```bash
+# 前置：后端已按上文启动（默认 http://127.0.0.1:8080）
+python harness/run_all.py
+# 或指定地址：python harness/run_all.py --base-url http://<地址>:8080
+```
+覆盖全部业务模块的 HTTP 联调测试（Python 标准库实现，零依赖），自动注册一次性测试账号。
+每条测试的用途与安全红线见 [docs/harness-tests.md](docs/harness-tests.md)。
+
 ## 下载
 
 APK 下载请访问：[Releases](https://gitee.com/xiaoheiyaya/xiaohua/releases)
