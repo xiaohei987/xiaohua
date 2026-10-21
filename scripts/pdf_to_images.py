@@ -73,7 +73,7 @@ def main():
     if result:
         print(f"\n✅ 成功！共生成 {len(result)} 张图片")
         print(f"输出目录: {output_dir}")
-        print(f"\n下一步：更新 frontend/lib/data/{subject}/page_map_{subject}.dart")
+        print(f"\n下一步：更新 src/frontend/lib/data/{subject}/page_map_{subject}.dart")
         print(f"将以下内容添加到映射中：")
         print(f"  '{lesson_id}': [{', '.join(str(i) for i in range(1, len(result)+1))}],")
     else:

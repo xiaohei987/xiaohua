@@ -17,5 +17,5 @@ else
     echo "Warning: $ENV_FILE not found"
 fi
 
-cd "$PROJECT_ROOT/backend"
+cd "$PROJECT_ROOT/src/backend"
 ./mvnw spring-boot:run

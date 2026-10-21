@@ -28,7 +28,7 @@ if (Test-Path $envFile) {
     Write-Host "Warning: $envFile not found"
 }
 
-Set-Location (Join-Path $projectRoot "backend")
+Set-Location (Join-Path $projectRoot "src\backend")
 
 # 幂等：删了 launch.json 的 postDebugTask 后后端会常驻，反复 F5 时若 8080 已在监听
 # 说明上次起的后端还活着，直接跳过（输出 endsPattern 让 VS Code 认为启动完成），

@@ -348,7 +348,7 @@ def main():
         print(f"\n{'='*60}")
         print(f"Processing {label}...")
         
-        fpath = f'C:/Users/xiaohei/Desktop/xiaohua/frontend/lib/data/grade_7/{dart_file}'
+        fpath = f'D:/Project/xiaohua/src/frontend/lib/data/grade_7/{dart_file}'
         content = read_file(fpath)
         print(f"  File size: {len(content)} chars")
         

@@ -450,7 +450,7 @@ def identify_sections(all_pages: list[dict]) -> list[dict]:
 
 def process_pdf(pdf_path: str, grade_id: str, semester: str, source_pdf: str) -> list[Paper]:
     papers = []
-    img_dir = 'C:/Users/xiaohei/Desktop/xiaohua/backend/src/main/resources/static/chinese_pages'
+    img_dir = 'D:/Project/xiaohua/src/backend/src/main/resources/static/chinese_pages'
 
     with pdfplumber.open(pdf_path) as pdf:
         all_pages = []

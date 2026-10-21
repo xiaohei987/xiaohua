@@ -1,5 +1,5 @@
 ﻿# 为 Android 模拟器建立 8080 端口转发（模拟器内 localhost:8080 -> 宿主机 8080）
-# 配合 frontend/lib/config/app_config.dart 的 apiBase = http://localhost:8080/api 使用。
+# 配合 src/frontend/lib/config/app_config.dart 的 apiBase = http://localhost:8080/api 使用。
 #
 # 为什么需要：Android 模拟器内的 localhost 指向模拟器自己，不是宿主机；本机 pixel6
 # 模拟器的 10.0.2.2 虚拟路由又已损坏（Network is unreachable）。

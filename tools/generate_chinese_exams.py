@@ -19,12 +19,12 @@ def read_file(path):
 
 def extract_7a_questions():
     """Extract all questions from textbook_7a.dart organized by unit."""
-    content = read_file('C:/Users/xiaohei/Desktop/xiaohua/frontend/lib/data/grade_7/textbook_7a.dart')
+    content = read_file('D:/Project/xiaohua/src/frontend/lib/data/grade_7/textbook_7a.dart')
     return _parse_textbook(content, '7a')
 
 def extract_7b_questions():
     """Extract all questions from textbook_7b.dart organized by unit."""
-    content = read_file('C:/Users/xiaohei/Desktop/xiaohua/frontend/lib/data/grade_7/textbook_7b.dart')
+    content = read_file('D:/Project/xiaohua/src/frontend/lib/data/grade_7/textbook_7b.dart')
     return _parse_textbook(content, '7b')
 
 def _parse_textbook(content, book_id):

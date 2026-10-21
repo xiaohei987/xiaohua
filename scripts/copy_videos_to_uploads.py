@@ -1,4 +1,4 @@
-"""本地开发辅助：把 reference/数学视频 下的 mp4 拷贝到 backend/uploads/math_videos/。
+"""本地开发辅助：把 reference/数学视频 下的 mp4 拷贝到 src/backend/uploads/math_videos/。
 
 用法: python scripts/copy_videos_to_uploads.py --grade 8
 仅本地使用（不上传服务器），文件名中文路径由本脚本 UTF-8 处理，规避 bash 编码问题。
@@ -14,11 +14,11 @@ GRADE_SRCS = {
     8: r"C:\Users\xiaohei\Desktop\xiaohua\reference\数学视频\全466集【初中数学动画】（八年级）初中数学三年知识点，难题轻松解决",
     9: r"C:\Users\xiaohei\Desktop\xiaohua\reference\数学视频\全466集【初中数学动画】（九年级）初中数学三年知识点，难题轻松解决",
 }
-DST = Path(r"C:\Users\xiaohei\Desktop\xiaohua\backend\uploads\math_videos")
+DST = Path(r"D:\Project\xiaohua\src\backend\uploads\math_videos")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="拷贝数学视频到 backend/uploads/math_videos/")
+    parser = argparse.ArgumentParser(description="拷贝数学视频到 src/backend/uploads/math_videos/")
     parser.add_argument("--grade", type=int, choices=[7, 8, 9], default=7, help="年级")
     args = parser.parse_args()
 

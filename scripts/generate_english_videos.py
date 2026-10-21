@@ -16,9 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "reference" / "英语资料" / "英语语法精讲合集 (全面, 通俗, 有趣 _ 从零打造系统语法体系)"
-VIDEO_DIR = ROOT / "backend" / "uploads" / "english_videos"
+VIDEO_DIR = ROOT / "src" / "backend" / "uploads" / "english_videos"
 TRANSCRIPT_DIR = ROOT / "scripts" / "english_transcripts"
-SQL_PATH = ROOT / "backend" / "src" / "main" / "resources" / "db" / "seed" / "english_videos_seed.sql"
+SQL_PATH = ROOT / "src" / "backend" / "src" / "main" / "resources" / "db" / "seed" / "english_videos_seed.sql"
 
 # Whisper 在中英混合语音中容易把高频语法术语识别成同音字；按长词优先统一校正。
 TERM_CORRECTIONS = {

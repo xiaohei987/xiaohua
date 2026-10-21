@@ -10,7 +10,7 @@
 
 ## 技术栈
 
-### 前端（frontend/）
+### 前端（src/frontend/）
 - **框架**：Flutter 3.22+ / Dart 3.4+
 - **网络**：dio
 - **路由**：go_router
@@ -21,7 +21,7 @@
   - 语音听写（speech_service，录音上传后端识别）
   - 默写/背诵智能匹配（基于 LCS 的 text_matcher）
 
-### 后端（backend/）
+### 后端（src/backend/）
 - **框架**：Spring Boot + MyBatis-Plus
 - **数据库**：MySQL（数据库名 `xiaohua_class`）
 - **认证**：Spring Security + JWT
@@ -47,27 +47,29 @@
 
 ```
 xiaohua/
-├── frontend/               # Flutter 前端
-│   ├── lib/
-│   │   ├── pages/          # 各功能页面
-│   │   ├── widgets/        # 可复用组件（含自研输入法）
-│   │   ├── services/       # API/存储/语音服务
-│   │   ├── data/           # 各学科静态内容
-│   │   ├── models/         # 数据模型
-│   │   ├── config/         # 全局配置（API 地址、学科目录、主题色）
-│   │   └── utils/          # 工具类（文本匹配、拼音）
-│   ├── assets/             # 手写识别字典、拼音字典
-│   └── android/            # Android 配置
-├── backend/                # Spring Boot 后端
-│   └── src/main/java/com/xiaohua/classapp/
-│       ├── controller/     # REST 接口
-│       ├── service/        # 业务逻辑
-│       ├── entity/         # 数据实体
-│       ├── mapper/         # MyBatis-Plus Mapper
-│       ├── dto/            # 传输对象
-│       ├── common/         # 通用响应、异常处理
-│       └── config/         # 配置（含企业微信）
+├── src/                    # 源码根目录
+│   ├── frontend/           # Flutter 前端
+│   │   ├── lib/
+│   │   │   ├── pages/      # 各功能页面
+│   │   │   ├── widgets/    # 可复用组件（含自研输入法）
+│   │   │   ├── services/   # API/存储/语音服务
+│   │   │   ├── data/       # 各学科静态内容
+│   │   │   ├── models/     # 数据模型
+│   │   │   ├── config/     # 全局配置（API 地址、学科目录、主题色）
+│   │   │   └── utils/      # 工具类（文本匹配、拼音）
+│   │   ├── assets/         # 手写识别字典、拼音字典
+│   │   └── android/        # Android 配置
+│   └── backend/            # Spring Boot 后端
+│       └── src/main/java/com/xiaohua/classapp/
+│           ├── controller/ # REST 接口
+│           ├── service/    # 业务逻辑
+│           ├── entity/     # 数据实体
+│           ├── mapper/     # MyBatis-Plus Mapper
+│           ├── dto/        # 传输对象
+│           ├── common/     # 通用响应、异常处理
+│           └── config/     # 配置（含企业微信）
 ├── database/               # 建表与种子数据 SQL
+├── docs/                   # 模块规格文档（如登录模块 login-spec.md）
 ├── scripts/                # 数据生成脚本与本地开发启停脚本
 └── tools/                  # 题库数据导入工具
 ```
@@ -76,7 +78,7 @@ xiaohua/
 
 ### 后端
 ```bash
-cd backend
+cd src/backend
 # 必需环境变量（不提供则启动失败，无默认值）
 # export DB_PASSWORD=你的数据库密码
 # export JWT_SECRET=你的JWT密钥
@@ -85,11 +87,11 @@ mvn spring-boot:run
 ```
 
 > 可选：`INIT_TEST_USERS=true` + `INIT_TEST_PASSWORD` 仅用于本地初始化测试账号，生产环境不得设置。
-> 可选：如需企业微信推送，在 `backend/config/` 下放置 `wecom_config.json` / `wecom_accounts.json`（不入库）。
+> 可选：如需企业微信推送，在 `src/backend/config/` 下放置 `wecom_config.json` / `wecom_accounts.json`（不入库）。
 
 ### 前端
 ```bash
-cd frontend
+cd src/frontend
 flutter pub get
 flutter run
 # 默认连接 http://localhost:8080/api

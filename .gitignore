@@ -30,7 +30,7 @@ __pycache__/
 
 # Sensitive / secrets
 ai_teacher_config.json
-frontend/android/key.properties
+src/frontend/android/key.properties
 *.jks
 *.keystore
 
@@ -61,15 +61,15 @@ sensevoice_model/
 # ===== 以下为独立仓库新增排除规则 =====
 
 # 大体积教学图片资源（非代码，100MB+）
-frontend/assets/textbook_pages/
-backend/src/main/resources/static/
+src/frontend/assets/textbook_pages/
+src/backend/src/main/resources/static/
 # ???????????????????????
-!backend/src/main/resources/static/
-backend/src/main/resources/static/*
-!backend/src/main/resources/static/*_reference_pages/
-!backend/src/main/resources/static/*_reference_pages/**
-!backend/src/main/resources/static/recite_question_images/
-!backend/src/main/resources/static/recite_question_images/**
+!src/backend/src/main/resources/static/
+src/backend/src/main/resources/static/*
+!src/backend/src/main/resources/static/*_reference_pages/
+!src/backend/src/main/resources/static/*_reference_pages/**
+!src/backend/src/main/resources/static/recite_question_images/
+!src/backend/src/main/resources/static/recite_question_images/**
 
 # APK 发布包
 *.apk
@@ -93,17 +93,17 @@ README.md.local
 docs/screenshots/
 
 # 后端编译产物（target/）
-backend/target/
+src/backend/target/
 
 # 前端构建产物 / 缓存
-frontend/build/
-frontend/.dart_tool/
-frontend/.flutter-plugins
-frontend/.flutter-plugins-dependencies
+src/frontend/build/
+src/frontend/.dart_tool/
+src/frontend/.flutter-plugins
+src/frontend/.flutter-plugins-dependencies
 
 # 运行时上传文件（用户截图、生成的数学公式图等）
-backend/uploads/
-backend/backend/
+src/backend/uploads/
+src/backend/backend/
 
 # 数据库中间产物（PDF 提取的文本）
 database/extracts/
@@ -111,7 +111,7 @@ database/extracts/
 database/tmp_*.sql
 
 # 一次性运维脚本（含服务器/数据库凭证，不适合进版本库）
-backend/scripts/
+src/backend/scripts/
 delete_gitee_files.py
 update_server.py
 xiaohua.bat
@@ -167,10 +167,10 @@ CLAUDE.md
 /Microsoft/
 
 # 后端 API 本地调试转储（接口请求/响应快照，勿入库）
-backend/generate_req.json
-backend/generate_response.json
-backend/request.json
-backend/response.json
+src/backend/generate_req.json
+src/backend/generate_response.json
+src/backend/request.json
+src/backend/response.json
 
 # 发布流程产物（每次发版重新生成）
 scripts/release_body.txt

@@ -18,7 +18,7 @@ $projectRoot = Split-Path -Parent $scriptDir
 
 $pkg = "com.example.frontend"
 $activity = "com.example.frontend.MainActivity"
-$apk = Join-Path $projectRoot "frontend\build\app\outputs\flutter-apk\app-debug.apk"
+$apk = Join-Path $projectRoot "src\frontend\build\app\outputs\flutter-apk\app-debug.apk"
 
 function Find-Adb {
     $cmd = Get-Command adb -ErrorAction SilentlyContinue

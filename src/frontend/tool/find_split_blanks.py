@@ -8,7 +8,7 @@ adjacent_re = re.compile(r'(?:\{[^{}]*\}){2,}')
 digit_re = re.compile(r'^[\d０-９]+$')
 
 total_split = 0
-for path in sorted(glob.glob('backend/src/main/resources/db/seed/*_recite_points_seed.sql')):
+for path in sorted(glob.glob('src/backend/src/main/resources/db/seed/*_recite_points_seed.sql')):
     sql = open(path, encoding='utf-8').read()
     name = path.replace('\\', '/').split('/')[-1]
     hits = []

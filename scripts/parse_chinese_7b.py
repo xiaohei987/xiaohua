@@ -207,7 +207,7 @@ def identify_7b_sections(all_pages: list[dict]) -> list[dict]:
 
 def process_7b_pdf(pdf_path: str) -> list[Paper]:
     papers = []
-    img_dir = 'C:/Users/xiaohei/Desktop/xiaohua/backend/src/main/resources/static/chinese_pages'
+    img_dir = 'D:/Project/xiaohua/src/backend/src/main/resources/static/chinese_pages'
 
     with pdfplumber.open(pdf_path) as pdf:
         all_pages = []
