@@ -1,0 +1,584 @@
+这次咱们来说驻动词, auxiliary verbs,并着重讲一下驻动词中的情态动词, modal verbs。
+你也许会问,不对呀,驻动词和情态动词是不同的两类词吧,怎么能混在一起呢?
+别急,请听英语课我解释。
+咱们之前在语法综述里提到,任何整句都分为主语和谓语,而谓语部分的核心是谓语动词。
+但是谓语动词本身往往无法独立表达某些语法概念,需要其他词的辅助。
+而这些来辅助构成谓语,但自己本身不能做谓语动词的词,就是驻动词。
+听起来有点抽象,那咱们举个具体的例子。
+你应该已经知道,东字有过去是现在是和将来是。
+比如, the rabbit ate a carrot, 兔子吃了根胡萝卜, the rabbit eats carrots, 兔子吃胡萝卜, the rabbit will eat a carrot,
+兔子将吃根胡萝卜。
+你有没有意识到,eat 这个动词本身有过去是变位,eat, 第三人称现在是变位,eat, 但其实是并没有将来是变位的。
+用语座再重复一遍啊。
+eat 本身是没有办法通过动词变位,即改变拼写来表达将来时的。
+eat 怎么才能表达将来时?必须在前面加will来辅助完成表达。
+所以will 在这里就是构成将来时的驻动词。
+而驻动词will 本身是不能独立表达完整俱意的。
+the rabbit will a carrot. 你肯定觉得哪里怪怪的,对不对?必须把十亿动词加回来。
+the rabbit will eat a carrot. 这才对嘛。
+作为对比,咱们看一下法语。
+刚才这句话法语可以说成,l'làpà mōsgà yùn gà hùt, 兔子将吃根胡萝卜。
+看到没有,刚才这句法语中无需驻动词,而是通过动词本身变位,就表达了将来时。
+而英语就不行,你也需要反驳说,英语不用驻动词也能表达将来吧。
+比如,the bus leaves at 8pm tonight, 公车今晚8点离开。
+这么说没错,但是这种将来时间是隐含的意义。
+这句话还是一般现在时态,只不过暗示了将来。
+这种的leaves本身并不是将来时变位,真正的将来时还是
+the bus will leave at 8pm tonight。
+所以你看到了吗,驻动词有两个基本特征。
+一,辅助主动词,而不能像主动词那样单独作位于动词。
+那好,再看这句,the rabbit can kill a wolf.
+兔子能杀死一只狼,这里的看只是表达兔子有这一能力,
+并不是说兔子真的杀过或者会杀一只狼,对不对?
+不用看这个词就没法表达这个意思,
+所以看在这里还是辅助主动词kill的。
+同时,看这个词自己也不能独立成据。
+the rabbit can wolf.
+虽然看也可以做实义动词,表示把什么什么放进罐头。
+但兔子把狼装进罐头干嘛,过冬嘛。
+再说这里的看要做位于动词,好歹也需要变位啊。
+你可能意识到英语圖我要说什么了,
+那就是虽然看这样的词被很多语法体系归类为情态动词,
+但是情态动词以其辅助主动词的作用,而不能单独作位于动词。
+所以说到底看这样的情态动词还是主动词的一种,
+也可称作情态主动词。
+那么为什么有些语法体系把情态动词或者说情态主动词单独归为和主动词并列的一类词呢?
+这是因为这些语法体系认为,
+主动词只其辅助作用本身不敢含有实际意义。
+而像看这样的含有实际意义的词应当被区分开来。
+这样说也并非没有道理,
+所以主动词和情态动词区分开来也不是不行。
+只不过,基于是否辅助主动词来构成语法概念,
+可是否能单独作位于动词这两条,
+用于多我更赞成把情态动词贵为主动词的一类。
+咱们称呼它为情态动词或情态主动词都可以,
+只不过前一种教法更传统一些。
+那咱们来快速分个类。
+基本主动词只有三个,B,D,H.
+这三个词在做主动词时,本身是没有实际含义的。
+但是请注意,他们除了做主动词,
+本身还可以做十亿动词,
+也就是可以单独作位于动词。
+B,存在。
+To be or not to be, that is the question.
+Do,做,have,有。
+请一定要吃分他们的主动词身份和十亿动词身份。
+情态主动词包括
+Can, could, may, might, will, would, shall, should, must, or to,
+dear, dead, need, used to。
+这些词作为情态主动词时,
+也是有实际含义的,
+但是不能单独作为于动词。
+但是也要注意,他们中的一些也有十亿动词的身份。
+比如咱们刚才提到,Can也能表示,
+把什么什么放进罐头。
+当这些词作十亿动词时,
+当然是可以单独作为于动词的,
+也请一定区分这两种身份。
+另外你需要意识到,
+could 实际上是can 的过去是,
+might 是 may 的过去是,
+should 是 shall 的过去是。
+用于初学者往往会认为,
+这十六个完全不相干的词,
+其实并非如此,只是他们的含义有所不同。
+这类词比较多,
+既像主动词,又像助动词。
+包括,be able to, be going to, be about to, had better。
+你可能平时都不会觉得他们是助动词,
+但你只要想想咱们之前说的,
+一,助动词是用来辅助助动词的,
+二,助动词不能单独作为于动词的,
+这两个条件,
+是不是就明白他们为什么是助动词了?
+因为咱们不能说,
+the rabbit is able to a carrot,
+the rabbit is going to a carrot,
+the rabbit is about to a carrot,
+the rabbit had better a carrot,
+而是必须在他们后面加上主动词,
+the rabbit is able to eat a carrot,
+the rabbit is going to eat a carrot,
+the rabbit is about to eat a carrot,
+the rabbit had better eat a carrot,
+而且他们也只是其辅助作用。
+以上就是助动词的三大分类,
+和某些语法体系的分类会有些出入,
+但是英语兔我觉得,
+怎么分类不是特别重要,
+你知道怎么一回事儿就好,
+这也并不影响咱们对概念的理解和应用,
+对不对?
+接下来,咱们按助动词分类
+来具体说说他们的应用。
+仅有的三个基本助动词,
+be have do,非常常见,
+他们也出现在咱们之前讲的实态,
+被动,强调等语法视频中,
+所以咱们这里就不过多讨论。
+the rabbit is eating a carrot,
+兔子正在吃一根胡萝卜,
+这里是助动词b变为is,
+辅助构成现在进行实态。
+the carrot was eaten by the rabbit,
+胡萝卜被兔子吃了,
+这是助动词b变为was,
+辅助构成被动语态。
+the rabbit has eaten a carrot,
+兔子吃掉了根胡萝卜,
+这里是助动词have,
+变为has,
+辅助构成现在完成实态。
+the rabbit does like coins,
+兔子真的喜欢硬币,
+这里是助动词do,
+变为does,
+构成强调。
+the rabbit does not like freeloaders,
+兔子不喜欢看视频白嫖的人,
+这里是助动词do,
+变为does,
+辅助构成否定。
+好好再读一遍刚才两句,
+你懂的。
+相比基本助动词,
+情态助动词就复杂一些了。
+can could 可以表示有能力做某事,
+也可以一做会可以,
+但是注意,
+会在中文里还能表示相要,
+而可以还能表示许可,
+与这里的能够有区别。
+I can kill a wolf,
+我能杀死一只狼,
+这里是说我有能力宰狼,
+但我不一定将要这么做。
+I could kill a wolf last year,
+我去年能杀死一只狼,
+could 是看的过去事,
+那么这里是说我去年有能力宰狼,
+至于我现在是否还有能力呢?
+这就不一定了。
+刚才说的can could 也可以表示可以,
+中文的可以是多一次,
+除了表示有能力,也表示许可,
+所以不要和刚才那种能够的含义混淆。
+Can I borrow your book?
+Could I borrow your book?
+Yes of course,
+我能借用你的书吗?
+当然可以。
+问句中的can could 是在寻求许可,
+这里的could 虽然是看的过去事变位,
+但是却没有时间上的含义,
+而是更离貌、更为晚,
+所以在你请求他人做某事的时候,
+用could 肯定比can 诚恳一些。
+比如我会说
+could you give this video a thumbs up?
+你能给这个视频点个赞吗?
+can could 可以比较可能性,
+如anything can happen 什么事都可能发生,
+很显然,这里的can 是表达可能性的。
+你可以说anything could happen。
+这里用could 可以表示对过去的推测,
+但是也可以表示现在的可能性,
+只不过可能性比can 更小一点。
+再看,the rabbit could have gone home earlier,
+but he didn't finish work on time.
+兔子本可以早回家的,
+但他没按时完成工作。
+这里的could have done 表示过去本可以做,
+但实际未做,
+是一种对过去的虚拟表达。
+所以情态动词跟虚拟语气还有一图哦。
+如果你对虚拟语气还不是特别熟悉,
+请参见英语兔,虚拟语气视频。
+跟can could 可以表达请求一样,
+may might 也有这个意思。
+may i borrow your book?
+may i borrow your book?
+yes of course.
+我能借用你的书吗?
+当然可以。
+may 已经很礼貌了,
+might 更礼貌。
+so might i receive a coin or two from you?
+我能从你这儿拿到一两枚硬币吗?
+may might 表示可能性的程度小于 can could 的可能性,
+所以翻译为也许大概可能。
+the rabbit isn't here, it may be at home.
+兔子不在这儿,他可能在家。
+如果用 might 则暗示可能性更小一些。
+the rabbit isn't here, it might be at home.
+may 还可以表示住院,通常放在句首。
+may you succeed?
+祝你成功。
+这里不是说你被允许成功,
+或者你有可能成功,
+那你就完全不是祝福的意思了,对不对?
+所以这种含义你也不会用 might.
+这是 must 的基本意义,
+如 you must finish your homework first,
+你必须先做完作业,
+must 在此为必须是那种不容置变的语气,
+所以作为孩子的你,
+不得不爬去乖乖写作业,
+做完了才能看电视玩手机啥的。
+如果勾起了你不好的童年回忆,
+建议你去看看小王子压压惊吧。
+再看这个句子,
+you must not smoke here.
+禁止你在此吸烟。
+当 must 加上 not 或作写为 mustn't
+就有了不准禁止的意思。
+由于我在这里要特别提醒你,
+must not 不是不必须的意思,
+而是必须不。
+也就是走到了另一个极端,
+而且这个 folding must not
+或 mustn't 只有这个禁止的含义,
+没有其他含义。
+比如如果你问我,
+must I give you a thumbs up?
+我是否一定要给你一个赞呢?
+虽然我非常想要,
+但肯定不能说你必须在。
+但我也不能说
+no you mustn't give me a thumbs up.
+那样可不是你并非必须给我点赞,
+而是变成了你绝对不能给我点赞了。
+否则我肯定不会是那个意思,对不对?
+所以我要否定,就会说
+no you need not give me a thumbs up.
+不,你不是必须给我点赞。
+no you don't have to give me a thumbs up.
+也就是要把 must 换掉。
+刚才这个 need 属于情态主动词,
+而 have to 则属于半主动词,
+咱们待会还会提到。
+must 还能表示一定肯定,
+the light is on, the rabbit must be at home,
+灯亮着兔子一定在家。
+这里不是说兔子必须乖乖待在家里,
+而是说肯确定兔子在家。
+那如果否定这种可能性呢,
+是不是 the light isn't on,
+the rabbit mustn't be at home?
+不能这么说,
+原因还是must 只有禁止的含义,
+所以 the rabbit mustn't be at home
+就变成了禁止兔子待在家了。
+这不是侵犯兔权吗?
+是要负法律责任的呀。
+那要表示,灯不亮兔子很可能不在家,
+有该如何呢?
+也要把 must 换掉。
+咱们需要这样说,
+the light isn't on, the rabbit can't be at home。
+灯不亮兔子不可能在家,
+所以 must 表示推测是只能用在肯定距离,
+否定就只能用 cunt。
+will 可以构成将来时,
+比如现在将来时,
+the rabbit will eat a carrot,
+兔子将吃一根胡萝卜。
+would 作为 will 的过去式
+就可以构成过去将来时,
+the rabbit would eat a carrot,
+兔子在过去某一时间将吃一根胡萝卜。
+如果你对实态还不熟悉,
+请点应语组实态视频合集。
+刚才这句话中的 would 其实是有奇异的,
+咱们马上还会提到。
+咱们看这句,
+will you lend me that book?
+你愿意借给我那本书吗?
+这里的 will 虽然理论上有可能是构成将来时的,
+表示你将要借我那本书吗?
+但更大的可能性是比较请求,
+询问对方是否愿意做某事,
+所以这句话才是你愿意借书给我吗?
+再看, would you please lend me that book?
+请你借给我那本书好吗?
+这里的 would 显然不是构成过去将来时,
+而是用 will 的过去是 would 更伟晚的表达礼貌,
+也就是和时间无关,
+请一定不要弄混。
+所以,一般在英语里请求他人做事,
+通常会说 would you please?
+比如, would you please subscribe to my channel?
+你能否订阅我的频道呢?
+没错, will 和 would 也可以表示推测。
+ask him, he would know.
+ask him, he would know.
+问他吧,他可能知道。
+这里不是说他将要知道,
+还是说他可能知道。
+和之前过去是语气更弱类似,
+would 表推测也比 will 的程度更弱。
+还记得咱们刚才提到,
+the rabbit would eat a carrot,有奇异吗?
+这句话除了有可能是过去将来时,
+也可能表示推测兔子可能会吃胡萝卜。
+具体当然要看语境。
+what would the rabbit eat for dinner?
+he would eat a carrot.
+这里语境就很明确,
+不是过去将来时,
+而是表示兔子可能会吃啥。
+接下来咱们说shout should.
+shout 和 should 的含义较多,
+所以咱们调最重要的说。
+另外,虽然 should 是shout 的过去式,
+但是两者含义区别较大,
+所以咱们分开来说。
+shout 可以构成将来时,
+这一点和 will 相同。
+I will be there at 9am.
+I shall be there at 9am.
+我早上九点会在那里,
+这两句意思基本相同。
+shout 可以用来征求意见。
+如shall we meet at 9am?
+我们早上九点见面如何?
+这里语气说是推测,
+我们明早九点将要见面吗?
+不如说是建议我们明早九点见吧。
+这里是警告命令。
+在比如圣经理的实践,
+ten commandments 中有
+you shall not murder,
+you shall not steal,
+you shall not covet.
+你不可杀人,你不可偷盗,
+你不可贪心。
+刚才是现代版本,
+中国英语版本是
+thou shalt not murder,
+thou shalt not steal,
+thou shalt not covet.
+这个 thou 是中国英语中的你的单数,
+shout 是动词变位。
+如果你对 you, you, you, thou, thee 这样的表示,
+你,你们的还不太熟悉。
+请见英语兔,
+you, you, thou, thee 视频。
+这个含义你应该不陌生。
+如
+we should treat the rabbit well.
+我们应该对兔子好点。
+it should rain tomorrow.
+明天应该会下雨。
+这里不是说明天有异物下雨,
+而是表推测。
+恶力神人又是推测。
+这里的推测是根据具体情况
+做出的推测,
+所以表示的可能性
+成都比较大。
+这个用法就相对少见一点。
+it's surprising that he should be late.
+真的很奇怪,他竟然会迟到。
+这里不是说他应该迟到,
+所以令人吃惊,
+而是用shout 表达竟然
+体现惊讶愤怒或者失望等含义。
+这种情况一般会出现在
+条件状语从句中。
+if it should rain tomorrow,
+I wouldn't go.
+如果明天万一下雨,
+我就不去了。
+你是不是很眼熟?
+这个不就是对将来情况的虚拟吗?
+没错,
+动词的虚拟语气中
+会用到shout。
+再比如,
+you should have eaten the carrot.
+你应该吃掉那根胡萝卜,
+但你没吃。
+这里是对过去的
+与现实相反的假设,
+还是虚拟语气。
+如果你对虚拟语气不熟悉,
+请参见英语兔虚拟语气视频。
+请教我套娃兔。
+表示应该,
+You should
+在表示应该时的用法
+大致相同,
+但往往语气更强一些。
+We ought to treat the rabbit well.
+我们应该对兔子好些。
+need
+最常见的用法是做
+实意动词,
+表示需要。
+如I need your coins,
+我需要你的硬币。
+但need
+也可作为情态动词,
+也表示需要有必要。
+不过,
+既然是情态动词,
+那就要遵循
+情态动词的行为守则。
+The rabbit need wait.
+兔子需要等待。
+是不是听起来有些怪?
+乍看上去甚至像语法错误。
+这里的need是情态动词,
+辅助后面的主动词wait.
+当然更常见的说法是
+The rabbit needs to wait.
+兔子需要等待。
+但是请注意,
+这里的needs
+可就不是情态动词了,
+而是变为的谓语动词。
+后跟非谓语动词中的
+动词不定是to wait.
+如果你对非谓语动词不熟悉,
+请参见英语兔
+非谓语动词视频。
+那么如果否定
+刚才这两句怎么办?
+need 做情态动词时
+直接加not.
+The rabbit need not wait.
+兔子不必等待。
+但是做实义动词时
+就不能直接在后面加not了,
+而是要借助另一个
+主动词do.
+The rabbit does not need to wait.
+兔子不必等待。
+还记得之前咱们讲must时
+说到过must的否定吗?
+must I give you a thumbs up?
+No, you need not give me a thumbs up.
+现在你理解更深了吧。
+There 跟need 类似
+也可以穿个马甲
+从实义动词摇身以便
+成为情态主动词。
+There 作为情态主动词
+表示感恩。
+一般用于否定句和疑问句中,
+比如
+The rabbit dare not tell the truth to the wolf.
+兔子不敢对狼说出真相。
+How dare you?
+你好大的胆子。
+East 表示过去的动作
+尤其是重复的动作
+而且强调和现在的对比
+如
+The rabbit used to eat apples.
+Now he only eats carrots.
+兔子过去习惯吃苹果
+现在他只吃红萝卜。
+相比之下
+The rabbit ate an apple
+就没有这种
+过去经常习惯的感觉了。
+请注意
+不要把East 和实义动词
+use 使用以及动词自足
+be used to something or be used to doing something
+关于什么什么弄混淆
+could I use your phone?
+我可以用你的电话吗?
+I am used to getting up early
+我习惯早起
+咱们再来说几个常见的半注动词
+这个半注动词和can 很像
+但是有些区别
+can 的实态只有现在与过去时
+所以一般表示的是
+现在和过去的能力
+而be able to 可以表达将来的能力
+I'll be able to reach school on time
+if I leave right now
+如果我现在离开
+在表示过去的能力时
+Wars were able to
+往往表示成功做成某事
+I was able to reach school on time
+because I left home early
+因为我离家很早
+所以暗示到学校
+这三个半注动词和我有一样
+都表示将要做某事
+但是具体与境
+有些微妙的区别
+be going to 有更强的
+主观能动性
+还有计划做某事的意思
+而且通常是很快就要做某事
+如
+I'm going to eat dinner at 6pm today
+我会在6点吃完饭
+当然也可以说
+I will eat dinner at 6pm today
+不过 再比较
+I will graduate in three years
+我会在三年内毕业
+这句话如果说成
+I'm going to graduate in three years
+就稍稍有点怪
+但也不是不行
+而be about to 是马上就要做某事
+时间就更短了
+你就不能说
+I'm about to graduate in three years
+因为听起来有点矛盾
+网友表示
+被命令做某事
+如
+You are to finish home work first
+你要先做完作业
+这句话就和
+You must finish home work first
+有点像
+他也可以表示命中注定
+因为是被命令命令吗
+I think they are to fall in love with each other
+我想他们注定会相爱
+Had better
+表示最好做
+网友表示中告警告之一
+暗喊
+如果不这么做
+会有不好的后果
+You had better follow my orders
+你最好听我的命令
+Had better 的缩写是the better
+其实缩写形式更常见
+一致于很多人都不知道
+The better 是Had better
+具体请参见英语 to
+Had better 视频
+以上就是英语注冻词最核心的概念
+再买快速总结一下
+英语的注冻词
+尤其是其中的情态注冻词
+比较复杂
+是英语学习的难点之一
+注冻词用来辅助之后的
+主动词
+构成语法概念
+但却不能单独做位于动词
+分为三类
+一 基本注冻词没有实际含义
+包括be have do
+二 情态注冻词有实际含义
+在有些语法体系中独立出来
+被称作情态动词
+这些词往往有很多含义比较复杂
+它们包括一下
+三 半注冻词也有情态含义
+但也像主动词
+这些词数量就更多了

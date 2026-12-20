@@ -1,0 +1,474 @@
+咱们来想象一下 远古人刚开始交流那会儿
+可能就是指着大家都能看见的东西
+然后给他们起名字。
+这世上看得见的摸不着的物体
+就都有了名字
+而这些名字就成了名词。
+后来人们还给一些看不见摸不着的概念
+也起了名字
+他们自然也成了名词的一部分。
+这次咱们就来说说英语中的名词。
+很多东西都是日常生活里
+经常见到的一种物体的类别
+在不同语言里也都有对应
+咱们把这些名词成为普通名词
+比如兔子、rabbit 就是个普通名词
+这世上有好多兔子
+所以我们把这种动物都叫兔子
+可是也有一些事物世界上只有一个
+比如地球、亚洲、中国、中国银行、新年
+这些说白了就是专制一个事物或人的名字
+所以我们叫他们专有名词
+为了表示这些名词是专有的
+咱们把他们的手字母大写
+Earth、Asia、China、Bank of China、New Year
+英文中的人名也属于专有名词
+所以也大写
+比如Michael这个人在这世上可是独一玩的
+至少在克隆人还没有批量出现之前
+普通名词和专有名词就是名词的两大分类
+在中文里我们光看见兔子这个词
+并不会知道到底是一只兔子还是多只兔子
+不会在兔子这个名字上做文章
+只会通过修饰兔子的词来明确说话人的意思
+比如一只兔子、两只兔子
+但是在英语中
+咱们只要对通常的单数拼写Rabbit稍作修改
+在单词拼写末尾加个S
+当然独音也要相应变化
+就能体现我们说的是多个兔子
+也就说一只兔子是One Rabbit
+两只兔子就要说Two Rabbits
+Rabbit是兔子这个名词的单数形式
+而Rabbit是它的复数形式
+在比如普罗伯的单数形式是Carrot
+复数形式是Carrots
+这可以算是基于字母语言的一个强项
+既名词本身就给传递单复数的信息
+而我们汉语不会把兔这个字多写一个笔划表示复数
+那是不是只要在名词末尾加S
+就能把它变为复数呢?
+绝大多数情况下是这样
+但也有特例
+比如BOX的复数形式不是BOX
+而是BOXES
+MAN的复数不是MANS
+而是MAN
+CHILD的复数形式不是CHILD
+而是CHILDON
+英语名词单数变复数的规则还是有点小复杂的
+咱们之后单读出个视频细讲这一点
+刚刚提到的单数和复数的概念
+其实也是在说
+一个名词到底是数得轻的呢?
+还是数不轻的呢?
+咱们先来看名字中的第一大类
+普通名字的可数不可数情况
+普通名词中
+兔子胡萝卜这样的名词显然是数得轻的
+所以属于所谓可数名词
+准确的说
+它们属于可数名词中的个体名词
+还有一类名词不是个体
+而是指多个个体的集合
+比如team、队伍、audience、听众、fruit、水果
+集合名词因为是多个个体一起的统称
+所以到底是单数还是复数
+有的时候要看具体情况
+比如team可以指一个队伍
+也就是单数
+也可以指队伍中的所有成员
+也就是复数
+所以以下两种说法都对
+this is a large team
+这是一个大团队
+the team are working together
+团队成员在互相合作
+另外也有一些集合名字
+基本只有复数意义
+比如police、警察的集合
+people、一群人的集合
+也有的是总称
+所以只有单数意义
+比如baggage
+所携带行李的总集合
+furniture
+某个地点所有家具的总集合
+咱们平时也许会听到有人说
+furniture、家具不可数
+这样说问题不算大
+但是你要意识到
+furniture的所谓不可数
+只是因为它是某个地点
+比如你家里
+桌子椅子的总体
+只有一个总体
+而不是两个总体
+这种不可数
+和水这种物质的不可数
+是不太一样的
+之所以要把他们的单数数
+讨论得这么细
+是因为英文很注重
+主谓一致
+相关内容
+我们在主谓一致中
+进行了讨论
+但是也有的东西是
+数不清的
+既不可数的普通名词
+什么样的名词不可数呢
+比如抽象的概念
+像是和平、peace
+诚实、honesty
+这都没法数啊
+咱们总不能说
+一个和平两个诚实吧
+除了抽象名词
+也有一些实体名词
+也不可数
+或者不如说是数不清
+比如水、water
+没法数啊
+咱们不能说
+一个水两个水
+所以一般也不会加s
+到water后面
+表示多个水
+不说two waters
+three waters
+像这样的
+表示物质的名词
+比如air、空气、啤酒、bm
+牛奶、milk、木材、wood、paper、纸
+都是不可数的
+讲完了普通名词的
+可数和不可数
+咱们再来看
+专有名词的可数和不可数
+通常说来
+专有名词的独一无二的特性
+导致了他们的不可数
+但是有的时候
+可数和不可数也是相对的
+有些语境之下
+专有名词的专有
+或者说独一无二的特性
+会退居其次
+比如咱们可以说
+there's a Michael downstairs looking for you
+楼下有个叫Michael的人在找你
+这个语境之下
+Michael虽然还是专有名词
+但是咱们这里是说
+这里世上有很多个叫Michael的人
+楼下的那个找你的Michael
+只是其中之一
+换句话说
+刚才这句话是
+泛之其中的一个Michael
+那么如果要特指
+我们就可以回答
+which Michael are you talking about?
+are you talking about the Michael whom we met last week?
+你是说哪个Michael
+你是说上周我们见到的那个Michael吗?
+我们还有可能说
+there are three Michaels in my class
+我班上有三个叫Michael的同学
+在这样的语境下
+专有名词也变得可属了
+很多同学被名字的可属和不可属
+搞得胶头烂额
+解决这一问题的方法
+并不是四季应北规则
+而是搞清我们在说
+可属和不可属是
+到底说的是什么
+比如有的名词就比如
+water 一词多义
+除了表示物质
+还能表示个体
+虽然water通常指水这种物质
+但water也有水域的意思
+那咱们当然可以用
+two waters
+来表示可属的两片水域
+international waters
+国际水域就是这么来的
+所以咱们说
+water's 并不是表示
+物质名词变得可属了
+而是在属不同的概念
+再比如
+如果你点赞是说
+with like two beers
+其实也没大问题
+服务生听了
+肯定知道你要的是两杯啤酒
+而不是在指啤酒这种物质
+所以咱平时也不用较条主意
+还是要理解语言现象背后成音
+也有的人会说
+其实水这种物质也可属啊
+一杯水两杯水
+怎么属清
+问题是
+这里属的不是水本身
+而是杯子
+a glass of water
+一杯水
+two glasses of water
+两杯水
+请注意
+water本身为家付出s
+相似的
+a type of fruit
+一类水果
+two types of fruit
+两类水果
+a piece of bread
+一片面包
+two pieces of bread
+两片面包
+那抽象名词呢
+pleasure
+愉快是抽象名字吧
+咱们总不能说
+I'd like five pleasures
+可是
+如果你因为这个视频
+收获了知识而想一键三连
+或者想对我说
+thank you
+那么英语头我会回答
+It's a pleasure
+疯狂暗示
+那是因为我们说的
+不是愉快这个抽象概念
+而是说
+别人对我们所做的某事的
+道歉的某事
+是件愉快的事
+相当于
+It's a pleasurable thing
+或A thing of pleasure
+所以才可属
+这也是为什么咱们刚才讨论
+专有名字时
+也讨论了
+为什么Michael
+在某些语境之下
+是可属的
+咱们当然不能一刀切
+绝对的说
+专有名字一定不可属
+语法上所说的
+格
+其实就是为了反映
+某个字在句中的语法功能
+一个字的主格
+就是说该思在句中充当主语
+比如
+I在句中充当主语时是
+主格
+要用I的主格形式
+I
+但是如果在句中充当宾语
+那就要用它的冰格形式
+Me
+比如
+你爱我不能说
+You love I
+而是
+You love me
+而名词的主格冰格都很简单
+都是名词本身的形式
+比如
+Rabbit Love Carrots
+主格的Rabbit和冰格Carrots
+都只是名词本身
+加了副书而已
+接下来咱们要说的
+所有格
+古名字义
+就是
+通常为了表示
+所有
+所属关系而存在的
+比如
+Rabbit Carrot
+兔子的胡萝卜
+这里的EPS
+并不是表示是
+Rabbit在这里是主语
+或者说主歌
+还是宾语
+冰格
+而仅仅表明
+后阶的Carrot的所有权
+属于前面的Rabbit
+只是起了限定修饰的作用
+这一点咱们中国人很好理解
+因为EPS一般翻译过来就是
+什么什么的什么什么
+比如
+The rabbit's carrot
+兔子的胡萝卜
+The team's success
+队伍的成功
+The paper's quality
+纸张的质量
+The piece's influence
+和平的影响
+Michael's computer
+Michael的电脑
+Tom and Jerry's room
+Tom和Jerry共有的房间
+这里请注意
+对于And
+连接的并列名词
+表示共有的话
+只是在最后一个名词后加一篇s即可
+但如果表示
+各自的
+则需要这样
+Tom's and Jerry's rooms
+Tom和Jerry
+各自的房间
+注意房间是分属不同的两人的
+所以需要辨复数
+其实所有格不光能用在有生命的人和动物之后
+表示所属权
+也可以用在非人物后表示某种性质
+比如
+Today's news
+当然不是说今天的所有物中有news
+新闻
+而是Today来修饰news新闻
+表示这里的新闻是今天的新闻
+再比如
+The moon's brightness
+A meter's length
+China's reputation
+都是通过前面名字的所有格
+来限定修饰后接的名词
+不过呢
+EPS最常见的用法
+的确是用在有生命的人和动物之后
+表示所有权
+如果是刚才那种用没有生命的名词
+来做限定
+那么咱们还可以用off
+构成所有格
+这样的所有格
+其实往往不是表示
+所有所属
+而是用来描述
+所修饰名词的性质特征
+只是顺序就要颠倒一下
+The paper's quality
+变成The quality of the paper
+The piece's influence
+变成The influence of the piece
+Today's news
+变成The news of today
+The moon's brightness
+变成The brightness of the moon
+A meter's length
+变成The length of a meter
+China's reputation
+变成The reputation of China
+看出来了吗
+这里使用off后面的字修饰off前面的字
+而如果用这种off
+来构成所有所属
+反而听上去就很奇怪
+很少使用
+The carrot of the rabbit
+The computer of Michael
+英语兔我问你
+我是Michael的朋友
+这句话用英语该怎么说
+你的第一反应也许是
+I am Michael's friend
+这么说当然没错
+这是个较为中性的表达
+你也许是想说
+我是Michael的朋友
+而你不见得是
+I am Michael's friend
+或者我是Michael的朋友
+不是敌人
+I am Michael's friend
+那如果你是想说
+我是Michael众多朋友中的一员
+该怎么说
+那咱们就可以说
+I am one of Michael's friends
+看出来了吗
+这里其实用了两种所有的
+one of什么什么
+Michael's
+这里的one其实是个代词
+咱们也可以不用代词
+直接说
+I am a friend of Michael's
+你可以理解为
+这里的第一个off是表示性质
+第二个是所有
+A friend of Michael's
+就是用off后面的Michael's
+来限定修饰off之前的friend
+连在一起就是
+我是Michael的朋友中的一个
+这样的结构很好理解
+你也许要问
+可不可以直接说
+I am a friend of Michael
+可这句话是什么意思呢
+用Michael来修饰friend是什么意思
+非常模糊啊
+为了体现区别
+咱们把friend朋友
+改成photo照片
+A photo of Michael's
+A photo of Michael
+看出区别了吗
+第一个短语是说
+Michael所有拥有的照片中的一张
+而第二个短语是说
+Michael出现在内的照片
+以上就是三种常见的英语名词
+所有格
+好
+最后咱们来快速总结一下
+以上提到的英语名词的核心概念
+英语名词可分为普通名词
+和专有名词两大类
+普通名词可分为
+可属名词和不可数名词
+而专有名词
+只在某些语境下才可属
+普通名词里的可属名词
+又可细分为个体名词
+和集合名词
+个体名词最常见
+而集合名词的单复数往往是具体语境而定
+有的是复数概念
+如Police
+有的只是单数
+或是总体概念
+如Furniture
+不可数名词
+可再分为物质名词和抽象名词
+以上分类以及概念
+符合通常的情况
+但是也有些特殊语境之下
+需要我们有所变通的理解
+而名词所有格有三类
+EPS
+什么什么off什么什么
+以及两者混合
+好
+以上就是英语名词最核心的概念

@@ -18,7 +18,7 @@ import os
 import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-DART_FILE = os.path.join(SCRIPT_DIR, '../frontend/lib/data/geography/geography_knowledge.dart')
+DART_FILE = os.path.join(SCRIPT_DIR, '../src/frontend/lib/data/geography/geography_knowledge.dart')
 OUTPUT_SQL = os.path.join(SCRIPT_DIR, 'geography_knowledge_seed_v2.sql')
 
 

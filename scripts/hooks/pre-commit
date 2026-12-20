@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# pre-commit: 拦截敏感信息泄露到公开仓库
+#
+# 本仓库 origin 指向 Gitee xiaoheiyaya/xiaohua（公开仓库），所有提交对外可见。
+# 历史上曾多次误推真实服务器 IP / 企业微信 corp_id，本 hook 用于事前拦截。
+#
+# 仅扫描暂存区里实际新增/修改的行（'+' 开头），不扫全文件，
+# 避免命中旧代码里"勿写真实 IP"这类警示注释。
+#
+# 误报（占位符 / 示例文本）可用 `git commit --no-verify` 绕过，
+# 但请务必先确认该内容真的不敏感。
+
+if git rev-parse --verify HEAD >/dev/null 2>&1; then
+    against=HEAD
+else
+    # 首次提交：对比空树
+    against=$(git hash-object -t tree /dev/null)
+fi
+
+# 已知曾泄露的真实服务器 IP | 企业微信 corp_id 格式（ww+16位hex，按格式检测而非写死具体值）
+# URL 内嵌凭证 scheme://user:PASSWORD@（≥16 位凭证段）
+# 常见第三方 token 前缀
+joined='134\.175\.173\.109|ww[0-9a-f]{16}|[a-zA-Z][a-zA-Z0-9+.-]*://[^/:@ ]+:[^/@ ]{16,}@|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}'
+
+hits=$(git diff --cached --diff-filter=AM -U0 "$against" -- . ':(exclude)scripts/hooks' | grep -E '^\+' | grep -nE "$joined")
+
+if [ -n "$hits" ]; then
+    cat >&2 <<'EOF'
+============================================================
+⛔ pre-commit：检测到疑似敏感信息，已中止提交！
+============================================================
+EOF
+    echo "$hits" >&2
+    cat >&2 <<'EOF'
+
+若确认为误报（占位符 / 示例文本），可用 `git commit --no-verify` 绕过，
+但请务必先确认该内容真的不敏感——Gitee xiaoheiyaya/xiaohua 是公开仓库。
+真实服务器 IP / 企业微信 corp_id 等请用环境变量或在 App 设置页填写，勿写进代码。
+EOF
+    exit 1
+fi
+
+exit 0

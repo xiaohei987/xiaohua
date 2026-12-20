@@ -3,6 +3,7 @@
 
 # PID files
 .backend_pid
+*.pid
 
 # Playwright MCP artifacts
 .playwright-mcp/
@@ -29,14 +30,19 @@ __pycache__/
 
 # Sensitive / secrets
 ai_teacher_config.json
-frontend/android/key.properties
+src/frontend/android/key.properties
 *.jks
 *.keystore
 
 # IDE
-.idea/
-.vscode/
-*.iml
+.env
+.env.local
+
+# VS Code 调试流程临时标记（记录本次 F5 是否用了模拟器，供 postDebugTask 判断）
+.emulator-session
+
+# 本地 Spring profile 覆盖（含本机绝对路径，勿入库；各机器自行创建）
+application-dev.yml
 
 # Tools (large binaries)
 .tools/
@@ -51,3 +57,147 @@ Thumbs.db
 # Large reference files (PDFs, textbooks, exam papers)
 reference/
 sensevoice_model/
+
+# ===== 以下为独立仓库新增排除规则 =====
+
+# 大体积教学图片资源（非代码，100MB+）
+src/frontend/assets/textbook_pages/
+src/backend/src/main/resources/static/
+# ???????????????????????
+!src/backend/src/main/resources/static/
+src/backend/src/main/resources/static/*
+!src/backend/src/main/resources/static/*_reference_pages/
+!src/backend/src/main/resources/static/*_reference_pages/**
+!src/backend/src/main/resources/static/recite_question_images/
+!src/backend/src/main/resources/static/recite_question_images/**
+
+# APK 发布包
+*.apk
+
+# 临时 / 生成输出目录
+tmp/
+output/
+import_output/
+placeholders/
+check_pages/
+clean_repo/
+biology_7a_fixed/
+nul
+
+# 数据生成脚本输出 / 杂项
+upload_resp.json
+README.md.local
+100
+
+# 截图等大体积文档资源
+docs/screenshots/
+
+# 后端编译产物（target/）
+src/backend/target/
+
+# 前端构建产物 / 缓存
+src/frontend/build/
+src/frontend/.dart_tool/
+src/frontend/.flutter-plugins
+src/frontend/.flutter-plugins-dependencies
+
+# 运行时上传文件（用户截图、生成的数学公式图等）
+src/backend/uploads/
+src/backend/backend/
+
+# 数据库中间产物（PDF 提取的文本）
+database/extracts/
+# 临时导入 SQL（一次性中间产物，不入库）
+database/tmp_*.sql
+
+# 一次性运维脚本（含服务器/数据库凭证，不适合进版本库）
+src/backend/scripts/
+delete_gitee_files.py
+update_server.py
+xiaohua.bat
+scripts/deploy.py
+scripts/deploy_*.py
+scripts/setup_gitee_download.py
+scripts/setup_server_gitee.py
+scripts/sync_apk.py
+scripts/extract_subject_images_pymupdf.py
+scripts/create_placeholder_images.py
+scripts/fix_and_upload_biology.py
+scripts/categorize_chinese_questions.py
+tools/import_exam_data.py
+tools/import_exams.py
+tools/import_exams_v2.py
+tools/import_sql.py
+
+# Whisper 转写产物（150 个视频转录文本，体积大，不入库）
+scripts/transcripts/
+# 转写备份副本（备份/中间产物，不入库）
+scripts/transcripts_backup*/
+# 大体积一次性 SQL 数据（生成脚本的输出，导入服务器后不再入库）
+scripts/fix_traditional_subtitles.sql
+scripts/math_videos_seed.sql
+scripts/math_videos_subtitles.sql
+# 题库工具样例数据（import_exam_data.py --sample 可重新生成，不入库）
+tools/sample_data/
+
+scripts/create_release.py
+scripts/update_version_db.py
+scripts/create_release_*.py
+scripts/update_version_*.py
+scripts/check_release_attach_size.py
+scripts/upload_chinese_videos.py
+
+# ===== 轻量清理:防止无关产物再次混入 =====
+
+# AI/agent 工具配置(本地工具,非源码)
+.agents/
+.codex/
+.zcode/
+.zcodeignore
+.mimosa/
+.scratch/
+AGENTS.md
+CLAUDE.md
+**/CLAUDE.md
+
+# IDE 本地配置
+.vscode/
+
+# Windows 系统缓存
+/Microsoft/
+
+# 后端 API 本地调试转储（接口请求/响应快照，勿入库）
+src/backend/generate_req.json
+src/backend/generate_response.json
+src/backend/request.json
+src/backend/response.json
+
+# 发布流程产物（每次发版重新生成）
+scripts/release_body.txt
+
+# 临时状态/报告文件
+ALL_DONE.txt
+FINAL_STATUS.txt
+STATUS.txt
+QUICK_COMPLETE.txt
+RECOMMENDATION.txt
+DATA_UPDATE_COMPLETE.md
+NEW_DATA_COMPLETE.md
+README_NEW_SUBJECTS.md
+view_p01_full.png
+导入数据.bat
+
+# 根目录一次性数据生成产物(规范 seed 在 database/)
+/biology_7a_seed.sql
+/biology_7b_seed.sql
+/history_recite_seed.sql
+/generate_politics_knowledge.py
+/generate_history_sql.py
+
+# superpowers 流程产物
+/tasks/
+/docs/superpowers/
+
+# 语文视频 seed（12MB，含62集转写字幕+OCR资料，本地生成后导入服务器，不入库）
+database/chinese_video_seed.sql
+backup/

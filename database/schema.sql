@@ -291,6 +291,7 @@ CREATE TABLE IF NOT EXISTS task_definitions (
   description VARCHAR(200) NOT NULL                     COMMENT '描述模板',
   icon        VARCHAR(50)  DEFAULT NULL                 COMMENT '图标标识',
   category    TINYINT      NOT NULL DEFAULT 1           COMMENT '1-每日 2-每周 3-限时',
+  task_slot   VARCHAR(20)  DEFAULT NULL                 COMMENT '每日任务槽位: mainline/practice/review',
   sort_order  INT          NOT NULL DEFAULT 1           COMMENT '排序',
   is_active   TINYINT      NOT NULL DEFAULT 1           COMMENT '0-禁用 1-启用',
   created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
@@ -304,6 +305,7 @@ CREATE TABLE IF NOT EXISTS user_tasks (
   task_name       VARCHAR(50)  NOT NULL                 COMMENT '任务名称快照',
   description     VARCHAR(200) NOT NULL                 COMMENT '任务描述快照',
   category        TINYINT      NOT NULL                 COMMENT '1-每日 2-每周',
+  task_slot       VARCHAR(20)  DEFAULT NULL             COMMENT '每日任务槽位快照',
   params_json     JSON         DEFAULT NULL             COMMENT '任务参数',
   current_value   INT          NOT NULL DEFAULT 0       COMMENT '当前进度值',
   target_value    INT          NOT NULL DEFAULT 1       COMMENT '目标值',
@@ -334,20 +336,12 @@ CREATE TABLE IF NOT EXISTS task_events (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='任务进度事件表';
 
 -- 任务定义初始化数据
-INSERT INTO task_definitions (task_type, task_name, description, icon, category, sort_order) VALUES
-('challenge', '闯关解锁', '完成学习闯关中任意一个课文答题', 'school', 1, 1),
-('poem_dictation', '古诗默写', '完成一次古诗默写练习', 'draw', 1, 2),
-('math_calc', '数学计算', '完成一次数学计算练习', 'calculate', 1, 3),
-('duration', '累计学习', '累计学习达到{target}分钟', 'timer', 1, 4),
-('accuracy', '正确率达标', '学习闯关或针对练习正确率达到{target}%', 'emoji_events', 1, 5),
-('random_module', '随机模块', '完成学习闯关、针对练习或AI老师中的任意一个模块', 'shuffle', 1, 6),
-('correct_count', '累计答题', '当天累计答对{target}道题目', 'check_circle', 1, 7),
-('ai_chat', 'AI老师提问', '向AI老师提问1次', 'smart_toy', 1, 8),
-('wrong_question', '错题练习', '通过一次错题训练', 'error_outline', 1, 9),
-('poem_recite', '古诗背诵', '完成一次古诗语音背诵练习', 'record_voice_over', 1, 11),
-('knowledge_recite', '知识点背诵', '完成一次{subject}知识点背诵练习', 'psychology', 1, 12),
-('knowledge_dictation', '知识点默写', '完成一次{subject}知识点默写练习', 'edit_note', 1, 13),
-('weekly_exam', '每周试炼', '完成一次{subject}考试试炼', 'assignment', 2, 1);
+INSERT INTO task_definitions (task_type, task_name, description, icon, category, task_slot, sort_order) VALUES
+('weekly_exam', '每周试炼', '完成一次{subject}科目试炼', 'emoji_events', 2, NULL, 1),
+('lesson_learning', '今日课文', '完成一次语文或数学课文练习', 'auto_stories', 1, 'mainline', 1),
+('special_practice', '今日专项', '完成一次指定专项练习', 'auto_awesome', 1, 'practice', 1),
+('mistake_replay', '错题回炉', '完成一次错题训练', 'restart_alt', 1, 'review', 1),
+('focus_session', '专注时段', '累计专注学习达到15分钟', 'timer', 1, 'review', 2);
 
 -- ==========================================================
 -- 金币系统表（2025-05-19）
@@ -404,17 +398,18 @@ CREATE TABLE IF NOT EXISTS coin_settings (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='金币奖励配置表';
 
 INSERT INTO coin_settings (setting_key, setting_value, description) VALUES
+('task_weekly_reward', 10, '每周试炼完成奖励金币数'),
 ('challenge_first_reward', 5, '闯关首次完成奖励金币数'),
 ('practice_reward', 2, '练习达标每次奖励金币数'),
 ('practice_daily_limit', 10, '练习每日金币上限'),
-('task_daily_reward', 4, '每日任务完成奖励金币数'),
-('task_weekly_reward', 10, '每周任务完成奖励金币数'),
+('task_daily_reward', 2, '每日任务单项完成奖励金币数'),
+('task_ebbinghaus_reward', 2, '艾宾浩斯任务完成奖励金币数'),
 ('exam_reward', 10, '考试试炼达标奖励金币数'),
 ('exam_accuracy_threshold', 60, '考试试炼达标正确率阈值(%)'),
 ('practice_accuracy_threshold', 60, '练习达标正确率阈值(%)'),
 ('wrong_training_reward', 5, '错题训练达标奖励金币数'),
 ('wrong_training_accuracy_threshold', 50, '错题训练达标正确率阈值(%)'),
-('knowledge_dictation_display_seconds', 60, '知识点默写当前句子显示时长(秒)')
+('sentence_display_seconds', 60, '句子显示时长(秒)')
 ON DUPLICATE KEY UPDATE setting_value = setting_value;
 
 -- ==========================================================
@@ -429,6 +424,8 @@ CREATE TABLE IF NOT EXISTS user_bank_accounts (
     fixed_balance   DECIMAL(18,4) NOT NULL DEFAULT 0.0000  COMMENT '定期存款本金',
     current_updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '活期余额最后更新时间（用于利息计算）',
     fixed_updated_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '定期余额最后更新时间（用于利息计算）',
+    next_current_interest_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '下一次活期结息时间',
+    next_fixed_interest_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '下一次定期结息时间',
     created_at      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_user (user_id)
@@ -459,7 +456,7 @@ CREATE TABLE IF NOT EXISTS wrong_questions (
     id              BIGINT       PRIMARY KEY AUTO_INCREMENT,
     user_id         INT          NOT NULL,
     subject_id      VARCHAR(20)  NOT NULL COMMENT '学科: chinese/math/history/geography/politics/biology',
-    source_type     VARCHAR(20)  NOT NULL COMMENT '来源: exam/poem/math_calc',
+    source_type     VARCHAR(20)  NOT NULL COMMENT '来源: exam/poem/math_calc/math_quiz/math_quiz_image(图形题)',
     source_id       VARCHAR(64)  COMMENT '来源业务ID',
     question_content TEXT        COMMENT '题目内容快照',
     correct_answer  TEXT         COMMENT '正确答案',
@@ -498,6 +495,7 @@ CREATE TABLE IF NOT EXISTS wrong_training_answers (
     is_correct      TINYINT      DEFAULT 0,
     score           INT          DEFAULT 0,
     ai_comment      VARCHAR(500) COMMENT 'AI评语',
+    image_url       VARCHAR(255) COMMENT '图形题图片URL',
     created_at      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_session (session_id)
 ) COMMENT='错题训练作答明细';
@@ -596,7 +594,7 @@ CREATE TABLE IF NOT EXISTS app_versions (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='APP版本管理表';
 
 INSERT INTO app_versions (version_code, version_name, download_url, changelog, force_update) VALUES
-(1, '1.0.0', 'http://134.175.173.109/download/app-release.apk', '首个正式版本', 0);
+(1, '1.0.0', 'http://your-server-ip/download/app-release.apk', '首个正式版本', 0);
 
 -- ==========================================================
 -- 应用配置表（银行利率等全局配置）
@@ -633,6 +631,16 @@ INSERT IGNORE INTO coin_settings (setting_key, setting_value, description) VALUE
 ('poem_recite_accuracy_threshold', 60, '古诗背诵达标正确率阈值(%)'),
 ('poem_dictation_accuracy_threshold', 60, '古诗默写达标正确率阈值(%)');
 
+-- 补充数学计算正确率阈值配置
+INSERT IGNORE INTO coin_settings (setting_key, setting_value, description) VALUES
+('math_calc_accuracy_threshold', 60, '数学计算达标正确率阈值(%)');
+
+-- 针对练习·数学计算各年级默认开放配置（1=默认开放，0=按学习闯关进度解锁）
+INSERT IGNORE INTO coin_settings (setting_key, setting_value, description) VALUES
+('math_calc_grade_7_default_open', 1, '数学计算七年级默认开放(1=开,0=按闯关解锁)'),
+('math_calc_grade_8_default_open', 0, '数学计算八年级默认开放(1=开,0=按闯关解锁)'),
+('math_calc_grade_9_default_open', 0, '数学计算九年级默认开放(1=开,0=按闯关解锁)');
+
 -- ==========================================================
 -- 用户激活效果表（双倍金币卡等，2026-05-28）
 -- ==========================================================
@@ -659,4 +667,66 @@ ON DUPLICATE KEY UPDATE setting_value = setting_value;
 INSERT INTO app_settings (setting_key, setting_value, description) VALUES
 ('store_hint_pack_price', '20', '提示道具包价格（金币）'),
 ('store_hint_pack_quantity', '5', '提示道具包每次购买数量')
+ON DUPLICATE KEY UPDATE setting_value = setting_value;
+
+-- 2026-06-24 银行利息发放改造：增加下次结息时间字段
+ALTER TABLE user_bank_accounts
+    ADD COLUMN IF NOT EXISTS next_current_interest_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '下一次活期结息时间',
+    ADD COLUMN IF NOT EXISTS next_fixed_interest_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '下一次定期结息时间';
+
+-- ==========================================================
+-- 四科闯关防作弊
+-- ==========================================================
+CREATE TABLE IF NOT EXISTS anti_cheat_sessions (
+    session_id       VARCHAR(36) PRIMARY KEY,
+    user_id          BIGINT NOT NULL,
+    subject          VARCHAR(20) NOT NULL,
+    point_id         BIGINT NOT NULL,
+    max_violations   INT NOT NULL DEFAULT 3,
+    violation_count  INT NOT NULL DEFAULT 0,
+    status            VARCHAR(16) NOT NULL DEFAULT 'active',
+    started_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    completed_at      DATETIME NULL,
+    expires_at        DATETIME NOT NULL,
+    INDEX idx_anti_cheat_user_status (user_id, status),
+    INDEX idx_anti_cheat_expire (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='四科闯关防作弊会话';
+
+CREATE TABLE IF NOT EXISTS anti_cheat_events (
+    id                  BIGINT PRIMARY KEY AUTO_INCREMENT,
+    event_id            VARCHAR(36) NOT NULL UNIQUE,
+    session_id          VARCHAR(36) NOT NULL,
+    user_id             BIGINT NOT NULL,
+    event_type          VARCHAR(32) NOT NULL,
+    client_occurred_at  DATETIME NULL,
+    received_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    violation_number    INT NOT NULL,
+    action_taken        VARCHAR(16) NOT NULL,
+    proctor_snapshot    VARCHAR(1000) NULL,
+    notification_status VARCHAR(16) NOT NULL DEFAULT 'pending',
+    INDEX idx_anti_cheat_event_session (session_id),
+    INDEX idx_anti_cheat_event_user_time (user_id, received_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='防作弊违规审计事件';
+
+CREATE TABLE IF NOT EXISTS anti_cheat_proctors (
+    id                       BIGINT PRIMARY KEY AUTO_INCREMENT,
+    student_user_id          BIGINT NOT NULL,
+    proctor_wecom_userid     VARCHAR(128) NOT NULL,
+    created_by               BIGINT NULL,
+    created_at               DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_anti_cheat_student_proctor (student_user_id, proctor_wecom_userid),
+    INDEX idx_anti_cheat_proctor_student (student_user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='学生防作弊监考人绑定';
+
+CREATE TABLE IF NOT EXISTS anti_cheat_speech_results (
+    speech_result_id VARCHAR(36) PRIMARY KEY,
+    session_id       VARCHAR(36) NOT NULL,
+    user_id          BIGINT NOT NULL,
+    transcript       MEDIUMTEXT NOT NULL,
+    created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_anti_cheat_speech_session (session_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='受保护语音识别结果';
+
+INSERT INTO app_settings (setting_key, setting_value, description) VALUES
+('anti_cheat_max_violations', '3', '四科闯关防作弊终止次数（1-10）')
 ON DUPLICATE KEY UPDATE setting_value = setting_value;

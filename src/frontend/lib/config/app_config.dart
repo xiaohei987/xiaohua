@@ -1,0 +1,32 @@
+/// 应用全局配置
+class AppConfig {
+  AppConfig._();
+
+  /// 后端 API 根地址
+  ///
+  /// ⚠️ 本地调试（含 Android 模拟器）一律保持 `http://localhost:8080/api`：
+  ///   - Android 模拟器内的 localhost 本来指向模拟器自己，但 F5 时由
+  ///     .vscode/tasks.json 的「adb: 端口转发」任务自动执行
+  ///     `adb reverse tcp:8080 tcp:8080`，把模拟器内 localhost:8080 桥接到本机 8080。
+  ///   - **不要改成 `10.0.2.2`**：本机 pixel6 模拟器的 10.0.2.2 虚拟路由已损坏
+  ///     （Network is unreachable）。
+  ///   - **不要改成云端地址做本地调试**：本机代码改动不会生效。
+  ///   - 真机测试（同一局域网）：`http://你电脑IP:8080/api`
+  /// 发布构建通过 API_BASE_URL 注入生产地址，源码始终保留 localhost，
+  /// 避免将真实服务器地址提交到仓库。
+  static const String apiBase = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://localhost:8080/api',
+  );
+
+  /// Keep the version check endpoint consistent with apiBase by default.
+  static const String versionCheckUrl = String.fromEnvironment(
+    'VERSION_CHECK_URL',
+    defaultValue: 'http://localhost:8080/api/app/version',
+  );
+
+  /// SharedPreferences 键
+  static const String kToken = 'auth.token';
+  static const String kRemember = 'auth.remember';
+  static const String kUser = 'auth.user';
+}
